@@ -18,6 +18,10 @@ _Avoid_: Variation, branch
 The colour the player trains as: White or Black.
 _Avoid_: Player colour, team
 
+**Register**:
+The browsable collection of all **Openings**, grouped as White, Black vs 1. e4 and Black vs 1. d4.
+_Avoid_: Library, catalogue, repertoire
+
 ### Training
 
 **Learn**:

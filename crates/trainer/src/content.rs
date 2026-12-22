@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use cozy_chess::{Board, Color, util};
+use cozy_chess::{Board, Color, Piece, Rank, Square, util};
 use serde::{Deserialize, Serialize};
 
 use crate::{LineSummary, LineView, OpeningSummary, PlayedMove, Position};
@@ -23,6 +23,8 @@ pub enum ContentError {
         san: String,
         other: String,
     },
+    #[error("opening {opening}: its side does not match its register group")]
+    SideMismatch { opening: String },
     #[error("line {line}: this id is used more than once")]
     DuplicateLine { line: String },
 }
@@ -49,6 +51,15 @@ pub enum RegisterGroup {
     White,
     BlackVsE4,
     BlackVsD4,
+}
+
+impl RegisterGroup {
+    fn side(self) -> Side {
+        match self {
+            Self::White => Side::White,
+            Self::BlackVsE4 | Self::BlackVsD4 => Side::Black,
+        }
+    }
 }
 
 /// An Opening exactly as written in its file.
@@ -86,8 +97,27 @@ struct Line {
     positions: Vec<Position>,
 }
 
-/// The player's one correct move in each position of an Opening, by position hash.
+/// The player's one correct move in each position of an Opening.
 type CorrectMoves = HashMap<u64, String>;
+
+/// Identifies a position. The library's own hash notes en passant after every
+/// double pawn push, which would hide transpositions, so it only counts here
+/// when the capture is legal.
+fn position_key(board: &Board) -> u64 {
+    let mut can_capture = false;
+    if let Some(file) = board.en_passant() {
+        let target = Square::new(file, Rank::Sixth.relative_to(board.side_to_move()));
+        board.generate_moves_for(board.pieces(Piece::Pawn), |moves| {
+            can_capture |= moves.to.has(target);
+            can_capture
+        });
+    }
+    if can_capture {
+        board.hash()
+    } else {
+        board.hash_without_ep()
+    }
+}
 
 impl Line {
     fn check(
@@ -95,32 +125,26 @@ impl Line {
         side: Side,
         correct_moves: &mut CorrectMoves,
     ) -> Result<Self, ContentError> {
-        let line = || file.id.clone();
+        let LineFile { id, name, moves } = file;
         let mut board = Board::default();
         let mut positions = vec![Position::new(&board, None)];
-        for (san, explanation) in &file.moves {
-            let san = || san.clone();
-            let played =
-                util::parse_san_move(&board, &san()).map_err(|_| ContentError::IllegalMove {
-                    line: line(),
-                    san: san(),
-                })?;
+        for (san, explanation) in moves {
+            let Ok(played) = util::parse_san_move(&board, &san) else {
+                return Err(ContentError::IllegalMove { line: id, san });
+            };
             if explanation.trim().is_empty() {
-                return Err(ContentError::MissingExplanation {
-                    line: line(),
-                    san: san(),
-                });
+                return Err(ContentError::MissingExplanation { line: id, san });
             }
-            let last_move = PlayedMove::new(&board, played, explanation);
+            let last_move = PlayedMove::new(&board, played, &explanation);
             if side.is_to_move(&board) {
                 let correct = correct_moves
-                    .entry(board.hash_without_ep())
+                    .entry(position_key(&board))
                     .or_insert_with(|| last_move.san.clone());
                 if *correct != last_move.san {
                     let other = correct.clone();
                     return Err(ContentError::ConflictingMove {
-                        line: line(),
-                        san: san(),
+                        line: id,
+                        san,
                         other,
                     });
                 }
@@ -128,12 +152,12 @@ impl Line {
             board.play(played);
             positions.push(Position::new(&board, Some(last_move)));
         }
-        if file.moves.is_empty() || side.is_to_move(&board) {
-            return Err(ContentError::EndsOnOpponentMove { line: line() });
+        if positions.len() == 1 || side.is_to_move(&board) {
+            return Err(ContentError::EndsOnOpponentMove { line: id });
         }
         Ok(Self {
-            id: file.id,
-            name: file.name,
+            id,
+            name,
             positions,
         })
     }
@@ -141,6 +165,9 @@ impl Line {
 
 impl Opening {
     fn check(file: OpeningFile) -> Result<Self, ContentError> {
+        if file.side != file.group.side() {
+            return Err(ContentError::SideMismatch { opening: file.name });
+        }
         let mut correct_moves = CorrectMoves::new();
         let lines = file
             .lines

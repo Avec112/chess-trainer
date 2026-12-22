@@ -115,3 +115,23 @@ fn a_line_id_used_twice_is_rejected() {
         "line same: this id is used more than once"
     );
 }
+
+#[test]
+fn positions_that_differ_only_in_a_legal_en_passant_capture_may_have_different_moves() {
+    // The boards look the same, but exd6 is legal only right after ...d5.
+    let file = opening(
+        "white",
+        &[("a", "e4 e6 e5 d5 exd6"), ("b", "e4 d5 e5 e6 d4")],
+    );
+    assert_eq!(trainer_with(&[&file]).err().map(|e| e.to_string()), None);
+}
+
+#[test]
+fn an_opening_in_a_register_group_for_the_other_side_is_rejected() {
+    let file =
+        opening("white", &[("a", "e4")]).replace("group = \"white\"", "group = \"black-vs-d4\"");
+    assert_eq!(
+        rejection(&[&file]),
+        "opening Test: its side does not match its register group"
+    );
+}

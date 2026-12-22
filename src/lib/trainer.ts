@@ -2,6 +2,8 @@
 import { invoke } from "@tauri-apps/api/core";
 
 export type Side = "white" | "black";
+/** Color and kind, such as `wK` or `bN`. */
+export type Piece = `${"w" | "b"}${"K" | "Q" | "R" | "B" | "N" | "P"}`;
 export type RegisterGroup = "white" | "black-vs-e4" | "black-vs-d4";
 
 export interface OpeningSummary {
@@ -20,7 +22,7 @@ export interface PlayedMove {
 }
 
 export interface Position {
-  pieces: { piece: string; square: string }[];
+  pieces: { piece: Piece; square: string }[];
   lastMove: PlayedMove | null;
 }
 
