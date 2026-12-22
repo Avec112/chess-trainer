@@ -13,6 +13,8 @@ use crate::{
 #[serde(rename_all = "camelCase")]
 pub struct SessionView {
     pub mode: Mode,
+    /// The id of the Opening.
+    pub opening: String,
     /// The id of the Line. `None` while Practice of an Opening keeps it secret,
     /// which is until the Line is complete.
     pub line: Option<String>,
@@ -32,6 +34,12 @@ pub struct SessionView {
     pub next_line: Option<String>,
     /// Wrong Moves so far in this session. Always 0 in Learn.
     pub wrong_moves: u32,
+    /// When the Line is complete: the days until it is Due. 0 or less if it is
+    /// Due already.
+    pub returns_in_days: Option<i32>,
+    /// In a session with all Due Lines: how many are left after this one,
+    /// including Lines that return because of a Wrong Move.
+    pub due_lines_left: Option<usize>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -85,6 +93,7 @@ pub enum MoveOutcome {
 
 pub(crate) struct Session {
     pub(crate) mode: Mode,
+    opening_id: String,
     pub(crate) line_id: String,
     /// Whether the player should not know which Line this is.
     line_is_secret: bool,
@@ -93,14 +102,21 @@ pub(crate) struct Session {
     positions: Vec<Position>,
     step: usize,
     board: Board,
-    wrong_moves: u32,
+    pub(crate) wrong_moves: u32,
     wrong_moves_here: u32,
 }
 
 impl Session {
-    pub(crate) fn new(mode: Mode, line_id: String, side: Side, positions: Vec<Position>) -> Self {
+    pub(crate) fn new(
+        mode: Mode,
+        opening_id: String,
+        line_id: String,
+        side: Side,
+        positions: Vec<Position>,
+    ) -> Self {
         Self {
             mode,
+            opening_id,
             line_id,
             line_is_secret: false,
             side,
@@ -125,6 +141,7 @@ impl Session {
         let next = self.next_move();
         SessionView {
             mode: self.mode,
+            opening: self.opening_id.clone(),
             line: (!self.line_is_secret || turn == Turn::Complete).then(|| self.line_id.clone()),
             step: self.step,
             position: self.positions[self.step].clone(),
@@ -146,6 +163,8 @@ impl Session {
             },
             next_line: None,
             wrong_moves: self.wrong_moves,
+            returns_in_days: None,
+            due_lines_left: None,
         }
     }
 

@@ -10,13 +10,15 @@
     current: number;
     /** The ids of the player's Learned Lines. */
     learned: string[];
+    /** The ids of the Learned Lines that are Due. */
+    due: string[];
     onselect: (node: number) => void;
     /** The first move to show, and how many moves from the start it is. */
     firstNode?: number;
     step?: number;
   }
 
-  let { opening, line, current, learned, onselect, firstNode = opening.tree[0].children[0], step = 1 }: Props =
+  let { opening, line, current, learned, due, onselect, firstNode = opening.tree[0].children[0], step = 1 }: Props =
     $props();
 
   /** The moves from `firstNode` until the tree splits or ends. */
@@ -51,6 +53,7 @@
   <h3 class={{ active: ending.id === line.id }}>
     {ending.name}
     {#if learned.includes(ending.id)}<span class="learned">✓ {text.learned}</span>{/if}
+    {#if due.includes(ending.id)}<span class="due">{text.due}</span>{/if}
   </h3>
 {/if}
 <div class="run">
@@ -69,7 +72,7 @@
   <ul>
     {#each replies as reply (reply)}
       <li>
-        <MoveTree {opening} {line} {current} {learned} {onselect} firstNode={reply} step={step + run.length} />
+        <MoveTree {opening} {line} {current} {learned} {due} {onselect} firstNode={reply} step={step + run.length} />
       </li>
     {/each}
   </ul>
@@ -92,6 +95,12 @@
     margin-left: 6px;
     font-weight: 400;
     color: var(--success);
+  }
+
+  .due {
+    margin-left: 6px;
+    font-weight: 400;
+    color: var(--accent);
   }
 
   .run {

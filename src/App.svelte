@@ -2,53 +2,67 @@
   import Browse from "./lib/Browse.svelte";
   import Register from "./lib/Register.svelte";
   import Session, { type SessionRequest } from "./lib/Session.svelte";
+  import Start from "./lib/Start.svelte";
   import { text } from "./lib/text";
   import * as trainer from "./lib/trainer";
 
   let openings = $state.raw<trainer.OpeningSummary[]>([]);
   let learned = $state.raw<string[]>([]);
+  let due = $state.raw<string[]>([]);
+  let screen = $state.raw<trainer.StartScreen | null>(null);
+  /** The Opening being browsed. `null` on the start screen. */
   let opening = $state.raw<trainer.Opening | null>(null);
   let lineIndex = $state(0);
   /** The session asked for last. A new object starts a new session, also for the same Line. */
   let requestedSession = $state.raw<SessionRequest | null>(null);
   let failure = $state<trainer.Failure | null>(null);
   /** The Opening asked for last, so a slow reply cannot replace a newer choice. */
-  let requested = "";
-
-  const line = $derived(opening?.lines[lineIndex]);
-
-  async function start() {
-    await refreshProgress();
-    if (openings.length > 0) await openOpening(openings[0].id);
-  }
+  let requestedOpening: string | null = null;
 
   async function refreshProgress() {
     try {
-      [openings, learned] = await Promise.all([trainer.openings(), trainer.learnedLines()]);
+      [openings, learned, due, screen] = await Promise.all([
+        trainer.openings(),
+        trainer.learnedLines(),
+        trainer.dueLines(),
+        trainer.startScreen(),
+      ]);
     } catch (error) {
       fail(error);
     }
   }
 
   async function openOpening(id: string) {
-    requested = id;
+    requestedOpening = id;
     try {
       const chosen = await trainer.opening(id);
-      if (requested !== id) return;
+      if (requestedOpening !== id) return;
       if (!chosen) throw new Error(`Unknown opening: ${id}`);
       opening = chosen;
       lineIndex = 0;
-      requestedSession = null;
+      leaveSession();
     } catch (error) {
       fail(error);
     }
   }
 
+  function openStart() {
+    requestedOpening = null;
+    opening = null;
+    leaveSession();
+  }
+
   function startSession(request: SessionRequest) {
-    if (request.kind !== "practiceOpening") {
-      lineIndex = opening!.lines.findIndex(({ id }) => id === request.lineId);
+    if ("lineId" in request && request.openingId === opening?.id) {
+      lineIndex = opening.lines.findIndex(({ id }) => id === request.lineId);
     }
     requestedSession = request;
+  }
+
+  function leaveSession() {
+    requestedSession = null;
+    // A Wrong Move changes the schedule even if the Line was not completed.
+    refreshProgress();
   }
 
   function fail(error: unknown) {
@@ -56,31 +70,42 @@
     failure = typeof error === "string" && error in text.failures ? (error as trainer.Failure) : "other";
   }
 
-  start();
+  refreshProgress();
 </script>
+
+<!-- A new day may have begun since the player last used the app. -->
+<svelte:window onfocus={refreshProgress} />
 
 {#if failure}
   <p class="failed" role="alert">{text.failures[failure]}</p>
-{:else if opening && line}
+{:else if screen}
   <main>
     <div class="register">
-      <Register {openings} selected={opening.id} onselect={openOpening} />
+      <Register
+        {openings}
+        dueLines={screen.dueLines}
+        selected={opening?.id ?? null}
+        onselect={openOpening}
+        onstartscreen={openStart}
+      />
     </div>
     {#if requestedSession}
       {#key requestedSession}
         <Session
           request={requestedSession}
-          {opening}
+          leaveLabel={opening ? text.backToOpening : text.backToStart}
           oncompleted={refreshProgress}
           onstart={startSession}
-          onleave={() => (requestedSession = null)}
+          onleave={leaveSession}
           onfail={fail}
         />
       {/key}
-    {:else}
+    {:else if opening}
       {#key opening.id}
-        <Browse {opening} bind:lineIndex {learned} onstart={startSession} />
+        <Browse {opening} bind:lineIndex {learned} {due} onstart={startSession} />
       {/key}
+    {:else}
+      <Start {screen} onstart={startSession} />
     {/if}
   </main>
 {/if}

@@ -10,10 +10,11 @@
     opening: Opening;
     lineIndex: number;
     learned: string[];
+    due: string[];
     onstart: (request: SessionRequest) => void;
   }
 
-  let { opening, lineIndex = $bindable(), learned, onstart }: Props = $props();
+  let { opening, lineIndex = $bindable(), learned, due, onstart }: Props = $props();
 
   let step = $state(0);
 
@@ -68,17 +69,21 @@
     <button onclick={() => goToStep(step - 1)} disabled={step === 0}>{text.back}</button>
     <button onclick={() => goToStep(step + 1)} disabled={step === lastStep}>{text.forward}</button>
     {#if isLearned}
-      <button class="primary" onclick={() => onstart({ kind: "practice", lineId: line.id })}>{text.practice}</button>
-      <button onclick={() => onstart({ kind: "learn", lineId: line.id })}>{text.learnAgain}</button>
+      <button class="primary" onclick={() => onstart({ kind: "practice", openingId: opening.id, lineId: line.id })}>{text.practice}</button>
+      <button onclick={() => onstart({ kind: "learn", openingId: opening.id, lineId: line.id })}>
+        {text.learnAgain}
+      </button>
     {:else}
-      <button class="primary" onclick={() => onstart({ kind: "learn", lineId: line.id })}>
+      <button class="primary" onclick={() => onstart({ kind: "learn", openingId: opening.id, lineId: line.id })}>
         {text.learn}
       </button>
     {/if}
-    <button onclick={() => onstart({ kind: "practiceOpening" })}>{text.practiceOpening}</button>
+    <button onclick={() => onstart({ kind: "practiceOpening", openingId: opening.id })}>
+      {text.practiceOpening}
+    </button>
   </div>
   <div class="tree" role="group" aria-label={text.moves}>
-    <MoveTree {opening} {line} current={node} {learned} onselect={goToNode} />
+    <MoveTree {opening} {line} current={node} {learned} {due} onselect={goToNode} />
   </div>
 </section>
 

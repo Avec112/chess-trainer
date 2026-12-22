@@ -1,6 +1,11 @@
 #![allow(dead_code, reason = "each test file uses only some helpers")]
 
-use std::path::PathBuf;
+use std::{
+    path::{Path, PathBuf},
+    sync::{Arc, Mutex},
+};
+
+use jiff::{ToSpan, civil::Date};
 
 use trainer::{Environment, SessionView, Trainer, TrainerError, Turn};
 
@@ -67,4 +72,54 @@ pub fn learn(trainer: &mut Trainer, line: &str) -> SessionView {
         view = follow_arrow(trainer, &view);
     }
     view
+}
+
+/// Plays a session to its end by reacting to the opponent's moves, and returns
+/// every view along the way. The player has one correct move in each position.
+pub fn play_from_memory(trainer: &mut Trainer, started: SessionView) -> Vec<SessionView> {
+    let tree = trainer.opening(&started.opening).unwrap().tree.clone();
+    let mut node = &tree[0];
+    let mut views = vec![started];
+    loop {
+        let view = match views[views.len() - 1].turn {
+            Turn::Player => {
+                assert_eq!(node.children.len(), 1);
+                let next = tree[node.children[0]].position.last_move.as_ref().unwrap();
+                trainer.play_move(&next.from, &next.to).unwrap().session
+            }
+            Turn::Opponent => trainer.play_opponent_move().unwrap(),
+            Turn::Complete => return views,
+        };
+        node = node
+            .children
+            .iter()
+            .map(|&child| &tree[child])
+            .find(|child| child.position == view.position)
+            .unwrap();
+        views.push(view);
+    }
+}
+
+/// A calendar the test moves forward by hand.
+#[derive(Clone)]
+pub struct Calendar(Arc<Mutex<Date>>);
+
+impl Calendar {
+    pub fn starting_in_january() -> Self {
+        Self(Arc::new(Mutex::new(jiff::civil::date(2026, 1, 30))))
+    }
+
+    pub fn advance(&self, days: i32) {
+        let mut today = self.0.lock().unwrap();
+        *today += days.days();
+    }
+
+    pub fn open(&self, database: &Path) -> Trainer {
+        let today = self.0.clone();
+        Trainer::open(Environment {
+            clock: Box::new(move || *today.lock().unwrap()),
+            ..environment(database)
+        })
+        .unwrap()
+    }
 }

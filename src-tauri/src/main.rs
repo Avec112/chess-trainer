@@ -9,7 +9,8 @@ use std::{
 use serde::Serialize;
 use tauri::{Manager, State};
 use trainer::{
-    Environment, MoveResult, Opening, OpeningSummary, SessionView, Trainer, TrainerError,
+    Environment, MoveResult, Opening, OpeningSummary, SessionView, StartScreen, Trainer,
+    TrainerError,
 };
 
 /// The Trainer, or the reason it could not be opened.
@@ -61,6 +62,16 @@ fn learned_lines(trainer: SharedTrainer) -> Result<Vec<String>, Failure> {
 }
 
 #[tauri::command]
+fn due_lines(trainer: SharedTrainer) -> Result<Vec<String>, Failure> {
+    with_trainer(&trainer, |trainer| trainer.due_lines())
+}
+
+#[tauri::command]
+fn start_screen(trainer: SharedTrainer) -> Result<StartScreen, Failure> {
+    with_trainer(&trainer, |trainer| trainer.start_screen())
+}
+
+#[tauri::command]
 fn start_learning(trainer: SharedTrainer, line_id: &str) -> Result<SessionView, Failure> {
     with_trainer(&trainer, |trainer| trainer.start_learning(line_id))
 }
@@ -78,6 +89,16 @@ fn start_opening_practice(
     with_trainer(&trainer, |trainer| {
         trainer.start_opening_practice(opening_id)
     })
+}
+
+#[tauri::command]
+fn start_due_practice(trainer: SharedTrainer) -> Result<Option<SessionView>, Failure> {
+    with_trainer(&trainer, |trainer| trainer.start_due_practice())
+}
+
+#[tauri::command]
+fn next_due_line(trainer: SharedTrainer) -> Result<Option<SessionView>, Failure> {
+    with_trainer(&trainer, |trainer| trainer.next_due_line())
 }
 
 #[tauri::command]
@@ -109,9 +130,13 @@ fn main() {
             openings,
             opening,
             learned_lines,
+            due_lines,
+            start_screen,
             start_learning,
             start_practice,
             start_opening_practice,
+            start_due_practice,
+            next_due_line,
             play_move,
             play_opponent_move,
         ])

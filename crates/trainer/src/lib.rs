@@ -3,15 +3,18 @@
 
 mod content;
 mod position;
+mod schedule;
 mod session;
 mod storage;
 
-use std::path::PathBuf;
+use std::{collections::VecDeque, path::PathBuf};
 
+use jiff::civil::Date;
 use serde::Serialize;
 
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
+use schedule::Schedule;
 use session::Session;
 pub use session::{Mode, MoveOutcome, MoveResult, SessionView, Turn};
 use storage::Storage;
@@ -61,6 +64,31 @@ pub struct Trainer {
     storage: Storage,
     random: fastrand::Rng,
     session: Option<Session>,
+    /// The Lines that follow in a session with all Due Lines. `None` in any
+    /// other session.
+    due_queue: Option<VecDeque<String>>,
+}
+
+/// What the player can do today.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StartScreen {
+    pub due_lines: usize,
+    pub learned_lines: usize,
+    /// The days until a Line is Due again, when none are Due today.
+    pub next_due_in_days: Option<i32>,
+    /// `None` when every Line is learned.
+    pub line_to_learn: Option<LineToLearn>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LineToLearn {
+    /// The id of the Opening.
+    pub opening: String,
+    /// The id of the Line.
+    pub line: String,
+    pub name: String,
 }
 
 /// What the register shows before an Opening is chosen.
@@ -73,6 +101,7 @@ pub struct OpeningSummary {
     pub group: RegisterGroup,
     pub lines: usize,
     pub learned_lines: usize,
+    pub due_lines: usize,
 }
 
 impl Trainer {
@@ -89,22 +118,25 @@ impl Trainer {
             random: fastrand::Rng::with_seed(environment.seed),
             environment,
             session: None,
+            due_queue: None,
         })
     }
 
     pub fn openings(&self) -> Result<Vec<OpeningSummary>, TrainerError> {
         let learned = self.learned_lines()?;
+        let due = self.due_lines()?;
+        let count = |opening: &Opening, ids: &[String]| {
+            let lines = opening.lines.iter();
+            lines.filter(|line| ids.contains(&line.id)).count()
+        };
         let summary = |opening: &Opening| OpeningSummary {
             id: opening.id.clone(),
             name: opening.name.clone(),
             eco: opening.eco.clone(),
             group: opening.group,
             lines: opening.lines.len(),
-            learned_lines: opening
-                .lines
-                .iter()
-                .filter(|line| learned.contains(&line.id))
-                .count(),
+            learned_lines: count(opening, &learned),
+            due_lines: count(opening, &due),
         };
         Ok(self.openings.iter().map(summary).collect())
     }
@@ -116,6 +148,58 @@ impl Trainer {
     /// The ids of all Learned Lines.
     pub fn learned_lines(&self) -> Result<Vec<String>, TrainerError> {
         self.storage.learned_lines()
+    }
+
+    /// The ids of all Learned Lines that are Due today or since before.
+    pub fn due_lines(&self) -> Result<Vec<String>, TrainerError> {
+        let mut lines = self.days_left()?;
+        lines.retain(|(_, days_left)| *days_left <= 0);
+        Ok(lines.into_iter().map(|(line_id, _)| line_id).collect())
+    }
+
+    pub fn start_screen(&self) -> Result<StartScreen, TrainerError> {
+        let days_left = self.days_left()?;
+        let due_lines = days_left.iter().filter(|(_, days)| *days <= 0).count();
+        let next_due = days_left.iter().map(|&(_, days)| days).min();
+        Ok(StartScreen {
+            due_lines,
+            learned_lines: days_left.len(),
+            next_due_in_days: next_due.filter(|_| due_lines == 0),
+            line_to_learn: self.line_to_learn()?,
+        })
+    }
+
+    /// Every Learned Line with the days until it is Due.
+    fn days_left(&self) -> Result<Vec<(String, i32)>, TrainerError> {
+        let today = self.today();
+        let mut days_left = vec![];
+        for line in self.openings.iter().flat_map(|opening| &opening.lines) {
+            if let Some(schedule) = self.storage.schedule(&line.id)? {
+                days_left.push((line.id.clone(), schedule.days_left(today)));
+            }
+        }
+        Ok(days_left)
+    }
+
+    /// The first Line that is not learned, preferably in an Opening the player
+    /// has started on.
+    fn line_to_learn(&self) -> Result<Option<LineToLearn>, TrainerError> {
+        let learned = self.learned_lines()?;
+        let is_learned = |line: &Line| learned.contains(&line.id);
+        let candidate = |opening: &Opening| {
+            let line = opening.lines.iter().find(|line| !is_learned(line))?;
+            Some(LineToLearn {
+                opening: opening.id.clone(),
+                line: line.id.clone(),
+                name: line.name.clone(),
+            })
+        };
+        let started = self
+            .openings
+            .iter()
+            .filter(|opening| opening.lines.iter().any(is_learned))
+            .find_map(candidate);
+        Ok(started.or_else(|| self.openings.iter().find_map(candidate)))
     }
 
     /// All Wrong Moves the player has ever made in a Line. 0 if it is not learned.
@@ -180,8 +264,43 @@ impl Trainer {
         None
     }
 
+    /// Starts Practice of all Due Lines in random order, without telling which
+    /// Line is coming. `None` if nothing is Due.
+    pub fn start_due_practice(&mut self) -> Result<Option<SessionView>, TrainerError> {
+        let mut due = self.due_lines()?;
+        self.random.shuffle(&mut due);
+        self.start_next_in(due.into())
+    }
+
+    /// Goes on to the next Line in a session with all Due Lines. `None` after
+    /// the last one. Does nothing until the current Line is complete.
+    pub fn next_due_line(&mut self) -> Result<Option<SessionView>, TrainerError> {
+        let Some(queue) = self.due_queue.clone() else {
+            return Ok(None);
+        };
+        let session = self.session.as_ref().ok_or(TrainerError::NoSession)?;
+        if session.turn() != Turn::Complete {
+            return self.view().map(Some);
+        }
+        self.start_next_in(queue)
+    }
+
+    fn start_next_in(
+        &mut self,
+        mut queue: VecDeque<String>,
+    ) -> Result<Option<SessionView>, TrainerError> {
+        let Some(line_id) = queue.pop_front() else {
+            return Ok(None);
+        };
+        let session = self.new_session(Mode::Practice, &line_id)?;
+        self.start(session.with_secret_line());
+        self.due_queue = Some(queue);
+        self.view().map(Some)
+    }
+
     /// Replaces any session in progress.
     fn start(&mut self, session: Session) -> SessionView {
+        self.due_queue = None;
         self.session.insert(session).view()
     }
 
@@ -197,30 +316,33 @@ impl Trainer {
             .iter()
             .map(|&node| opening.tree[node].position.clone())
             .collect();
-        Ok(Session::new(mode, line.id.clone(), opening.side, positions))
+        Ok(Session::new(
+            mode,
+            opening.id.clone(),
+            line.id.clone(),
+            opening.side,
+            positions,
+        ))
     }
 
-    /// Plays a move for the player. At its end, Learn makes the Line a Learned Line.
+    /// Plays a move for the player. Completing the Line, or a Wrong Move, is
+    /// saved at once.
     pub fn play_move(&mut self, from: &str, to: &str) -> Result<MoveResult, TrainerError> {
+        let today = self.today();
         let session = self.session.as_mut().ok_or(TrainerError::NoSession)?;
         let outcome = session.play(from, to, &self.openings);
-        let mut view = session.view();
-        if matches!(outcome, MoveOutcome::WrongMove { .. }) {
-            // Saved at once, so it counts even if the player leaves the Line.
-            self.storage.add_wrong_move(&session.line_id)?;
-        }
-        if session.mode == Mode::Learn
-            && outcome == MoveOutcome::Correct
-            && view.turn == Turn::Complete
-        {
-            let today = (self.environment.clock)();
-            let line_id = session.line_id.clone();
-            self.storage.add_learned_line(&line_id, today)?;
-            view.next_line = self.next_line(&line_id)?;
+        match outcome {
+            MoveOutcome::WrongMove { .. } => self
+                .storage
+                .add_wrong_move(&session.line_id, Schedule::first(today))?,
+            MoveOutcome::Correct if session.turn() == Turn::Complete => {
+                self.save_completed_line(today)?;
+            }
+            _ => {}
         }
         Ok(MoveResult {
             outcome,
-            session: view,
+            session: self.view()?,
         })
     }
 
@@ -228,7 +350,47 @@ impl Trainer {
     pub fn play_opponent_move(&mut self) -> Result<SessionView, TrainerError> {
         let session = self.session.as_mut().ok_or(TrainerError::NoSession)?;
         session.play_opponent_move();
-        Ok(session.view())
+        self.view()
+    }
+
+    fn save_completed_line(&mut self, today: Date) -> Result<(), TrainerError> {
+        let session = self.session.as_ref().ok_or(TrainerError::NoSession)?;
+        let line_id = &session.line_id;
+        match session.mode {
+            Mode::Learn => self
+                .storage
+                .add_learned_line(line_id, today, Schedule::first(today)),
+            Mode::Practice if session.wrong_moves > 0 => {
+                if let Some(queue) = &mut self.due_queue {
+                    queue.push_back(line_id.clone());
+                }
+                Ok(())
+            }
+            Mode::Practice => match self.storage.schedule(line_id)? {
+                Some(schedule) => self
+                    .storage
+                    .set_schedule(line_id, schedule.after_flawless_practice(today)),
+                None => Ok(()),
+            },
+        }
+    }
+
+    fn view(&self) -> Result<SessionView, TrainerError> {
+        let session = self.session.as_ref().ok_or(TrainerError::NoSession)?;
+        let mut view = session.view();
+        view.due_lines_left = self.due_queue.as_ref().map(VecDeque::len);
+        if view.turn == Turn::Complete {
+            let schedule = self.storage.schedule(&session.line_id)?;
+            view.returns_in_days = schedule.map(|schedule| schedule.days_left(self.today()));
+            if session.mode == Mode::Learn {
+                view.next_line = self.next_line(&session.line_id)?;
+            }
+        }
+        Ok(view)
+    }
+
+    fn today(&self) -> Date {
+        (self.environment.clock)()
     }
 
     /// The first Line after this one in its Opening that is not learned,

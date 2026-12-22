@@ -14,6 +14,16 @@ const opponentOf = (side: Side) => (side === "white" ? "Black" : "White");
 /** Every text the player sees, except opening content. Translate the app here. */
 export const text = {
   register: "Openings",
+  startScreen: "Today",
+  dueCount: (lines: number) => (lines === 1 ? "1 line is due today" : `${lines} lines are due today`),
+  dueHint: "Practice them from memory. A line with a wrong move comes back until you play it flawlessly.",
+  practiceDue: "Practice due lines",
+  nothingDue: "Nothing is due today",
+  nextDue: (days: number) =>
+    days === 1 ? "Your next line is due tomorrow." : `Your next line is due in ${days} days.`,
+  nothingDueHint: "Learn a new line, or choose an opening to practice freely.",
+  welcome: "Welcome to Chess Trainer",
+  welcomeHint: "Start with your first line. After that, the app brings it back when it is time to repeat it.",
   groups: {
     white: "White",
     "black-vs-e4": "Black vs 1. e4",
@@ -33,6 +43,8 @@ export const text = {
     other: "Something went wrong. Restart the app to try again.",
   } satisfies Record<Failure, string>,
   learned: "Learned",
+  due: "Due",
+  dueShort: (lines: number) => `${lines} due`,
   learnedCount: (learned: number, lines: number) => `${learned} of ${lines} learned`,
   learn: "Learn this line",
   learnAgain: "Learn this line again",
@@ -42,7 +54,8 @@ export const text = {
   practiceOpeningHint: "React to the opponent. You will see which line it was at the end.",
   learnFirst: "You have not learned any lines in this opening yet. Start with this one.",
   practiceAgain: "Practice again",
-  leaveSession: "Back to the opening",
+  backToOpening: "Back to the opening",
+  backToStart: "Back to today",
   yourMove: (move: string) => `Your move: ${move}`,
   opponentPlays: (side: Side, move: string) => `${opponentOf(side)} plays ${move}`,
   opponentPlayed: (side: Side, move: string) => `${opponentOf(side)} played ${move}`,
@@ -60,6 +73,13 @@ export const text = {
   lineComplete: "Line complete",
   wrongMoveCount: (count: number) =>
     count === 1 ? "You made 1 wrong move." : `You made ${count} wrong moves.`,
+  returns: (days: number) => {
+    if (days <= 0) return "It is due today.";
+    return days === 1 ? "It returns tomorrow." : `It returns in ${days} days.`;
+  },
+  returnsThisSession: "It comes back later in this session, and again tomorrow.",
+  nextDueLine: (left: number) => `Next line (${left} left)`,
+  allDueDone: "That was the last line due today. Well done!",
   lineLearned: "Line learned",
   lineLearnedHint: "You have played this line to the end. It is now one of your learned lines.",
   board: (side: Side) => `Chess board seen from ${side === "white" ? "White" : "Black"}'s side`,

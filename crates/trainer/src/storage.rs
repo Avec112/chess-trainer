@@ -3,9 +3,9 @@
 use std::{fs, path::Path};
 
 use jiff::civil::Date;
-use rusqlite::{Connection, OptionalExtension, TransactionBehavior};
+use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
-use crate::TrainerError;
+use crate::{TrainerError, schedule::Schedule};
 
 /// Each entry upgrades the database by one schema version.
 /// Never change an entry after a release: add a new one.
@@ -15,6 +15,10 @@ const MIGRATIONS: &[&str] = &[
         learned_on TEXT NOT NULL
     ) STRICT",
     "ALTER TABLE learned_line ADD COLUMN wrong_moves INTEGER NOT NULL DEFAULT 0",
+    // Lines learned before there was a schedule are Due the day after.
+    "ALTER TABLE learned_line ADD COLUMN interval_days INTEGER NOT NULL DEFAULT 1;
+     ALTER TABLE learned_line ADD COLUMN due_on TEXT NOT NULL DEFAULT '';
+     UPDATE learned_line SET due_on = date(learned_on, '+1 day')",
 ];
 
 pub(crate) struct Storage {
@@ -43,22 +47,76 @@ impl Storage {
         Ok(Self { connection })
     }
 
-    /// Learning a Line again keeps the first date.
-    pub(crate) fn add_learned_line(&self, line_id: &str, today: Date) -> Result<(), TrainerError> {
+    /// Learning a Line again keeps the first date and the schedule.
+    pub(crate) fn add_learned_line(
+        &self,
+        line_id: &str,
+        today: Date,
+        schedule: Schedule,
+    ) -> Result<(), TrainerError> {
         self.connection.execute(
-            "INSERT INTO learned_line (line_id, learned_on) VALUES (?1, ?2)
+            "INSERT INTO learned_line (line_id, learned_on, interval_days, due_on)
+             VALUES (?1, ?2, ?3, ?4)
              ON CONFLICT (line_id) DO NOTHING",
-            (line_id, today.to_string()),
+            (
+                line_id,
+                today.to_string(),
+                schedule.interval_days,
+                schedule.due_on.to_string(),
+            ),
         )?;
         Ok(())
     }
 
-    pub(crate) fn add_wrong_move(&self, line_id: &str) -> Result<(), TrainerError> {
+    pub(crate) fn add_wrong_move(
+        &self,
+        line_id: &str,
+        schedule: Schedule,
+    ) -> Result<(), TrainerError> {
         self.connection.execute(
-            "UPDATE learned_line SET wrong_moves = wrong_moves + 1 WHERE line_id = ?1",
-            [line_id],
+            "UPDATE learned_line
+             SET wrong_moves = wrong_moves + 1, interval_days = ?2, due_on = ?3
+             WHERE line_id = ?1",
+            (line_id, schedule.interval_days, schedule.due_on.to_string()),
         )?;
         Ok(())
+    }
+
+    pub(crate) fn set_schedule(
+        &self,
+        line_id: &str,
+        schedule: Schedule,
+    ) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "UPDATE learned_line SET interval_days = ?2, due_on = ?3 WHERE line_id = ?1",
+            (line_id, schedule.interval_days, schedule.due_on.to_string()),
+        )?;
+        Ok(())
+    }
+
+    /// `None` if the Line is not learned.
+    pub(crate) fn schedule(&self, line_id: &str) -> Result<Option<Schedule>, TrainerError> {
+        let schedule = self
+            .connection
+            .query_row(
+                "SELECT interval_days, due_on FROM learned_line WHERE line_id = ?1",
+                [line_id],
+                |row| {
+                    let due_on: String = row.get(1)?;
+                    Ok(Schedule {
+                        interval_days: row.get(0)?,
+                        due_on: due_on.parse().map_err(|error| {
+                            rusqlite::Error::FromSqlConversionFailure(
+                                1,
+                                Type::Text,
+                                Box::new(error),
+                            )
+                        })?,
+                    })
+                },
+            )
+            .optional()?;
+        Ok(schedule)
     }
 
     pub(crate) fn wrong_moves(&self, line_id: &str) -> Result<u32, TrainerError> {

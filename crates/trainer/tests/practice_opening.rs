@@ -1,6 +1,6 @@
 mod common;
 
-use common::{environment, learn, opening, trainer, trainer_with};
+use common::{environment, learn, opening, play_from_memory, trainer, trainer_with};
 use trainer::{Environment, Mode, MoveOutcome, SessionView, Trainer, TrainerError, Turn};
 
 const ITALIAN: &str = "italian-game";
@@ -19,30 +19,9 @@ fn trainer_with_learned(seed: u64, lines: &[&str]) -> Trainer {
     trainer
 }
 
-/// Practises an Opening by reacting to the opponent's moves, and returns every
-/// view along the way. The player has one correct move in each position.
 fn practise(trainer: &mut Trainer, opening: &str) -> Vec<SessionView> {
-    let tree = trainer.opening(opening).unwrap().tree.clone();
-    let mut node = &tree[0];
-    let mut views = vec![trainer.start_opening_practice(opening).unwrap()];
-    loop {
-        let view = match views[views.len() - 1].turn {
-            Turn::Player => {
-                assert_eq!(node.children.len(), 1);
-                let next = tree[node.children[0]].position.last_move.as_ref().unwrap();
-                trainer.play_move(&next.from, &next.to).unwrap().session
-            }
-            Turn::Opponent => trainer.play_opponent_move().unwrap(),
-            Turn::Complete => return views,
-        };
-        node = node
-            .children
-            .iter()
-            .map(|&child| &tree[child])
-            .find(|child| child.position == view.position)
-            .unwrap();
-        views.push(view);
-    }
+    let started = trainer.start_opening_practice(opening).unwrap();
+    play_from_memory(trainer, started)
 }
 
 /// The Lines chosen in `times` rounds of Practice.

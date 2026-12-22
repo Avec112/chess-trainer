@@ -19,6 +19,17 @@ interface OpeningInfo {
 export interface OpeningSummary extends OpeningInfo {
   lines: number;
   learnedLines: number;
+  dueLines: number;
+}
+
+/** What the player can do today. */
+export interface StartScreen {
+  dueLines: number;
+  learnedLines: number;
+  /** The days until a Line is Due again, when none are Due today. */
+  nextDueInDays: number | null;
+  /** `opening` and `line` are ids. `null` when every Line is learned. */
+  lineToLearn: { opening: string; line: string; name: string } | null;
 }
 
 export interface PlayedMove {
@@ -62,6 +73,8 @@ export type Mode = "learn" | "practice";
 
 export interface SessionView {
   mode: Mode;
+  /** The id of the Opening. */
+  opening: string;
   /**
    * The id of the Line. `null` while Practice of an Opening keeps it secret,
    * which is until the Line is complete.
@@ -84,6 +97,13 @@ export interface SessionView {
   nextLine: string | null;
   /** Wrong Moves so far in this session. Always 0 in Learn. */
   wrongMoves: number;
+  /** When the Line is complete: the days until it is Due. 0 or less if it is Due already. */
+  returnsInDays: number | null;
+  /**
+   * In a session with all Due Lines: how many are left after this one,
+   * including Lines that return because of a Wrong Move.
+   */
+  dueLinesLeft: number | null;
 }
 
 export interface MoveResult {
@@ -100,10 +120,16 @@ export const openings = () => invoke<OpeningSummary[]>("openings");
 export const opening = (id: string) => invoke<Opening | null>("opening", { id });
 export const learnedLines = () => invoke<string[]>("learned_lines");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });
+export const dueLines = () => invoke<string[]>("due_lines");
+export const startScreen = () => invoke<StartScreen>("start_screen");
 /** Starts in Learn instead if the Line is not Learned. */
 export const startPractice = (lineId: string) => invoke<SessionView>("start_practice", { lineId });
 /** Practises a random Learned Line. Starts in Learn instead if the Opening has none. */
 export const startOpeningPractice = (openingId: string) =>
   invoke<SessionView>("start_opening_practice", { openingId });
+/** Practises all Due Lines. `null` if nothing is Due. */
+export const startDuePractice = () => invoke<SessionView | null>("start_due_practice");
+/** Goes on to the next Due Line. `null` after the last one. */
+export const nextDueLine = () => invoke<SessionView | null>("next_due_line");
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");

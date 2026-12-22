@@ -1,8 +1,10 @@
 <script module lang="ts">
   /** What the player asked for. The Trainer may choose Learn instead of Practice. */
   export type SessionRequest =
-    | { kind: "learn" | "practice"; lineId: string }
-    | { kind: "practiceOpening" };
+    | { kind: "learn" | "practice"; openingId: string; lineId: string }
+    | { kind: "practiceOpening"; openingId: string }
+    /** A session with all Due Lines, and the Lines that follow in it. */
+    | { kind: "due" | "nextDue" };
 </script>
 
 <script lang="ts">
@@ -14,7 +16,7 @@
 
   interface Props {
     request: SessionRequest;
-    opening: trainer.Opening;
+    leaveLabel: string;
     /** Called when the Line is complete, which may have changed the player's progress. */
     oncompleted: () => void;
     onstart: (request: SessionRequest) => void;
@@ -22,12 +24,13 @@
     onfail: (error: unknown) => void;
   }
 
-  let { request, opening, oncompleted, onstart, onleave, onfail }: Props = $props();
+  let { request, leaveLabel, oncompleted, onstart, onleave, onfail }: Props = $props();
 
   const OPPONENT_DELAY_MS = 1100;
   const TAKE_BACK_DELAY_MS = 600;
 
   let session = $state.raw<trainer.SessionView | null>(null);
+  let opening = $state.raw<trainer.Opening | null>(null);
   /** The position after a move that is about to be taken back. */
   let attempted = $state.raw<trainer.Position | null>(null);
   /** Why the player's last try in this position was taken back. */
@@ -36,14 +39,15 @@
   let left = false;
 
   /** The Line, unless it is a secret for now. */
-  const line = $derived(opening.lines.find(({ id }) => id === session?.line));
+  const line = $derived(opening?.lines.find(({ id }) => id === session?.line));
   const next = $derived(session?.nextMove);
   const nextLabel = $derived(session && next ? numbered(next.san, session.step + 1) : "");
   const last = $derived(session?.position.lastMove);
   const lastLabel = $derived(session && last ? numbered(last.san, session.step) : "");
   const canMove = $derived(session?.turn === "player" && !waiting);
 
-  const nextLine = $derived(opening.lines.find(({ id }) => id === session?.nextLine));
+  const dueLinesLeft = $derived(session?.dueLinesLeft ?? 0);
+  const nextLine = $derived(opening?.lines.find(({ id }) => id === session?.nextLine));
 
   /** Asks the Trainer, and ignores the answer if the player has left in the meantime. */
   async function ask<T>(call: Promise<T>, use: (answer: T) => void) {
@@ -65,8 +69,17 @@
       case "practice":
         return trainer.startPractice(request.lineId);
       case "practiceOpening":
-        return trainer.startOpeningPractice(opening.id);
+        return trainer.startOpeningPractice(request.openingId);
+      case "due":
+        return trainer.startDuePractice();
+      case "nextDue":
+        return trainer.nextDueLine();
     }
+  }
+
+  async function begin() {
+    const started = await startRequested();
+    return started && { started, opening: await trainer.opening(started.opening) };
   }
 
   async function play(move: trainer.SquareMove) {
@@ -122,14 +135,19 @@
   onDestroy(() => (left = true));
 
   onMount(() => {
-    ask(startRequested(), (started) => (session = started));
+    ask(begin(), (begun) => {
+      // Nothing is Due any more.
+      if (!begun) return onleave();
+      session = begun.started;
+      opening = begun.opening;
+    });
   });
 </script>
 
 <svelte:window {onkeydown} />
 
 <div>
-  {#if session}
+  {#if session && opening}
     <Board
       position={attempted ?? session.position}
       side={opening.side}
@@ -144,7 +162,7 @@
   {/if}
 </div>
 <section class="details">
-  {#if session}
+  {#if session && opening}
     <h1>{line?.name ?? opening.name}</h1>
     <p class="muted">{line ? opening.name : text.practiceOpeningHint}</p>
     {#if request.kind === "practiceOpening" && session.mode === "learn" && session.turn !== "complete"}
@@ -160,6 +178,12 @@
             <h2>{text.lineComplete}</h2>
             <p>{text.wrongMoveCount(session.wrongMoves)}</p>
           {/if}
+          {#if session.dueLinesLeft !== null && session.wrongMoves > 0}
+            <p>{text.returnsThisSession}</p>
+          {:else if session.returnsInDays !== null}
+            <p>{text.returns(session.returnsInDays)}</p>
+          {/if}
+          {#if session.dueLinesLeft === 0}<p class="all-done">{text.allDueDone}</p>{/if}
         {:else}
           {#if last}
             <div class="muted">
@@ -186,6 +210,7 @@
       {:else if session.turn === "complete"}
         <h2 class="success">{text.lineLearned}</h2>
         <p>{text.lineLearnedHint}</p>
+        {#if session.returnsInDays !== null}<p>{text.returns(session.returnsInDays)}</p>{/if}
       {:else if next}
         {#if session.turn === "player"}
           {#if last}
@@ -204,20 +229,29 @@
     </div>
     <div class="controls">
       {#if session.turn === "complete"}
-        {#if session.mode === "practice"}
+        {#if dueLinesLeft > 0}
+          <button class="primary" onclick={() => onstart({ kind: "nextDue" })}>
+            {text.nextDueLine(dueLinesLeft)}
+          </button>
+        {:else if session.dueLinesLeft === null && session.mode === "practice"}
           <button class="primary" onclick={() => onstart({ ...request })}>{text.practiceAgain}</button>
-        {:else if line}
-          <button class="primary" onclick={() => onstart({ kind: "practice", lineId: line.id })}>
+        {:else if session.mode === "learn" && line}
+          <button
+            class="primary"
+            onclick={() => onstart({ kind: "practice", openingId: session!.opening, lineId: line.id })}
+          >
             {text.practice}
           </button>
         {/if}
       {/if}
       {#if nextLine}
-        <button onclick={() => onstart({ kind: "learn", lineId: nextLine.id })}>
+        <button onclick={() => onstart({ kind: "learn", openingId: session!.opening, lineId: nextLine.id })}>
           {text.learnNext(nextLine.name)}
         </button>
       {/if}
-      <button onclick={onleave}>{text.leaveSession}</button>
+      <button class={{ primary: session.dueLinesLeft === 0 && session.turn === "complete" }} onclick={onleave}>
+        {leaveLabel}
+      </button>
     </div>
   {/if}
 </section>
@@ -241,6 +275,7 @@
     color: var(--success);
   }
 
+  .details .all-done,
   .details .learn-first {
     margin-top: 12px;
   }
