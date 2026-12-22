@@ -86,6 +86,8 @@ export const text = {
   lineLearnedHint: "You have played this line to the end. It is now one of your learned lines.",
   settings: "Settings",
   sound: "Play a sound for each move",
+  mute: "Mute",
+  unmute: "Unmute",
   progress: "Progress",
   resetHint: "Start over with no learned lines. Your settings are kept.",
   reset: "Reset progress…",

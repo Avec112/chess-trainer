@@ -18,15 +18,27 @@
   interface Props {
     request: SessionRequest;
     leaveLabel: string;
+    soundOn: boolean;
     /** Called when the Line is complete, which may have changed the player's progress. */
     oncompleted: () => void;
     onstart: (request: SessionRequest) => void;
     onleave: () => void;
     onfail: (error: unknown) => void;
     onsound: (sound: Sound) => void;
+    onsoundchange: (on: boolean) => void;
   }
 
-  let { request, leaveLabel, oncompleted, onstart, onleave, onfail, onsound }: Props = $props();
+  let {
+    request,
+    leaveLabel,
+    soundOn,
+    oncompleted,
+    onstart,
+    onleave,
+    onfail,
+    onsound,
+    onsoundchange,
+  }: Props = $props();
 
   const OPPONENT_DELAY_MS = 1100;
   const TAKE_BACK_DELAY_MS = 600;
@@ -262,6 +274,7 @@
       <button class={{ primary: session.dueLinesLeft === 0 && session.turn === "complete" }} onclick={onleave}>
         {leaveLabel}
       </button>
+      <button onclick={() => onsoundchange(!soundOn)}>{soundOn ? text.mute : text.unmute}</button>
     </div>
   {/if}
 </section>

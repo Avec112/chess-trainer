@@ -134,6 +134,8 @@
           onleave={leaveSession}
           onfail={fail}
           onsound={play}
+          {soundOn}
+          onsoundchange={changeSound}
         />
       {/key}
     {:else if opening}
