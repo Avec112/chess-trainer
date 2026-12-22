@@ -17,9 +17,10 @@
 <nav aria-label={text.register}>
   {#each groups as group (group)}
     <h2>{text.groups[group]}</h2>
-    {#each inGroup(group) as { id, name, eco } (id)}
+    {#each inGroup(group) as { id, name, eco, lines, learnedLines } (id)}
       <button aria-current={id === selected} onclick={() => onselect(id)}>
-        {name}<span class="eco">{eco}</span>
+        <span class="name">{name}<span class="muted">{eco}</span></span>
+        <span class="muted">{text.learnedCount(learnedLines, lines)}</span>
       </button>
     {:else}
       <p>{text.emptyGroup}</p>
@@ -36,10 +37,7 @@
   }
 
   button {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
+    display: block;
     width: 100%;
     margin-bottom: 4px;
     padding: 8px 12px;
@@ -56,7 +54,14 @@
     box-shadow: inset 3px 0 var(--accent);
   }
 
-  .eco {
+  .name {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .muted {
     font-size: 13px;
     color: var(--muted);
   }

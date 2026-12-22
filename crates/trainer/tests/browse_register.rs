@@ -43,7 +43,7 @@ fn piece_on(position: &Position, square: &str) -> Option<String> {
 #[test]
 fn the_register_lists_each_opening_with_its_name_eco_code_and_group() {
     let trainer = trainer();
-    let openings = trainer.openings();
+    let openings = trainer.openings().unwrap();
     let italian = openings.iter().find(|o| o.id == "italian-game").unwrap();
 
     assert_eq!(italian.name, "Italian Game");

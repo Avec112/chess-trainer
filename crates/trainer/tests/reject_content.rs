@@ -1,34 +1,6 @@
 mod common;
 
-use common::trainer_with;
-
-/// An Opening file for `side` with one Line per entry in `lines`.
-/// Moves are separated by spaces and all get an explanation.
-/// The Opening's id is the first Line's moves.
-fn opening(side: &str, lines: &[(&str, &str)]) -> String {
-    let group = if side == "white" {
-        "white"
-    } else {
-        "black-vs-e4"
-    };
-    let mut file = format!(
-        "id = \"{}\"
-name = \"Test\"
-eco = \"A00\"\nside = \"{side}\"\ngroup = \"{group}\"\n",
-        lines[0].1
-    );
-    for (id, moves) in lines {
-        let moves: Vec<_> = moves
-            .split(' ')
-            .map(|san| format!("[\"{san}\", \"Why.\"]"))
-            .collect();
-        file += &format!(
-            "[[lines]]\nid = \"{id}\"\nname = \"Test\"\nmoves = [{}]\n",
-            moves.join(", ")
-        );
-    }
-    file
-}
+use common::{opening, trainer_with};
 
 fn rejection(files: &[&str]) -> String {
     match trainer_with(files) {
@@ -40,7 +12,7 @@ fn rejection(files: &[&str]) -> String {
 #[test]
 fn valid_content_is_accepted() {
     let file = opening("white", &[("a", "e4 e5 Nf3"), ("b", "e4 c5 Nf3")]);
-    assert_eq!(trainer_with(&[&file]).unwrap().openings().len(), 1);
+    assert_eq!(trainer_with(&[&file]).unwrap().openings().unwrap().len(), 1);
 }
 
 #[test]

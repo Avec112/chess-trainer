@@ -60,6 +60,33 @@ impl PlayedMove {
     }
 }
 
+/// A move given only by its squares.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SquareMove {
+    pub from: String,
+    pub to: String,
+}
+
+/// The legal moves in a position. A promotion is always to a queen.
+pub(crate) fn legal_moves(board: &Board) -> Vec<(SquareMove, Move)> {
+    let mut legal = vec![];
+    board.generate_moves(|moves| {
+        legal.extend(
+            moves
+                .into_iter()
+                .filter(|played| matches!(played.promotion, None | Some(Piece::Queen)))
+                .map(|played| {
+                    let from = played.from.to_string();
+                    let to = shown_destination(board, played).to_string();
+                    (SquareMove { from, to }, played)
+                }),
+        );
+        false
+    });
+    legal
+}
+
 /// The chess library writes castling as the king capturing its own rook.
 /// Players see the king move two squares.
 fn shown_destination(board: &Board, played: Move) -> Square {

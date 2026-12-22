@@ -1,0 +1,95 @@
+<script lang="ts">
+  import Board from "./Board.svelte";
+  import MoveTree from "./MoveTree.svelte";
+  import { numbered } from "./notation";
+  import { text } from "./text";
+  import type { Opening } from "./trainer";
+
+  interface Props {
+    opening: Opening;
+    lineIndex: number;
+    learned: string[];
+    onlearn: () => void;
+  }
+
+  let { opening, lineIndex = $bindable(), learned, onlearn }: Props = $props();
+
+  let step = $state(0);
+
+  const line = $derived(opening.lines[lineIndex]);
+  const node = $derived(line.path[step]);
+  const position = $derived(opening.tree[node].position);
+  const lastStep = $derived(line.path.length - 1);
+
+  function goToStep(target: number) {
+    step = Math.min(Math.max(target, 0), lastStep);
+  }
+
+  /** Shows a move from the tree, staying on the current Line if the move is in it. */
+  function goToNode(target: number) {
+    if (!line.path.includes(target)) {
+      lineIndex = opening.lines.findIndex(({ path }) => path.includes(target));
+    }
+    step = opening.lines[lineIndex].path.indexOf(target);
+  }
+
+  /** Moves to another Line, at least as far as the first move that sets it apart. */
+  function changeLine(change: number) {
+    const next = opening.lines[lineIndex + change];
+    if (!next) return;
+    const split = next.path.findIndex((target, index) => target !== line.path[index]);
+    step = Math.min(Math.max(step, split), next.path.length - 1);
+    lineIndex += change;
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "ArrowLeft") goToStep(step - 1);
+    else if (event.key === "ArrowRight") goToStep(step + 1);
+    else if (event.key === "ArrowUp") changeLine(-1);
+    else if (event.key === "ArrowDown") changeLine(1);
+    else return;
+    event.preventDefault();
+  }
+</script>
+
+<svelte:window {onkeydown} />
+
+<div><Board {position} side={opening.side} /></div>
+<section class="details">
+  <h1>{opening.name} <span class="eco">{opening.eco}</span></h1>
+  <div class="explanation" aria-live="polite">
+    <h2>{position.lastMove ? numbered(position.lastMove.san, step) : text.start}</h2>
+    <p>{position.lastMove?.explanation ?? text.startHint}</p>
+  </div>
+  <div class="controls">
+    <button onclick={() => goToStep(step - 1)} disabled={step === 0}>{text.back}</button>
+    <button onclick={() => goToStep(step + 1)} disabled={step === lastStep}>{text.forward}</button>
+    <button class="primary" onclick={onlearn}>
+      {learned.includes(line.id) ? text.learnAgain : text.learn}
+    </button>
+  </div>
+  <div class="tree" role="group" aria-label={text.moves}>
+    <MoveTree {opening} {line} current={node} {learned} onselect={goToNode} />
+  </div>
+</section>
+
+<style>
+  .tree {
+    flex: 1;
+    min-height: 0;
+    margin-top: 24px;
+    overflow-y: auto;
+  }
+
+  .eco {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .explanation {
+    min-height: 8.5em;
+    margin-top: 20px;
+  }
+</style>

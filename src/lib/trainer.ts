@@ -11,6 +11,8 @@ export interface OpeningSummary {
   name: string;
   eco: string;
   group: RegisterGroup;
+  lines: number;
+  learnedLines: number;
 }
 
 export interface PlayedMove {
@@ -38,12 +40,41 @@ export interface Line {
   path: number[];
 }
 
-export interface Opening extends OpeningSummary {
+export interface Opening {
+  id: string;
+  name: string;
+  eco: string;
+  group: RegisterGroup;
   side: Side;
   /** Every move in the Opening once. The first node is the starting position. */
   tree: TreeNode[];
   lines: Line[];
 }
 
+export interface SquareMove {
+  from: string;
+  to: string;
+}
+
+export interface LearnView {
+  /** The index of `position` in the Line. The starting position is 0. */
+  step: number;
+  position: Position;
+  turn: "player" | "opponent" | "complete";
+  /** The move the arrow points out. `null` when the Line is complete. */
+  nextMove: PlayedMove | null;
+  /** Empty unless it is the player's turn. */
+  legalMoves: SquareMove[];
+}
+
+export interface MoveResult {
+  outcome: { kind: "correct" } | { kind: "takenBack"; attempted: Position } | { kind: "illegal" };
+  session: LearnView;
+}
+
 export const openings = () => invoke<OpeningSummary[]>("openings");
 export const opening = (id: string) => invoke<Opening | null>("opening", { id });
+export const learnedLines = () => invoke<string[]>("learned_lines");
+export const startLearning = (lineId: string) => invoke<LearnView>("start_learning", { lineId });
+export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
+export const playOpponentMove = () => invoke<LearnView>("play_opponent_move");

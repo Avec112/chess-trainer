@@ -1,15 +1,38 @@
 <script lang="ts">
+  import { arrowPath, movedPieces } from "./geometry";
   import { text } from "./text";
-  import type { Position, Side } from "./trainer";
+  import type { Position, Side, SquareMove } from "./trainer";
 
-  let { position, side }: { position: Position; side: Side } = $props();
+  interface Props {
+    position: Position;
+    side: Side;
+    /** A move to point out, and who is to play it. */
+    arrow?: { move: SquareMove; by: "player" | "opponent" };
+    legalMoves?: SquareMove[];
+    /** Called when the player tries a move. Without it, the pieces cannot be moved. */
+    onmove?: (move: SquareMove) => void;
+  }
+
+  let { position, side, arrow, legalMoves = [], onmove }: Props = $props();
 
   const FILES = [..."abcdefgh"];
   const RANKS = [..."87654321"];
+  const DRAG_THRESHOLD = 4;
+  const SLIDE_MS = 180;
+
+  let board: HTMLElement;
+  let selected = $state<string | null>(null);
+  let drag = $state<{ x: number; y: number; dx: number; dy: number; moved: boolean } | null>(null);
+  /** Where the player dropped a piece, which is then already in place. */
+  let dropped: string | null = null;
+  let previous: Position | null = null;
 
   const files = $derived(side === "white" ? FILES : [...FILES].reverse());
   const ranks = $derived(side === "white" ? RANKS : [...RANKS].reverse());
   const pieces = $derived(new Map(position.pieces.map((p) => [p.square, p.piece])));
+  const targets = $derived(
+    new Set(legalMoves.filter((move) => move.from === selected).map((move) => move.to)),
+  );
   const squares = $derived(
     ranks.flatMap((rank, row) =>
       files.map((file, column) => ({
@@ -26,18 +49,141 @@
   const isDark = (file: string, rank: string) => (FILES.indexOf(file) + Number(rank)) % 2 === 1;
   const isLastMove = (square: string) =>
     square === position.lastMove?.from || square === position.lastMove?.to;
+  const isMovable = (square: string) =>
+    onmove !== undefined && pieces.get(square)?.[0] === (side === "white" ? "w" : "b");
+
+  const isDragged = (square: string) => drag?.moved === true && square === selected;
+  const dragOffset = $derived(drag ? `translate(${drag.dx}px, ${drag.dy}px)` : undefined);
+
+  /** The column and row of a square as shown, counted from the top left. */
+  const place = (square: string) => ({
+    x: files.indexOf(square[0]),
+    y: ranks.indexOf(square[1]),
+  });
+
+  function squareAt(event: PointerEvent) {
+    const { left, top, width } = board.getBoundingClientRect();
+    const file = files[Math.floor(((event.clientX - left) / width) * 8)];
+    const rank = ranks[Math.floor(((event.clientY - top) / width) * 8)];
+    return file && rank ? file + rank : null;
+  }
+
+  function onpointerdown(event: PointerEvent) {
+    const square = squareAt(event);
+    if (event.button !== 0 || !square || !onmove) return;
+    if (isMovable(square)) {
+      selected = square;
+      drag = { x: event.clientX, y: event.clientY, dx: 0, dy: 0, moved: false };
+      board.setPointerCapture(event.pointerId);
+    } else if (selected) {
+      tryMove(selected, square);
+    }
+  }
+
+  function onpointermove(event: PointerEvent) {
+    if (!drag) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    drag = { ...drag, dx, dy, moved: drag.moved || Math.hypot(dx, dy) > DRAG_THRESHOLD };
+  }
+
+  function onpointerup(event: PointerEvent) {
+    if (!drag) return;
+    const { moved } = drag;
+    const square = squareAt(event);
+    drag = null;
+    if (!moved || !selected) return;
+    if (square && square !== selected) {
+      dropped = square;
+      tryMove(selected, square);
+    } else {
+      selected = null;
+    }
+  }
+
+  function tryMove(from: string, to: string) {
+    selected = null;
+    onmove?.({ from, to });
+  }
+
+  /** Slides pieces from where they stood in the position shown before. */
+  function slide(from: Position, to: Position) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const move of movedPieces(from, to)) {
+      if (move.to === dropped) continue;
+      const image = board.querySelector(`[data-square="${move.to}"] img`);
+      const start = place(move.from);
+      const end = place(move.to);
+      // An image fills 94% of its square, and translate counts in image sizes.
+      const offset = (squares: number) => `${(squares * 100) / 0.94}%`;
+      image?.animate(
+        [
+          { transform: `translate(${offset(start.x - end.x)}, ${offset(start.y - end.y)})`, zIndex: 2 },
+          { transform: "none", zIndex: 2 },
+        ],
+        { duration: SLIDE_MS, easing: "ease-out" },
+      );
+    }
+  }
+
+  $effect(() => {
+    if (previous && previous !== position) {
+      slide(previous, position);
+      dropped = null;
+    }
+    previous = position;
+  });
+
+  $effect(() => {
+    if (!onmove) {
+      selected = null;
+      drag = null;
+    }
+  });
 </script>
 
-<div class="board" role="group" aria-label={text.board(side)}>
+<div
+  class="board"
+  role="group"
+  aria-label={text.board(side)}
+  bind:this={board}
+  {onpointerdown}
+  {onpointermove}
+  {onpointerup}
+  onpointercancel={() => (drag = null)}
+>
   {#each squares as { name, rankLabel, fileLabel, dark, lastMove, piece } (name)}
-    <div class={["square", { dark, "last-move": lastMove }]}>
+    <div
+      data-square={name}
+      class={[
+        "square",
+        {
+          dark,
+          "last-move": lastMove,
+          selected: name === selected,
+          target: targets.has(name),
+          capture: piece,
+        },
+      ]}
+    >
       {#if rankLabel}<span class="rank" aria-hidden="true">{rankLabel}</span>{/if}
       {#if fileLabel}<span class="file" aria-hidden="true">{fileLabel}</span>{/if}
       {#if piece}
-        <img src="/pieces/{piece}.svg" alt={text.piece(piece, name)} draggable="false" />
+        <img
+          src="/pieces/{piece}.svg"
+          alt={text.piece(piece, name)}
+          draggable="false"
+          class={{ movable: isMovable(name), dragging: isDragged(name) }}
+          style:transform={isDragged(name) ? dragOffset : undefined}
+        />
       {/if}
     </div>
   {/each}
+  {#if arrow}
+    <svg viewBox="0 0 8 8" aria-hidden="true">
+      <path class={arrow.by} d={arrowPath(place(arrow.move.from), place(arrow.move.to))} />
+    </svg>
+  {/if}
 </div>
 
 <style>
@@ -46,7 +192,9 @@
     --dark: #6f9152;
     --light-last-move: #f5f27a;
     --dark-last-move: #b9c840;
+    position: relative;
     container-type: inline-size;
+    touch-action: none;
     display: grid;
     grid-template: repeat(8, 1fr) / repeat(8, 1fr);
     aspect-ratio: 1;
@@ -77,6 +225,24 @@
     background: var(--dark-last-move);
   }
 
+  .square.selected {
+    box-shadow: inset 0 0 0 4px #e3b341;
+  }
+
+  .square.target::after {
+    content: "";
+    position: absolute;
+    inset: 36%;
+    border-radius: 50%;
+    background: #0004;
+  }
+
+  .square.target.capture::after {
+    inset: 5%;
+    background: none;
+    border: 5px solid #0004;
+  }
+
   .rank,
   .file {
     position: absolute;
@@ -100,5 +266,29 @@
     inset: 3%;
     width: 94%;
     height: 94%;
+  }
+
+  img.movable {
+    cursor: grab;
+  }
+
+  img.dragging {
+    z-index: 2;
+    cursor: grabbing;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  path {
+    fill: #e8912dd9;
+  }
+
+  path.opponent {
+    fill: #3f7fbfd9;
   }
 </style>

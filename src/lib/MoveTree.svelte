@@ -1,19 +1,22 @@
 <script lang="ts">
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
+  import { text } from "./text";
   import type { Line, Opening } from "./trainer";
 
   interface Props {
     opening: Opening;
     line: Line;
     current: number;
+    /** The ids of the player's Learned Lines. */
+    learned: string[];
     onselect: (node: number) => void;
     /** The first move to show, and how many moves from the start it is. */
     firstNode?: number;
     step?: number;
   }
 
-  let { opening, line, current, onselect, firstNode = opening.tree[0].children[0], step = 1 }: Props =
+  let { opening, line, current, learned, onselect, firstNode = opening.tree[0].children[0], step = 1 }: Props =
     $props();
 
   /** The moves from `firstNode` until the tree splits or ends. */
@@ -45,7 +48,10 @@
 </script>
 
 {#if ending}
-  <h3 class={{ active: ending.id === line.id }}>{ending.name}</h3>
+  <h3 class={{ active: ending.id === line.id }}>
+    {ending.name}
+    {#if learned.includes(ending.id)}<span class="learned">✓ {text.learned}</span>{/if}
+  </h3>
 {/if}
 <div class="run">
   {#each run as node, index (node)}
@@ -63,7 +69,7 @@
   <ul>
     {#each replies as reply (reply)}
       <li>
-        <MoveTree {opening} {line} {current} {onselect} firstNode={reply} step={step + run.length} />
+        <MoveTree {opening} {line} {current} {learned} {onselect} firstNode={reply} step={step + run.length} />
       </li>
     {/each}
   </ul>
@@ -80,6 +86,12 @@
 
   h3.active {
     color: var(--accent);
+  }
+
+  .learned {
+    margin-left: 6px;
+    font-weight: 400;
+    color: var(--success);
   }
 
   .run {

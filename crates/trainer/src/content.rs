@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use cozy_chess::{Board, Color, Piece, Rank, Square, util};
 use serde::{Deserialize, Serialize};
 
-use crate::{OpeningSummary, PlayedMove, Position};
+use crate::{PlayedMove, Position};
 
 #[derive(Debug, thiserror::Error)]
 pub enum ContentError {
@@ -47,7 +47,7 @@ pub enum Side {
 }
 
 impl Side {
-    fn is_to_move(self, board: &Board) -> bool {
+    pub(crate) fn is_to_move(self, board: &Board) -> bool {
         match board.side_to_move() {
             Color::White => self == Side::White,
             Color::Black => self == Side::Black,
@@ -282,15 +282,6 @@ impl Opening {
             tree: builder.tree,
             lines,
         })
-    }
-
-    pub(crate) fn summary(&self) -> OpeningSummary {
-        OpeningSummary {
-            id: self.id.clone(),
-            name: self.name.clone(),
-            eco: self.eco.clone(),
-            group: self.group,
-        }
     }
 }
 

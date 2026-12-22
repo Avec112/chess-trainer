@@ -9,6 +9,8 @@ const PIECE_KINDS: Record<string, string> = {
   P: "pawn",
 };
 
+const opponentOf = (side: Side) => (side === "white" ? "Black" : "White");
+
 /** Every text the player sees, except opening content. Translate the app here. */
 export const text = {
   register: "Openings",
@@ -23,7 +25,19 @@ export const text = {
   startHint: "Choose a move, or use the arrow keys: left and right to step, up and down to change line.",
   back: "Back",
   forward: "Forward",
-  loadFailed: "The opening could not be loaded.",
+  failed: "Something went wrong. Restart the app to try again.",
+  learned: "Learned",
+  learnedCount: (learned: number, lines: number) => `${learned} of ${lines} learned`,
+  learn: "Learn this line",
+  learnAgain: "Learn this line again",
+  learnNext: (line: string) => `Learn ${line}`,
+  leaveLearn: "Back to the opening",
+  yourMove: (move: string) => `Your move: ${move}`,
+  opponentPlays: (side: Side, move: string) => `${opponentOf(side)} plays ${move}`,
+  opponentPlayed: (side: Side, move: string) => `${opponentOf(side)} played ${move}`,
+  followArrow: "That move is not in this line. Follow the arrow.",
+  lineLearned: "Line learned",
+  lineLearnedHint: "You have played this line to the end. It is now one of your learned lines.",
   board: (side: Side) => `Chess board seen from ${side === "white" ? "White" : "Black"}'s side`,
   piece: (piece: Piece, square: string) => {
     const color = piece[0] === "w" ? "White" : "Black";
