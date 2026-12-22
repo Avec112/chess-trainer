@@ -10,12 +10,11 @@
   let opening = $state.raw<trainer.Opening | null>(null);
   let lineIndex = $state(0);
   let learning = $state(false);
-  let failed = $state(false);
+  let failure = $state<trainer.Failure | null>(null);
   /** The Opening asked for last, so a slow reply cannot replace a newer choice. */
   let requested = "";
 
   const line = $derived(opening?.lines[lineIndex]);
-  const nextLine = $derived(opening?.lines.find(({ id }) => !learned.includes(id)));
 
   async function start() {
     await refreshProgress();
@@ -44,21 +43,21 @@
     }
   }
 
-  function learn(chosen: trainer.Line) {
-    lineIndex = opening!.lines.indexOf(chosen);
+  function learn(lineId: string) {
+    lineIndex = opening!.lines.findIndex(({ id }) => id === lineId);
     learning = true;
   }
 
   function fail(error: unknown) {
     console.error(error);
-    failed = true;
+    failure = typeof error === "string" && error in text.failures ? (error as trainer.Failure) : "other";
   }
 
   start();
 </script>
 
-{#if failed}
-  <p class="failed" role="alert">{text.failed}</p>
+{#if failure}
+  <p class="failed" role="alert">{text.failures[failure]}</p>
 {:else if opening && line}
   <main>
     <div class="register">
@@ -69,7 +68,6 @@
         <Learn
           {opening}
           {line}
-          {nextLine}
           onlearned={refreshProgress}
           onlearn={learn}
           onleave={() => (learning = false)}
@@ -78,7 +76,7 @@
       {/key}
     {:else}
       {#key opening.id}
-        <Browse {opening} bind:lineIndex {learned} onlearn={() => learn(line)} />
+        <Browse {opening} bind:lineIndex {learned} onlearn={() => learn(line.id)} />
       {/key}
     {/if}
   </main>

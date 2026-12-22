@@ -3,7 +3,7 @@
 use std::{fs, path::Path};
 
 use jiff::civil::Date;
-use rusqlite::Connection;
+use rusqlite::{Connection, TransactionBehavior};
 
 use crate::TrainerError;
 
@@ -24,12 +24,14 @@ impl Storage {
             fs::create_dir_all(folder)?;
         }
         let mut connection = Connection::open(database)?;
-        let version: u32 = connection.pragma_query_value(None, "user_version", |row| row.get(0))?;
+        // Lock first, so two copies of the app cannot both run the migrations.
+        let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let version: u32 =
+            transaction.pragma_query_value(None, "user_version", |row| row.get(0))?;
         let version = version as usize;
         if version > MIGRATIONS.len() {
             return Err(TrainerError::NewerProgress);
         }
-        let transaction = connection.transaction()?;
         for migration in &MIGRATIONS[version..] {
             transaction.execute_batch(migration)?;
         }

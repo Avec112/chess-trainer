@@ -20,6 +20,8 @@ pub struct LearnView {
     pub next_move: Option<PlayedMove>,
     /// Empty unless it is the player's turn.
     pub legal_moves: Vec<SquareMove>,
+    /// When the Line is complete: the Line to learn next, unless all are learned.
+    pub next_line: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -83,6 +85,7 @@ impl LearnSession {
                     .collect(),
                 Turn::Opponent | Turn::Complete => vec![],
             },
+            next_line: None,
         }
     }
 

@@ -1,4 +1,4 @@
-import type { Piece, RegisterGroup, Side } from "./trainer";
+import type { Failure, Piece, RegisterGroup, Side } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -25,7 +25,13 @@ export const text = {
   startHint: "Choose a move, or use the arrow keys: left and right to step, up and down to change line.",
   back: "Back",
   forward: "Forward",
-  failed: "Something went wrong. Restart the app to try again.",
+  failures: {
+    newerProgress:
+      "Your progress was saved by a newer version of Chess Trainer. Download the latest version to continue.",
+    progress:
+      "Your progress could not be read or saved. Check that the disk is not full, then restart the app.",
+    other: "Something went wrong. Restart the app to try again.",
+  } satisfies Record<Failure, string>,
   learned: "Learned",
   learnedCount: (learned: number, lines: number) => `${learned} of ${lines} learned`,
   learn: "Learn this line",

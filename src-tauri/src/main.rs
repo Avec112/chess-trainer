@@ -6,47 +6,70 @@ use std::{
     sync::Mutex,
 };
 
+use serde::Serialize;
 use tauri::{Manager, State};
 use trainer::{Environment, LearnView, MoveResult, Opening, OpeningSummary, Trainer, TrainerError};
 
-type SharedTrainer<'a> = State<'a, Mutex<Trainer>>;
+/// The Trainer, or the reason it could not be opened.
+type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
 
-/// Runs one action on the Trainer and passes any error on to the UI as text.
+/// Why an action failed. The UI turns this into text for the player.
+#[derive(Debug, Clone, Copy, Serialize)]
+#[serde(rename_all = "camelCase")]
+enum Failure {
+    NewerProgress,
+    Progress,
+    Other,
+}
+
+impl From<TrainerError> for Failure {
+    fn from(error: TrainerError) -> Self {
+        eprintln!("{error}");
+        match error {
+            TrainerError::NewerProgress => Self::NewerProgress,
+            TrainerError::Database(_) | TrainerError::Folder(_) => Self::Progress,
+            _ => Self::Other,
+        }
+    }
+}
+
+/// Runs one action on the Trainer.
 fn with_trainer<T>(
     trainer: &SharedTrainer,
     action: impl FnOnce(&mut Trainer) -> Result<T, TrainerError>,
-) -> Result<T, String> {
-    let mut trainer = trainer.lock().map_err(|error| error.to_string())?;
-    action(&mut trainer).map_err(|error| error.to_string())
+) -> Result<T, Failure> {
+    let mut trainer = trainer.lock().map_err(|_| Failure::Other)?;
+    let trainer = trainer.as_mut().map_err(|failure| *failure)?;
+    Ok(action(trainer)?)
 }
 
 #[tauri::command]
-fn openings(trainer: SharedTrainer) -> Result<Vec<OpeningSummary>, String> {
+fn openings(trainer: SharedTrainer) -> Result<Vec<OpeningSummary>, Failure> {
     with_trainer(&trainer, |trainer| trainer.openings())
 }
 
 #[tauri::command]
-fn opening(trainer: SharedTrainer, id: &str) -> Result<Option<Opening>, String> {
+fn opening(trainer: SharedTrainer, id: &str) -> Result<Option<Opening>, Failure> {
     with_trainer(&trainer, |trainer| Ok(trainer.opening(id).cloned()))
 }
 
 #[tauri::command]
-fn learned_lines(trainer: SharedTrainer) -> Result<Vec<String>, String> {
+fn learned_lines(trainer: SharedTrainer) -> Result<Vec<String>, Failure> {
     with_trainer(&trainer, |trainer| trainer.learned_lines())
 }
 
 #[tauri::command]
-fn start_learning(trainer: SharedTrainer, line_id: &str) -> Result<LearnView, String> {
+fn start_learning(trainer: SharedTrainer, line_id: &str) -> Result<LearnView, Failure> {
     with_trainer(&trainer, |trainer| trainer.start_learning(line_id))
 }
 
 #[tauri::command]
-fn play_move(trainer: SharedTrainer, from: &str, to: &str) -> Result<MoveResult, String> {
+fn play_move(trainer: SharedTrainer, from: &str, to: &str) -> Result<MoveResult, Failure> {
     with_trainer(&trainer, |trainer| trainer.play_move(from, to))
 }
 
 #[tauri::command]
-fn play_opponent_move(trainer: SharedTrainer) -> Result<LearnView, String> {
+fn play_opponent_move(trainer: SharedTrainer) -> Result<LearnView, Failure> {
     with_trainer(&trainer, |trainer| trainer.play_opponent_move())
 }
 
@@ -59,7 +82,10 @@ fn main() {
                 seed: RandomState::new().hash_one(0),
                 database: app.path().app_data_dir()?.join("progress.sqlite"),
             };
-            app.manage(Mutex::new(Trainer::open(environment)?));
+            // The window opens even if this fails, so the player can be told why.
+            app.manage(Mutex::new(
+                Trainer::open(environment).map_err(Failure::from),
+            ));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

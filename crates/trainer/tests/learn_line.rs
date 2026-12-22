@@ -5,21 +5,23 @@ use trainer::{LearnView, MoveOutcome, Trainer, TrainerError, Turn};
 
 const PHILIDOR: &str = "italian-philidor";
 
-/// Follows the arrows from wherever the session is to the end of the Line.
-fn follow_arrows(trainer: &mut Trainer, mut view: LearnView) -> LearnView {
-    while let Some(next) = view.next_move.clone() {
-        view = match view.turn {
-            Turn::Player => trainer.play_move(&next.from, &next.to).unwrap().session,
-            Turn::Opponent => trainer.play_opponent_move().unwrap(),
-            Turn::Complete => panic!("a complete line has no next move"),
-        };
+/// Plays the move the arrow points out, whoever is to move.
+fn follow_arrow(trainer: &mut Trainer, view: &LearnView) -> LearnView {
+    let next = view.next_move.as_ref().unwrap();
+    match view.turn {
+        Turn::Player => trainer.play_move(&next.from, &next.to).unwrap().session,
+        Turn::Opponent => trainer.play_opponent_move().unwrap(),
+        Turn::Complete => panic!("a complete line has no next move"),
     }
-    view
 }
 
-fn learn(trainer: &mut Trainer, line: &str) {
-    let view = trainer.start_learning(line).unwrap();
-    assert_eq!(follow_arrows(trainer, view).turn, Turn::Complete);
+/// Learns a Line from start to end and returns the last view.
+fn learn(trainer: &mut Trainer, line: &str) -> LearnView {
+    let mut view = trainer.start_learning(line).unwrap();
+    while view.turn != Turn::Complete {
+        view = follow_arrow(trainer, &view);
+    }
+    view
 }
 
 fn arrow(view: &LearnView) -> (&str, &str) {
@@ -143,11 +145,7 @@ fn castling_is_played_by_moving_the_king_two_squares() {
     let mut trainer = trainer();
     let mut view = trainer.start_learning("italian-giuoco-pianissimo").unwrap();
     while arrow(&view) != ("e1", "g1") {
-        let next = view.next_move.clone().unwrap();
-        view = match view.turn {
-            Turn::Player => trainer.play_move(&next.from, &next.to).unwrap().session,
-            _ => trainer.play_opponent_move().unwrap(),
-        };
+        view = follow_arrow(&mut trainer, &view);
     }
     assert!(
         view.legal_moves
@@ -240,4 +238,37 @@ fn an_unknown_line_and_a_missing_session_are_errors() {
         trainer.start_learning("nope").err(),
         Some(TrainerError::UnknownLine(_))
     ));
+}
+
+#[test]
+fn a_completed_line_suggests_the_next_line_that_is_not_learned() {
+    let mut trainer = trainer();
+    let next = |view: LearnView| view.next_line;
+
+    // Lines in order: Giuoco Pianissimo, Fried Liver, Polerio, Philidor.
+    assert_eq!(
+        next(learn(&mut trainer, "italian-fried-liver")).as_deref(),
+        Some("italian-polerio")
+    );
+    assert_eq!(
+        next(learn(&mut trainer, "italian-polerio")).as_deref(),
+        Some(PHILIDOR)
+    );
+    let giuoco = Some("italian-giuoco-pianissimo");
+    assert_eq!(
+        next(learn(&mut trainer, PHILIDOR)).as_deref(),
+        giuoco,
+        "starts over from the top"
+    );
+    assert_eq!(
+        next(learn(&mut trainer, "italian-giuoco-pianissimo")),
+        None,
+        "all are learned"
+    );
+}
+
+#[test]
+fn no_next_line_is_suggested_before_the_line_is_complete() {
+    let mut trainer = trainer();
+    assert_eq!(trainer.start_learning(PHILIDOR).unwrap().next_line, None);
 }

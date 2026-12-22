@@ -126,13 +126,16 @@ impl Trainer {
     pub fn play_move(&mut self, from: &str, to: &str) -> Result<MoveResult, TrainerError> {
         let session = self.session.as_mut().ok_or(TrainerError::NoSession)?;
         let outcome = session.play(from, to);
-        if outcome == MoveOutcome::Correct && session.turn() == Turn::Complete {
+        let mut view = session.view();
+        if outcome == MoveOutcome::Correct && view.turn == Turn::Complete {
             let today = (self.environment.clock)();
-            self.storage.add_learned_line(&session.line_id, today)?;
+            let line_id = session.line_id.clone();
+            self.storage.add_learned_line(&line_id, today)?;
+            view.next_line = self.next_line(&line_id)?;
         }
         Ok(MoveResult {
             outcome,
-            session: session.view(),
+            session: view,
         })
     }
 
@@ -141,5 +144,25 @@ impl Trainer {
         let session = self.session.as_mut().ok_or(TrainerError::NoSession)?;
         session.play_opponent_move();
         Ok(session.view())
+    }
+
+    /// The first Line after this one in its Opening that is not learned,
+    /// starting over from the top when needed.
+    fn next_line(&self, line_id: &str) -> Result<Option<String>, TrainerError> {
+        let learned = self.learned_lines()?;
+        let position = |lines: &[Line]| lines.iter().position(|line| line.id == line_id);
+        let Some((lines, current)) = self
+            .openings
+            .iter()
+            .find_map(|opening| Some((&opening.lines, position(&opening.lines)?)))
+        else {
+            return Ok(None);
+        };
+        let (before, after) = lines.split_at(current);
+        let next = after
+            .iter()
+            .chain(before)
+            .find(|line| !learned.contains(&line.id));
+        Ok(next.map(|line| line.id.clone()))
     }
 }

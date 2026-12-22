@@ -8,16 +8,14 @@
   interface Props {
     opening: trainer.Opening;
     line: trainer.Line;
-    /** The next Line worth learning, if any. */
-    nextLine: trainer.Line | undefined;
     /** Called when the Line has become a Learned Line. */
     onlearned: () => void;
-    onlearn: (line: trainer.Line) => void;
+    onlearn: (lineId: string) => void;
     onleave: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { opening, line, nextLine, onlearned, onlearn, onleave, onfail }: Props = $props();
+  let { opening, line, onlearned, onlearn, onleave, onfail }: Props = $props();
 
   const OPPONENT_DELAY_MS = 1100;
   const TAKE_BACK_DELAY_MS = 600;
@@ -34,19 +32,26 @@
   const last = $derived(session?.position.lastMove);
   const canMove = $derived(session?.turn === "player" && !waiting);
 
-  /** Runs a call to the Trainer, unless the player has left in the meantime. */
+  const nextLine = $derived(opening.lines.find(({ id }) => id === session?.nextLine));
+
+  /** Asks the Trainer, and ignores the answer if the player has left in the meantime. */
   async function ask<T>(call: Promise<T>, use: (answer: T) => void) {
     try {
       const answer = await call;
       if (!left) use(answer);
     } catch (error) {
-      if (!left) onfail(error);
+      onfail(error);
     }
   }
 
   async function play(move: trainer.SquareMove) {
     waiting = true;
-    await ask(trainer.playMove(move), ({ outcome, session: updated }) => {
+    const played = trainer.playMove(move).then((result) => {
+      // The Line is saved even if the player leaves before the answer arrives.
+      if (result.session.turn === "complete") onlearned();
+      return result;
+    });
+    await ask(played, ({ outcome, session: updated }) => {
       if (outcome.kind === "takenBack") {
         attempted = outcome.attempted;
         offLine = true;
@@ -55,7 +60,6 @@
       if (outcome.kind === "correct") offLine = false;
       session = updated;
       waiting = false;
-      if (updated.turn === "complete") onlearned();
     });
   }
 
@@ -128,8 +132,8 @@
       {/if}
     </div>
     <div class="controls">
-      {#if session.turn === "complete" && nextLine}
-        <button class="primary" onclick={() => onlearn(nextLine)}>
+      {#if nextLine}
+        <button class="primary" onclick={() => onlearn(nextLine.id)}>
           {text.learnNext(nextLine.name)}
         </button>
       {/if}

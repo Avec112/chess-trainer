@@ -6,11 +6,17 @@ export type Side = "white" | "black";
 export type Piece = `${"w" | "b"}${"K" | "Q" | "R" | "B" | "N" | "P"}`;
 export type RegisterGroup = "white" | "black-vs-e4" | "black-vs-d4";
 
-export interface OpeningSummary {
+/** Why a call to the Trainer failed. */
+export type Failure = "newerProgress" | "progress" | "other";
+
+interface OpeningInfo {
   id: string;
   name: string;
   eco: string;
   group: RegisterGroup;
+}
+
+export interface OpeningSummary extends OpeningInfo {
   lines: number;
   learnedLines: number;
 }
@@ -40,11 +46,7 @@ export interface Line {
   path: number[];
 }
 
-export interface Opening {
-  id: string;
-  name: string;
-  eco: string;
-  group: RegisterGroup;
+export interface Opening extends OpeningInfo {
   side: Side;
   /** Every move in the Opening once. The first node is the starting position. */
   tree: TreeNode[];
@@ -65,6 +67,8 @@ export interface LearnView {
   nextMove: PlayedMove | null;
   /** Empty unless it is the player's turn. */
   legalMoves: SquareMove[];
+  /** When the Line is complete: the Line to learn next, unless all are learned. */
+  nextLine: string | null;
 }
 
 export interface MoveResult {

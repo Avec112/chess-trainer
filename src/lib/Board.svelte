@@ -69,8 +69,10 @@
   }
 
   function onpointerdown(event: PointerEvent) {
+    // Ignore a second finger while the first one moves a piece.
+    if (!event.isPrimary || event.button !== 0 || !onmove) return;
     const square = squareAt(event);
-    if (event.button !== 0 || !square || !onmove) return;
+    if (!square) return;
     if (isMovable(square)) {
       selected = square;
       drag = { x: event.clientX, y: event.clientY, dx: 0, dy: 0, moved: false };
@@ -81,14 +83,14 @@
   }
 
   function onpointermove(event: PointerEvent) {
-    if (!drag) return;
+    if (!drag || !event.isPrimary) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
     drag = { ...drag, dx, dy, moved: drag.moved || Math.hypot(dx, dy) > DRAG_THRESHOLD };
   }
 
   function onpointerup(event: PointerEvent) {
-    if (!drag) return;
+    if (!drag || !event.isPrimary) return;
     const { moved } = drag;
     const square = squareAt(event);
     drag = null;
@@ -226,7 +228,7 @@
   }
 
   .square.selected {
-    box-shadow: inset 0 0 0 4px #e3b341;
+    box-shadow: inset 0 0 0 4px var(--accent);
   }
 
   .square.target::after {
