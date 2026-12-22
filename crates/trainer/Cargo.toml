@@ -9,6 +9,7 @@ publish.workspace = true
 [dependencies]
 # MIT. Do not switch to shakmaty: it is GPL-3.0, which conflicts with our licence.
 cozy-chess = "0.3.4"
+fastrand = "2"
 jiff = "0.2"
 rusqlite = { version = "0.44", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }

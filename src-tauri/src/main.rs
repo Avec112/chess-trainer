@@ -71,6 +71,16 @@ fn start_practice(trainer: SharedTrainer, line_id: &str) -> Result<SessionView, 
 }
 
 #[tauri::command]
+fn start_opening_practice(
+    trainer: SharedTrainer,
+    opening_id: &str,
+) -> Result<SessionView, Failure> {
+    with_trainer(&trainer, |trainer| {
+        trainer.start_opening_practice(opening_id)
+    })
+}
+
+#[tauri::command]
 fn play_move(trainer: SharedTrainer, from: &str, to: &str) -> Result<MoveResult, Failure> {
     with_trainer(&trainer, |trainer| trainer.play_move(from, to))
 }
@@ -101,6 +111,7 @@ fn main() {
             learned_lines,
             start_learning,
             start_practice,
+            start_opening_practice,
             play_move,
             play_opponent_move,
         ])

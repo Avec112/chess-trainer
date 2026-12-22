@@ -84,7 +84,7 @@ fn a_wrong_move_is_shown_counted_and_taken_back() {
     let before = trainer.start_practice(PHILIDOR).unwrap();
     let played = trainer.play_move("d2", "d4").unwrap();
 
-    let MoveOutcome::WrongMove { attempted } = played.outcome else {
+    let MoveOutcome::WrongMove { attempted, .. } = played.outcome else {
         panic!("expected a wrong move");
     };
     assert_eq!(attempted.last_move.unwrap().san, "d4");

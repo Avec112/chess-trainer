@@ -1,0 +1,202 @@
+mod common;
+
+use common::{environment, learn, opening, trainer, trainer_with};
+use trainer::{Environment, Mode, MoveOutcome, SessionView, Trainer, TrainerError, Turn};
+
+const ITALIAN: &str = "italian-game";
+const PHILIDOR: &str = "italian-philidor";
+const POLERIO: &str = "italian-polerio";
+
+fn trainer_with_learned(seed: u64, lines: &[&str]) -> Trainer {
+    let mut trainer = Trainer::open(Environment {
+        seed,
+        ..environment(":memory:")
+    })
+    .unwrap();
+    for line in lines {
+        learn(&mut trainer, line);
+    }
+    trainer
+}
+
+/// Practises an Opening by reacting to the opponent's moves, and returns every
+/// view along the way. The player has one correct move in each position.
+fn practise(trainer: &mut Trainer, opening: &str) -> Vec<SessionView> {
+    let tree = trainer.opening(opening).unwrap().tree.clone();
+    let mut node = &tree[0];
+    let mut views = vec![trainer.start_opening_practice(opening).unwrap()];
+    loop {
+        let view = match views[views.len() - 1].turn {
+            Turn::Player => {
+                assert_eq!(node.children.len(), 1);
+                let next = tree[node.children[0]].position.last_move.as_ref().unwrap();
+                trainer.play_move(&next.from, &next.to).unwrap().session
+            }
+            Turn::Opponent => trainer.play_opponent_move().unwrap(),
+            Turn::Complete => return views,
+        };
+        node = node
+            .children
+            .iter()
+            .map(|&child| &tree[child])
+            .find(|child| child.position == view.position)
+            .unwrap();
+        views.push(view);
+    }
+}
+
+/// The Lines chosen in `times` rounds of Practice.
+fn chosen_lines(trainer: &mut Trainer, times: usize) -> Vec<String> {
+    (0..times)
+        .map(|_| practise(trainer, ITALIAN).pop().unwrap().line.unwrap())
+        .collect()
+}
+
+fn count(lines: &[String], line: &str) -> usize {
+    lines.iter().filter(|chosen| *chosen == line).count()
+}
+
+#[test]
+fn only_learned_lines_are_chosen() {
+    let mut trainer = trainer_with_learned(1, &[PHILIDOR, POLERIO, "ruy-lopez-berlin"]);
+    let chosen = chosen_lines(&mut trainer, 60);
+
+    assert_eq!(count(&chosen, PHILIDOR) + count(&chosen, POLERIO), 60);
+    assert!(count(&chosen, PHILIDOR) > 15, "{chosen:?}");
+    assert!(count(&chosen, POLERIO) > 15, "{chosen:?}");
+}
+
+#[test]
+fn the_seed_decides_the_choices() {
+    let choices = |seed| chosen_lines(&mut trainer_with_learned(seed, &[PHILIDOR, POLERIO]), 20);
+
+    assert_eq!(choices(1), choices(1));
+    assert_ne!(choices(1), choices(2));
+}
+
+#[test]
+fn lines_with_more_wrong_moves_are_chosen_more_often() {
+    let mut trainer = trainer_with_learned(1, &[PHILIDOR, POLERIO]);
+    trainer.start_practice(PHILIDOR).unwrap();
+    for _ in 0..4 {
+        trainer.play_move("a2", "a3").unwrap();
+    }
+    let chosen = chosen_lines(&mut trainer, 120);
+
+    // Five times as likely, so about 100 of 120.
+    assert!((85..=112).contains(&count(&chosen, PHILIDOR)), "{chosen:?}");
+    assert!(count(&chosen, POLERIO) > 0, "{chosen:?}");
+}
+
+#[test]
+fn the_line_is_not_revealed_until_it_is_complete() {
+    let mut trainer = trainer_with_learned(1, &[PHILIDOR]);
+    let mut views = practise(&mut trainer, ITALIAN);
+    let last = views.pop().unwrap();
+
+    assert_eq!(last.turn, Turn::Complete);
+    assert_eq!(last.line.as_deref(), Some(PHILIDOR));
+    for view in views {
+        assert_eq!(view.mode, Mode::Practice);
+        assert_eq!((view.line, view.next_move), (None, None));
+    }
+}
+
+#[test]
+fn a_line_the_player_chose_is_never_hidden() {
+    let mut trainer = trainer_with_learned(1, &[PHILIDOR]);
+
+    let view = trainer.start_practice(PHILIDOR).unwrap();
+    assert_eq!(view.line.as_deref(), Some(PHILIDOR));
+    let view = trainer.start_learning(POLERIO).unwrap();
+    assert_eq!(view.line.as_deref(), Some(POLERIO));
+}
+
+#[test]
+fn an_opening_without_learned_lines_starts_learn_with_its_first_line() {
+    let mut trainer = trainer_with_learned(1, &["ruy-lopez-berlin"]);
+    let view = trainer.start_opening_practice(ITALIAN).unwrap();
+
+    assert_eq!(view.mode, Mode::Learn);
+    assert_eq!(view.line.as_deref(), Some("italian-giuoco-pianissimo"));
+}
+
+#[test]
+fn practising_an_unknown_opening_is_an_error() {
+    assert!(matches!(
+        trainer().start_opening_practice("nope").err(),
+        Some(TrainerError::UnknownOpening(_))
+    ));
+}
+
+/// Plays a Wrong Move and returns the names of the Openings where it is correct.
+fn play_wrong_move(trainer: &mut Trainer, from: &str, to: &str) -> Vec<String> {
+    match trainer.play_move(from, to).unwrap().outcome {
+        MoveOutcome::WrongMove { other_openings, .. } => other_openings,
+        outcome => panic!("expected a wrong move, got {outcome:?}"),
+    }
+}
+
+#[test]
+fn a_wrong_move_that_belongs_to_another_opening_names_it() {
+    let mut trainer = trainer_with_learned(1, &["italian-fried-liver"]);
+    trainer.start_opening_practice(ITALIAN).unwrap();
+    for (from, to) in [("e2", "e4"), ("g1", "f3")] {
+        trainer.play_move(from, to).unwrap();
+        trainer.play_opponent_move().unwrap();
+    }
+
+    assert_eq!(play_wrong_move(&mut trainer, "f1", "b5"), ["Ruy Lopez"]);
+    assert!(play_wrong_move(&mut trainer, "a2", "a3").is_empty());
+}
+
+#[test]
+fn every_opening_the_move_belongs_to_is_named() {
+    let mut trainer = trainer_with_learned(1, &[PHILIDOR]);
+    trainer.start_practice(PHILIDOR).unwrap();
+
+    assert_eq!(
+        play_wrong_move(&mut trainer, "d2", "d4"),
+        ["Queen's Gambit", "London System"]
+    );
+}
+
+#[test]
+fn a_move_that_belongs_to_another_opening_still_counts_as_wrong() {
+    let mut trainer = trainer_with_learned(1, &[PHILIDOR]);
+    trainer.start_opening_practice(ITALIAN).unwrap();
+    play_wrong_move(&mut trainer, "d2", "d4");
+    let view = trainer.play_move("d2", "d4").unwrap().session;
+
+    assert_eq!(view.wrong_moves, 2);
+    assert_eq!(view.highlight.as_deref(), Some("e2"));
+    assert_eq!(trainer.wrong_moves(PHILIDOR).unwrap(), 2);
+}
+
+#[test]
+fn another_opening_is_recognised_when_it_reaches_the_position_by_other_moves() {
+    let ours = opening("white", &[("ours", "d4 Nf6 c4 e6 Nc3")]);
+    let other = opening("white", &[("other", "c4 e6 d4 Nf6 Nf3")]).replace("Test", "Other");
+    let mut trainer = trainer_with(&[&ours, &other]).unwrap();
+    learn(&mut trainer, "ours");
+    trainer.start_practice("ours").unwrap();
+    for (from, to) in [("d2", "d4"), ("c2", "c4")] {
+        trainer.play_move(from, to).unwrap();
+        trainer.play_opponent_move().unwrap();
+    }
+
+    assert_eq!(play_wrong_move(&mut trainer, "g1", "f3"), ["Other"]);
+}
+
+#[test]
+fn an_opening_for_the_other_side_is_not_named() {
+    let mut trainer = trainer_with_learned(1, &["caro-kann-advance"]);
+    trainer.start_practice("caro-kann-advance").unwrap();
+    trainer.play_opponent_move().unwrap();
+
+    // Black plays e5 in White's Italian Game and Ruy Lopez too.
+    assert_eq!(
+        play_wrong_move(&mut trainer, "e7", "e5"),
+        ["King's Pawn Game (1...e5)"]
+    );
+}

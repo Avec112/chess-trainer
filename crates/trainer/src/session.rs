@@ -4,7 +4,7 @@ use cozy_chess::{Board, util};
 use serde::Serialize;
 
 use crate::{
-    PlayedMove, Position, Side,
+    Opening, PlayedMove, Position, Side,
     position::{SquareMove, legal_moves},
 };
 
@@ -13,6 +13,9 @@ use crate::{
 #[serde(rename_all = "camelCase")]
 pub struct SessionView {
     pub mode: Mode,
+    /// The id of the Line. `None` while Practice of an Opening keeps it secret,
+    /// which is until the Line is complete.
+    pub line: Option<String>,
     /// The index of `position` in the Line. The starting position is 0.
     pub step: usize,
     pub position: Position,
@@ -58,7 +61,11 @@ pub struct MoveResult {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase", tag = "kind")]
+#[serde(
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    tag = "kind"
+)]
 pub enum MoveOutcome {
     Correct,
     /// In Learn, a legal move that does not follow the arrow. `attempted` is
@@ -69,6 +76,9 @@ pub enum MoveOutcome {
     /// A Wrong Move in Practice, shown and then taken back in the same way.
     WrongMove {
         attempted: Position,
+        /// The names of other Openings where this move is correct in the same
+        /// position. Usually empty.
+        other_openings: Vec<String>,
     },
     Illegal,
 }
@@ -76,6 +86,8 @@ pub enum MoveOutcome {
 pub(crate) struct Session {
     pub(crate) mode: Mode,
     pub(crate) line_id: String,
+    /// Whether the player should not know which Line this is.
+    line_is_secret: bool,
     side: Side,
     /// Every position in the Line, from start to end.
     positions: Vec<Position>,
@@ -90,6 +102,7 @@ impl Session {
         Self {
             mode,
             line_id,
+            line_is_secret: false,
             side,
             positions,
             step: 0,
@@ -99,11 +112,20 @@ impl Session {
         }
     }
 
+    /// Keeps the Line from the player until it is complete.
+    pub(crate) fn with_secret_line(self) -> Self {
+        Self {
+            line_is_secret: true,
+            ..self
+        }
+    }
+
     pub(crate) fn view(&self) -> SessionView {
         let turn = self.turn();
         let next = self.next_move();
         SessionView {
             mode: self.mode,
+            line: (!self.line_is_secret || turn == Turn::Complete).then(|| self.line_id.clone()),
             step: self.step,
             position: self.positions[self.step].clone(),
             turn,
@@ -137,7 +159,8 @@ impl Session {
         }
     }
 
-    pub(crate) fn play(&mut self, from: &str, to: &str) -> MoveOutcome {
+    /// Plays a move for the player. `openings` are all Openings in the register.
+    pub(crate) fn play(&mut self, from: &str, to: &str, openings: &[Opening]) -> MoveOutcome {
         if self.turn() != Turn::Player {
             return MoveOutcome::Illegal;
         }
@@ -156,7 +179,7 @@ impl Session {
             return MoveOutcome::Correct;
         }
         let san = util::display_san_move(&self.board, played).to_string();
-        let last_move = PlayedMove::new(&self.board, played, san, String::new());
+        let last_move = PlayedMove::new(&self.board, played, san.clone(), String::new());
         let mut board = self.board.clone();
         board.play(played);
         let attempted = Position::new(&board, Some(last_move));
@@ -165,7 +188,14 @@ impl Session {
             Mode::Practice => {
                 self.wrong_moves += 1;
                 self.wrong_moves_here += 1;
-                MoveOutcome::WrongMove { attempted }
+                MoveOutcome::WrongMove {
+                    attempted,
+                    other_openings: openings
+                        .iter()
+                        .filter(|opening| opening.calls_for(&self.board, &san))
+                        .map(|opening| opening.name.clone())
+                        .collect(),
+                }
             }
         }
     }

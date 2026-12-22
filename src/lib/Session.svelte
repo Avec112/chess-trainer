@@ -1,3 +1,10 @@
+<script module lang="ts">
+  /** What the player asked for. The Trainer may choose Learn instead of Practice. */
+  export type SessionRequest =
+    | { kind: "learn" | "practice"; lineId: string }
+    | { kind: "practiceOpening" };
+</script>
+
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import Board from "./Board.svelte";
@@ -6,18 +13,16 @@
   import * as trainer from "./trainer";
 
   interface Props {
-    /** The mode asked for. The Trainer may choose Learn instead of Practice. */
-    mode: trainer.Mode;
+    request: SessionRequest;
     opening: trainer.Opening;
-    line: trainer.Line;
     /** Called when the Line is complete, which may have changed the player's progress. */
     oncompleted: () => void;
-    onstart: (mode: trainer.Mode, lineId: string) => void;
+    onstart: (request: SessionRequest) => void;
     onleave: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { mode, opening, line, oncompleted, onstart, onleave, onfail }: Props = $props();
+  let { request, opening, oncompleted, onstart, onleave, onfail }: Props = $props();
 
   const OPPONENT_DELAY_MS = 1100;
   const TAKE_BACK_DELAY_MS = 600;
@@ -25,11 +30,13 @@
   let session = $state.raw<trainer.SessionView | null>(null);
   /** The position after a move that is about to be taken back. */
   let attempted = $state.raw<trainer.Position | null>(null);
-  /** Whether the player's last try in this position was taken back. */
-  let takenBack = $state(false);
+  /** Why the player's last try in this position was taken back. */
+  let objection = $state<string | null>(null);
   let waiting = $state(false);
   let left = false;
 
+  /** The Line, unless it is a secret for now. */
+  const line = $derived(opening.lines.find(({ id }) => id === session?.line));
   const next = $derived(session?.nextMove);
   const nextLabel = $derived(session && next ? numbered(next.san, session.step + 1) : "");
   const last = $derived(session?.position.lastMove);
@@ -48,6 +55,20 @@
     }
   }
 
+  const wrongMoveText = (otherOpenings: string[]) =>
+    otherOpenings.length > 0 ? text.otherOpening(otherOpenings) : text.wrongMove;
+
+  function startRequested() {
+    switch (request.kind) {
+      case "learn":
+        return trainer.startLearning(request.lineId);
+      case "practice":
+        return trainer.startPractice(request.lineId);
+      case "practiceOpening":
+        return trainer.startOpeningPractice(opening.id);
+    }
+  }
+
   async function play(move: trainer.SquareMove) {
     waiting = true;
     const played = trainer.playMove(move).then((result) => {
@@ -59,10 +80,10 @@
       session = updated;
       if (outcome.kind === "takenBack" || outcome.kind === "wrongMove") {
         attempted = outcome.attempted;
-        takenBack = true;
+        objection = outcome.kind === "wrongMove" ? wrongMoveText(outcome.otherOpenings) : text.followArrow;
         return;
       }
-      if (outcome.kind === "correct") takenBack = false;
+      if (outcome.kind === "correct") objection = null;
       waiting = false;
     });
   }
@@ -92,8 +113,7 @@
   onDestroy(() => (left = true));
 
   onMount(() => {
-    const start = mode === "practice" ? trainer.startPractice : trainer.startLearning;
-    ask(start(line.id), (started) => (session = started));
+    ask(startRequested(), (started) => (session = started));
   });
 </script>
 
@@ -115,9 +135,12 @@
   {/if}
 </div>
 <section class="details">
-  <h1>{line.name}</h1>
-  <p class="muted">{opening.name}</p>
   {#if session}
+    <h1>{line?.name ?? opening.name}</h1>
+    <p class="muted">{line ? opening.name : text.practiceOpeningHint}</p>
+    {#if request.kind === "practiceOpening" && session.mode === "learn"}
+      <p class="learn-first">{text.learnFirst}</p>
+    {/if}
     <div class="moves" aria-live="polite">
       {#if session.mode === "practice"}
         {#if session.turn === "complete"}
@@ -143,7 +166,7 @@
           {#if session.turn === "player"}
             <h2>{text.fromMemory}</h2>
             <p>{text.fromMemoryHint}</p>
-            {#if takenBack}<p class="taken-back">{text.wrongMove}</p>{/if}
+            {#if objection}<p class="objection">{objection}</p>{/if}
             {#if next}
               <p>{text.hintArrow}</p>
             {:else if session.highlight}
@@ -167,17 +190,21 @@
           <h2>{text.opponentPlays(opening.side, nextLabel)}</h2>
         {/if}
         <p>{next.explanation}</p>
-        {#if takenBack}<p class="taken-back">{text.followArrow}</p>{/if}
+        {#if objection}<p class="objection">{objection}</p>{/if}
       {/if}
     </div>
     <div class="controls">
       {#if session.turn === "complete"}
-        <button class="primary" onclick={() => onstart("practice", line.id)}>
-          {session.mode === "practice" ? text.practiceAgain : text.practice}
-        </button>
+        {#if session.mode === "practice"}
+          <button class="primary" onclick={() => onstart({ ...request })}>{text.practiceAgain}</button>
+        {:else if line}
+          <button class="primary" onclick={() => onstart({ kind: "practice", lineId: line.id })}>
+            {text.practice}
+          </button>
+        {/if}
       {/if}
       {#if nextLine}
-        <button onclick={() => onstart("learn", nextLine.id)}>
+        <button onclick={() => onstart({ kind: "learn", lineId: nextLine.id })}>
           {text.learnNext(nextLine.name)}
         </button>
       {/if}
@@ -205,7 +232,11 @@
     color: var(--success);
   }
 
-  .details .taken-back {
+  .details .learn-first {
+    margin-top: 12px;
+  }
+
+  .details .objection {
     margin-top: 16px;
     color: var(--accent);
   }

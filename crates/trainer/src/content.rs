@@ -113,6 +113,8 @@ pub struct Opening {
     /// Every move in the Opening once. The first node is the starting position.
     pub tree: Vec<TreeNode>,
     pub lines: Vec<Line>,
+    #[serde(skip)]
+    correct_moves: CorrectMoves,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -281,7 +283,16 @@ impl Opening {
             group: file.group,
             tree: builder.tree,
             lines,
+            correct_moves: builder.correct_moves,
         })
+    }
+
+    /// Whether `san` is the player's correct move in this position. Always
+    /// false when the other Side is to move.
+    pub(crate) fn calls_for(&self, board: &Board, san: &str) -> bool {
+        self.correct_moves
+            .get(&position_key(board))
+            .is_some_and(|correct| correct == san)
     }
 }
 

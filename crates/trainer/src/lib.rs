@@ -39,6 +39,8 @@ pub enum TrainerError {
     NewerProgress,
     #[error("there is no line called {0}")]
     UnknownLine(String),
+    #[error("there is no opening called {0}")]
+    UnknownOpening(String),
     #[error("no session is in progress")]
     NoSession,
 }
@@ -57,6 +59,7 @@ pub struct Trainer {
     environment: Environment,
     openings: Vec<Opening>,
     storage: Storage,
+    random: fastrand::Rng,
     session: Option<Session>,
 }
 
@@ -83,6 +86,7 @@ impl Trainer {
         Ok(Self {
             openings: content::load(files)?,
             storage: Storage::open(&environment.database)?,
+            random: fastrand::Rng::with_seed(environment.seed),
             environment,
             session: None,
         })
@@ -121,7 +125,8 @@ impl Trainer {
 
     /// Starts Learn from the beginning of a Line, replacing any session in progress.
     pub fn start_learning(&mut self, line_id: &str) -> Result<SessionView, TrainerError> {
-        self.start(Mode::Learn, line_id)
+        let session = self.new_session(Mode::Learn, line_id)?;
+        Ok(self.start(session))
     }
 
     /// Starts Practice from the beginning of a Line, replacing any session in
@@ -129,10 +134,58 @@ impl Trainer {
     pub fn start_practice(&mut self, line_id: &str) -> Result<SessionView, TrainerError> {
         let learned = self.learned_lines()?.iter().any(|id| id == line_id);
         let mode = if learned { Mode::Practice } else { Mode::Learn };
-        self.start(mode, line_id)
+        let session = self.new_session(mode, line_id)?;
+        Ok(self.start(session))
     }
 
-    fn start(&mut self, mode: Mode, line_id: &str) -> Result<SessionView, TrainerError> {
+    /// Starts Practice of a random Learned Line in an Opening, without telling
+    /// which. An Opening with no Learned Lines starts Learn with its first Line.
+    pub fn start_opening_practice(
+        &mut self,
+        opening_id: &str,
+    ) -> Result<SessionView, TrainerError> {
+        let opening = self
+            .opening(opening_id)
+            .ok_or_else(|| TrainerError::UnknownOpening(opening_id.to_owned()))?;
+        let first_line = opening.lines[0].id.clone();
+        let learned = self.learned_lines()?;
+        let mut weighted_lines = vec![];
+        for line in opening.lines.iter().filter(|l| learned.contains(&l.id)) {
+            // A Line without Wrong Moves must have a chance too.
+            let weight = 1 + self.wrong_moves(&line.id)?;
+            weighted_lines.push((line.id.clone(), weight));
+        }
+        let session = match self.choose(weighted_lines) {
+            Some(line_id) => self
+                .new_session(Mode::Practice, &line_id)?
+                .with_secret_line(),
+            None => self.new_session(Mode::Learn, &first_line)?,
+        };
+        Ok(self.start(session))
+    }
+
+    /// A random item, where twice the weight is twice as likely.
+    fn choose(&mut self, weighted_lines: Vec<(String, u32)>) -> Option<String> {
+        let total: u32 = weighted_lines.iter().map(|(_, weight)| weight).sum();
+        if total == 0 {
+            return None;
+        }
+        let mut target = self.random.u32(..total);
+        for (line_id, weight) in weighted_lines {
+            if target < weight {
+                return Some(line_id);
+            }
+            target -= weight;
+        }
+        None
+    }
+
+    /// Replaces any session in progress.
+    fn start(&mut self, session: Session) -> SessionView {
+        self.session.insert(session).view()
+    }
+
+    fn new_session(&self, mode: Mode, line_id: &str) -> Result<Session, TrainerError> {
         let (opening, line) = self
             .openings
             .iter()
@@ -144,14 +197,13 @@ impl Trainer {
             .iter()
             .map(|&node| opening.tree[node].position.clone())
             .collect();
-        let session = Session::new(mode, line.id.clone(), opening.side, positions);
-        Ok(self.session.insert(session).view())
+        Ok(Session::new(mode, line.id.clone(), opening.side, positions))
     }
 
     /// Plays a move for the player. At its end, Learn makes the Line a Learned Line.
     pub fn play_move(&mut self, from: &str, to: &str) -> Result<MoveResult, TrainerError> {
         let session = self.session.as_mut().ok_or(TrainerError::NoSession)?;
-        let outcome = session.play(from, to);
+        let outcome = session.play(from, to, &self.openings);
         let mut view = session.view();
         if matches!(outcome, MoveOutcome::WrongMove { .. }) {
             // Saved at once, so it counts even if the player leaves the Line.

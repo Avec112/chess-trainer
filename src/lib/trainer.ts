@@ -62,6 +62,11 @@ export type Mode = "learn" | "practice";
 
 export interface SessionView {
   mode: Mode;
+  /**
+   * The id of the Line. `null` while Practice of an Opening keeps it secret,
+   * which is until the Line is complete.
+   */
+  line: string | null;
   /** The index of `position` in the Line. The starting position is 0. */
   step: number;
   position: Position;
@@ -84,7 +89,9 @@ export interface SessionView {
 export interface MoveResult {
   outcome:
     | { kind: "correct" }
-    | { kind: "takenBack" | "wrongMove"; attempted: Position }
+    | { kind: "takenBack"; attempted: Position }
+    /** `otherOpenings` names the other Openings where the move is correct here. */
+    | { kind: "wrongMove"; attempted: Position; otherOpenings: string[] }
     | { kind: "illegal" };
   session: SessionView;
 }
@@ -95,5 +102,8 @@ export const learnedLines = () => invoke<string[]>("learned_lines");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });
 /** Starts in Learn instead if the Line is not Learned. */
 export const startPractice = (lineId: string) => invoke<SessionView>("start_practice", { lineId });
+/** Practises a random Learned Line. Starts in Learn instead if the Opening has none. */
+export const startOpeningPractice = (openingId: string) =>
+  invoke<SessionView>("start_opening_practice", { openingId });
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");

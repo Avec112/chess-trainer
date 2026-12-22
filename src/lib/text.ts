@@ -38,6 +38,9 @@ export const text = {
   learnAgain: "Learn this line again",
   learnNext: (line: string) => `Learn ${line}`,
   practice: "Practice this line",
+  practiceOpening: "Practice this opening",
+  practiceOpeningHint: "React to the opponent. You will see which line it was at the end.",
+  learnFirst: "You have not learned any lines in this opening yet. Start with this one.",
   practiceAgain: "Practice again",
   leaveSession: "Back to the opening",
   yourMove: (move: string) => `Your move: ${move}`,
@@ -48,6 +51,8 @@ export const text = {
   fromMemoryHint: "Play the next move of the line from memory.",
   youPlayed: (move: string) => `You played ${move}`,
   wrongMove: "Not the move here. Try again.",
+  otherOpening: (names: string[]) =>
+    `Good move, but that's ${names.map((name) => `the ${name}`).join(" or ")}. Try again.`,
   hintPiece: "Hint: move the highlighted piece.",
   hintArrow: "Hint: follow the arrow.",
   flawless: "Flawless!",

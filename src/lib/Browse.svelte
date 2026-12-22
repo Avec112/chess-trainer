@@ -2,14 +2,15 @@
   import Board from "./Board.svelte";
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
+  import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
-  import type { Mode, Opening } from "./trainer";
+  import type { Opening } from "./trainer";
 
   interface Props {
     opening: Opening;
     lineIndex: number;
     learned: string[];
-    onstart: (mode: Mode) => void;
+    onstart: (request: SessionRequest) => void;
   }
 
   let { opening, lineIndex = $bindable(), learned, onstart }: Props = $props();
@@ -67,11 +68,14 @@
     <button onclick={() => goToStep(step - 1)} disabled={step === 0}>{text.back}</button>
     <button onclick={() => goToStep(step + 1)} disabled={step === lastStep}>{text.forward}</button>
     {#if isLearned}
-      <button class="primary" onclick={() => onstart("practice")}>{text.practice}</button>
-      <button onclick={() => onstart("learn")}>{text.learnAgain}</button>
+      <button class="primary" onclick={() => onstart({ kind: "practice", lineId: line.id })}>{text.practice}</button>
+      <button onclick={() => onstart({ kind: "learn", lineId: line.id })}>{text.learnAgain}</button>
     {:else}
-      <button class="primary" onclick={() => onstart("learn")}>{text.learn}</button>
+      <button class="primary" onclick={() => onstart({ kind: "learn", lineId: line.id })}>
+        {text.learn}
+      </button>
     {/if}
+    <button onclick={() => onstart({ kind: "practiceOpening" })}>{text.practiceOpening}</button>
   </div>
   <div class="tree" role="group" aria-label={text.moves}>
     <MoveTree {opening} {line} current={node} {learned} onselect={goToNode} />

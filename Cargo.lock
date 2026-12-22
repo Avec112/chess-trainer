@@ -3370,6 +3370,7 @@ name = "trainer"
 version = "0.1.0"
 dependencies = [
  "cozy-chess",
+ "fastrand",
  "jiff",
  "rusqlite",
  "serde",

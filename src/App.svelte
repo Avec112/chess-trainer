@@ -1,7 +1,7 @@
 <script lang="ts">
   import Browse from "./lib/Browse.svelte";
   import Register from "./lib/Register.svelte";
-  import Session from "./lib/Session.svelte";
+  import Session, { type SessionRequest } from "./lib/Session.svelte";
   import { text } from "./lib/text";
   import * as trainer from "./lib/trainer";
 
@@ -10,7 +10,7 @@
   let opening = $state.raw<trainer.Opening | null>(null);
   let lineIndex = $state(0);
   /** The session asked for last. A new object starts a new session, also for the same Line. */
-  let requestedSession = $state.raw<{ mode: trainer.Mode } | null>(null);
+  let requestedSession = $state.raw<SessionRequest | null>(null);
   let failure = $state<trainer.Failure | null>(null);
   /** The Opening asked for last, so a slow reply cannot replace a newer choice. */
   let requested = "";
@@ -44,9 +44,11 @@
     }
   }
 
-  function startSession(mode: trainer.Mode, lineId: string) {
-    lineIndex = opening!.lines.findIndex(({ id }) => id === lineId);
-    requestedSession = { mode };
+  function startSession(request: SessionRequest) {
+    if (request.kind !== "practiceOpening") {
+      lineIndex = opening!.lines.findIndex(({ id }) => id === request.lineId);
+    }
+    requestedSession = request;
   }
 
   function fail(error: unknown) {
@@ -67,9 +69,8 @@
     {#if requestedSession}
       {#key requestedSession}
         <Session
-          mode={requestedSession.mode}
+          request={requestedSession}
           {opening}
-          {line}
           oncompleted={refreshProgress}
           onstart={startSession}
           onleave={() => (requestedSession = null)}
@@ -78,7 +79,7 @@
       {/key}
     {:else}
       {#key opening.id}
-        <Browse {opening} bind:lineIndex {learned} onstart={(mode) => startSession(mode, line.id)} />
+        <Browse {opening} bind:lineIndex {learned} onstart={startSession} />
       {/key}
     {/if}
   </main>
