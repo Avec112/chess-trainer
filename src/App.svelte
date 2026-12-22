@@ -15,9 +15,9 @@
   let due = $state.raw<string[]>([]);
   let screen = $state.raw<trainer.StartScreen | null>(null);
   let soundOn = $state(true);
-  let settingsOpen = $state(false);
-  /** The Opening being browsed. `null` on the start screen and in the settings. */
-  let opening = $state.raw<trainer.Opening | null>(null);
+  /** What is shown when there is no session. An Opening is being browsed. */
+  let place = $state.raw<"start" | "settings" | trainer.Opening>("start");
+  const opening = $derived(typeof place === "object" ? place : null);
   let lineIndex = $state(0);
   /** The session asked for last. A new object starts a new session, also for the same Line. */
   let requestedSession = $state.raw<SessionRequest | null>(null);
@@ -44,8 +44,7 @@
       const chosen = await trainer.opening(id);
       if (requestedOpening !== id) return;
       if (!chosen) throw new Error(`Unknown opening: ${id}`);
-      opening = chosen;
-      settingsOpen = false;
+      place = chosen;
       lineIndex = 0;
       leaveSession();
     } catch (error) {
@@ -53,16 +52,10 @@
     }
   }
 
-  function openStart() {
+  function open(screen: "start" | "settings") {
     requestedOpening = null;
-    opening = null;
-    settingsOpen = false;
+    place = screen;
     leaveSession();
-  }
-
-  function openSettings() {
-    openStart();
-    settingsOpen = true;
   }
 
   async function changeSound(on: boolean) {
@@ -125,10 +118,10 @@
       <Register
         {openings}
         totalDue={screen.dueLines}
-        selected={settingsOpen ? "settings" : opening ? { opening: opening.id } : "start"}
+        selected={typeof place === "object" ? { opening: place.id } : place}
         onselect={openOpening}
-        onstartscreen={openStart}
-        onsettings={openSettings}
+        onstartscreen={() => open("start")}
+        onsettings={() => open("settings")}
       />
     </div>
     {#if requestedSession}
@@ -147,8 +140,8 @@
       {#key opening.id}
         <Browse {opening} bind:lineIndex {learned} {due} onstart={startSession} />
       {/key}
-    {:else if settingsOpen}
-      <Settings {soundOn} onsound={changeSound} onreset={resetProgress} />
+    {:else if place === "settings"}
+      <Settings {soundOn} onsoundchange={changeSound} onreset={resetProgress} />
     {:else}
       <Start {screen} onstart={startSession} />
     {/if}

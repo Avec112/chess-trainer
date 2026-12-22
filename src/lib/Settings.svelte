@@ -3,12 +3,12 @@
 
   interface Props {
     soundOn: boolean;
-    onsound: (on: boolean) => void;
+    onsoundchange: (on: boolean) => void;
     /** Called when the player has confirmed. */
     onreset: () => Promise<void>;
   }
 
-  let { soundOn, onsound, onreset }: Props = $props();
+  let { soundOn, onsoundchange, onreset }: Props = $props();
 
   let confirmation: HTMLDialogElement;
   let wasReset = $state(false);
@@ -29,7 +29,7 @@
   <h1>{text.settings}</h1>
 
   <label>
-    <input type="checkbox" bind:checked={() => soundOn, onsound} />
+    <input type="checkbox" bind:checked={() => soundOn, onsoundchange} />
     {text.sound}
   </label>
 

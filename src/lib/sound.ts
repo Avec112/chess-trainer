@@ -33,6 +33,8 @@ export async function playSound(sound: Sound) {
     source.connect(context.destination);
     source.start();
   } catch (error) {
+    // Try to load it again next time.
+    loaded.delete(sound);
     console.error(error);
   }
 }

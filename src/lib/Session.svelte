@@ -92,17 +92,19 @@
     });
     await ask(played, ({ outcome, session: updated }) => {
       session = updated;
-      if (outcome.kind !== "illegal") onsound(outcome.kind === "wrongMove" ? "wrongMove" : "move");
       switch (outcome.kind) {
         case "takenBack":
+          onsound("move");
           attempted = outcome.attempted;
           objection = text.followArrow;
           break;
         case "wrongMove":
+          onsound("wrongMove");
           attempted = outcome.attempted;
           objection = wrongMoveText(outcome.otherOpenings);
           break;
         case "correct":
+          onsound("move");
           objection = null;
           waiting = false;
           break;
