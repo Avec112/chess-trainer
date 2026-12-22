@@ -2,8 +2,9 @@
 //! sends player actions here and renders what comes back.
 
 mod content;
-mod learn;
+
 mod position;
+mod session;
 mod storage;
 
 use std::path::PathBuf;
@@ -11,9 +12,9 @@ use std::path::PathBuf;
 use serde::Serialize;
 
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
-use learn::LearnSession;
-pub use learn::{LearnView, MoveOutcome, MoveResult, Turn};
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
+use session::Session;
+pub use session::{Mode, MoveOutcome, MoveResult, SessionView, Turn};
 use storage::Storage;
 
 const SHIPPED_CONTENT: &[&str] = &[include_str!("../../../content/italian-game.toml")];
@@ -30,7 +31,7 @@ pub enum TrainerError {
     NewerProgress,
     #[error("there is no line called {0}")]
     UnknownLine(String),
-    #[error("no line is being learned")]
+    #[error("no session is in progress")]
     NoSession,
 }
 
@@ -48,7 +49,7 @@ pub struct Trainer {
     environment: Environment,
     openings: Vec<Opening>,
     storage: Storage,
-    session: Option<LearnSession>,
+    session: Option<Session>,
 }
 
 /// What the register shows before an Opening is chosen.
@@ -105,8 +106,25 @@ impl Trainer {
         self.storage.learned_lines()
     }
 
+    /// All Wrong Moves the player has ever made in a Line. 0 if it is not learned.
+    pub fn wrong_moves(&self, line_id: &str) -> Result<u32, TrainerError> {
+        self.storage.wrong_moves(line_id)
+    }
+
     /// Starts Learn from the beginning of a Line, replacing any session in progress.
-    pub fn start_learning(&mut self, line_id: &str) -> Result<LearnView, TrainerError> {
+    pub fn start_learning(&mut self, line_id: &str) -> Result<SessionView, TrainerError> {
+        self.start(Mode::Learn, line_id)
+    }
+
+    /// Starts Practice from the beginning of a Line, replacing any session in
+    /// progress. A Line that is not Learned starts in Learn instead.
+    pub fn start_practice(&mut self, line_id: &str) -> Result<SessionView, TrainerError> {
+        let learned = self.learned_lines()?.iter().any(|id| id == line_id);
+        let mode = if learned { Mode::Practice } else { Mode::Learn };
+        self.start(mode, line_id)
+    }
+
+    fn start(&mut self, mode: Mode, line_id: &str) -> Result<SessionView, TrainerError> {
         let (opening, line) = self
             .openings
             .iter()
@@ -118,16 +136,23 @@ impl Trainer {
             .iter()
             .map(|&node| opening.tree[node].position.clone())
             .collect();
-        let session = LearnSession::new(line.id.clone(), opening.side, positions);
+        let session = Session::new(mode, line.id.clone(), opening.side, positions);
         Ok(self.session.insert(session).view())
     }
 
-    /// Plays a move for the player. The Line becomes a Learned Line at its end.
+    /// Plays a move for the player. At its end, Learn makes the Line a Learned Line.
     pub fn play_move(&mut self, from: &str, to: &str) -> Result<MoveResult, TrainerError> {
         let session = self.session.as_mut().ok_or(TrainerError::NoSession)?;
         let outcome = session.play(from, to);
         let mut view = session.view();
-        if outcome == MoveOutcome::Correct && view.turn == Turn::Complete {
+        if matches!(outcome, MoveOutcome::WrongMove { .. }) {
+            // Saved at once, so it counts even if the player leaves the Line.
+            self.storage.add_wrong_move(&session.line_id)?;
+        }
+        if session.mode == Mode::Learn
+            && outcome == MoveOutcome::Correct
+            && view.turn == Turn::Complete
+        {
             let today = (self.environment.clock)();
             let line_id = session.line_id.clone();
             self.storage.add_learned_line(&line_id, today)?;
@@ -140,7 +165,7 @@ impl Trainer {
     }
 
     /// Plays the opponent's next move. Does nothing on the player's turn.
-    pub fn play_opponent_move(&mut self) -> Result<LearnView, TrainerError> {
+    pub fn play_opponent_move(&mut self) -> Result<SessionView, TrainerError> {
         let session = self.session.as_mut().ok_or(TrainerError::NoSession)?;
         session.play_opponent_move();
         Ok(session.view())

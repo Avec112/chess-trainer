@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use trainer::{Environment, Trainer, TrainerError};
+use trainer::{Environment, SessionView, Trainer, TrainerError, Turn};
 
 pub fn environment(database: impl Into<PathBuf>) -> Environment {
     Environment {
@@ -48,4 +48,23 @@ eco = \"A00\"\nside = \"{side}\"\ngroup = \"{group}\"\n",
         );
     }
     file
+}
+
+/// Plays the move the arrow points out, whoever is to move.
+pub fn follow_arrow(trainer: &mut Trainer, view: &SessionView) -> SessionView {
+    let next = view.next_move.as_ref().unwrap();
+    match view.turn {
+        Turn::Player => trainer.play_move(&next.from, &next.to).unwrap().session,
+        Turn::Opponent => trainer.play_opponent_move().unwrap(),
+        Turn::Complete => panic!("a complete line has no next move"),
+    }
+}
+
+/// Learns a Line from start to end and returns the last view.
+pub fn learn(trainer: &mut Trainer, line: &str) -> SessionView {
+    let mut view = trainer.start_learning(line).unwrap();
+    while view.turn != Turn::Complete {
+        view = follow_arrow(trainer, &view);
+    }
+    view
 }

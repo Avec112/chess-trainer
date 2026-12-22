@@ -1,30 +1,11 @@
 mod common;
 
-use common::{environment, opening, trainer, trainer_with};
-use trainer::{LearnView, MoveOutcome, Trainer, TrainerError, Turn};
+use common::{environment, follow_arrow, learn, opening, trainer, trainer_with};
+use trainer::{MoveOutcome, SessionView, Trainer, TrainerError, Turn};
 
 const PHILIDOR: &str = "italian-philidor";
 
-/// Plays the move the arrow points out, whoever is to move.
-fn follow_arrow(trainer: &mut Trainer, view: &LearnView) -> LearnView {
-    let next = view.next_move.as_ref().unwrap();
-    match view.turn {
-        Turn::Player => trainer.play_move(&next.from, &next.to).unwrap().session,
-        Turn::Opponent => trainer.play_opponent_move().unwrap(),
-        Turn::Complete => panic!("a complete line has no next move"),
-    }
-}
-
-/// Learns a Line from start to end and returns the last view.
-fn learn(trainer: &mut Trainer, line: &str) -> LearnView {
-    let mut view = trainer.start_learning(line).unwrap();
-    while view.turn != Turn::Complete {
-        view = follow_arrow(trainer, &view);
-    }
-    view
-}
-
-fn arrow(view: &LearnView) -> (&str, &str) {
+fn arrow(view: &SessionView) -> (&str, &str) {
     let next = view.next_move.as_ref().unwrap();
     (&next.from, &next.to)
 }
@@ -243,7 +224,7 @@ fn an_unknown_line_and_a_missing_session_are_errors() {
 #[test]
 fn a_completed_line_suggests_the_next_line_that_is_not_learned() {
     let mut trainer = trainer();
-    let next = |view: LearnView| view.next_line;
+    let next = |view: SessionView| view.next_line;
 
     // Lines in order: Giuoco Pianissimo, Fried Liver, Polerio, Philidor.
     assert_eq!(

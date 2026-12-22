@@ -8,7 +8,9 @@ use std::{
 
 use serde::Serialize;
 use tauri::{Manager, State};
-use trainer::{Environment, LearnView, MoveResult, Opening, OpeningSummary, Trainer, TrainerError};
+use trainer::{
+    Environment, MoveResult, Opening, OpeningSummary, SessionView, Trainer, TrainerError,
+};
 
 /// The Trainer, or the reason it could not be opened.
 type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
@@ -59,8 +61,13 @@ fn learned_lines(trainer: SharedTrainer) -> Result<Vec<String>, Failure> {
 }
 
 #[tauri::command]
-fn start_learning(trainer: SharedTrainer, line_id: &str) -> Result<LearnView, Failure> {
+fn start_learning(trainer: SharedTrainer, line_id: &str) -> Result<SessionView, Failure> {
     with_trainer(&trainer, |trainer| trainer.start_learning(line_id))
+}
+
+#[tauri::command]
+fn start_practice(trainer: SharedTrainer, line_id: &str) -> Result<SessionView, Failure> {
+    with_trainer(&trainer, |trainer| trainer.start_practice(line_id))
 }
 
 #[tauri::command]
@@ -69,7 +76,7 @@ fn play_move(trainer: SharedTrainer, from: &str, to: &str) -> Result<MoveResult,
 }
 
 #[tauri::command]
-fn play_opponent_move(trainer: SharedTrainer) -> Result<LearnView, Failure> {
+fn play_opponent_move(trainer: SharedTrainer) -> Result<SessionView, Failure> {
     with_trainer(&trainer, |trainer| trainer.play_opponent_move())
 }
 
@@ -93,6 +100,7 @@ fn main() {
             opening,
             learned_lines,
             start_learning,
+            start_practice,
             play_move,
             play_opponent_move,
         ])

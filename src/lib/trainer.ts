@@ -58,27 +58,42 @@ export interface SquareMove {
   to: string;
 }
 
-export interface LearnView {
+export type Mode = "learn" | "practice";
+
+export interface SessionView {
+  mode: Mode;
   /** The index of `position` in the Line. The starting position is 0. */
   step: number;
   position: Position;
   turn: "player" | "opponent" | "complete";
-  /** The move the arrow points out. `null` when the Line is complete. */
+  /**
+   * The move the arrow points out. `null` when the Line is complete, and in
+   * Practice until the player has made enough Wrong Moves in the position.
+   */
   nextMove: PlayedMove | null;
+  /** The square of the piece to move, as a hint in Practice. */
+  highlight: string | null;
   /** Empty unless it is the player's turn. */
   legalMoves: SquareMove[];
-  /** When the Line is complete: the Line to learn next, unless all are learned. */
+  /** When the Line is complete in Learn: the Line to learn next, unless all are learned. */
   nextLine: string | null;
+  /** Wrong Moves so far in this session. Always 0 in Learn. */
+  wrongMoves: number;
 }
 
 export interface MoveResult {
-  outcome: { kind: "correct" } | { kind: "takenBack"; attempted: Position } | { kind: "illegal" };
-  session: LearnView;
+  outcome:
+    | { kind: "correct" }
+    | { kind: "takenBack" | "wrongMove"; attempted: Position }
+    | { kind: "illegal" };
+  session: SessionView;
 }
 
 export const openings = () => invoke<OpeningSummary[]>("openings");
 export const opening = (id: string) => invoke<Opening | null>("opening", { id });
 export const learnedLines = () => invoke<string[]>("learned_lines");
-export const startLearning = (lineId: string) => invoke<LearnView>("start_learning", { lineId });
+export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });
+/** Starts in Learn instead if the Line is not Learned. */
+export const startPractice = (lineId: string) => invoke<SessionView>("start_practice", { lineId });
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
-export const playOpponentMove = () => invoke<LearnView>("play_opponent_move");
+export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");

@@ -1,4 +1,4 @@
-//! Learn: the player follows arrows through a Line.
+//! A session: the player goes through one Line, in Learn or in Practice.
 
 use cozy_chess::{Board, util};
 use serde::Serialize;
@@ -8,20 +8,34 @@ use crate::{
     position::{SquareMove, legal_moves},
 };
 
-/// What the UI shows at one point in a Learn session.
+/// What the UI shows at one point in a session.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct LearnView {
+pub struct SessionView {
+    pub mode: Mode,
     /// The index of `position` in the Line. The starting position is 0.
     pub step: usize,
     pub position: Position,
     pub turn: Turn,
-    /// The move the arrow points out. `None` when the Line is complete.
+    /// The move the arrow points out. `None` when the Line is complete, and in
+    /// Practice until the player has made enough Wrong Moves in the position.
     pub next_move: Option<PlayedMove>,
+    /// The square of the piece to move, as a hint in Practice.
+    pub highlight: Option<String>,
     /// Empty unless it is the player's turn.
     pub legal_moves: Vec<SquareMove>,
-    /// When the Line is complete: the Line to learn next, unless all are learned.
+    /// When the Line is complete in Learn: the Line to learn next, unless all
+    /// are learned.
     pub next_line: Option<String>,
+    /// Wrong Moves so far in this session. Always 0 in Learn.
+    pub wrong_moves: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Mode {
+    Learn,
+    Practice,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -32,52 +46,75 @@ pub enum Turn {
     Complete,
 }
 
+/// How many Wrong Moves in one position it takes to get each hint in Practice.
+const WRONG_MOVES_BEFORE_HIGHLIGHT: u32 = 2;
+const WRONG_MOVES_BEFORE_ARROW: u32 = 3;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MoveResult {
     pub outcome: MoveOutcome,
-    pub session: LearnView,
+    pub session: SessionView,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase", tag = "kind")]
 pub enum MoveOutcome {
     Correct,
-    /// A legal move that is not the Line's. `attempted` is the position it led
+    /// In Learn, a legal move that does not follow the arrow. `attempted` is the position it led
     /// to, so the UI can show it before going back.
     TakenBack {
+        attempted: Position,
+    },
+    /// A Wrong Move in Practice, shown and then taken back in the same way.
+    WrongMove {
         attempted: Position,
     },
     Illegal,
 }
 
-pub(crate) struct LearnSession {
+pub(crate) struct Session {
+    pub(crate) mode: Mode,
     pub(crate) line_id: String,
     side: Side,
     /// Every position in the Line, from start to end.
     positions: Vec<Position>,
     step: usize,
     board: Board,
+    wrong_moves: u32,
+    wrong_moves_here: u32,
 }
 
-impl LearnSession {
-    pub(crate) fn new(line_id: String, side: Side, positions: Vec<Position>) -> Self {
+impl Session {
+    pub(crate) fn new(mode: Mode, line_id: String, side: Side, positions: Vec<Position>) -> Self {
         Self {
+            mode,
             line_id,
             side,
             positions,
             step: 0,
             board: Board::default(),
+            wrong_moves: 0,
+            wrong_moves_here: 0,
         }
     }
 
-    pub(crate) fn view(&self) -> LearnView {
+    pub(crate) fn view(&self) -> SessionView {
         let turn = self.turn();
-        LearnView {
+        let next = self.next_move();
+        SessionView {
+            mode: self.mode,
             step: self.step,
             position: self.positions[self.step].clone(),
             turn,
-            next_move: self.next_move().cloned(),
+            next_move: next
+                .filter(|_| {
+                    self.mode == Mode::Learn || self.wrong_moves_here >= WRONG_MOVES_BEFORE_ARROW
+                })
+                .cloned(),
+            highlight: next
+                .filter(|_| self.wrong_moves_here >= WRONG_MOVES_BEFORE_HIGHLIGHT)
+                .map(|next| next.from.clone()),
             legal_moves: match turn {
                 Turn::Player => legal_moves(&self.board)
                     .into_iter()
@@ -86,6 +123,7 @@ impl LearnSession {
                 Turn::Opponent | Turn::Complete => vec![],
             },
             next_line: None,
+            wrong_moves: self.wrong_moves,
         }
     }
 
@@ -121,8 +159,14 @@ impl LearnSession {
         let last_move = PlayedMove::new(&self.board, played, san, String::new());
         let mut board = self.board.clone();
         board.play(played);
-        MoveOutcome::TakenBack {
-            attempted: Position::new(&board, Some(last_move)),
+        let attempted = Position::new(&board, Some(last_move));
+        match self.mode {
+            Mode::Learn => MoveOutcome::TakenBack { attempted },
+            Mode::Practice => {
+                self.wrong_moves += 1;
+                self.wrong_moves_here += 1;
+                MoveOutcome::WrongMove { attempted }
+            }
         }
     }
 
@@ -143,5 +187,6 @@ impl LearnSession {
             .expect("the moves of a line were checked when it was loaded");
         self.board.play(played);
         self.step += 1;
+        self.wrong_moves_here = 0;
     }
 }

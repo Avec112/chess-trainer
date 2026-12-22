@@ -1,7 +1,7 @@
 <script lang="ts">
   import Browse from "./lib/Browse.svelte";
-  import Learn from "./lib/Learn.svelte";
   import Register from "./lib/Register.svelte";
+  import Session from "./lib/Session.svelte";
   import { text } from "./lib/text";
   import * as trainer from "./lib/trainer";
 
@@ -9,7 +9,8 @@
   let learned = $state.raw<string[]>([]);
   let opening = $state.raw<trainer.Opening | null>(null);
   let lineIndex = $state(0);
-  let learning = $state(false);
+  /** The session asked for last. A new object starts a new session, also for the same Line. */
+  let session = $state.raw<{ mode: trainer.Mode } | null>(null);
   let failure = $state<trainer.Failure | null>(null);
   /** The Opening asked for last, so a slow reply cannot replace a newer choice. */
   let requested = "";
@@ -37,15 +38,15 @@
       if (!chosen) throw new Error(`Unknown opening: ${id}`);
       opening = chosen;
       lineIndex = 0;
-      learning = false;
+      session = null;
     } catch (error) {
       fail(error);
     }
   }
 
-  function learn(lineId: string) {
+  function startSession(mode: trainer.Mode, lineId: string) {
     lineIndex = opening!.lines.findIndex(({ id }) => id === lineId);
-    learning = true;
+    session = { mode };
   }
 
   function fail(error: unknown) {
@@ -63,20 +64,21 @@
     <div class="register">
       <Register {openings} selected={opening.id} onselect={openOpening} />
     </div>
-    {#if learning}
-      {#key line.id}
-        <Learn
+    {#if session}
+      {#key session}
+        <Session
+          mode={session.mode}
           {opening}
           {line}
           onlearned={refreshProgress}
-          onlearn={learn}
-          onleave={() => (learning = false)}
+          onstart={startSession}
+          onleave={() => (session = null)}
           onfail={fail}
         />
       {/key}
     {:else}
       {#key opening.id}
-        <Browse {opening} bind:lineIndex {learned} onlearn={() => learn(line.id)} />
+        <Browse {opening} bind:lineIndex {learned} onstart={(mode) => startSession(mode, line.id)} />
       {/key}
     {/if}
   </main>

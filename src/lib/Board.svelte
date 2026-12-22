@@ -8,12 +8,16 @@
     side: Side;
     /** A move to point out, and who is to play it. */
     arrow?: { move: SquareMove; by: "player" | "opponent" };
+    /** The square of a piece to point out. */
+    highlight?: string;
+    /** Flashes the square the last move ended on, to show that it is a Wrong Move. */
+    wrong?: boolean;
     legalMoves?: SquareMove[];
     /** Called when the player tries a move. Without it, the pieces cannot be moved. */
     onmove?: (move: SquareMove) => void;
   }
 
-  let { position, side, arrow, legalMoves = [], onmove }: Props = $props();
+  let { position, side, arrow, highlight, wrong = false, legalMoves = [], onmove }: Props = $props();
 
   const FILES = [..."abcdefgh"];
   const RANKS = [..."87654321"];
@@ -163,6 +167,8 @@
           dark,
           "last-move": lastMove,
           selected: name === selected,
+          highlight: name === highlight,
+          wrong: wrong && name === position.lastMove?.to,
           target: targets.has(name),
           capture: piece,
         },
@@ -229,6 +235,21 @@
 
   .square.selected {
     box-shadow: inset 0 0 0 4px var(--accent);
+  }
+
+  .square.highlight {
+    box-shadow: inset 0 0 0 5px #e8912d;
+  }
+
+  .square.wrong {
+    animation: wrong 600ms ease-out both;
+  }
+
+  @keyframes wrong {
+    15%,
+    60% {
+      background: #d9483b;
+    }
   }
 
   .square.target::after {

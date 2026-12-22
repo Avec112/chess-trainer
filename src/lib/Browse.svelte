@@ -3,20 +3,21 @@
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
   import { text } from "./text";
-  import type { Opening } from "./trainer";
+  import type { Mode, Opening } from "./trainer";
 
   interface Props {
     opening: Opening;
     lineIndex: number;
     learned: string[];
-    onlearn: () => void;
+    onstart: (mode: Mode) => void;
   }
 
-  let { opening, lineIndex = $bindable(), learned, onlearn }: Props = $props();
+  let { opening, lineIndex = $bindable(), learned, onstart }: Props = $props();
 
   let step = $state(0);
 
   const line = $derived(opening.lines[lineIndex]);
+  const isLearned = $derived(learned.includes(line.id));
   const node = $derived(line.path[step]);
   const position = $derived(opening.tree[node].position);
   const lastStep = $derived(line.path.length - 1);
@@ -65,9 +66,12 @@
   <div class="controls">
     <button onclick={() => goToStep(step - 1)} disabled={step === 0}>{text.back}</button>
     <button onclick={() => goToStep(step + 1)} disabled={step === lastStep}>{text.forward}</button>
-    <button class="primary" onclick={onlearn}>
-      {learned.includes(line.id) ? text.learnAgain : text.learn}
-    </button>
+    {#if isLearned}
+      <button class="primary" onclick={() => onstart("practice")}>{text.practice}</button>
+      <button onclick={() => onstart("learn")}>{text.learnAgain}</button>
+    {:else}
+      <button class="primary" onclick={() => onstart("learn")}>{text.learn}</button>
+    {/if}
   </div>
   <div class="tree" role="group" aria-label={text.moves}>
     <MoveTree {opening} {line} current={node} {learned} onselect={goToNode} />

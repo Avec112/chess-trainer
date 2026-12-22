@@ -3,16 +3,19 @@
 use std::{fs, path::Path};
 
 use jiff::civil::Date;
-use rusqlite::{Connection, TransactionBehavior};
+use rusqlite::{Connection, OptionalExtension, TransactionBehavior};
 
 use crate::TrainerError;
 
 /// Each entry upgrades the database by one schema version.
 /// Never change an entry after a release: add a new one.
-const MIGRATIONS: &[&str] = &["CREATE TABLE learned_line (
+const MIGRATIONS: &[&str] = &[
+    "CREATE TABLE learned_line (
         line_id TEXT PRIMARY KEY,
         learned_on TEXT NOT NULL
-    ) STRICT"];
+    ) STRICT",
+    "ALTER TABLE learned_line ADD COLUMN wrong_moves INTEGER NOT NULL DEFAULT 0",
+];
 
 pub(crate) struct Storage {
     connection: Connection,
@@ -48,6 +51,26 @@ impl Storage {
             (line_id, today.to_string()),
         )?;
         Ok(())
+    }
+
+    pub(crate) fn add_wrong_move(&self, line_id: &str) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "UPDATE learned_line SET wrong_moves = wrong_moves + 1 WHERE line_id = ?1",
+            [line_id],
+        )?;
+        Ok(())
+    }
+
+    pub(crate) fn wrong_moves(&self, line_id: &str) -> Result<u32, TrainerError> {
+        let wrong_moves = self
+            .connection
+            .query_row(
+                "SELECT wrong_moves FROM learned_line WHERE line_id = ?1",
+                [line_id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        Ok(wrong_moves.unwrap_or(0))
     }
 
     pub(crate) fn learned_lines(&self) -> Result<Vec<String>, TrainerError> {
