@@ -78,13 +78,22 @@
     });
     await ask(played, ({ outcome, session: updated }) => {
       session = updated;
-      if (outcome.kind === "takenBack" || outcome.kind === "wrongMove") {
-        attempted = outcome.attempted;
-        objection = outcome.kind === "wrongMove" ? wrongMoveText(outcome.otherOpenings) : text.followArrow;
-        return;
+      switch (outcome.kind) {
+        case "takenBack":
+          attempted = outcome.attempted;
+          objection = text.followArrow;
+          break;
+        case "wrongMove":
+          attempted = outcome.attempted;
+          objection = wrongMoveText(outcome.otherOpenings);
+          break;
+        case "correct":
+          objection = null;
+          waiting = false;
+          break;
+        case "illegal":
+          waiting = false;
       }
-      if (outcome.kind === "correct") objection = null;
-      waiting = false;
     });
   }
 
@@ -138,7 +147,7 @@
   {#if session}
     <h1>{line?.name ?? opening.name}</h1>
     <p class="muted">{line ? opening.name : text.practiceOpeningHint}</p>
-    {#if request.kind === "practiceOpening" && session.mode === "learn"}
+    {#if request.kind === "practiceOpening" && session.mode === "learn" && session.turn !== "complete"}
       <p class="learn-first">{text.learnFirst}</p>
     {/if}
     <div class="moves" aria-live="polite">

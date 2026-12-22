@@ -103,6 +103,16 @@ fn the_line_is_not_revealed_until_it_is_complete() {
 }
 
 #[test]
+fn wrong_moves_and_hints_do_not_reveal_the_line() {
+    let mut trainer = trainer_with_learned(1, &[PHILIDOR]);
+    trainer.start_opening_practice(ITALIAN).unwrap();
+    for _ in 0..4 {
+        let view = trainer.play_move("a2", "a3").unwrap().session;
+        assert_eq!(view.line, None);
+    }
+}
+
+#[test]
 fn a_line_the_player_chose_is_never_hidden() {
     let mut trainer = trainer_with_learned(1, &[PHILIDOR]);
 

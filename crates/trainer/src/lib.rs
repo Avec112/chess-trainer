@@ -155,7 +155,7 @@ impl Trainer {
             let weight = 1 + self.wrong_moves(&line.id)?;
             weighted_lines.push((line.id.clone(), weight));
         }
-        let session = match self.choose(weighted_lines) {
+        let session = match self.choose_line(weighted_lines) {
             Some(line_id) => self
                 .new_session(Mode::Practice, &line_id)?
                 .with_secret_line(),
@@ -164,8 +164,8 @@ impl Trainer {
         Ok(self.start(session))
     }
 
-    /// A random item, where twice the weight is twice as likely.
-    fn choose(&mut self, weighted_lines: Vec<(String, u32)>) -> Option<String> {
+    /// A random Line, where twice the weight is twice as likely.
+    fn choose_line(&mut self, weighted_lines: Vec<(String, u32)>) -> Option<String> {
         let total: u32 = weighted_lines.iter().map(|(_, weight)| weight).sum();
         if total == 0 {
             return None;
