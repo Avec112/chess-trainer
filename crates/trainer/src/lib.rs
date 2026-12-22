@@ -16,7 +16,12 @@ use session::Session;
 pub use session::{Mode, MoveOutcome, MoveResult, SessionView, Turn};
 use storage::Storage;
 
-const SHIPPED_CONTENT: &[&str] = &[include_str!("../../../content/italian-game.toml")];
+const SHIPPED_CONTENT: &[&str] = &[
+    include_str!("../../../content/italian-game.toml"),
+    include_str!("../../../content/ruy-lopez.toml"),
+    include_str!("../../../content/queens-gambit.toml"),
+    include_str!("../../../content/london-system.toml"),
+];
 
 #[derive(Debug, thiserror::Error)]
 pub enum TrainerError {

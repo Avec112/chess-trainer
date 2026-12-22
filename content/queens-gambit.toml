@@ -1,0 +1,65 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "queens-gambit"
+name = "Queen's Gambit"
+eco = "D06"
+side = "white"
+group = "white"
+
+[[lines]]
+id = "queens-gambit-declined"
+name = "Queen's Gambit Declined"
+moves = [
+  ["d4", "Take space in the center and open the way for your bishop on c1."],
+  ["d5", "Black claims an equal share of the center."],
+  ["c4", "Attack d5 from the side. You offer a pawn, but Black cannot safely keep it."],
+  ["e6", "Black defends d5 with a pawn, but shuts in the bishop on c8."],
+  ["Nc3", "Develop a knight and attack d5 once more."],
+  ["Nf6", "Black develops and defends d5 again."],
+  ["Bg5", "Pin the knight. If it moves, your bishop can take the queen."],
+  ["Be7", "Black puts the bishop in between, so the knight can move again."],
+  ["e3", "Support d4 and open the way for your other bishop."],
+  ["O-O", "Black brings the king to safety."],
+  ["Nf3", "Develop your other knight. Next come the bishop and castling."],
+]
+
+[[lines]]
+id = "queens-gambit-accepted"
+name = "Queen's Gambit Accepted"
+moves = [
+  "d4", "d5", "c4",
+  ["dxc4", "Black takes the pawn, but gives up the center."],
+  ["e3", "Open the way for your bishop, which now attacks the pawn on c4."],
+  ["Nf6", "Black develops and lets you take the pawn back."],
+  ["Bxc4", "Win the pawn back and develop your bishop at the same time."],
+  ["e6", "Black opens the way for the other bishop and blocks yours."],
+  ["Nf3", "Develop a knight and get ready to castle."],
+]
+
+[[lines]]
+id = "queens-gambit-accepted-b5"
+name = "Queen's Gambit Accepted, with b5"
+moves = [
+  "d4", "d5", "c4", "dxc4", "e3",
+  ["b5", "Black tries to keep the extra pawn. This is a common mistake."],
+  ["a4", "Attack b5 at once, before Black can build a solid chain of pawns."],
+  ["c6", "Black defends b5, but this makes things worse."],
+  ["axb5", "Take the pawn and invite Black to take back."],
+  ["cxb5", "A losing mistake. The way to the rook on a8 is now open."],
+  ["Qf3", "Attack the rook on a8. Black can only save it by giving up a knight or a bishop."],
+]
+
+[[lines]]
+id = "queens-gambit-slav"
+name = "Slav Defense"
+moves = [
+  "d4", "d5", "c4",
+  ["c6", "Black defends d5 with a pawn and keeps the way open for the bishop on c8."],
+  ["Nf3", "Develop a knight and take control of e5."],
+  ["Nf6", "Black develops and defends d5 again."],
+  ["Nc3", "Develop your other knight and attack d5 once more."],
+  ["dxc4", "Black takes the pawn and plans to defend it with b5."],
+  ["a4", "Stop b5, so the pawn on c4 stays weak."],
+  ["Bf5", "Black brings the bishop out before moving the e-pawn."],
+  ["e3", "Open the way for your bishop, which will win the pawn on c4 back."],
+]

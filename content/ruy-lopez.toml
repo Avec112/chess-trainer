@@ -1,0 +1,48 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "ruy-lopez"
+name = "Ruy Lopez"
+eco = "C60"
+side = "white"
+group = "white"
+
+[[lines]]
+id = "ruy-lopez-morphy"
+name = "Morphy Defense"
+moves = [
+  ["e4", "Take space in the center and open the way for your bishop and queen."],
+  ["e5", "Black claims an equal share of the center."],
+  ["Nf3", "Develop a knight and attack the pawn on e5."],
+  ["Nc6", "Black develops a knight and defends the pawn."],
+  ["Bb5", "Attack the knight that defends e5. This is the move that makes it a Ruy Lopez."],
+  ["a6", "Black asks your bishop to take the knight or move away."],
+  ["Ba4", "Step back, but keep your eye on the knight."],
+  ["Nf6", "Black develops and attacks your pawn on e4."],
+  ["O-O", "Castle at once. If Black takes on e4, your rook will help you win the pawn back."],
+  ["Be7", "Black gets ready to castle and shields the king from your rook."],
+  ["Re1", "Defend e4 with the rook. Your king is safe and your pieces are ready for the center."],
+]
+
+[[lines]]
+id = "ruy-lopez-berlin"
+name = "Berlin Defense"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bb5",
+  ["Nf6", "Black ignores your bishop and attacks your pawn on e4."],
+  ["O-O", "Castle and let Black take the pawn. You will win one back."],
+  ["Nxe4", "Black takes the pawn, but the king is still in the middle."],
+  ["Re1", "Attack the knight. The rook also looks down the e-file toward Black's king."],
+  ["Nd6", "Black moves the knight to safety and attacks your bishop."],
+  ["Nxe5", "Win the pawn back. If Black takes your bishop, Nxc6 is check from your rook and attacks the queen."],
+]
+
+[[lines]]
+id = "ruy-lopez-steinitz"
+name = "Steinitz Defense"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bb5",
+  ["d6", "Black defends e5 with a pawn, but shuts in the bishop on f8."],
+  ["d4", "Strike in the center. The knight on c6 cannot move, because your bishop would give check."],
+  ["Bd7", "Black blocks the line to the king, so the knight can move again."],
+  ["Nc3", "Defend e4 and develop your other knight. You have more space."],
+]

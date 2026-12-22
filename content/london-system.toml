@@ -1,0 +1,54 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "london-system"
+name = "London System"
+eco = "A48"
+side = "white"
+group = "white"
+
+[[lines]]
+id = "london-c5"
+name = "London System, with c5"
+moves = [
+  ["d4", "Take space in the center and open the way for your bishop on c1."],
+  ["d5", "Black claims an equal share of the center."],
+  ["Bf4", "Bring the bishop out first. A pawn on e3 would shut it in."],
+  ["Nf6", "Black develops and makes it hard for you to push a pawn to e4."],
+  ["e3", "Support d4 and open the way for your other bishop."],
+  ["c5", "Black attacks your pawn on d4 from the side."],
+  ["c3", "Defend d4. If Black takes, you can take back with a pawn and keep a strong center."],
+  ["Nc6", "Black develops and attacks d4 once more."],
+  ["Nd2", "Develop a knight behind your pawns. It can help you push a pawn to e4 later."],
+  ["e6", "Black defends d5 and opens the way for the bishop on f8."],
+  ["Ngf3", "Develop your other knight, defend d4 and take control of e5."],
+]
+
+[[lines]]
+id = "london-e6"
+name = "London System, with e6"
+moves = [
+  "d4", "d5", "Bf4", "Nf6", "e3",
+  ["e6", "Black builds a solid center, but shuts in the bishop on c8."],
+  ["Nf3", "Develop a knight and take control of e5."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bg3", "Let Black make the trade. If Black takes, take back with the h-pawn to open a line for your rook."],
+  ["O-O", "Black brings the king to safety."],
+  ["Bd3", "Point the bishop at h7, next to Black's king. You are ready to castle."],
+]
+
+[[lines]]
+id = "london-g6"
+name = "London System, with g6"
+moves = [
+  "d4",
+  ["Nf6", "Black develops first and waits with the center pawns."],
+  ["Bf4", "Bring the bishop out before you move the e-pawn. You can play this against almost anything."],
+  ["g6", "Black makes room for the bishop on g7."],
+  ["e3", "Support d4 and open the way for your other bishop."],
+  ["Bg7", "The bishop looks across the center toward your side of the board."],
+  ["Nf3", "Develop a knight, defend d4 and take control of e5."],
+  ["O-O", "Black brings the king to safety."],
+  ["Be2", "Develop your last bishop and make room to castle."],
+  ["d6", "Black takes control of e5 and may push a pawn there later."],
+  ["O-O", "Castle. Your king is safe and your pieces are ready to play."],
+]
