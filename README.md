@@ -28,6 +28,6 @@ The code is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md
 
 The chess pieces are the Staunty set by sadsnake1, licensed separately under [CC BY-NC-SA 4.0](public/pieces/LICENSE.md).
 
-The sounds were made for this app and are [licensed like the code](public/sounds/LICENSE.md).
+The sounds of moves and captures come from recordings by simone_ds and el_boss on Freesound (CC0). See [their sources and licences](public/sounds/LICENSE.md).
 
 Opening names and ECO codes come from [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0).

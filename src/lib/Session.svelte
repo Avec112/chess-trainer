@@ -75,6 +75,9 @@
   const wrongMoveText = (otherOpenings: string[]) =>
     otherOpenings.length > 0 ? text.otherOpening(otherOpenings) : text.wrongMove;
 
+  /** The sound of the last move. Standard notation marks a capture with an x. */
+  const moveSound = ({ lastMove }: trainer.Position): Sound => (lastMove?.san.includes("x") ? "capture" : "move");
+
   function startRequested() {
     switch (request.kind) {
       case "learn":
@@ -106,7 +109,7 @@
       session = updated;
       switch (outcome.kind) {
         case "takenBack":
-          onsound("move");
+          onsound(moveSound(outcome.attempted));
           attempted = outcome.attempted;
           objection = text.followArrow;
           break;
@@ -116,7 +119,7 @@
           objection = wrongMoveText(outcome.otherOpenings);
           break;
         case "correct":
-          onsound("move");
+          onsound(moveSound(updated.position));
           objection = null;
           waiting = false;
           break;
@@ -141,7 +144,7 @@
       () =>
         ask(trainer.playOpponentMove(), (updated) => {
           session = updated;
-          onsound("move");
+          onsound(moveSound(updated.position));
         }),
       OPPONENT_DELAY_MS,
     );

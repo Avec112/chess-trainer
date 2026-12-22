@@ -4,6 +4,7 @@
  */
 const FILES = {
   move: "/sounds/move.wav",
+  capture: "/sounds/capture.wav",
   wrongMove: "/sounds/wrong-move.wav",
 };
 
