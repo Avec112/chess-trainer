@@ -4,7 +4,7 @@
 use std::hash::{BuildHasher, RandomState};
 
 use tauri::{Manager, State};
-use trainer::{Environment, LineView, OpeningSummary, Trainer};
+use trainer::{Environment, Opening, OpeningSummary, Trainer};
 
 #[tauri::command]
 fn openings(trainer: State<Trainer>) -> Vec<OpeningSummary> {
@@ -12,8 +12,8 @@ fn openings(trainer: State<Trainer>) -> Vec<OpeningSummary> {
 }
 
 #[tauri::command]
-fn line(trainer: State<Trainer>, id: &str) -> Option<LineView> {
-    trainer.line(id)
+fn opening(trainer: State<Trainer>, id: &str) -> Option<Opening> {
+    trainer.opening(id).cloned()
 }
 
 fn main() {
@@ -28,7 +28,7 @@ fn main() {
             app.manage(Trainer::open(environment)?);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![openings, line])
+        .invoke_handler(tauri::generate_handler![openings, opening])
         .run(tauri::generate_context!())
         .expect("the app could not start");
 }

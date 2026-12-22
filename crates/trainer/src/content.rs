@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use cozy_chess::{Board, Color, Piece, Rank, Square, util};
 use serde::{Deserialize, Serialize};
 
-use crate::{LineSummary, LineView, OpeningSummary, PlayedMove, Position};
+use crate::{OpeningSummary, PlayedMove, Position};
 
 #[derive(Debug, thiserror::Error)]
 pub enum ContentError {
@@ -25,8 +25,14 @@ pub enum ContentError {
     },
     #[error("opening {opening}: its side does not match its register group")]
     SideMismatch { opening: String },
+    #[error("line {line}: {san} already has another explanation")]
+    ConflictingExplanation { line: String, san: String },
+    #[error("line {line}: is contained in another line")]
+    ContainedLine { line: String },
     #[error("line {line}: this id is used more than once")]
     DuplicateLine { line: String },
+    #[error("opening {opening}: this id is used more than once")]
+    DuplicateOpening { opening: String },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -66,6 +72,7 @@ impl RegisterGroup {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct OpeningFile {
+    id: String,
     name: String,
     eco: String,
     side: Side,
@@ -78,23 +85,47 @@ struct OpeningFile {
 struct LineFile {
     id: String,
     name: String,
-    /// Pairs of notation and explanation.
-    moves: Vec<(String, String)>,
+    moves: Vec<MoveFile>,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum MoveFile {
+    /// Notation and explanation.
+    Explained(String, String),
+    /// Only notation, for a move an earlier Line has explained at the same point.
+    Shared(String),
 }
 
 /// An Opening that has passed every content rule.
-pub(crate) struct Opening {
-    name: String,
-    eco: String,
-    side: Side,
-    group: RegisterGroup,
-    lines: Vec<Line>,
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Opening {
+    pub id: String,
+    pub name: String,
+    pub eco: String,
+    pub side: Side,
+    pub group: RegisterGroup,
+    /// Every move in the Opening once. The first node is the starting position.
+    pub tree: Vec<TreeNode>,
+    pub lines: Vec<Line>,
 }
 
-struct Line {
-    id: String,
-    name: String,
-    positions: Vec<Position>,
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TreeNode {
+    pub position: Position,
+    /// Indexes in the tree of the moves that can follow.
+    pub children: Vec<usize>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Line {
+    pub id: String,
+    pub name: String,
+    /// Indexes in the tree, from the starting position to the end of the Line.
+    pub path: Vec<usize>,
 }
 
 /// The player's one correct move in each position of an Opening.
@@ -119,28 +150,46 @@ fn position_key(board: &Board) -> u64 {
     }
 }
 
-impl Line {
-    fn check(
-        file: LineFile,
-        side: Side,
-        correct_moves: &mut CorrectMoves,
-    ) -> Result<Self, ContentError> {
+/// Merges the Lines of one Opening into a tree while checking them.
+struct TreeBuilder {
+    side: Side,
+    tree: Vec<TreeNode>,
+    correct_moves: CorrectMoves,
+}
+
+impl TreeBuilder {
+    fn new(side: Side) -> Self {
+        let start = Position::new(&Board::default(), None);
+        Self {
+            side,
+            tree: vec![TreeNode {
+                position: start,
+                children: vec![],
+            }],
+            correct_moves: CorrectMoves::new(),
+        }
+    }
+
+    fn add(&mut self, file: LineFile) -> Result<Line, ContentError> {
         let LineFile { id, name, moves } = file;
         let mut board = Board::default();
-        let mut positions = vec![Position::new(&board, None)];
-        for (san, explanation) in moves {
+        let mut path = vec![0];
+        for entry in moves {
+            let (san, explanation) = match entry {
+                MoveFile::Explained(san, explanation) => (san, Some(explanation)),
+                MoveFile::Shared(san) => (san, None),
+            };
             let Ok(played) = util::parse_san_move(&board, &san) else {
                 return Err(ContentError::IllegalMove { line: id, san });
             };
-            if explanation.trim().is_empty() {
-                return Err(ContentError::MissingExplanation { line: id, san });
-            }
-            let last_move = PlayedMove::new(&board, played, &explanation);
-            if side.is_to_move(&board) {
-                let correct = correct_moves
+            // The file may use loose notation, so compare the standard form.
+            let standard_san = util::display_san_move(&board, played).to_string();
+            if self.side.is_to_move(&board) {
+                let correct = self
+                    .correct_moves
                     .entry(position_key(&board))
-                    .or_insert_with(|| last_move.san.clone());
-                if *correct != last_move.san {
+                    .or_insert_with(|| standard_san.clone());
+                if *correct != standard_san {
                     let other = correct.clone();
                     return Err(ContentError::ConflictingMove {
                         line: id,
@@ -149,17 +198,46 @@ impl Line {
                     });
                 }
             }
+            let parent = path[path.len() - 1];
+            let node = match (self.child(parent, &standard_san), explanation) {
+                (Some((node, _)), None) => node,
+                (Some((node, known)), Some(explanation)) if known == explanation => node,
+                (Some(_), Some(_)) => {
+                    return Err(ContentError::ConflictingExplanation { line: id, san });
+                }
+                (None, Some(explanation)) if !explanation.trim().is_empty() => {
+                    let last_move = PlayedMove::new(&board, played, standard_san, explanation);
+                    let mut next = board.clone();
+                    next.play(played);
+                    self.insert(parent, Position::new(&next, Some(last_move)))
+                }
+                (None, _) => return Err(ContentError::MissingExplanation { line: id, san }),
+            };
             board.play(played);
-            positions.push(Position::new(&board, Some(last_move)));
+            path.push(node);
         }
-        if positions.len() == 1 || side.is_to_move(&board) {
+        if path.len() == 1 || self.side.is_to_move(&board) {
             return Err(ContentError::EndsOnOpponentMove { line: id });
         }
-        Ok(Self {
-            id,
-            name,
-            positions,
+        Ok(Line { id, name, path })
+    }
+
+    /// The node reached from `parent` by a move, and that move's explanation.
+    fn child(&self, parent: usize, san: &str) -> Option<(usize, &str)> {
+        self.tree[parent].children.iter().find_map(|&node| {
+            let last_move = self.tree[node].position.last_move.as_ref()?;
+            (last_move.san == san).then_some((node, last_move.explanation.as_str()))
         })
+    }
+
+    fn insert(&mut self, parent: usize, position: Position) -> usize {
+        let node = self.tree.len();
+        self.tree.push(TreeNode {
+            position,
+            children: vec![],
+        });
+        self.tree[parent].children.push(node);
+        node
     }
 }
 
@@ -168,46 +246,38 @@ impl Opening {
         if file.side != file.group.side() {
             return Err(ContentError::SideMismatch { opening: file.name });
         }
-        let mut correct_moves = CorrectMoves::new();
+        let mut builder = TreeBuilder::new(file.side);
         let lines = file
             .lines
             .into_iter()
-            .map(|line| Line::check(line, file.side, &mut correct_moves))
-            .collect::<Result<_, _>>()?;
+            .map(|line| builder.add(line))
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut ends = HashSet::new();
+        for line in &lines {
+            let end = line.path[line.path.len() - 1];
+            if !builder.tree[end].children.is_empty() || !ends.insert(end) {
+                return Err(ContentError::ContainedLine {
+                    line: line.id.clone(),
+                });
+            }
+        }
         Ok(Self {
+            id: file.id,
             name: file.name,
             eco: file.eco,
             side: file.side,
             group: file.group,
+            tree: builder.tree,
             lines,
-        })
-    }
-
-    pub(crate) fn line_view(&self, id: &str) -> Option<LineView> {
-        let line = self.lines.iter().find(|line| line.id == id)?;
-        Some(LineView {
-            id: line.id.clone(),
-            name: line.name.clone(),
-            opening: self.name.clone(),
-            side: self.side,
-            positions: line.positions.clone(),
         })
     }
 
     pub(crate) fn summary(&self) -> OpeningSummary {
         OpeningSummary {
+            id: self.id.clone(),
             name: self.name.clone(),
             eco: self.eco.clone(),
-            side: self.side,
             group: self.group,
-            lines: self
-                .lines
-                .iter()
-                .map(|line| LineSummary {
-                    id: line.id.clone(),
-                    name: line.name.clone(),
-                })
-                .collect(),
         }
     }
 }
@@ -217,9 +287,17 @@ pub(crate) fn load(files: &[&str]) -> Result<Vec<Opening>, ContentError> {
         .iter()
         .map(|file| Opening::check(toml::from_str(file)?))
         .collect::<Result<Vec<_>, _>>()?;
-    let mut ids = HashSet::new();
+    let mut opening_ids = HashSet::new();
+    for opening in &openings {
+        if !opening_ids.insert(&opening.id) {
+            return Err(ContentError::DuplicateOpening {
+                opening: opening.id.clone(),
+            });
+        }
+    }
+    let mut line_ids = HashSet::new();
     for line in openings.iter().flat_map(|opening| &opening.lines) {
-        if !ids.insert(&line.id) {
+        if !line_ids.insert(&line.id) {
             return Err(ContentError::DuplicateLine {
                 line: line.id.clone(),
             });

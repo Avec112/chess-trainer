@@ -1,0 +1,125 @@
+<script lang="ts">
+  import MoveTree from "./MoveTree.svelte";
+  import { numbered } from "./notation";
+  import type { Line, Opening } from "./trainer";
+
+  interface Props {
+    opening: Opening;
+    line: Line;
+    current: number;
+    onselect: (node: number) => void;
+    /** The first move to show, and how many moves from the start it is. */
+    from?: number;
+    step?: number;
+  }
+
+  let { opening, line, current, onselect, from = opening.tree[0].children[0], step = 1 }: Props =
+    $props();
+
+  /** The moves from `from` until the tree splits or ends. */
+  const run = $derived.by(() => {
+    const nodes = [from];
+    let { children } = opening.tree[from];
+    while (children.length === 1) {
+      nodes.push(children[0]);
+      ({ children } = opening.tree[children[0]]);
+    }
+    return nodes;
+  });
+  const last = $derived(run[run.length - 1]);
+  const branches = $derived(opening.tree[last].children);
+  /** The Line that ends here, if the tree does not split again. */
+  const ending = $derived(opening.lines.find((l) => l.path[l.path.length - 1] === last));
+
+  const san = (node: number) => opening.tree[node].position.lastMove!.san;
+
+  /** Every White move is numbered, and so is a Black move that starts a run. */
+  const label = (node: number, index: number) =>
+    index === 0 || (step + index) % 2 === 1 ? numbered(san(node), step + index) : san(node);
+
+  function keepVisible(isCurrent: boolean) {
+    return (button: HTMLElement) => {
+      if (isCurrent) button.scrollIntoView({ block: "nearest" });
+    };
+  }
+</script>
+
+{#if ending}
+  <h3 class={{ active: ending.id === line.id }}>{ending.name}</h3>
+{/if}
+<div class="run">
+  {#each run as node, index (node)}
+    <button
+      class={{ "in-line": line.path.includes(node) }}
+      aria-current={node === current ? "step" : undefined}
+      onclick={() => onselect(node)}
+      {@attach keepVisible(node === current)}
+    >
+      {label(node, index)}
+    </button>
+  {/each}
+</div>
+{#if branches.length > 0}
+  <ul>
+    {#each branches as branch (branch)}
+      <li>
+        <MoveTree {opening} {line} {current} {onselect} from={branch} step={step + run.length} />
+      </li>
+    {/each}
+  </ul>
+{/if}
+
+<style>
+  h3 {
+    margin: 0 0 2px;
+    padding: 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  h3.active {
+    color: var(--accent);
+  }
+
+  .run {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  button {
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: none;
+    color: var(--muted);
+  }
+
+  button.in-line {
+    color: var(--text);
+  }
+
+  button:hover {
+    background: var(--surface);
+  }
+
+  button[aria-current="step"] {
+    background: var(--accent);
+    color: #23262b;
+  }
+
+  ul {
+    margin: 8px 0 0 6px;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 0 0 0 10px;
+    border-left: 2px solid var(--surface);
+  }
+
+  li + li {
+    padding-top: 12px;
+  }
+</style>

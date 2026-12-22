@@ -1,11 +1,13 @@
 # Each move is [notation, explanation]. White and Black alternate, starting with White.
+# A move that an earlier line has already explained is written as notation only.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "italian-game"
 name = "Italian Game"
 eco = "C50"
 side = "white"
 group = "white"
 
 [[lines]]
-# Progress is stored under this id. Never change it after a release.
 id = "italian-giuoco-pianissimo"
 name = "Giuoco Pianissimo"
 moves = [
@@ -20,4 +22,41 @@ moves = [
   ["d3", "Defend e4 and open the way for your other bishop."],
   ["d6", "Black defends e5 and opens the way for the other bishop."],
   ["O-O", "Castle. Your king is safe and your rook joins the game."],
+]
+
+[[lines]]
+id = "italian-fried-liver"
+name = "Fried Liver Attack"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4",
+  ["Nf6", "Black attacks your pawn on e4, but no longer has the queen watching g5."],
+  ["Ng5", "Attack f7 with both knight and bishop. Only the king defends it."],
+  ["d5", "Black blocks your bishop. This is the best defense."],
+  ["exd5", "Take the pawn and attack the knight on c6."],
+  ["Nxd5", "A natural move, but a mistake. Black's king will be dragged into the open."],
+  ["Nxf7", "Give up the knight to attack both queen and rook. If the king takes, Qf3+ comes next and attacks the knight on d5 too."],
+]
+
+[[lines]]
+id = "italian-polerio"
+name = "Polerio Defense"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5", "d5", "exd5",
+  ["Na5", "The best reply. Black moves the knight to safety and attacks your bishop."],
+  ["Bb5+", "Save the bishop with check, so Black has no time to take anything."],
+  ["c6", "Black blocks the check and attacks the bishop again."],
+  ["dxc6", "Take the pawn. You are ahead in material, and Black gets quick development in return."],
+]
+
+[[lines]]
+id = "italian-philidor"
+name = "Philidor Defense"
+moves = [
+  "e4", "e5", "Nf3",
+  ["d6", "Black defends the pawn, but shuts in the bishop on f8."],
+  ["d4", "Strike in the center at once, while Black is a little cramped."],
+  ["exd4", "Black trades pawns instead of defending e5 again."],
+  ["Nxd4", "Take back. Your knight stands well in the center."],
+  ["Nf6", "Black develops and attacks your pawn on e4."],
+  ["Nc3", "Defend e4 and develop your other knight. You have more space."],
 ]

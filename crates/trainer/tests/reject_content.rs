@@ -4,14 +4,19 @@ use common::trainer_with;
 
 /// An Opening file for `side` with one Line per entry in `lines`.
 /// Moves are separated by spaces and all get an explanation.
+/// The Opening's id is the first Line's moves.
 fn opening(side: &str, lines: &[(&str, &str)]) -> String {
     let group = if side == "white" {
         "white"
     } else {
         "black-vs-e4"
     };
-    let mut file =
-        format!("name = \"Test\"\neco = \"A00\"\nside = \"{side}\"\ngroup = \"{group}\"\n");
+    let mut file = format!(
+        "id = \"{}\"
+name = \"Test\"
+eco = \"A00\"\nside = \"{side}\"\ngroup = \"{group}\"\n",
+        lines[0].1
+    );
     for (id, moves) in lines {
         let moves: Vec<_> = moves
             .split(' ')
@@ -35,7 +40,7 @@ fn rejection(files: &[&str]) -> String {
 #[test]
 fn valid_content_is_accepted() {
     let file = opening("white", &[("a", "e4 e5 Nf3"), ("b", "e4 c5 Nf3")]);
-    assert_eq!(trainer_with(&[&file]).unwrap().openings()[0].lines.len(), 2);
+    assert_eq!(trainer_with(&[&file]).unwrap().openings().len(), 1);
 }
 
 #[test]
@@ -133,5 +138,59 @@ fn an_opening_in_a_register_group_for_the_other_side_is_rejected() {
     assert_eq!(
         rejection(&[&file]),
         "opening Test: its side does not match its register group"
+    );
+}
+
+#[test]
+fn a_move_explained_in_an_earlier_line_needs_no_new_explanation() {
+    let file = opening("white", &[("a", "e4 e5 Nf3"), ("b", "e4 c5 Nc3")]);
+    let shared = file.replacen("[\"e4\", \"Why.\"], [\"c5\"", "\"e4\", [\"c5\"", 1);
+    assert_ne!(shared, file);
+    assert_eq!(trainer_with(&[&shared]).err().map(|e| e.to_string()), None);
+}
+
+#[test]
+fn a_new_move_without_an_explanation_is_rejected() {
+    let file = opening("white", &[("a", "e4 e5 Nf3"), ("b", "e4 c5 Nc3")]);
+    let unexplained = file.replace("[\"c5\", \"Why.\"]", "\"c5\"");
+    assert_eq!(rejection(&[&unexplained]), "line b: c5 has no explanation");
+}
+
+#[test]
+fn two_different_explanations_of_a_shared_move_are_rejected() {
+    let file = opening("white", &[("a", "e4 e5 Nf3"), ("b", "e4 c5 Nc3")]);
+    let reworded = file.replacen(
+        "[\"e4\", \"Why.\"], [\"c5\"",
+        "[\"e4\", \"Other.\"], [\"c5\"",
+        1,
+    );
+    assert_eq!(
+        rejection(&[&reworded]),
+        "line b: e4 already has another explanation"
+    );
+}
+
+#[test]
+fn a_line_contained_in_another_line_is_rejected() {
+    let longer_first = opening("white", &[("long", "e4 e5 Nf3"), ("short", "e4")]);
+    assert_eq!(
+        rejection(&[&longer_first]),
+        "line short: is contained in another line"
+    );
+
+    let shorter_first = opening("white", &[("short", "e4"), ("long", "e4 e5 Nf3")]);
+    assert_eq!(
+        rejection(&[&shorter_first]),
+        "line short: is contained in another line"
+    );
+}
+
+#[test]
+fn an_opening_id_used_twice_is_rejected() {
+    let a = opening("white", &[("a", "e4 e5 Nf3")]);
+    let b = opening("white", &[("b", "e4 e5 Nf3")]);
+    assert_eq!(
+        rejection(&[&a, &b]),
+        "opening e4 e5 Nf3: this id is used more than once"
     );
 }

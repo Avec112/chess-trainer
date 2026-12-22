@@ -8,8 +8,7 @@ use std::path::PathBuf;
 
 use serde::Serialize;
 
-use content::Opening;
-pub use content::{ContentError, RegisterGroup, Side};
+pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 pub use position::{PlacedPiece, PlayedMove, Position};
 
 const SHIPPED_CONTENT: &[&str] = &[include_str!("../../../content/italian-game.toml")];
@@ -30,32 +29,14 @@ pub struct Trainer {
     openings: Vec<Opening>,
 }
 
+/// What the register shows before an Opening is chosen.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OpeningSummary {
+    pub id: String,
     pub name: String,
     pub eco: String,
-    pub side: Side,
     pub group: RegisterGroup,
-    pub lines: Vec<LineSummary>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct LineSummary {
-    pub id: String,
-    pub name: String,
-}
-
-/// A Line with every position in it, from the starting position to the end.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct LineView {
-    pub id: String,
-    pub name: String,
-    pub opening: String,
-    pub side: Side,
-    pub positions: Vec<Position>,
 }
 
 impl Trainer {
@@ -76,9 +57,7 @@ impl Trainer {
         self.openings.iter().map(Opening::summary).collect()
     }
 
-    pub fn line(&self, id: &str) -> Option<LineView> {
-        self.openings
-            .iter()
-            .find_map(|opening| opening.line_view(id))
+    pub fn opening(&self, id: &str) -> Option<&Opening> {
+        self.openings.iter().find(|opening| opening.id == id)
     }
 }

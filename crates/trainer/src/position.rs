@@ -1,6 +1,6 @@
 //! Positions as the UI sees them, translated from the chess library.
 
-use cozy_chess::{Board, Color, Move, Piece, Square, util};
+use cozy_chess::{Board, Color, Move, Piece, Square};
 use serde::Serialize;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -50,12 +50,12 @@ impl Position {
 
 impl PlayedMove {
     /// Describes a legal move. `board` is the position before it is played.
-    pub(crate) fn new(board: &Board, played: Move, explanation: &str) -> Self {
+    pub(crate) fn new(board: &Board, played: Move, san: String, explanation: String) -> Self {
         Self {
-            san: util::display_san_move(board, played).to_string(),
+            san,
             from: played.from.to_string(),
             to: shown_destination(board, played).to_string(),
-            explanation: explanation.to_owned(),
+            explanation,
         }
     }
 }

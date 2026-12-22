@@ -7,11 +7,10 @@ export type Piece = `${"w" | "b"}${"K" | "Q" | "R" | "B" | "N" | "P"}`;
 export type RegisterGroup = "white" | "black-vs-e4" | "black-vs-d4";
 
 export interface OpeningSummary {
+  id: string;
   name: string;
   eco: string;
-  side: Side;
   group: RegisterGroup;
-  lines: { id: string; name: string }[];
 }
 
 export interface PlayedMove {
@@ -26,13 +25,25 @@ export interface Position {
   lastMove: PlayedMove | null;
 }
 
-export interface LineView {
+export interface TreeNode {
+  position: Position;
+  /** Indexes in the tree of the moves that can follow. */
+  children: number[];
+}
+
+export interface Line {
   id: string;
   name: string;
-  opening: string;
+  /** Indexes in the tree, from the starting position to the end of the Line. */
+  path: number[];
+}
+
+export interface Opening extends OpeningSummary {
   side: Side;
-  positions: Position[];
+  /** Every move in the Opening once. The first node is the starting position. */
+  tree: TreeNode[];
+  lines: Line[];
 }
 
 export const openings = () => invoke<OpeningSummary[]>("openings");
-export const line = (id: string) => invoke<LineView | null>("line", { id });
+export const opening = (id: string) => invoke<Opening | null>("opening", { id });

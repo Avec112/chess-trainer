@@ -46,6 +46,7 @@
     --dark: #6f9152;
     --light-last-move: #f5f27a;
     --dark-last-move: #b9c840;
+    container-type: inline-size;
     display: grid;
     grid-template: repeat(8, 1fr) / repeat(8, 1fr);
     aspect-ratio: 1;
@@ -79,7 +80,7 @@
   .rank,
   .file {
     position: absolute;
-    font-size: 13px;
+    font-size: clamp(8px, 2cqi, 13px);
     font-weight: 600;
     line-height: 1;
   }
