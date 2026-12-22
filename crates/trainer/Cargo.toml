@@ -1,0 +1,15 @@
+[package]
+name = "trainer"
+description = "All training rules and opening content for Chess Trainer"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+# MIT. Do not switch to shakmaty: it is GPL-3.0, which conflicts with our licence.
+cozy-chess = "0.3.4"
+jiff = "0.2"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+toml = "1"

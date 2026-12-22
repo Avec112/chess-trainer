@@ -1,0 +1,23 @@
+# Each move is [notation, explanation]. White and Black alternate, starting with White.
+name = "Italian Game"
+eco = "C50"
+side = "white"
+group = "white"
+
+[[lines]]
+# Progress is stored under this id. Never change it after a release.
+id = "italian-giuoco-pianissimo"
+name = "Giuoco Pianissimo"
+moves = [
+  ["e4", "Take space in the center and open the way for your bishop and queen."],
+  ["e5", "Black claims an equal share of the center."],
+  ["Nf3", "Develop a knight and attack the pawn on e5."],
+  ["Nc6", "Black develops a knight and defends the pawn."],
+  ["Bc4", "Point the bishop at f7, the weakest square near Black's king."],
+  ["Bc5", "Black copies the idea and aims at f2."],
+  ["c3", "Prepare to push a pawn to d4 later, and give the bishop a retreat square on c2."],
+  ["Nf6", "Black develops and attacks your pawn on e4."],
+  ["d3", "Defend e4 and open the way for your other bishop."],
+  ["d6", "Black defends e5 and opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe and your rook joins the game."],
+]
