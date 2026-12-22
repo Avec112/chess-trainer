@@ -24,7 +24,7 @@
     <h1>{text.nothingDue}</h1>
     <p>
       {#if screen.nextDueInDays !== null}{text.nextDue(screen.nextDueInDays)}{/if}
-      {text.nothingDueHint}
+      {suggestion ? text.nothingDueHint : text.allLearnedHint}
     </p>
   {/if}
   <div class="controls">

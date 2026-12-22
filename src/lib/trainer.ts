@@ -76,8 +76,8 @@ export interface SessionView {
   /** The id of the Opening. */
   opening: string;
   /**
-   * The id of the Line. `null` while Practice of an Opening keeps it secret,
-   * which is until the Line is complete.
+   * The id of the Line. `null` while it is a secret, in Practice of an Opening
+   * or of all Due Lines, until the Line is complete.
    */
   line: string | null;
   /** The index of `position` in the Line. The starting position is 0. */
@@ -95,7 +95,7 @@ export interface SessionView {
   legalMoves: SquareMove[];
   /** When the Line is complete in Learn: the Line to learn next, unless all are learned. */
   nextLine: string | null;
-  /** Wrong Moves so far in this session. Always 0 in Learn. */
+  /** Wrong Moves so far in this round of the Line. Always 0 in Learn. */
   wrongMoves: number;
   /** When the Line is complete: the days until it is Due. 0 or less if it is Due already. */
   returnsInDays: number | null;
@@ -104,6 +104,8 @@ export interface SessionView {
    * including Lines that return because of a Wrong Move.
    */
   dueLinesLeft: number | null;
+  /** Whether the completed Line returns later in the same session, because of a Wrong Move. */
+  returnsThisSession: boolean;
 }
 
 export interface MoveResult {

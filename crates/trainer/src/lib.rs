@@ -14,7 +14,7 @@ use serde::Serialize;
 
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
-use schedule::Schedule;
+use schedule::{Schedule, is_due};
 use session::Session;
 pub use session::{Mode, MoveOutcome, MoveResult, SessionView, Turn};
 use storage::Storage;
@@ -66,7 +66,16 @@ pub struct Trainer {
     session: Option<Session>,
     /// The Lines that follow in a session with all Due Lines. `None` in any
     /// other session.
-    due_queue: Option<VecDeque<String>>,
+    due_queue: Option<VecDeque<DueLine>>,
+    /// Whether the current Line returned in the same session after a Wrong Move.
+    is_retry: bool,
+}
+
+/// A Line waiting in a session with all Due Lines.
+#[derive(Clone)]
+struct DueLine {
+    id: String,
+    is_retry: bool,
 }
 
 /// What the player can do today.
@@ -119,6 +128,7 @@ impl Trainer {
             environment,
             session: None,
             due_queue: None,
+            is_retry: false,
         })
     }
 
@@ -153,13 +163,13 @@ impl Trainer {
     /// The ids of all Learned Lines that are Due today or since before.
     pub fn due_lines(&self) -> Result<Vec<String>, TrainerError> {
         let mut lines = self.days_left()?;
-        lines.retain(|(_, days_left)| *days_left <= 0);
+        lines.retain(|&(_, days_left)| is_due(days_left));
         Ok(lines.into_iter().map(|(line_id, _)| line_id).collect())
     }
 
     pub fn start_screen(&self) -> Result<StartScreen, TrainerError> {
         let days_left = self.days_left()?;
-        let due_lines = days_left.iter().filter(|(_, days)| *days <= 0).count();
+        let due_lines = days_left.iter().filter(|&&(_, days)| is_due(days)).count();
         let next_due = days_left.iter().map(|&(_, days)| days).min();
         Ok(StartScreen {
             due_lines,
@@ -269,7 +279,11 @@ impl Trainer {
     pub fn start_due_practice(&mut self) -> Result<Option<SessionView>, TrainerError> {
         let mut due = self.due_lines()?;
         self.random.shuffle(&mut due);
-        self.start_next_in(due.into())
+        let queue = due.into_iter().map(|id| DueLine {
+            id,
+            is_retry: false,
+        });
+        self.start_next_in(queue.collect())
     }
 
     /// Goes on to the next Line in a session with all Due Lines. `None` after
@@ -287,13 +301,14 @@ impl Trainer {
 
     fn start_next_in(
         &mut self,
-        mut queue: VecDeque<String>,
+        mut queue: VecDeque<DueLine>,
     ) -> Result<Option<SessionView>, TrainerError> {
-        let Some(line_id) = queue.pop_front() else {
+        let Some(line) = queue.pop_front() else {
             return Ok(None);
         };
-        let session = self.new_session(Mode::Practice, &line_id)?;
+        let session = self.new_session(Mode::Practice, &line.id)?;
         self.start(session.with_secret_line());
+        self.is_retry = line.is_retry;
         self.due_queue = Some(queue);
         self.view().map(Some)
     }
@@ -301,6 +316,7 @@ impl Trainer {
     /// Replaces any session in progress.
     fn start(&mut self, session: Session) -> SessionView {
         self.due_queue = None;
+        self.is_retry = false;
         self.session.insert(session).view()
     }
 
@@ -362,10 +378,15 @@ impl Trainer {
                 .add_learned_line(line_id, today, Schedule::first(today)),
             Mode::Practice if session.wrong_moves > 0 => {
                 if let Some(queue) = &mut self.due_queue {
-                    queue.push_back(line_id.clone());
+                    queue.push_back(DueLine {
+                        id: line_id.clone(),
+                        is_retry: true,
+                    });
                 }
                 Ok(())
             }
+            // Midnight may have made the Line Due again, but a retry never counts.
+            Mode::Practice if self.is_retry => Ok(()),
             Mode::Practice => match self.storage.schedule(line_id)? {
                 Some(schedule) => self
                     .storage
@@ -381,6 +402,10 @@ impl Trainer {
         view.due_lines_left = self.due_queue.as_ref().map(VecDeque::len);
         if view.turn == Turn::Complete {
             let schedule = self.storage.schedule(&session.line_id)?;
+            view.returns_this_session = self
+                .due_queue
+                .as_ref()
+                .is_some_and(|queue| queue.iter().any(|line| line.id == session.line_id));
             view.returns_in_days = schedule.map(|schedule| schedule.days_left(self.today()));
             if session.mode == Mode::Learn {
                 view.next_line = self.next_line(&session.line_id)?;

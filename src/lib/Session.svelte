@@ -46,7 +46,6 @@
   const lastLabel = $derived(session && last ? numbered(last.san, session.step) : "");
   const canMove = $derived(session?.turn === "player" && !waiting);
 
-  const dueLinesLeft = $derived(session?.dueLinesLeft ?? 0);
   const nextLine = $derived(opening?.lines.find(({ id }) => id === session?.nextLine));
 
   /** Asks the Trainer, and ignores the answer if the player has left in the meantime. */
@@ -178,10 +177,12 @@
             <h2>{text.lineComplete}</h2>
             <p>{text.wrongMoveCount(session.wrongMoves)}</p>
           {/if}
-          {#if session.dueLinesLeft !== null && session.wrongMoves > 0}
-            <p>{text.returnsThisSession}</p>
-          {:else if session.returnsInDays !== null}
-            <p>{text.returns(session.returnsInDays)}</p>
+          {#if session.returnsInDays !== null}
+            <p>
+              {session.returnsThisSession
+                ? text.returnsThisSession(session.returnsInDays)
+                : text.returns(session.returnsInDays)}
+            </p>
           {/if}
           {#if session.dueLinesLeft === 0}<p class="all-done">{text.allDueDone}</p>{/if}
         {:else}
@@ -229,9 +230,9 @@
     </div>
     <div class="controls">
       {#if session.turn === "complete"}
-        {#if dueLinesLeft > 0}
+        {#if session.dueLinesLeft}
           <button class="primary" onclick={() => onstart({ kind: "nextDue" })}>
-            {text.nextDueLine(dueLinesLeft)}
+            {text.nextDueLine(session.dueLinesLeft)}
           </button>
         {:else if session.dueLinesLeft === null && session.mode === "practice"}
           <button class="primary" onclick={() => onstart({ ...request })}>{text.practiceAgain}</button>

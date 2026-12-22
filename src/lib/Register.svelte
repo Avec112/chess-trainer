@@ -5,14 +5,14 @@
   interface Props {
     openings: OpeningSummary[];
     /** How many Lines are Due today in all Openings. */
-    dueLines: number;
+    totalDue: number;
     /** The id of an Opening. `null` when the start screen is shown. */
     selected: string | null;
     onselect: (id: string) => void;
     onstartscreen: () => void;
   }
 
-  let { openings, dueLines, selected, onselect, onstartscreen }: Props = $props();
+  let { openings, totalDue, selected, onselect, onstartscreen }: Props = $props();
 
   const groups = Object.keys(text.groups) as RegisterGroup[];
   const inGroup = (group: RegisterGroup) => openings.filter((opening) => opening.group === group);
@@ -20,17 +20,17 @@
 
 <nav aria-label={text.register}>
   <button aria-current={selected === null} onclick={onstartscreen}>
-    <span class="name">
+    <span class="row">
       {text.startScreen}
-      {#if dueLines > 0}<span class="due">{text.dueShort(dueLines)}</span>{/if}
+      {#if totalDue > 0}<span class="due">{text.dueShort(totalDue)}</span>{/if}
     </span>
   </button>
   {#each groups as group (group)}
     <h2>{text.groups[group]}</h2>
     {#each inGroup(group) as { id, name, eco, lines, learnedLines, dueLines } (id)}
       <button aria-current={id === selected} onclick={() => onselect(id)}>
-        <span class="name">{name}<span class="muted">{eco}</span></span>
-        <span class="name">
+        <span class="row">{name}<span class="muted">{eco}</span></span>
+        <span class="row">
           <span class="muted">{text.learnedCount(learnedLines, lines)}</span>
           {#if dueLines > 0}<span class="due">{text.dueShort(dueLines)}</span>{/if}
         </span>
@@ -67,7 +67,7 @@
     box-shadow: inset 3px 0 var(--accent);
   }
 
-  .name {
+  .row {
     display: flex;
     justify-content: space-between;
     align-items: baseline;

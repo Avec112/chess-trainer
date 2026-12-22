@@ -6,6 +6,8 @@
   import { text } from "./lib/text";
   import * as trainer from "./lib/trainer";
 
+  const REFRESH_MS = 60_000;
+
   let openings = $state.raw<trainer.OpeningSummary[]>([]);
   let learned = $state.raw<string[]>([]);
   let due = $state.raw<string[]>([]);
@@ -71,9 +73,14 @@
   }
 
   refreshProgress();
+
+  // A new day may begin while the app is open, or while the computer sleeps.
+  $effect(() => {
+    const timer = setInterval(refreshProgress, REFRESH_MS);
+    return () => clearInterval(timer);
+  });
 </script>
 
-<!-- A new day may have begun since the player last used the app. -->
 <svelte:window onfocus={refreshProgress} />
 
 {#if failure}
@@ -83,7 +90,7 @@
     <div class="register">
       <Register
         {openings}
-        dueLines={screen.dueLines}
+        totalDue={screen.dueLines}
         selected={opening?.id ?? null}
         onselect={openOpening}
         onstartscreen={openStart}

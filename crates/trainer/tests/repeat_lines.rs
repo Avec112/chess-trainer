@@ -361,3 +361,67 @@ fn nothing_is_suggested_when_every_line_is_learned() {
     }
     assert_eq!(trainer.start_screen().unwrap().line_to_learn, None);
 }
+
+#[test]
+fn a_retry_after_midnight_does_not_advance_the_line() {
+    let (calendar, mut trainer) = start();
+    learn(&mut trainer, PHILIDOR);
+    calendar.advance(1);
+
+    let started = trainer.start_due_practice().unwrap().unwrap();
+    play_wrong_move(&mut trainer, started);
+    let last = finish_line(&mut trainer);
+    assert!(last.returns_this_session);
+    calendar.advance(1);
+    let retry = trainer.next_due_line().unwrap().unwrap();
+    let last = play_from_memory(&mut trainer, retry).pop().unwrap();
+
+    assert!(!last.returns_this_session);
+    assert_eq!(last.returns_in_days, Some(0), "due today, as promised");
+    assert_eq!(trainer.due_lines().unwrap(), [PHILIDOR]);
+    assert_eq!(practise(&mut trainer, PHILIDOR).returns_in_days, Some(3));
+}
+
+#[test]
+fn a_line_completed_after_midnight_counts_from_the_new_day() {
+    let (calendar, mut trainer) = start();
+    learn(&mut trainer, PHILIDOR);
+    calendar.advance(1);
+    let started = trainer.start_practice(PHILIDOR).unwrap();
+    calendar.advance(1);
+    let last = play_from_memory(&mut trainer, started).pop().unwrap();
+
+    assert_eq!(last.returns_in_days, Some(3));
+    calendar.advance(2);
+    assert!(trainer.due_lines().unwrap().is_empty());
+}
+
+#[test]
+fn leaving_the_due_session_after_a_wrong_move_leaves_that_line_for_tomorrow() {
+    let (calendar, mut trainer) = start_with_due_lines();
+    let started = trainer.start_due_practice().unwrap().unwrap();
+    play_wrong_move(&mut trainer, started);
+
+    let started = trainer.start_due_practice().unwrap().unwrap();
+    assert_eq!(started.due_lines_left, Some(1));
+    calendar.advance(1);
+    assert_eq!(trainer.due_lines().unwrap().len(), 3);
+}
+
+#[test]
+fn a_reset_survives_a_restart() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let calendar = Calendar::starting_in_january();
+    let mut first = calendar.open(&database);
+    learn(&mut first, PHILIDOR);
+    calendar.advance(1);
+    practise(&mut first, PHILIDOR);
+    practise_with_wrong_move(&mut first, PHILIDOR);
+    drop(first);
+
+    let mut second = calendar.open(&database);
+    calendar.advance(1);
+    assert_eq!(second.due_lines().unwrap(), [PHILIDOR]);
+    assert_eq!(practise(&mut second, PHILIDOR).returns_in_days, Some(3));
+}

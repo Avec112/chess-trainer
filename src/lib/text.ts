@@ -11,17 +11,22 @@ const PIECE_KINDS: Record<string, string> = {
 
 const opponentOf = (side: Side) => (side === "white" ? "Black" : "White");
 
+function inDays(days: number) {
+  if (days <= 0) return "today";
+  return days === 1 ? "tomorrow" : `in ${days} days`;
+}
+
 /** Every text the player sees, except opening content. Translate the app here. */
 export const text = {
   register: "Openings",
   startScreen: "Today",
   dueCount: (lines: number) => (lines === 1 ? "1 line is due today" : `${lines} lines are due today`),
-  dueHint: "Practice them from memory. A line with a wrong move comes back until you play it flawlessly.",
+  dueHint: "Practice them from memory. A line with a wrong move comes back later in the session.",
   practiceDue: "Practice due lines",
   nothingDue: "Nothing is due today",
-  nextDue: (days: number) =>
-    days === 1 ? "Your next line is due tomorrow." : `Your next line is due in ${days} days.`,
+  nextDue: (days: number) => `Your next line is due ${inDays(days)}.`,
   nothingDueHint: "Learn a new line, or choose an opening to practice freely.",
+  allLearnedHint: "You have learned every line. Choose an opening to practice freely.",
   welcome: "Welcome to Chess Trainer",
   welcomeHint: "Start with your first line. After that, the app brings it back when it is time to repeat it.",
   groups: {
@@ -73,11 +78,8 @@ export const text = {
   lineComplete: "Line complete",
   wrongMoveCount: (count: number) =>
     count === 1 ? "You made 1 wrong move." : `You made ${count} wrong moves.`,
-  returns: (days: number) => {
-    if (days <= 0) return "It is due today.";
-    return days === 1 ? "It returns tomorrow." : `It returns in ${days} days.`;
-  },
-  returnsThisSession: "It comes back later in this session, and again tomorrow.",
+  returns: (days: number) => `It returns ${inDays(days)}.`,
+  returnsThisSession: (days: number) => `It comes back later in this session, and again ${inDays(days)}.`,
   nextDueLine: (left: number) => `Next line (${left} left)`,
   allDueDone: "That was the last line due today. Well done!",
   lineLearned: "Line learned",

@@ -1,4 +1,5 @@
-//! A session: the player goes through one Line, in Learn or in Practice.
+//! The player's way through one Line, in Learn or in Practice. A session with
+//! all Due Lines is a series of these.
 
 use cozy_chess::{Board, util};
 use serde::Serialize;
@@ -15,8 +16,8 @@ pub struct SessionView {
     pub mode: Mode,
     /// The id of the Opening.
     pub opening: String,
-    /// The id of the Line. `None` while Practice of an Opening keeps it secret,
-    /// which is until the Line is complete.
+    /// The id of the Line. `None` while it is a secret, in Practice of an
+    /// Opening or of all Due Lines, until the Line is complete.
     pub line: Option<String>,
     /// The index of `position` in the Line. The starting position is 0.
     pub step: usize,
@@ -32,7 +33,7 @@ pub struct SessionView {
     /// When the Line is complete in Learn: the Line to learn next, unless all
     /// are learned.
     pub next_line: Option<String>,
-    /// Wrong Moves so far in this session. Always 0 in Learn.
+    /// Wrong Moves so far in this round of the Line. Always 0 in Learn.
     pub wrong_moves: u32,
     /// When the Line is complete: the days until it is Due. 0 or less if it is
     /// Due already.
@@ -40,6 +41,9 @@ pub struct SessionView {
     /// In a session with all Due Lines: how many are left after this one,
     /// including Lines that return because of a Wrong Move.
     pub due_lines_left: Option<usize>,
+    /// Whether the completed Line returns later in the same session, because of
+    /// a Wrong Move.
+    pub returns_this_session: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -165,6 +169,7 @@ impl Session {
             wrong_moves: self.wrong_moves,
             returns_in_days: None,
             due_lines_left: None,
+            returns_this_session: false,
         }
     }
 
