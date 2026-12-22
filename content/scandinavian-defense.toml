@@ -1,0 +1,50 @@
+# See italian-game.toml for how moves are written. White moves first, so the
+# player's moves are every second one.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "scandinavian-defense"
+name = "Scandinavian Defense"
+eco = "B01"
+side = "black"
+group = "black-vs-e4"
+
+[[lines]]
+id = "scandinavian-main-line"
+name = "Scandinavian Defense, Main Line"
+moves = [
+  ["e4", "White takes space in the center and opens the way for the bishop and queen."],
+  ["d5", "Attack the pawn on e4 at once."],
+  ["exd5", "White takes the pawn."],
+  ["Qxd5", "Take back with the queen. White can attack it, but you have good squares for it."],
+  ["Nc3", "White develops a knight and attacks your queen."],
+  ["Qa5", "Move the queen to safety, where it still keeps an eye on the knight."],
+  ["d4", "White takes space in the center. The knight on c3 is now pinned to the king."],
+  ["Nf6", "Develop a knight and take control of e4 and d5."],
+  ["Nf3", "White develops the other knight."],
+  ["c6", "Give your queen a way back and take control of d5."],
+  ["Bc4", "White develops the bishop and points it at f7."],
+  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
+]
+
+[[lines]]
+id = "scandinavian-nf3"
+name = "Scandinavian Defense, with Nf3"
+moves = [
+  "e4", "d5", "exd5", "Qxd5",
+  ["Nf3", "White develops, but misses the chance to attack your queen."],
+  ["Bg4", "Pin the knight. If it moves, your bishop can take the queen."],
+  ["Be2", "White puts the bishop in between, so the knight can move again."],
+  ["Nc6", "Develop a knight and get ready to castle on the queenside."],
+]
+
+[[lines]]
+id = "scandinavian-e5"
+name = "Scandinavian Defense, with e5"
+moves = [
+  "e4", "d5",
+  ["e5", "White pushes past instead of taking. This is a small mistake, because you can now develop easily."],
+  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
+  ["d4", "White defends e5 and takes more space."],
+  ["e6", "Build a solid center and open the way for your other bishop."],
+  ["Nf3", "White develops a knight and defends the center."],
+  ["c5", "Attack the pawn on d4, which holds White's center together."],
+]

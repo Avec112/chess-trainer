@@ -29,11 +29,20 @@ fn lines(opening: &Opening) -> Vec<(&str, String)> {
         .collect()
 }
 
-fn assert_opening(id: &str, name: &str, eco: &str, expected: &[(&str, &str)]) {
+fn assert_opening(
+    group: RegisterGroup,
+    id: &str,
+    name: &str,
+    eco: &str,
+    expected: &[(&str, &str)],
+) {
     let opening = opening(id);
     assert_eq!((opening.name.as_str(), opening.eco.as_str()), (name, eco));
-    assert_eq!(opening.side, Side::White);
-    assert_eq!(opening.group, RegisterGroup::White);
+    let side = match group {
+        RegisterGroup::White => Side::White,
+        RegisterGroup::BlackVsE4 | RegisterGroup::BlackVsD4 => Side::Black,
+    };
+    assert_eq!((opening.group, opening.side), (group, side));
     let expected: Vec<_> = expected
         .iter()
         .map(|&(name, moves)| (name, moves.to_owned()))
@@ -44,6 +53,7 @@ fn assert_opening(id: &str, name: &str, eco: &str, expected: &[(&str, &str)]) {
 #[test]
 fn the_italian_game_has_its_lines() {
     assert_opening(
+        RegisterGroup::White,
         "italian-game",
         "Italian Game",
         "C50",
@@ -68,6 +78,7 @@ fn the_italian_game_has_its_lines() {
 #[test]
 fn the_ruy_lopez_has_its_lines() {
     assert_opening(
+        RegisterGroup::White,
         "ruy-lopez",
         "Ruy Lopez",
         "C60",
@@ -85,6 +96,7 @@ fn the_ruy_lopez_has_its_lines() {
 #[test]
 fn the_queens_gambit_has_its_lines() {
     assert_opening(
+        RegisterGroup::White,
         "queens-gambit",
         "Queen's Gambit",
         "D06",
@@ -109,6 +121,7 @@ fn the_queens_gambit_has_its_lines() {
 #[test]
 fn the_london_system_has_its_lines() {
     assert_opening(
+        RegisterGroup::White,
         "london-system",
         "London System",
         "A48",
@@ -129,14 +142,108 @@ fn the_london_system_has_its_lines() {
     );
 }
 
-/// The clear errors by the opponent that Stockfish 19 found when the White
-/// Openings were added. Extend the list when a new Line relies on one.
+#[test]
+fn the_kings_pawn_game_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsE4,
+        "kings-pawn-game",
+        "King's Pawn Game (1... e5)",
+        "C20",
+        &[
+            (
+                "Giuoco Pianissimo",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O",
+            ),
+            ("Ruy Lopez", "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5"),
+            ("Scholar's Mate Defense", "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6"),
+            ("King's Gambit Accepted", "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6"),
+        ],
+    );
+}
+
+#[test]
+fn the_scandinavian_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsE4,
+        "scandinavian-defense",
+        "Scandinavian Defense",
+        "B01",
+        &[
+            (
+                "Scandinavian Defense, Main Line",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5",
+            ),
+            (
+                "Scandinavian Defense, with Nf3",
+                "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6",
+            ),
+            ("Scandinavian Defense, with e5", "e4 d5 e5 Bf5 d4 e6 Nf3 c5"),
+        ],
+    );
+}
+
+#[test]
+fn the_caro_kann_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsE4,
+        "caro-kann-defense",
+        "Caro-Kann Defense",
+        "B10",
+        &[
+            ("Advance Variation", "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5"),
+            ("Exchange Variation", "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6"),
+            (
+                "Classical Variation",
+                "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_queens_pawn_game_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsD4,
+        "queens-pawn-game",
+        "Queen's Pawn Game (1... d5)",
+        "D00",
+        &[
+            (
+                "Queen's Gambit Declined",
+                "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O",
+            ),
+            ("London System", "d4 d5 Bf4 Nf6 e3 c5 c3 Nc6"),
+            ("Colle System", "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6"),
+        ],
+    );
+}
+
+/// The clear errors by the opponent that Stockfish 19 found when the Openings
+/// were added. Extend the list when a new Line relies on one.
 #[test]
 fn lines_that_rely_on_an_opponents_error_say_so() {
-    for (id, line_id, error) in [
-        ("italian-game", "italian-fried-liver", "Nxd5"),
-        ("queens-gambit", "queens-gambit-accepted-b5", "b5"),
-        ("queens-gambit", "queens-gambit-accepted-b5", "cxb5"),
+    for (id, line_id, error, wording) in [
+        ("italian-game", "italian-fried-liver", "Nxd5", "mistake"),
+        (
+            "queens-gambit",
+            "queens-gambit-accepted-b5",
+            "b5",
+            "mistake",
+        ),
+        (
+            "queens-gambit",
+            "queens-gambit-accepted-b5",
+            "cxb5",
+            "mistake",
+        ),
+        (
+            "kings-pawn-game",
+            "kings-pawn-scholars-mate",
+            "Qh5",
+            "too early",
+        ),
+        ("kings-pawn-game", "kings-pawn-kings-gambit", "f4", "risky"),
+        ("scandinavian-defense", "scandinavian-e5", "e5", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
@@ -147,6 +254,6 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
             .find(|m| m.san == error)
             .map(|m| m.explanation.as_str())
             .unwrap();
-        assert!(explanation.contains("mistake"), "{error}: {explanation}");
+        assert!(explanation.contains(wording), "{error}: {explanation}");
     }
 }

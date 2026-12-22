@@ -21,6 +21,10 @@ const SHIPPED_CONTENT: &[&str] = &[
     include_str!("../../../content/ruy-lopez.toml"),
     include_str!("../../../content/queens-gambit.toml"),
     include_str!("../../../content/london-system.toml"),
+    include_str!("../../../content/kings-pawn-game.toml"),
+    include_str!("../../../content/scandinavian-defense.toml"),
+    include_str!("../../../content/caro-kann-defense.toml"),
+    include_str!("../../../content/queens-pawn-game.toml"),
 ];
 
 #[derive(Debug, thiserror::Error)]

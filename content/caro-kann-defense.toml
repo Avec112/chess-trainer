@@ -1,0 +1,52 @@
+# See italian-game.toml for how moves are written. White moves first, so the
+# player's moves are every second one.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "caro-kann-defense"
+name = "Caro-Kann Defense"
+eco = "B10"
+side = "black"
+group = "black-vs-e4"
+
+[[lines]]
+id = "caro-kann-advance"
+name = "Advance Variation"
+moves = [
+  ["e4", "White takes space in the center and opens the way for the bishop and queen."],
+  ["c6", "Prepare to push a pawn to d5. If White takes it, you can take back with this pawn."],
+  ["d4", "White takes the whole center."],
+  ["d5", "Claim your share of the center and attack the pawn on e4."],
+  ["e5", "White pushes past and takes space."],
+  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
+  ["Nf3", "White develops a knight and defends the center."],
+  ["e6", "Build a solid center and open the way for your other bishop."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["c5", "Attack the pawn on d4, which holds White's center together. This is worth moving the pawn twice."],
+]
+
+[[lines]]
+id = "caro-kann-exchange"
+name = "Exchange Variation"
+moves = [
+  "e4", "c6", "d4", "d5",
+  ["exd5", "White trades pawns in the center."],
+  ["cxd5", "Take back with the c-pawn and keep a pawn in the center."],
+  ["Bd3", "White develops the bishop and makes it hard for yours to go to f5."],
+  ["Nc6", "Develop a knight and attack the pawn on d4."],
+  ["c3", "White defends d4 with a pawn."],
+  ["Nf6", "Develop your other knight and take control of e4."],
+]
+
+[[lines]]
+id = "caro-kann-classical"
+name = "Classical Variation"
+moves = [
+  "e4", "c6", "d4", "d5",
+  ["Nc3", "White develops a knight and defends e4."],
+  ["dxe4", "Trade pawns, so White's center becomes smaller."],
+  ["Nxe4", "White takes back. The knight stands well in the center."],
+  ["Bf5", "Attack the knight and bring your bishop out before you play e6."],
+  ["Ng3", "White moves the knight to safety and attacks your bishop."],
+  ["Bg6", "Step back to a safe square."],
+  ["h4", "White threatens to push the pawn to h5 and trap your bishop."],
+  ["h6", "Give your bishop a safe square on h7."],
+]

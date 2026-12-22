@@ -1,0 +1,52 @@
+# See italian-game.toml for how moves are written. White moves first, so the
+# player's moves are every second one.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "queens-pawn-game"
+name = "Queen's Pawn Game (1... d5)"
+eco = "D00"
+side = "black"
+group = "black-vs-d4"
+
+[[lines]]
+id = "queens-pawn-queens-gambit-declined"
+name = "Queen's Gambit Declined"
+moves = [
+  ["d4", "White takes space in the center and opens the way for the bishop on c1."],
+  ["d5", "Claim an equal share of the center and make it hard for White to push a pawn to e4."],
+  ["c4", "White attacks d5 from the side and offers a pawn."],
+  ["e6", "Defend d5 with a pawn. If White takes, you can take back with this pawn."],
+  ["Nc3", "White develops a knight and attacks d5 once more."],
+  ["Nf6", "Develop a knight and defend d5 again."],
+  ["Bg5", "White pins your knight. If it moves, the bishop can take your queen."],
+  ["Be7", "Put your bishop in between, so the knight can move again."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe and your rook joins the game."],
+]
+
+[[lines]]
+id = "queens-pawn-london"
+name = "London System"
+moves = [
+  "d4", "d5",
+  ["Bf4", "White brings the bishop out before a pawn on e3 can shut it in."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["c5", "Attack the pawn on d4 from the side."],
+  ["c3", "White defends d4 with another pawn."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+]
+
+[[lines]]
+id = "queens-pawn-colle"
+name = "Colle System"
+moves = [
+  "d4", "d5",
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["e3", "White supports d4, but shuts in the bishop on c1."],
+  ["e6", "Support d5 and open the way for your bishop on f8. Your other bishop has to wait."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["c5", "Attack the pawn on d4 from the side."],
+  ["c3", "White defends d4 with another pawn."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+]
