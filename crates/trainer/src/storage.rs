@@ -1,4 +1,4 @@
-//! Progress on disk.
+//! Progress and settings on disk.
 
 use std::{fs, path::Path};
 
@@ -19,6 +19,12 @@ const MIGRATIONS: &[&str] = &[
     "ALTER TABLE learned_line ADD COLUMN interval_days INTEGER NOT NULL DEFAULT 1;
      ALTER TABLE learned_line ADD COLUMN due_on TEXT NOT NULL DEFAULT '';
      UPDATE learned_line SET due_on = date(learned_on, '+1 day')",
+    // Always holds exactly one row.
+    "CREATE TABLE settings (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        sound_on INTEGER NOT NULL DEFAULT 1
+     ) STRICT;
+     INSERT INTO settings DEFAULT VALUES",
 ];
 
 pub(crate) struct Storage {
@@ -139,5 +145,23 @@ impl Storage {
             .query_map((), |row| row.get(0))?
             .collect::<Result<_, _>>()?;
         Ok(lines)
+    }
+
+    pub(crate) fn remove_progress(&self) -> Result<(), TrainerError> {
+        self.connection.execute("DELETE FROM learned_line", ())?;
+        Ok(())
+    }
+
+    pub(crate) fn sound_on(&self) -> Result<bool, TrainerError> {
+        let on = self
+            .connection
+            .query_row("SELECT sound_on FROM settings", (), |row| row.get(0))?;
+        Ok(on)
+    }
+
+    pub(crate) fn set_sound_on(&self, on: bool) -> Result<(), TrainerError> {
+        self.connection
+            .execute("UPDATE settings SET sound_on = ?1", [on])?;
+        Ok(())
     }
 }

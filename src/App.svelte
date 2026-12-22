@@ -2,6 +2,8 @@
   import Browse from "./lib/Browse.svelte";
   import Register from "./lib/Register.svelte";
   import Session, { type SessionRequest } from "./lib/Session.svelte";
+  import Settings from "./lib/Settings.svelte";
+  import { playSound, type Sound } from "./lib/sound";
   import Start from "./lib/Start.svelte";
   import { text } from "./lib/text";
   import * as trainer from "./lib/trainer";
@@ -12,7 +14,9 @@
   let learned = $state.raw<string[]>([]);
   let due = $state.raw<string[]>([]);
   let screen = $state.raw<trainer.StartScreen | null>(null);
-  /** The Opening being browsed. `null` on the start screen. */
+  let soundOn = $state(true);
+  let settingsOpen = $state(false);
+  /** The Opening being browsed. `null` on the start screen and in the settings. */
   let opening = $state.raw<trainer.Opening | null>(null);
   let lineIndex = $state(0);
   /** The session asked for last. A new object starts a new session, also for the same Line. */
@@ -41,6 +45,7 @@
       if (requestedOpening !== id) return;
       if (!chosen) throw new Error(`Unknown opening: ${id}`);
       opening = chosen;
+      settingsOpen = false;
       lineIndex = 0;
       leaveSession();
     } catch (error) {
@@ -51,7 +56,35 @@
   function openStart() {
     requestedOpening = null;
     opening = null;
+    settingsOpen = false;
     leaveSession();
+  }
+
+  function openSettings() {
+    openStart();
+    settingsOpen = true;
+  }
+
+  async function changeSound(on: boolean) {
+    try {
+      await trainer.setSoundOn(on);
+      soundOn = on;
+    } catch (error) {
+      fail(error);
+    }
+  }
+
+  async function resetProgress() {
+    try {
+      await trainer.resetProgress();
+    } catch (error) {
+      fail(error);
+    }
+    await refreshProgress();
+  }
+
+  function play(sound: Sound) {
+    if (soundOn) playSound(sound);
   }
 
   function startSession(request: SessionRequest) {
@@ -73,6 +106,7 @@
   }
 
   refreshProgress();
+  trainer.soundOn().then((on) => (soundOn = on), fail);
 
   // A new day may begin while the app is open, or while the computer sleeps.
   $effect(() => {
@@ -91,9 +125,10 @@
       <Register
         {openings}
         totalDue={screen.dueLines}
-        selected={opening?.id ?? null}
+        selected={settingsOpen ? "settings" : opening ? { opening: opening.id } : "start"}
         onselect={openOpening}
         onstartscreen={openStart}
+        onsettings={openSettings}
       />
     </div>
     {#if requestedSession}
@@ -105,12 +140,15 @@
           onstart={startSession}
           onleave={leaveSession}
           onfail={fail}
+          onsound={play}
         />
       {/key}
     {:else if opening}
       {#key opening.id}
         <Browse {opening} bind:lineIndex {learned} {due} onstart={startSession} />
       {/key}
+    {:else if settingsOpen}
+      <Settings {soundOn} onsound={changeSound} onreset={resetProgress} />
     {:else}
       <Start {screen} onstart={startSession} />
     {/if}

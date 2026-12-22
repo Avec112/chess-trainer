@@ -84,6 +84,34 @@ export const text = {
   allDueDone: "That was the last line due today. Well done!",
   lineLearned: "Line learned",
   lineLearnedHint: "You have played this line to the end. It is now one of your learned lines.",
+  settings: "Settings",
+  sound: "Play a sound for each move",
+  progress: "Progress",
+  resetHint: "Start over with no learned lines. Your settings are kept.",
+  reset: "Reset progress…",
+  resetQuestion: "Reset all progress?",
+  resetWarning: "All learned lines and their schedule will be removed. This cannot be undone.",
+  resetConfirm: "Reset progress",
+  resetDone: "Your progress has been reset.",
+  cancel: "Cancel",
+  credits: "Credits",
+  creditList: [
+    {
+      what: "Chess pieces",
+      credit: "Staunty by sadsnake1, licensed under CC BY-NC-SA 4.0",
+      url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    },
+    {
+      what: "Opening names and ECO codes",
+      credit: "The chess-openings collection by Lichess, in the public domain (CC0)",
+      url: "https://github.com/lichess-org/chess-openings",
+    },
+    {
+      what: "Chess Trainer",
+      credit: "Free for noncommercial use under the PolyForm Noncommercial License 1.0.0",
+      url: "https://polyformproject.org/licenses/noncommercial/1.0.0",
+    },
+  ],
   board: (side: Side) => `Chess board seen from ${side === "white" ? "White" : "Black"}'s side`,
   piece: (piece: Piece, square: string) => {
     const color = piece[0] === "w" ? "White" : "Black";

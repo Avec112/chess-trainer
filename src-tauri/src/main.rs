@@ -72,6 +72,21 @@ fn start_screen(trainer: SharedTrainer) -> Result<StartScreen, Failure> {
 }
 
 #[tauri::command]
+fn sound_on(trainer: SharedTrainer) -> Result<bool, Failure> {
+    with_trainer(&trainer, |trainer| trainer.sound_on())
+}
+
+#[tauri::command]
+fn set_sound_on(trainer: SharedTrainer, on: bool) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_sound_on(on))
+}
+
+#[tauri::command]
+fn reset_progress(trainer: SharedTrainer) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.reset_progress())
+}
+
+#[tauri::command]
 fn start_learning(trainer: SharedTrainer, line_id: &str) -> Result<SessionView, Failure> {
     with_trainer(&trainer, |trainer| trainer.start_learning(line_id))
 }
@@ -132,6 +147,9 @@ fn main() {
             learned_lines,
             due_lines,
             start_screen,
+            sound_on,
+            set_sound_on,
+            reset_progress,
             start_learning,
             start_practice,
             start_opening_practice,

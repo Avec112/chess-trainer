@@ -11,6 +11,7 @@
   import { onDestroy, onMount } from "svelte";
   import Board from "./Board.svelte";
   import { numbered } from "./notation";
+  import type { Sound } from "./sound";
   import { text } from "./text";
   import * as trainer from "./trainer";
 
@@ -22,9 +23,10 @@
     onstart: (request: SessionRequest) => void;
     onleave: () => void;
     onfail: (error: unknown) => void;
+    onsound: (sound: Sound) => void;
   }
 
-  let { request, leaveLabel, oncompleted, onstart, onleave, onfail }: Props = $props();
+  let { request, leaveLabel, oncompleted, onstart, onleave, onfail, onsound }: Props = $props();
 
   const OPPONENT_DELAY_MS = 1100;
   const TAKE_BACK_DELAY_MS = 600;
@@ -90,6 +92,7 @@
     });
     await ask(played, ({ outcome, session: updated }) => {
       session = updated;
+      if (outcome.kind !== "illegal") onsound(outcome.kind === "wrongMove" ? "wrongMove" : "move");
       switch (outcome.kind) {
         case "takenBack":
           attempted = outcome.attempted;
@@ -121,7 +124,11 @@
   $effect(() => {
     if (session?.turn !== "opponent") return;
     const timer = setTimeout(
-      () => ask(trainer.playOpponentMove(), (updated) => (session = updated)),
+      () =>
+        ask(trainer.playOpponentMove(), (updated) => {
+          session = updated;
+          onsound("move");
+        }),
       OPPONENT_DELAY_MS,
     );
     return () => clearTimeout(timer);

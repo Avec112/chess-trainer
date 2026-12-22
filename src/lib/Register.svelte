@@ -6,29 +6,32 @@
     openings: OpeningSummary[];
     /** How many Lines are Due today in all Openings. */
     totalDue: number;
-    /** The id of an Opening. `null` when the start screen is shown. */
-    selected: string | null;
+    /** The id of an Opening, or the other screen that is shown. */
+    selected: { opening: string } | "start" | "settings";
     onselect: (id: string) => void;
     onstartscreen: () => void;
+    onsettings: () => void;
   }
 
-  let { openings, totalDue, selected, onselect, onstartscreen }: Props = $props();
+  let { openings, totalDue, selected, onselect, onstartscreen, onsettings }: Props = $props();
 
   const groups = Object.keys(text.groups) as RegisterGroup[];
+  const selectedOpening = $derived(typeof selected === "object" ? selected.opening : null);
   const inGroup = (group: RegisterGroup) => openings.filter((opening) => opening.group === group);
 </script>
 
 <nav aria-label={text.register}>
-  <button aria-current={selected === null} onclick={onstartscreen}>
+  <button aria-current={selected === "start"} onclick={onstartscreen}>
     <span class="row">
       {text.startScreen}
       {#if totalDue > 0}<span class="due">{text.dueShort(totalDue)}</span>{/if}
     </span>
   </button>
+  <button aria-current={selected === "settings"} onclick={onsettings}>{text.settings}</button>
   {#each groups as group (group)}
     <h2>{text.groups[group]}</h2>
     {#each inGroup(group) as { id, name, eco, lines, learnedLines, dueLines } (id)}
-      <button aria-current={id === selected} onclick={() => onselect(id)}>
+      <button aria-current={id === selectedOpening} onclick={() => onselect(id)}>
         <span class="row">{name}<span class="muted">{eco}</span></span>
         <span class="row">
           <span class="muted">{text.learnedCount(learnedLines, lines)}</span>

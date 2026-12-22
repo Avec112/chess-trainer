@@ -217,6 +217,24 @@ impl Trainer {
         self.storage.wrong_moves(line_id)
     }
 
+    /// Whether the player wants to hear sounds. On until they turn it off.
+    pub fn sound_on(&self) -> Result<bool, TrainerError> {
+        self.storage.sound_on()
+    }
+
+    pub fn set_sound_on(&mut self, on: bool) -> Result<(), TrainerError> {
+        self.storage.set_sound_on(on)
+    }
+
+    /// Forgets every Learned Line with its schedule and Wrong Moves, and
+    /// ends any session in progress. Settings are kept.
+    pub fn reset_progress(&mut self) -> Result<(), TrainerError> {
+        self.storage.remove_progress()?;
+        self.session = None;
+        self.due_queue = None;
+        Ok(())
+    }
+
     /// Starts Learn from the beginning of a Line, replacing any session in progress.
     pub fn start_learning(&mut self, line_id: &str) -> Result<SessionView, TrainerError> {
         let session = self.new_session(Mode::Learn, line_id)?;

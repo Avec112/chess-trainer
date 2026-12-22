@@ -1,0 +1,38 @@
+/**
+ * Plays the app's sounds. Uses Web Audio, because WebKitGTK cannot play an
+ * `<audio>` element from Tauri's own protocol.
+ */
+const FILES = {
+  move: "/sounds/move.wav",
+  wrongMove: "/sounds/wrong-move.wav",
+};
+
+export type Sound = keyof typeof FILES;
+
+let context: AudioContext | undefined;
+const loaded = new Map<Sound, Promise<AudioBuffer>>();
+
+async function load(context: AudioContext, sound: Sound) {
+  const response = await fetch(FILES[sound]);
+  return context.decodeAudioData(await response.arrayBuffer());
+}
+
+/** Never fails: training goes on without sound if the computer cannot play it. */
+export async function playSound(sound: Sound) {
+  try {
+    context ??= new AudioContext();
+    // The web view may suspend audio until the player has clicked something.
+    if (context.state === "suspended") await context.resume();
+    let buffer = loaded.get(sound);
+    if (!buffer) {
+      buffer = load(context, sound);
+      loaded.set(sound, buffer);
+    }
+    const source = context.createBufferSource();
+    source.buffer = await buffer;
+    source.connect(context.destination);
+    source.start();
+  } catch (error) {
+    console.error(error);
+  }
+}

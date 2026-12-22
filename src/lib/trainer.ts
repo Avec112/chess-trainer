@@ -121,6 +121,10 @@ export interface MoveResult {
 export const openings = () => invoke<OpeningSummary[]>("openings");
 export const opening = (id: string) => invoke<Opening | null>("opening", { id });
 export const learnedLines = () => invoke<string[]>("learned_lines");
+export const soundOn = () => invoke<boolean>("sound_on");
+export const setSoundOn = (on: boolean) => invoke<void>("set_sound_on", { on });
+/** Removes all training progress and ends any session. Settings are kept. */
+export const resetProgress = () => invoke<void>("reset_progress");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });
 export const dueLines = () => invoke<string[]>("due_lines");
 export const startScreen = () => invoke<StartScreen>("start_screen");
