@@ -27,10 +27,14 @@ pub enum ContentError {
     SideMismatch { opening: String },
     #[error("line {line}: {san} already has another explanation")]
     ConflictingExplanation { line: String, san: String },
+    #[error("line {line}: starts with another move than the rest of the opening")]
+    DifferentFirstMove { line: String },
     #[error("line {line}: is contained in another line")]
     ContainedLine { line: String },
     #[error("line {line}: this id is used more than once")]
     DuplicateLine { line: String },
+    #[error("opening {opening}: has no lines")]
+    NoLines { opening: String },
     #[error("opening {opening}: this id is used more than once")]
     DuplicateOpening { opening: String },
 }
@@ -246,6 +250,9 @@ impl Opening {
         if file.side != file.group.side() {
             return Err(ContentError::SideMismatch { opening: file.name });
         }
+        if file.lines.is_empty() {
+            return Err(ContentError::NoLines { opening: file.id });
+        }
         let mut builder = TreeBuilder::new(file.side);
         let lines = file
             .lines
@@ -254,6 +261,11 @@ impl Opening {
             .collect::<Result<Vec<_>, _>>()?;
         let mut ends = HashSet::new();
         for line in &lines {
+            if line.path[1] != lines[0].path[1] {
+                return Err(ContentError::DifferentFirstMove {
+                    line: line.id.clone(),
+                });
+            }
             let end = line.path[line.path.len() - 1];
             if !builder.tree[end].children.is_empty() || !ends.insert(end) {
                 return Err(ContentError::ContainedLine {

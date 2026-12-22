@@ -11,6 +11,8 @@
   let failed = $state(false);
   let lineIndex = $state(0);
   let step = $state(0);
+  /** The Opening asked for last, so a slow reply cannot replace a newer choice. */
+  let requested = "";
 
   const line = $derived(opening?.lines[lineIndex]);
   const node = $derived(line?.path[step] ?? 0);
@@ -27,8 +29,10 @@
   }
 
   async function openOpening(id: string) {
+    requested = id;
     try {
       const chosen = await trainer.opening(id);
+      if (requested !== id) return;
       if (!chosen) throw new Error(`Unknown opening: ${id}`);
       opening = chosen;
       lineIndex = 0;

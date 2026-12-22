@@ -17,7 +17,7 @@ moves = [
   ["Nc6", "Black develops a knight and defends the pawn."],
   ["Bc4", "Point the bishop at f7, the weakest square near Black's king."],
   ["Bc5", "Black copies the idea and aims at f2."],
-  ["c3", "Prepare to push a pawn to d4 later, and give the bishop a retreat square on c2."],
+  ["c3", "Prepare to push a pawn to d4 later, and give your bishop a safe way back through b3 to c2."],
   ["Nf6", "Black develops and attacks your pawn on e4."],
   ["d3", "Defend e4 and open the way for your other bishop."],
   ["d6", "Black defends e5 and opens the way for the other bishop."],

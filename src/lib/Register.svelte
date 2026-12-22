@@ -4,7 +4,7 @@
 
   interface Props {
     openings: OpeningSummary[];
-    selected: string | undefined;
+    selected: string;
     onselect: (id: string) => void;
   }
 

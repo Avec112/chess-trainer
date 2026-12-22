@@ -194,3 +194,18 @@ fn an_opening_id_used_twice_is_rejected() {
         "opening e4 e5 Nf3: this id is used more than once"
     );
 }
+
+#[test]
+fn an_opening_without_lines_is_rejected() {
+    let file = "id = \"a\"\nname = \"Test\"\neco = \"A00\"\nside = \"white\"\ngroup = \"white\"\nlines = []\n";
+    assert_eq!(rejection(&[file]), "opening a: has no lines");
+}
+
+#[test]
+fn lines_that_start_with_different_moves_are_rejected() {
+    let file = opening("black", &[("a", "e4 e5"), ("b", "d4 d5")]);
+    assert_eq!(
+        rejection(&[&file]),
+        "line b: starts with another move than the rest of the opening"
+    );
+}

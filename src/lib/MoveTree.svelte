@@ -9,17 +9,17 @@
     current: number;
     onselect: (node: number) => void;
     /** The first move to show, and how many moves from the start it is. */
-    from?: number;
+    firstNode?: number;
     step?: number;
   }
 
-  let { opening, line, current, onselect, from = opening.tree[0].children[0], step = 1 }: Props =
+  let { opening, line, current, onselect, firstNode = opening.tree[0].children[0], step = 1 }: Props =
     $props();
 
-  /** The moves from `from` until the tree splits or ends. */
+  /** The moves from `firstNode` until the tree splits or ends. */
   const run = $derived.by(() => {
-    const nodes = [from];
-    let { children } = opening.tree[from];
+    const nodes = [firstNode];
+    let { children } = opening.tree[firstNode];
     while (children.length === 1) {
       nodes.push(children[0]);
       ({ children } = opening.tree[children[0]]);
@@ -27,7 +27,7 @@
     return nodes;
   });
   const last = $derived(run[run.length - 1]);
-  const branches = $derived(opening.tree[last].children);
+  const replies = $derived(opening.tree[last].children);
   /** The Line that ends here, if the tree does not split again. */
   const ending = $derived(opening.lines.find((l) => l.path[l.path.length - 1] === last));
 
@@ -59,11 +59,11 @@
     </button>
   {/each}
 </div>
-{#if branches.length > 0}
+{#if replies.length > 0}
   <ul>
-    {#each branches as branch (branch)}
+    {#each replies as reply (reply)}
       <li>
-        <MoveTree {opening} {line} {current} {onselect} from={branch} step={step + run.length} />
+        <MoveTree {opening} {line} {current} {onselect} firstNode={reply} step={step + run.length} />
       </li>
     {/each}
   </ul>
