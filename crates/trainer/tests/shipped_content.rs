@@ -16,6 +16,7 @@ fn lines(opening: &Opening) -> Vec<(&str, String)> {
         .lines
         .iter()
         .map(|line| {
+            assert_eq!(line.path[0], 0, "a line starts at the starting position");
             let moves: Vec<_> = line.path[1..]
                 .iter()
                 .map(|&node| {
@@ -38,6 +39,30 @@ fn assert_opening(id: &str, name: &str, eco: &str, expected: &[(&str, &str)]) {
         .map(|&(name, moves)| (name, moves.to_owned()))
         .collect();
     assert_eq!(lines(&opening), expected);
+}
+
+#[test]
+fn the_italian_game_has_its_lines() {
+    assert_opening(
+        "italian-game",
+        "Italian Game",
+        "C50",
+        &[
+            (
+                "Giuoco Pianissimo",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O",
+            ),
+            (
+                "Fried Liver Attack",
+                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7",
+            ),
+            (
+                "Polerio Defense",
+                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6",
+            ),
+            ("Philidor Defense", "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3"),
+        ],
+    );
 }
 
 #[test]
@@ -104,7 +129,8 @@ fn the_london_system_has_its_lines() {
     );
 }
 
-/// Stockfish finds a clear error by the opponent in these Lines only.
+/// The clear errors by the opponent that Stockfish 19 found when the White
+/// Openings were added. Extend the list when a new Line relies on one.
 #[test]
 fn lines_that_rely_on_an_opponents_error_say_so() {
     for (id, line_id, error) in [

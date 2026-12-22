@@ -70,45 +70,6 @@ fn shared_moves_appear_once_and_the_tree_splits_at_the_opponents_replies() {
 }
 
 #[test]
-fn every_italian_line_can_be_followed_from_start_to_end() {
-    let italian = italian_game();
-    let lines: Vec<(&str, String)> = italian
-        .lines
-        .iter()
-        .map(|line| {
-            assert_eq!(line.path[0], 0, "a line starts at the starting position");
-            let moves: Vec<_> = line.path[1..]
-                .iter()
-                .map(|&n| san_of(&italian.tree[n]))
-                .collect();
-            (line.name.as_str(), moves.join(" "))
-        })
-        .collect();
-
-    assert_eq!(
-        lines,
-        [
-            (
-                "Giuoco Pianissimo",
-                "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O".to_owned()
-            ),
-            (
-                "Fried Liver Attack",
-                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7".to_owned()
-            ),
-            (
-                "Polerio Defense",
-                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6".to_owned()
-            ),
-            (
-                "Philidor Defense",
-                "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3".to_owned()
-            ),
-        ]
-    );
-}
-
-#[test]
 fn the_tree_starts_from_the_initial_position() {
     let italian = italian_game();
     let start = &italian.tree[0].position;

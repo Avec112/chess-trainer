@@ -32,7 +32,7 @@ moves = [
   ["e3", "Open the way for your bishop, which now attacks the pawn on c4."],
   ["Nf6", "Black develops and lets you take the pawn back."],
   ["Bxc4", "Win the pawn back and develop your bishop at the same time."],
-  ["e6", "Black opens the way for the other bishop and blocks yours."],
+  ["e6", "Black opens the way for the bishop on f8 and blocks yours."],
   ["Nf3", "Develop a knight and get ready to castle."],
 ]
 

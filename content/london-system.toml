@@ -45,10 +45,10 @@ moves = [
   ["Bf4", "Bring the bishop out before you move the e-pawn. You can play this against almost anything."],
   ["g6", "Black makes room for the bishop on g7."],
   ["e3", "Support d4 and open the way for your other bishop."],
-  ["Bg7", "The bishop looks across the center toward your side of the board."],
+  ["Bg7", "The bishop will look across the center as soon as the knight on f6 moves."],
   ["Nf3", "Develop a knight, defend d4 and take control of e5."],
   ["O-O", "Black brings the king to safety."],
   ["Be2", "Develop your last bishop and make room to castle."],
   ["d6", "Black takes control of e5 and may push a pawn there later."],
-  ["O-O", "Castle. Your king is safe and your pieces are ready to play."],
+  ["O-O", "Castle. Your king is safe. Next, develop your last knight."],
 ]

@@ -19,8 +19,8 @@ moves = [
   ["Ba4", "Step back, but keep your eye on the knight."],
   ["Nf6", "Black develops and attacks your pawn on e4."],
   ["O-O", "Castle at once. If Black takes on e4, your rook will help you win the pawn back."],
-  ["Be7", "Black gets ready to castle and shields the king from your rook."],
-  ["Re1", "Defend e4 with the rook. Your king is safe and your pieces are ready for the center."],
+  ["Be7", "Black develops the bishop and gets ready to castle."],
+  ["Re1", "Defend e4 with the rook. Later you can play c3 and push a pawn to d4."],
 ]
 
 [[lines]]
