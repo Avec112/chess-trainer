@@ -2,7 +2,6 @@
 //! sends player actions here and renders what comes back.
 
 mod content;
-
 mod position;
 mod session;
 mod storage;

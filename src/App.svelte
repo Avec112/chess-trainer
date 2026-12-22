@@ -10,7 +10,7 @@
   let opening = $state.raw<trainer.Opening | null>(null);
   let lineIndex = $state(0);
   /** The session asked for last. A new object starts a new session, also for the same Line. */
-  let session = $state.raw<{ mode: trainer.Mode } | null>(null);
+  let requestedSession = $state.raw<{ mode: trainer.Mode } | null>(null);
   let failure = $state<trainer.Failure | null>(null);
   /** The Opening asked for last, so a slow reply cannot replace a newer choice. */
   let requested = "";
@@ -38,7 +38,7 @@
       if (!chosen) throw new Error(`Unknown opening: ${id}`);
       opening = chosen;
       lineIndex = 0;
-      session = null;
+      requestedSession = null;
     } catch (error) {
       fail(error);
     }
@@ -46,7 +46,7 @@
 
   function startSession(mode: trainer.Mode, lineId: string) {
     lineIndex = opening!.lines.findIndex(({ id }) => id === lineId);
-    session = { mode };
+    requestedSession = { mode };
   }
 
   function fail(error: unknown) {
@@ -64,15 +64,15 @@
     <div class="register">
       <Register {openings} selected={opening.id} onselect={openOpening} />
     </div>
-    {#if session}
-      {#key session}
+    {#if requestedSession}
+      {#key requestedSession}
         <Session
-          mode={session.mode}
+          mode={requestedSession.mode}
           {opening}
           {line}
-          onlearned={refreshProgress}
+          oncompleted={refreshProgress}
           onstart={startSession}
-          onleave={() => (session = null)}
+          onleave={() => (requestedSession = null)}
           onfail={fail}
         />
       {/key}

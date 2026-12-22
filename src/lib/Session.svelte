@@ -10,14 +10,14 @@
     mode: trainer.Mode;
     opening: trainer.Opening;
     line: trainer.Line;
-    /** Called when the Line has become a Learned Line. */
-    onlearned: () => void;
+    /** Called when the Line is complete, which may have changed the player's progress. */
+    oncompleted: () => void;
     onstart: (mode: trainer.Mode, lineId: string) => void;
     onleave: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { mode, opening, line, onlearned, onstart, onleave, onfail }: Props = $props();
+  let { mode, opening, line, oncompleted, onstart, onleave, onfail }: Props = $props();
 
   const OPPONENT_DELAY_MS = 1100;
   const TAKE_BACK_DELAY_MS = 600;
@@ -52,7 +52,7 @@
     waiting = true;
     const played = trainer.playMove(move).then((result) => {
       // The Line is saved even if the player leaves before the answer arrives.
-      if (result.session.mode === "learn" && result.session.turn === "complete") onlearned();
+      if (result.session.turn === "complete") oncompleted();
       return result;
     });
     await ask(played, ({ outcome, session: updated }) => {
@@ -136,7 +136,8 @@
                   ? text.opponentPlayed(opening.side, lastLabel)
                   : text.youPlayed(lastLabel)}
               </h3>
-              <p>{last.explanation}</p>
+              <!-- Explaining the opponent's move could give the player's answer away. -->
+              {#if session.turn === "opponent"}<p>{last.explanation}</p>{/if}
             </div>
           {/if}
           {#if session.turn === "player"}

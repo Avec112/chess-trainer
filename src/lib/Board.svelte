@@ -200,6 +200,7 @@
     --dark: #6f9152;
     --light-last-move: #f5f27a;
     --dark-last-move: #b9c840;
+    --hint: #e8912d;
     position: relative;
     container-type: inline-size;
     touch-action: none;
@@ -233,12 +234,13 @@
     background: var(--dark-last-move);
   }
 
-  .square.selected {
-    box-shadow: inset 0 0 0 4px var(--accent);
+  .square.highlight {
+    box-shadow: inset 0 0 0 5px var(--hint);
   }
 
-  .square.highlight {
-    box-shadow: inset 0 0 0 5px #e8912d;
+  /* After the highlight, so a highlighted piece still shows that it is selected. */
+  .square.selected {
+    box-shadow: inset 0 0 0 4px var(--accent);
   }
 
   .square.wrong {
@@ -308,10 +310,11 @@
   }
 
   path {
-    fill: #e8912dd9;
+    fill: var(--hint);
+    fill-opacity: 0.85;
   }
 
   path.opponent {
-    fill: #3f7fbfd9;
+    fill: #3f7fbf;
   }
 </style>

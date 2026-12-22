@@ -61,8 +61,8 @@ pub struct MoveResult {
 #[serde(rename_all = "camelCase", tag = "kind")]
 pub enum MoveOutcome {
     Correct,
-    /// In Learn, a legal move that does not follow the arrow. `attempted` is the position it led
-    /// to, so the UI can show it before going back.
+    /// In Learn, a legal move that does not follow the arrow. `attempted` is
+    /// the position it led to, so the UI can show it before going back.
     TakenBack {
         attempted: Position,
     },
