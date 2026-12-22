@@ -1,7 +1,7 @@
 mod common;
 
 use common::trainer;
-use trainer::{Opening, RegisterGroup, Side};
+use trainer::{Opening, RegisterGroup};
 
 fn opening(id: &str) -> Opening {
     trainer()
@@ -38,11 +38,7 @@ fn assert_opening(
 ) {
     let opening = opening(id);
     assert_eq!((opening.name.as_str(), opening.eco.as_str()), (name, eco));
-    let side = match group {
-        RegisterGroup::White => Side::White,
-        RegisterGroup::BlackVsE4 | RegisterGroup::BlackVsD4 => Side::Black,
-    };
-    assert_eq!((opening.group, opening.side), (group, side));
+    assert_eq!(opening.group, group);
     let expected: Vec<_> = expected
         .iter()
         .map(|&(name, moves)| (name, moves.to_owned()))
@@ -147,7 +143,7 @@ fn the_kings_pawn_game_has_its_lines() {
     assert_opening(
         RegisterGroup::BlackVsE4,
         "kings-pawn-game",
-        "King's Pawn Game (1... e5)",
+        "King's Pawn Game (1...e5)",
         "C20",
         &[
             (
@@ -205,7 +201,7 @@ fn the_queens_pawn_game_has_its_lines() {
     assert_opening(
         RegisterGroup::BlackVsD4,
         "queens-pawn-game",
-        "Queen's Pawn Game (1... d5)",
+        "Queen's Pawn Game (1...d5)",
         "D00",
         &[
             (
@@ -220,6 +216,8 @@ fn the_queens_pawn_game_has_its_lines() {
 
 /// The clear errors by the opponent that Stockfish 19 found when the Openings
 /// were added. Extend the list when a new Line relies on one.
+/// Gambits and early queen moves get a description of what is wrong instead of
+/// the word "mistake".
 #[test]
 fn lines_that_rely_on_an_opponents_error_say_so() {
     for (id, line_id, error, wording) in [

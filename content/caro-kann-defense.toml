@@ -1,5 +1,4 @@
-# See italian-game.toml for how moves are written. White moves first, so the
-# player's moves are every second one.
+# See italian-game.toml for how moves are written.
 # Progress is stored under each line's id. Never change an id after a release.
 id = "caro-kann-defense"
 name = "Caro-Kann Defense"

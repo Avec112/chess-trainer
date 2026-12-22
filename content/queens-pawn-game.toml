@@ -1,8 +1,7 @@
-# See italian-game.toml for how moves are written. White moves first, so the
-# player's moves are every second one.
+# See italian-game.toml for how moves are written.
 # Progress is stored under each line's id. Never change an id after a release.
 id = "queens-pawn-game"
-name = "Queen's Pawn Game (1... d5)"
+name = "Queen's Pawn Game (1...d5)"
 eco = "D00"
 side = "black"
 group = "black-vs-d4"
