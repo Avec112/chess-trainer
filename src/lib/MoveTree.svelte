@@ -2,10 +2,12 @@
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
   import { text } from "./text";
-  import type { Line, Opening } from "./trainer";
+  import type { Guide, Line, Opening } from "./trainer";
 
   interface Props {
     opening: Opening;
+    /** Decides the order of the opponent's replies and what is shown next to them. */
+    guide: Guide;
     line: Line;
     current: number;
     /** The ids of the player's Learned Lines. */
@@ -18,8 +20,17 @@
     step?: number;
   }
 
-  let { opening, line, current, learned, due, onselect, firstNode = opening.tree[0].children[0], step = 1 }: Props =
-    $props();
+  let {
+    opening,
+    guide,
+    line,
+    current,
+    learned,
+    due,
+    onselect,
+    firstNode = opening.tree[0].children[0],
+    step = 1,
+  }: Props = $props();
 
   /** The moves from `firstNode` until the tree splits or ends. */
   const run = $derived.by(() => {
@@ -32,7 +43,10 @@
     return nodes;
   });
   const last = $derived(run[run.length - 1]);
-  const replies = $derived(opening.tree[last].children);
+  /** The tree only splits at the opponent's replies. */
+  const replies = $derived(
+    guide.replies.map(({ node }) => node).filter((node) => opening.tree[last].children.includes(node)),
+  );
   /** The Line that ends here, if the tree does not split again. */
   const ending = $derived(opening.lines.find((l) => l.path[l.path.length - 1] === last));
 
@@ -41,6 +55,13 @@
   /** Every White move is numbered, and so is a Black move that starts a run. */
   const label = (node: number, index: number) =>
     index === 0 || (step + index) % 2 === 1 ? numbered(san(node), step + index) : san(node);
+
+  /** How common the opponent's reply is. Empty for the player's moves. */
+  function frequency(node: number) {
+    const reply = guide.replies.find((reply) => reply.node === node);
+    if (reply?.mostCommon) return text.mostCommon;
+    return reply && reply.percent !== null ? text.frequency(reply.percent) : "";
+  }
 
   function keepVisible(isCurrent: boolean) {
     return (button: HTMLElement) => {
@@ -65,6 +86,7 @@
       {@attach keepVisible(node === current)}
     >
       {label(node, index)}
+      {#if frequency(node)}<span class="frequency">{frequency(node)}</span>{/if}
     </button>
   {/each}
 </div>
@@ -72,7 +94,7 @@
   <ul>
     {#each replies as reply (reply)}
       <li>
-        <MoveTree {opening} {line} {current} {learned} {due} {onselect} firstNode={reply} step={step + run.length} />
+        <MoveTree {opening} {guide} {line} {current} {learned} {due} {onselect} firstNode={reply} step={step + run.length} />
       </li>
     {/each}
   </ul>
@@ -127,6 +149,15 @@
   button[aria-current="step"] {
     background: var(--accent);
     color: #23262b;
+  }
+
+  .frequency {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  button[aria-current="step"] .frequency {
+    color: inherit;
   }
 
   ul {

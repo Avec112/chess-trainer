@@ -1,4 +1,4 @@
-import type { Failure, Piece, RegisterGroup, Side } from "./trainer";
+import type { Failure, Level, Piece, RegisterGroup, Side } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -36,6 +36,8 @@ export const text = {
   } satisfies Record<RegisterGroup, string>,
   emptyGroup: "No openings yet",
   moves: "Moves",
+  mostCommon: "Most common",
+  frequency: (percent: number) => (percent === 0 ? "<1%" : `${percent}%`),
   start: "Starting position",
   startHint: "Choose a move, or use the arrow keys: left and right to step, up and down to change line.",
   back: "Back",
@@ -90,6 +92,13 @@ export const text = {
   sound: "Play a sound for each move",
   mute: "Mute",
   unmute: "Unmute",
+  level: "Level",
+  levelHint: "Shows how opponents at this level usually reply, and practices common replies more often.",
+  levels: {
+    beginner: "Beginner (Lichess rating below 1100)",
+    improving: "Improving (1100 to 1499)",
+    experienced: "Experienced (1500 and up)",
+  } satisfies Record<Level, string>,
   updates: "Updates",
   updateChecksHint: "The app asks GitHub when it starts and every day at 20:00. You decide whether to update.",
   currentVersion: (version: string) => `You have version ${version}.`,
@@ -126,6 +135,11 @@ export const text = {
       what: "Opening names and ECO codes",
       credit: "The chess-openings collection by Lichess, in the public domain (CC0)",
       url: "https://github.com/lichess-org/chess-openings",
+    },
+    {
+      what: "How often moves are played",
+      credit: "Rated games from Lichess, in the public domain (CC0)",
+      url: "https://database.lichess.org/",
     },
     {
       what: "Chess Trainer",

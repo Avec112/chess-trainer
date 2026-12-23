@@ -14,8 +14,8 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
-    Environment, MoveResult, Opening, OpeningSummary, SessionView, StartScreen, Trainer,
-    TrainerError,
+    Environment, Guide, Level, MoveResult, Opening, OpeningSummary, SessionView, StartScreen,
+    Trainer, TrainerError,
 };
 
 /// The Trainer, or the reason it could not be opened.
@@ -23,9 +23,10 @@ type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
 
 /// The pages of those the app gives credit to. The UI shows the same addresses
 /// and cannot open any others.
-const CREDIT_PAGES: [&str; 3] = [
+const CREDIT_PAGES: [&str; 4] = [
     "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "https://github.com/lichess-org/chess-openings",
+    "https://database.lichess.org/",
     "https://polyformproject.org/licenses/noncommercial/1.0.0",
 ];
 
@@ -81,6 +82,11 @@ fn opening(trainer: SharedTrainer, id: &str) -> Result<Option<Opening>, Failure>
     with_trainer(&trainer, |trainer| Ok(trainer.opening(id).cloned()))
 }
 
+#[tauri::command]
+fn guide(trainer: SharedTrainer, opening_id: &str) -> Result<Guide, Failure> {
+    with_trainer(&trainer, |trainer| trainer.guide(opening_id))
+}
+
 /// Opens the article about an Opening in the player's browser. The UI cannot
 /// choose the address, only the Opening.
 #[tauri::command]
@@ -134,6 +140,16 @@ fn update_checks_on(trainer: SharedTrainer) -> Result<bool, Failure> {
 #[tauri::command]
 fn set_update_checks_on(trainer: SharedTrainer, on: bool) -> Result<(), Failure> {
     with_trainer(&trainer, |trainer| trainer.set_update_checks_on(on))
+}
+
+#[tauri::command]
+fn level(trainer: SharedTrainer) -> Result<Level, Failure> {
+    with_trainer(&trainer, |trainer| trainer.level())
+}
+
+#[tauri::command]
+fn set_level(trainer: SharedTrainer, level: Level) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_level(level))
 }
 
 #[tauri::command]
@@ -208,6 +224,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             openings,
             opening,
+            guide,
             open_article,
             open_credit_page,
             learned_lines,
@@ -217,6 +234,8 @@ fn main() {
             set_sound_on,
             update_checks_on,
             set_update_checks_on,
+            level,
+            set_level,
             reset_progress,
             start_learning,
             start_practice,

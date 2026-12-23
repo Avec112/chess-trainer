@@ -6,6 +6,9 @@ export type Side = "white" | "black";
 export type Piece = `${"w" | "b"}${"K" | "Q" | "R" | "B" | "N" | "P"}`;
 export type RegisterGroup = "white" | "black-vs-e4" | "black-vs-d4";
 
+/** The strength of the opponents the player expects. */
+export type Level = "beginner" | "improving" | "experienced";
+
 /** Why a call to the Trainer failed. */
 export type Failure = "newerProgress" | "progress" | "other";
 
@@ -61,9 +64,28 @@ export interface Opening extends OpeningInfo {
   /** The address of an article for players who want to read more. */
   article: string;
   side: Side;
+  /** Where in the path of the first Line the Opening's typical position is. */
+  shows: number;
   /** Every move in the Opening once. The first node is the starting position. */
   tree: TreeNode[];
   lines: Line[];
+}
+
+/** How to show the moves of an Opening to a player at one Level. */
+export interface Guide {
+  /** Every opponent reply in the tree. Replies to the same position are in display order. */
+  replies: Reply[];
+  /** The ids of all Lines, in the order the tree shows them. */
+  lines: string[];
+}
+
+export interface Reply {
+  /** The index in the tree. */
+  node: number;
+  /** Whether to tell a beginner that no other reply is played more often. */
+  mostCommon: boolean;
+  /** How many of 100 opponents play it. `null` for a beginner, and when too few games are counted. */
+  percent: number | null;
 }
 
 export interface SquareMove {
@@ -122,6 +144,8 @@ export interface MoveResult {
 
 export const openings = () => invoke<OpeningSummary[]>("openings");
 export const opening = (id: string) => invoke<Opening | null>("opening", { id });
+/** Follows the player's Level. */
+export const guide = (openingId: string) => invoke<Guide>("guide", { openingId });
 /** Opens the Opening's article in the browser. */
 export const openArticle = (openingId: string) => invoke<void>("open_article", { openingId });
 /** Opens a page from the credits in the browser. */
@@ -132,6 +156,8 @@ export const setSoundOn = (on: boolean) => invoke<void>("set_sound_on", { on });
 /** Whether the app may look for newer versions of itself. */
 export const updateChecksOn = () => invoke<boolean>("update_checks_on");
 export const setUpdateChecksOn = (on: boolean) => invoke<void>("set_update_checks_on", { on });
+export const level = () => invoke<Level>("level");
+export const setLevel = (level: Level) => invoke<void>("set_level", { level });
 /** Removes all training progress and ends any session. Settings are kept. */
 export const resetProgress = () => invoke<void>("reset_progress");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });

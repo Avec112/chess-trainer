@@ -1,22 +1,25 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import Board from "./Board.svelte";
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
-  import { openArticle, type Opening } from "./trainer";
+  import { openArticle, type Guide, type Opening } from "./trainer";
 
   interface Props {
     opening: Opening;
+    guide: Guide;
     lineIndex: number;
     learned: string[];
     due: string[];
     onstart: (request: SessionRequest) => void;
   }
 
-  let { opening, lineIndex = $bindable(), learned, due, onstart }: Props = $props();
+  let { opening, guide, lineIndex = $bindable(), learned, due, onstart }: Props = $props();
 
-  let step = $state(0);
+  // Starts at the Opening's typical position, also when the player comes back from a session.
+  let step = $state(untrack(() => Math.min(opening.shows, opening.lines[lineIndex].path.length - 1)));
   let articleFailed = $state(false);
 
   const line = $derived(opening.lines[lineIndex]);
@@ -29,21 +32,24 @@
     step = Math.min(Math.max(target, 0), lastStep);
   }
 
+  const indexOf = (lineId: string) => opening.lines.findIndex(({ id }) => id === lineId);
+
   /** Shows a move from the tree, staying on the current Line if the move is in it. */
   function goToNode(target: number) {
     if (!line.path.includes(target)) {
-      lineIndex = opening.lines.findIndex(({ path }) => path.includes(target));
+      lineIndex = guide.lines.map(indexOf).find((index) => opening.lines[index].path.includes(target))!;
     }
     step = opening.lines[lineIndex].path.indexOf(target);
   }
 
-  /** Moves to another Line, at least as far as the first move that sets it apart. */
+  /** Moves to another Line in the order of the tree, at least as far as the first move that sets it apart. */
   function changeLine(change: number) {
-    const next = opening.lines[lineIndex + change];
-    if (!next) return;
+    const nextId = guide.lines[guide.lines.indexOf(line.id) + change];
+    if (!nextId) return;
+    const next = opening.lines[indexOf(nextId)];
     const split = next.path.findIndex((target, index) => target !== line.path[index]);
     step = Math.min(Math.max(step, split), next.path.length - 1);
-    lineIndex += change;
+    lineIndex = indexOf(nextId);
   }
 
   async function readMore() {
@@ -97,7 +103,7 @@
     </button>
   </div>
   <div class="tree" role="group" aria-label={text.moves}>
-    <MoveTree {opening} {line} current={node} {learned} {due} onselect={goToNode} />
+    <MoveTree {opening} {guide} {line} current={node} {learned} {due} onselect={goToNode} />
   </div>
 </section>
 

@@ -13,17 +13,23 @@
 
   const REFRESH_MS = 60_000;
 
+  interface BrowsedOpening {
+    opening: trainer.Opening;
+    guide: trainer.Guide;
+  }
+
   let openings = $state.raw<trainer.OpeningSummary[]>([]);
   let learned = $state.raw<string[]>([]);
   let due = $state.raw<string[]>([]);
   let screen = $state.raw<trainer.StartScreen | null>(null);
   let soundOn = $state(true);
+  let level = $state<trainer.Level>("beginner");
   let updateChecksOn = $state(true);
   /** A newer version to tell the player about, when there is no session to interrupt. */
   let newVersion = $state<string | null>(null);
   /** What is shown when there is no session. An Opening is being browsed. */
-  let place = $state.raw<"start" | "settings" | "credits" | trainer.Opening>("start");
-  const opening = $derived(typeof place === "object" ? place : null);
+  let place = $state.raw<"start" | "settings" | "credits" | BrowsedOpening>("start");
+  const opening = $derived(typeof place === "object" ? place.opening : null);
   let lineIndex = $state(0);
   /** The Side listed in the register. Follows the player, who can also choose it there. */
   let openSide = $state<trainer.Side | null>("white");
@@ -49,10 +55,10 @@
   async function openOpening(id: string) {
     requestedOpening = id;
     try {
-      const chosen = await trainer.opening(id);
+      const [chosen, guide] = await Promise.all([trainer.opening(id), trainer.guide(id)]);
       if (requestedOpening !== id) return;
       if (!chosen) throw new Error(`Unknown opening: ${id}`);
-      place = chosen;
+      place = { opening: chosen, guide };
       openSide = chosen.side;
       lineIndex = 0;
       leaveSession();
@@ -71,6 +77,15 @@
     try {
       await trainer.setSoundOn(on);
       soundOn = on;
+    } catch (error) {
+      fail(error);
+    }
+  }
+
+  async function changeLevel(chosen: trainer.Level) {
+    try {
+      await trainer.setLevel(chosen);
+      level = chosen;
     } catch (error) {
       fail(error);
     }
@@ -128,6 +143,7 @@
   refreshProgress();
   lookForUpdate();
   trainer.soundOn().then((on) => (soundOn = on), fail);
+  trainer.level().then((current) => (level = current), fail);
   trainer.updateChecksOn().then((on) => (updateChecksOn = on), fail);
 
   // A new day may begin while the app is open, or while the computer sleeps.
@@ -150,7 +166,7 @@
       <Register
         {openings}
         totalDue={screen.dueLines}
-        selected={typeof place === "object" ? { opening: place.id } : place}
+        selected={typeof place === "object" ? { opening: place.opening.id } : place}
         bind:openSide
         onselect={openOpening}
         onstartscreen={() => open("start")}
@@ -173,14 +189,16 @@
           onsoundchange={changeSound}
         />
       {/key}
-    {:else if opening}
-      {#key opening.id}
-        <Browse {opening} bind:lineIndex {learned} {due} onstart={startSession} />
+    {:else if typeof place === "object"}
+      {#key place}
+        <Browse opening={place.opening} guide={place.guide} bind:lineIndex {learned} {due} onstart={startSession} />
       {/key}
     {:else if place === "settings"}
       <Settings
         {soundOn}
         onsoundchange={changeSound}
+        {level}
+        onlevelchange={changeLevel}
         {updateChecksOn}
         onupdatecheckschange={changeUpdateChecks}
         onreset={resetProgress}

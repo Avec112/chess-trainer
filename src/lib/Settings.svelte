@@ -1,17 +1,21 @@
 <script lang="ts">
   import { getVersion } from "@tauri-apps/api/app";
   import { text } from "./text";
+  import type { Level } from "./trainer";
 
   interface Props {
     soundOn: boolean;
     onsoundchange: (on: boolean) => void;
+    level: Level;
+    onlevelchange: (level: Level) => void;
     updateChecksOn: boolean;
     onupdatecheckschange: (on: boolean) => void;
     /** Called when the player has confirmed. */
     onreset: () => Promise<void>;
   }
 
-  let { soundOn, onsoundchange, updateChecksOn, onupdatecheckschange, onreset }: Props = $props();
+  let { soundOn, onsoundchange, level, onlevelchange, updateChecksOn, onupdatecheckschange, onreset }: Props =
+    $props();
 
   let confirmation: HTMLDialogElement;
   let wasReset = $state(false);
@@ -38,6 +42,14 @@
     <input type="checkbox" bind:checked={() => soundOn, onsoundchange} />
     {text.sound}
   </label>
+
+  <h2 id="level">{text.level}</h2>
+  <p id="level-hint">{text.levelHint}</p>
+  <select aria-labelledby="level" aria-describedby="level-hint" bind:value={() => level, onlevelchange}>
+    {#each Object.entries(text.levels) as [value, name] (value)}
+      <option {value}>{name}</option>
+    {/each}
+  </select>
 
   <h2>{text.updates}</h2>
   <p>{version && text.currentVersion(version)} {text.updateChecksHint}</p>
@@ -86,6 +98,15 @@
     height: 18px;
     margin: 0;
     accent-color: var(--accent);
+  }
+
+  select {
+    padding: 8px 12px;
+    font: inherit;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--muted);
+    border-radius: 8px;
   }
 
   section > [role="status"] {
