@@ -7,6 +7,7 @@
   import Start from "./lib/Start.svelte";
   import { text } from "./lib/text";
   import * as trainer from "./lib/trainer";
+  import UpdateDialog from "./lib/UpdateDialog.svelte";
 
   const REFRESH_MS = 60_000;
 
@@ -15,6 +16,9 @@
   let due = $state.raw<string[]>([]);
   let screen = $state.raw<trainer.StartScreen | null>(null);
   let soundOn = $state(true);
+  let updateChecksOn = $state(true);
+  /** A newer version to tell the player about, when there is no session to interrupt. */
+  let newVersion = $state<string | null>(null);
   /** What is shown when there is no session. An Opening is being browsed. */
   let place = $state.raw<"start" | "settings" | trainer.Opening>("start");
   const opening = $derived(typeof place === "object" ? place : null);
@@ -70,6 +74,24 @@
     }
   }
 
+  async function changeUpdateChecks(on: boolean) {
+    try {
+      await trainer.setUpdateChecksOn(on);
+      updateChecksOn = on;
+    } catch (error) {
+      fail(error);
+    }
+  }
+
+  async function checkForUpdate() {
+    try {
+      newVersion = (await trainer.checkForUpdate()) ?? newVersion;
+    } catch (error) {
+      // Training does not depend on updates.
+      console.error(error);
+    }
+  }
+
   async function resetProgress() {
     try {
       await trainer.resetProgress();
@@ -102,11 +124,16 @@
   }
 
   refreshProgress();
+  checkForUpdate();
   trainer.soundOn().then((on) => (soundOn = on), fail);
+  trainer.updateChecksOn().then((on) => (updateChecksOn = on), fail);
 
   // A new day may begin while the app is open, or while the computer sleeps.
   $effect(() => {
-    const timer = setInterval(refreshProgress, REFRESH_MS);
+    const timer = setInterval(() => {
+      refreshProgress();
+      checkForUpdate();
+    }, REFRESH_MS);
     return () => clearInterval(timer);
   });
 </script>
@@ -148,11 +175,20 @@
         <Browse {opening} bind:lineIndex {learned} {due} onstart={startSession} />
       {/key}
     {:else if place === "settings"}
-      <Settings {soundOn} onsoundchange={changeSound} onreset={resetProgress} />
+      <Settings
+        {soundOn}
+        onsoundchange={changeSound}
+        {updateChecksOn}
+        onupdatecheckschange={changeUpdateChecks}
+        onreset={resetProgress}
+      />
     {:else}
       <Start {screen} onstart={startSession} />
     {/if}
   </main>
+  {#if newVersion && !requestedSession}
+    <UpdateDialog version={newVersion} onclose={() => (newVersion = null)} />
+  {/if}
 {/if}
 
 <style>

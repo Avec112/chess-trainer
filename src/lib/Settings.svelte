@@ -4,11 +4,13 @@
   interface Props {
     soundOn: boolean;
     onsoundchange: (on: boolean) => void;
+    updateChecksOn: boolean;
+    onupdatecheckschange: (on: boolean) => void;
     /** Called when the player has confirmed. */
     onreset: () => Promise<void>;
   }
 
-  let { soundOn, onsoundchange, onreset }: Props = $props();
+  let { soundOn, onsoundchange, updateChecksOn, onupdatecheckschange, onreset }: Props = $props();
 
   let confirmation: HTMLDialogElement;
   let wasReset = $state(false);
@@ -31,6 +33,13 @@
   <label>
     <input type="checkbox" bind:checked={() => soundOn, onsoundchange} />
     {text.sound}
+  </label>
+
+  <h2>{text.updates}</h2>
+  <p>{text.updateChecksHint}</p>
+  <label>
+    <input type="checkbox" bind:checked={() => updateChecksOn, onupdatecheckschange} />
+    {text.updateChecks}
   </label>
 
   <h2>{text.progress}</h2>
@@ -70,12 +79,13 @@
     line-height: 1.25;
   }
 
-  h2 {
+  /* The dialog has its own headings and paragraphs. */
+  section > h2 {
     margin: 32px 0 4px;
     font-size: 20px;
   }
 
-  p {
+  section > p {
     margin: 0 0 12px;
     color: var(--muted);
   }
@@ -94,7 +104,7 @@
     accent-color: var(--accent);
   }
 
-  [role="status"] {
+  section > [role="status"] {
     min-height: 1.5em;
     margin: 8px 0 0;
     color: var(--success);
@@ -116,26 +126,5 @@
 
   .url {
     font-size: 13px;
-  }
-
-  dialog {
-    max-width: 26em;
-    padding: 24px;
-    color: inherit;
-    background: var(--background);
-    border: 1px solid var(--muted);
-    border-radius: 12px;
-  }
-
-  dialog::backdrop {
-    background: rgb(0 0 0 / 60%);
-  }
-
-  dialog h2 {
-    margin-top: 0;
-  }
-
-  dialog p {
-    margin-bottom: 20px;
   }
 </style>

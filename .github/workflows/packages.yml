@@ -1,7 +1,9 @@
 name: Packages
 
-# A version tag builds every package and attaches them to a draft release.
-# A run by hand builds the packages without a release.
+# A version tag builds every package, signs the updates and attaches everything
+# to a draft release. Installed apps see the release once it is published.
+# A run by hand builds the packages without a release. It works without the
+# signing key, but then the packages cannot be used as updates.
 on:
   push:
     tags: ["v*"]
@@ -27,6 +29,19 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Check that updates can be signed
+        if: github.ref_type == 'tag'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [[ -z "$TAURI_SIGNING_PRIVATE_KEY" ]]; then
+            echo "::error::The secret TAURI_SIGNING_PRIVATE_KEY is missing. See Releasing in the README"
+            exit 1
+          fi
+          if ! jq -e '.plugins.updater.pubkey != ""' src-tauri/tauri.conf.json > /dev/null; then
+            echo "::error::The public key in src-tauri/tauri.conf.json is missing. See Releasing in the README"
+            exit 1
+          fi
 
   build:
     needs: version
@@ -36,10 +51,10 @@ jobs:
         include:
           # The oldest Linux the packages run on is the one they are built on.
           - { name: linux_x64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, bundle: "--bundles deb,appimage" }
-          - { name: windows_x64, os: windows-2025, target: x86_64-pc-windows-msvc, bundle: --no-bundle }
+          - { name: windows_x64, os: windows-2025, target: x86_64-pc-windows-msvc, bundle: --bundles nsis }
           # Both Mac packages are built on Intel, since GitHub often lacks free Apple Silicon runners.
-          - { name: macos_apple-silicon, os: macos-26-intel, target: aarch64-apple-darwin, bundle: --bundles dmg }
-          - { name: macos_intel, os: macos-26-intel, target: x86_64-apple-darwin, bundle: --bundles dmg }
+          - { name: macos_apple-silicon, os: macos-26-intel, target: aarch64-apple-darwin, bundle: "--bundles app,dmg" }
+          - { name: macos_intel, os: macos-26-intel, target: x86_64-apple-darwin, bundle: "--bundles app,dmg" }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     defaults:
@@ -66,30 +81,44 @@ jobs:
             patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good
 
       - name: Build
-        run: npm run tauri build -- --ci --target ${{ matrix.target }} ${{ matrix.bundle }} -- --locked
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          updates=$([[ -n "$TAURI_SIGNING_PRIVATE_KEY" ]] && echo true || echo false)
+          npm run tauri build -- --ci --target ${{ matrix.target }} ${{ matrix.bundle }} \
+            --config "{\"bundle\":{\"createUpdaterArtifacts\":$updates}}" -- --locked
 
       - name: Collect the Linux packages
         if: runner.os == 'Linux'
         run: |
-          mkdir packages
+          mkdir packages signatures
           cp "$RELEASE"/bundle/deb/*.deb "packages/$PACKAGE.deb"
           cp "$RELEASE"/bundle/appimage/*.AppImage "packages/$PACKAGE.AppImage"
+          if [[ -n "$(find "$RELEASE/bundle" -name '*.sig')" ]]; then
+            cp "$RELEASE"/bundle/deb/*.deb.sig "signatures/$PACKAGE.deb.sig"
+            cp "$RELEASE"/bundle/appimage/*.AppImage.sig "signatures/$PACKAGE.AppImage.sig"
+          fi
 
-      - name: Collect the macOS package
+      - name: Collect the macOS packages
         if: runner.os == 'macOS'
         run: |
-          mkdir packages
+          mkdir packages signatures
           cp "$RELEASE"/bundle/dmg/*.dmg "packages/$PACKAGE.dmg"
+          # The .dmg is for new players. Updates use the archive.
+          if [[ -n "$(find "$RELEASE/bundle" -name '*.sig')" ]]; then
+            cp "$RELEASE"/bundle/macos/*.app.tar.gz "packages/$PACKAGE.app.tar.gz"
+            cp "$RELEASE"/bundle/macos/*.app.tar.gz.sig "signatures/$PACKAGE.app.tar.gz.sig"
+          fi
 
-      - name: Collect the portable Windows package
+      - name: Collect the Windows installer
         if: runner.os == 'Windows'
-        shell: pwsh
         run: |
-          $folder = "portable/Chess Trainer"
-          New-Item -ItemType Directory $folder, packages | Out-Null
-          Copy-Item "$env:RELEASE/chess-trainer.exe" "$folder/Chess Trainer.exe"
-          Copy-Item LICENSE.md $folder
-          Compress-Archive $folder "packages/$env:PACKAGE.zip"
+          mkdir packages signatures
+          cp "$RELEASE"/bundle/nsis/*-setup.exe "packages/$PACKAGE-setup.exe"
+          if [[ -n "$(find "$RELEASE/bundle" -name '*.sig')" ]]; then
+            cp "$RELEASE"/bundle/nsis/*-setup.exe.sig "signatures/$PACKAGE-setup.exe.sig"
+          fi
 
       - name: Report the sizes
         run: |
@@ -101,7 +130,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.name }}
-          path: packages/*
+          path: |
+            packages/*
+            signatures/*
           if-no-files-found: error
           retention-days: 7
 
@@ -112,10 +143,17 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          path: packages
-          merge-multiple: true
+          path: artifacts
+      - name: Describe the update for installed apps
+        run: |
+          mkdir packages signatures
+          mv artifacts/*/packages/* packages
+          mv artifacts/*/signatures/* signatures
+          node .github/scripts/latest-json.mjs "${GITHUB_REF_NAME#v}" signatures > packages/latest.json
+          cat packages/latest.json
       - name: Create a draft release with the packages
         env:
           GH_TOKEN: ${{ github.token }}

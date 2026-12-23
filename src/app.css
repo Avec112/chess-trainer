@@ -72,3 +72,26 @@ button:disabled {
   flex-wrap: wrap;
   gap: 10px;
 }
+
+dialog {
+  max-width: 26em;
+  padding: 24px;
+  color: inherit;
+  background: var(--background);
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+dialog h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+dialog p {
+  margin: 0 0 20px;
+  color: var(--muted);
+}

@@ -226,6 +226,16 @@ impl Trainer {
         self.storage.set_sound_on(on)
     }
 
+    /// Whether the app may look for newer versions of itself. On until the
+    /// player turns it off.
+    pub fn update_checks_on(&self) -> Result<bool, TrainerError> {
+        self.storage.update_checks_on()
+    }
+
+    pub fn set_update_checks_on(&mut self, on: bool) -> Result<(), TrainerError> {
+        self.storage.set_update_checks_on(on)
+    }
+
     /// Forgets every Learned Line with its schedule and Wrong Moves, and
     /// ends any session in progress. Settings are kept.
     pub fn reset_progress(&mut self) -> Result<(), TrainerError> {

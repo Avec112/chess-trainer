@@ -58,6 +58,25 @@ fn sound_is_on_until_the_player_turns_it_off() {
 }
 
 #[test]
+fn update_checks_are_on_until_the_player_turns_them_off() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let open = || Trainer::open(environment(&database)).unwrap();
+    let mut first = open();
+    assert!(first.update_checks_on().unwrap());
+    first.set_update_checks_on(false).unwrap();
+    drop(first);
+
+    let mut second = open();
+    assert!(!second.update_checks_on().unwrap(), "remembered");
+    second.reset_progress().unwrap();
+    assert!(!second.update_checks_on().unwrap(), "kept by the reset");
+    assert!(second.sound_on().unwrap(), "separate from the sound");
+    second.set_update_checks_on(true).unwrap();
+    assert!(second.update_checks_on().unwrap());
+}
+
+#[test]
 fn a_reset_and_the_sound_setting_survive_a_restart() {
     let folder = tempfile::tempdir().unwrap();
     let database = folder.path().join("progress.sqlite");

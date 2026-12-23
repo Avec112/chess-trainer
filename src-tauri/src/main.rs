@@ -1,6 +1,9 @@
 // Do not open a console window next to the app on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod check_times;
+mod updates;
+
 use std::{
     hash::{BuildHasher, RandomState},
     sync::Mutex,
@@ -99,6 +102,16 @@ fn set_sound_on(trainer: SharedTrainer, on: bool) -> Result<(), Failure> {
 }
 
 #[tauri::command]
+fn update_checks_on(trainer: SharedTrainer) -> Result<bool, Failure> {
+    with_trainer(&trainer, |trainer| trainer.update_checks_on())
+}
+
+#[tauri::command]
+fn set_update_checks_on(trainer: SharedTrainer, on: bool) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_update_checks_on(on))
+}
+
+#[tauri::command]
 fn reset_progress(trainer: SharedTrainer) -> Result<(), Failure> {
     with_trainer(&trainer, |trainer| trainer.reset_progress())
 }
@@ -146,6 +159,8 @@ fn play_opponent_move(trainer: SharedTrainer) -> Result<SessionView, Failure> {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::Updates::default())
         .setup(|app| {
             let environment = Environment {
                 clock: Box::new(|| jiff::Zoned::now().date()),
@@ -168,6 +183,8 @@ fn main() {
             start_screen,
             sound_on,
             set_sound_on,
+            update_checks_on,
+            set_update_checks_on,
             reset_progress,
             start_learning,
             start_practice,
@@ -176,6 +193,9 @@ fn main() {
             next_due_line,
             play_move,
             play_opponent_move,
+            updates::check_for_update,
+            updates::install_update,
+            updates::open_download_page,
         ])
         .run(tauri::generate_context!())
         .expect("the app could not start");

@@ -1,6 +1,6 @@
 # Chess Trainer
 
-A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition. It works offline.
+A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition. It works offline, and only uses the network to [look for new versions](#updating).
 
 The app is under development and has no release yet. See the [plan for the first release](https://github.com/Avec112/chess-trainer/issues/1).
 
@@ -10,23 +10,23 @@ Download the package for your computer from [GitHub Releases](https://github.com
 
 | Computer | Package |
 |---|---|
-| Windows 10 or 11 | `chess-trainer_<version>_windows_x64.zip` |
+| Windows 10 or 11 | `chess-trainer_<version>_windows_x64-setup.exe` |
 | Mac with Apple Silicon (M1 or later) | `chess-trainer_<version>_macos_apple-silicon.dmg` |
 | Mac with an Intel processor | `chess-trainer_<version>_macos_intel.dmg` |
 | Linux | `chess-trainer_<version>_linux_x64.AppImage` |
 | Debian, Ubuntu and relatives | `chess-trainer_<version>_linux_x64.deb` |
 
-The packages are not signed with a paid certificate, so Windows and macOS warn you the first time you open the app. Only continue if you downloaded it from the page above.
+The other files on the page are used by the app to update itself.
 
-To update, replace the old package with the new one. Your progress is stored separately and is kept.
+The packages are not signed with a paid certificate, so Windows and macOS warn you the first time you open the app. Only continue if you downloaded it from the page above.
 
 ### Windows
 
-1. Right-click the `.zip`, choose **Extract All**, and open the extracted folder.
-2. Open `Chess Trainer.exe`. No installation is needed.
-3. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
+1. Open the installer. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
+2. Follow the steps. The app is installed for your user only, so you do not need administrator rights.
+3. Open Chess Trainer from the Start menu.
 
-The app needs the Microsoft Edge WebView2 Runtime. It is part of Windows 11 and already on most Windows 10 computers. If the app does not start, install it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/consumer/).
+The app needs the Microsoft Edge WebView2 Runtime. It is part of Windows 11 and already on most Windows 10 computers. If it is missing, the installer downloads it from Microsoft.
 
 ### macOS
 
@@ -54,6 +54,15 @@ The `.deb` uses the system's WebKitGTK 4.1 (`libwebkit2gtk-4.1-0`). Install it w
 sudo apt install ./chess-trainer_*_linux_x64.deb
 ```
 
+### Updating
+
+The app looks for a new version when it starts and, if it stays open, every day at 20:00. When there is one, choose **Update now** or **Later**. Nothing is downloaded before you agree, and your progress and settings are kept.
+
+- With the `.deb`, Linux asks for your password, since the app is installed for the whole computer.
+- If an update fails, the version you have still works. Download the new one from [GitHub Releases](https://github.com/Avec112/chess-trainer/releases/latest) and install it over the old one.
+
+To find new versions, the app contacts GitHub, which sees your IP address as with any download. It sends nothing about you or your progress. You can turn this off under **Settings > Updates**.
+
 ## Development
 
 You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 22 or later, and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your operating system.
@@ -61,26 +70,45 @@ You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 22 or later, a
 ```sh
 npm install
 npm run tauri dev     # run the app
-cargo test            # test the training rules and opening content
+cargo test            # test the training rules, opening content and when to look for updates
 npm run check         # type-check the UI
 ```
 
 - `crates/trainer`: all training rules, tested through the public interface of `Trainer`
 - `content`: the openings, as readable text files built into the app
 - `src`: the Svelte UI
-- `src-tauri`: the desktop shell connecting the two
+- `src-tauri`: the desktop shell connecting the two, which also updates the app
 
 To build a package on your own computer, run `npm run tauri build`. The AppImage also needs `patchelf`.
 
+### The signing key
+
+Installed apps only accept updates signed with one private key. It is free, and has nothing to do with the paid certificates of Windows and macOS. Create it once, before the first release:
+
+1. Run `npm run tauri signer generate -- -w ~/.tauri/chess-trainer.key` and choose a password.
+2. Copy the content of `~/.tauri/chess-trainer.key.pub` to `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`, and commit it.
+3. Store the private key and its password as secrets for GitHub Actions:
+
+   ```sh
+   gh secret set TAURI_SIGNING_PRIVATE_KEY < ~/.tauri/chess-trainer.key
+   gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+   ```
+
+4. Back up the private key and the password somewhere safe, outside this computer and GitHub.
+
+**If the key or its password is lost, installed apps can no longer be updated automatically.** Every player must then download a new version by hand. Never commit or share the private key: whoever has it can sign updates that the apps accept.
+
 ### Releasing
+
+You need the signing key above.
 
 1. Set the new version in `Cargo.toml` under `[workspace.package]`, run `cargo check` to update `Cargo.lock`, and commit both.
 2. Tag the commit with the same version and push the tag, such as `git tag v0.1.0 && git push origin v0.1.0`.
-3. The [Packages workflow](.github/workflows/packages.yml) builds every package and attaches them to a draft release.
-4. Try the packages, then publish the draft on GitHub. The release is hidden until then, but anyone signed in to GitHub can download the same packages from the workflow run for 7 days.
+3. The [Packages workflow](.github/workflows/packages.yml) builds and signs every package and attaches them to a draft release, with a `latest.json` that tells installed apps about it.
+4. Try the packages, then publish the draft on GitHub as the latest release. Installed apps offer it as an update from then on, but not if it is marked as a pre-release. The release is hidden until then, but anyone signed in to GitHub can download the same packages from the workflow run for 7 days.
 5. After the first release, remove the line about having no release at the top of this file.
 
-To build the packages without a release, run the workflow by hand from the Actions tab.
+To build the packages without a release, run the workflow by hand from the Actions tab. Without the signing key, those packages cannot be used as updates.
 
 Terms are defined in [GLOSSARY.md](GLOSSARY.md), and decisions in [docs/adr](docs/adr).
 

@@ -1,0 +1,86 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { text } from "./text";
+  import { installUpdate, openDownloadPage } from "./trainer";
+
+  interface Props {
+    version: string;
+    /** Called when the player does not want the update now, or it failed. */
+    onclose: () => void;
+  }
+
+  let { version, onclose }: Props = $props();
+
+  let dialog: HTMLDialogElement;
+  let step = $state<"offer" | "installing" | "failed">("offer");
+  /** `null` until the size of the download is known. */
+  let percent = $state<number | null>(null);
+  let browserFailed = $state(false);
+
+  async function install() {
+    step = "installing";
+    try {
+      // The app restarts when this succeeds.
+      await installUpdate((downloaded) => (percent = downloaded));
+    } catch (error) {
+      console.error(error);
+      step = "failed";
+    }
+  }
+
+  async function download() {
+    browserFailed = false;
+    try {
+      await openDownloadPage();
+    } catch (error) {
+      console.error(error);
+      browserFailed = true;
+    }
+  }
+
+  /** Escape must not hide an update that ends with a restart. */
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key === "Escape" && step === "installing") event.preventDefault();
+  }
+
+  onMount(() => dialog.showModal());
+</script>
+
+<svelte:window {onkeydown} />
+
+<dialog bind:this={dialog} {onclose} aria-labelledby="update-title">
+  {#if step === "offer"}
+    <h2 id="update-title">{text.updateFound(version)}</h2>
+    <p>{text.updateHint}</p>
+    <div class="controls">
+      <!-- The first button gets the focus, so Enter does not update by accident. -->
+      <button onclick={() => dialog.close()}>{text.updateLater}</button>
+      <button class="primary" onclick={install}>{text.updateNow}</button>
+    </div>
+  {:else if step === "installing"}
+    <h2 id="update-title">{text.updating(version)}</h2>
+    <p role="status">{percent === 100 ? text.updateInstalling : text.updateDownloading}</p>
+    <progress max="100" value={percent === 100 ? undefined : percent} aria-labelledby="update-title"></progress>
+  {:else}
+    <h2 id="update-title">{text.updateFailed}</h2>
+    <p role="alert">{text.updateFailedHint}</p>
+    {#if browserFailed}<p role="alert">{text.downloadPageFailed}</p>{/if}
+    <div class="controls">
+      <button onclick={() => dialog.close()}>{text.close}</button>
+      <button class="primary" onclick={download}>{text.openDownloadPage}</button>
+    </div>
+  {/if}
+</dialog>
+
+<style>
+  /* The same size in every step. */
+  dialog {
+    box-sizing: border-box;
+    width: 26em;
+  }
+
+  progress {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+</style>

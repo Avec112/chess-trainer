@@ -25,6 +25,7 @@ const MIGRATIONS: &[&str] = &[
         sound_on INTEGER NOT NULL DEFAULT 1
      ) STRICT;
      INSERT INTO settings DEFAULT VALUES",
+    "ALTER TABLE settings ADD COLUMN update_checks_on INTEGER NOT NULL DEFAULT 1",
 ];
 
 pub(crate) struct Storage {
@@ -162,6 +163,21 @@ impl Storage {
     pub(crate) fn set_sound_on(&self, on: bool) -> Result<(), TrainerError> {
         self.connection
             .execute("UPDATE settings SET sound_on = ?1", [on])?;
+        Ok(())
+    }
+
+    pub(crate) fn update_checks_on(&self) -> Result<bool, TrainerError> {
+        let on = self
+            .connection
+            .query_row("SELECT update_checks_on FROM settings", (), |row| {
+                row.get(0)
+            })?;
+        Ok(on)
+    }
+
+    pub(crate) fn set_update_checks_on(&self, on: bool) -> Result<(), TrainerError> {
+        self.connection
+            .execute("UPDATE settings SET update_checks_on = ?1", [on])?;
         Ok(())
     }
 }
