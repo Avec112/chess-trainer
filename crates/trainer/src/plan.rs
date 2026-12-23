@@ -73,6 +73,8 @@ impl Limits {
 pub struct LineToLearn {
     /// The id of the Opening.
     pub opening: String,
+    /// Lines in different Openings may have the same name.
+    pub opening_name: String,
     /// The id of the Line.
     pub line: String,
     pub name: String,
@@ -141,12 +143,18 @@ impl<'a> Plan<'a> {
         if self.learned_to(line).is_some() {
             return Some(line);
         }
-        let path = self.path(opening, line);
+        let end = self.path(opening, line).len() - 1;
+        // Lines may part within what is learned, even if they do not part
+        // within the limit.
+        let is_equal = |other: &Line, learned_to: usize| {
+            let shared = line.path.get(..=learned_to.max(end));
+            shared.is_some_and(|shared| other.path.starts_with(shared))
+        };
         let distinct = self.distinct_lines(opening).into_iter();
-        let equal = distinct.filter(|distinct| distinct.path == path);
-        equal
-            .flat_map(|distinct| distinct.lines)
-            .find(|equal| self.learned_to(equal).is_some_and(|step| step < path.len()))
+        distinct.flat_map(|distinct| distinct.lines).find(|other| {
+            self.learned_to(other)
+                .is_some_and(|learned_to| is_equal(other, learned_to))
+        })
     }
 
     /// The different Lines in an Opening, the most common one first.
@@ -206,6 +214,7 @@ impl<'a> Plan<'a> {
         let line = started.unwrap_or(&next.lines[0]);
         Some(LineToLearn {
             opening: opening.id.clone(),
+            opening_name: opening.name.clone(),
             line: line.id.clone(),
             name: line.name.clone(),
             is_rest: started.is_some(),

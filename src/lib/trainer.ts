@@ -45,6 +45,8 @@ export interface StartScreen {
 export interface LineToLearn {
   /** The id of the Opening. */
   opening: string;
+  /** Lines in different Openings may have the same name. */
+  openingName: string;
   /** The id of the Line. */
   line: string;
   name: string;

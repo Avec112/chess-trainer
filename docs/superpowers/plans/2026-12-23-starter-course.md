@@ -26,7 +26,7 @@
 
 - **Learning again never gets shorter.** Learn goes to the limit or as far as the Line is already learned, whichever is longer, since Practice asks for all of it.
 - **Learning the rest** starts from the first move, and makes the Line Due the next day, since the new moves are as fresh as a new Line.
-- **Same Lines.** When Lines are equal within the limit and one is learned no further than that, the others count as learned too, and starting any of them starts that one. This keeps the same moves from being repeated twice.
+- **Same Lines.** When Lines are equal within the limit, and as far as the learned one goes, the others count as learned too, and starting any of them starts that one. This keeps the same moves from being repeated twice.
 - **Turns** go to the course Opening with the fewest finished Lines, the first one on a tie. For a new player that is 1, 2, 3, 1, 2, 3.
 - **A missing number** puts a Line last among suggestions, as in the move tree. In Practice it still does not hold a Line back.
 - A completed Line in Learn suggests the next one in the same Opening, most common first.
@@ -63,10 +63,10 @@ pub struct OpeningSummary { /* as before */ pub course_number: Option<usize> } /
 pub(crate) struct Course; // Default, read(file, &[Opening]), openings() -> &[String]
 ```
 
-- [ ] **Step 1: Failing tests** in `tests/course.rs`: `the_course_has_three_openings_in_order` (shipped `course_number`s 1, 2, 3 for the ids above, `None` for the other five). In `tests/reject_content.rs`: `a_course_with_an_unknown_opening_is_rejected` (`"course: there is no opening called nope"`) and `a_course_that_lists_an_opening_twice_is_rejected` (`"course: e4 is listed more than once"`).
-- [ ] **Step 2:** `cargo test -p trainer` fails to compile.
-- [ ] **Step 3: Implement.** `content/course.toml` holds `openings = [...]`; unknown fields are malformed. Move all callers of `with_content` to `Content`, also in `crates/count-moves/tests/count.rs`.
-- [ ] **Step 4:** `cargo test -p trainer -p count-moves` passes. Commit `Add the starter course`.
+- [x] **Step 1: Failing tests** in `tests/course.rs`: `the_course_has_three_openings_in_order` (shipped `course_number`s 1, 2, 3 for the ids above, `None` for the other five). In `tests/reject_content.rs`: `a_course_with_an_unknown_opening_is_rejected` (`"course: there is no opening called nope"`) and `a_course_that_lists_an_opening_twice_is_rejected` (`"course: e4 is listed more than once"`).
+- [x] **Step 2:** `cargo test -p trainer` fails to compile.
+- [x] **Step 3: Implement.** `content/course.toml` holds `openings = [...]`; unknown fields are malformed. Move all callers of `with_content` to `Content`, also in `crates/count-moves/tests/count.rs`.
+- [x] **Step 4:** `cargo test -p trainer -p count-moves` passes. Commit `Add the starter course`.
 
 ### Task 2: The setting and how far a Line is learned
 
@@ -80,10 +80,10 @@ fn learned_to(&self) -> Result<Vec<(String, Option<usize>)>, _>; // None: to the
 fn add_learned_line(&self, line_id, learned_to: usize, today, schedule) -> Result<(), _>;
 ```
 
-- [ ] **Step 1: Failing tests** in `tests/settings.rs`: `the_amount_follows_the_level_until_the_player_changes_it` (default, kept by reset and restart) and `an_amount_this_version_does_not_know_is_an_error`.
-- [ ] **Step 2:** They fail to compile.
-- [ ] **Step 3: Implement** one new migration: `settings.amount TEXT NOT NULL DEFAULT 'follow-level'` and `learned_line.learned_to INTEGER` (nullable, null means to the end). `add_learned_line` on conflict updates `learned_to`, `interval_days` and `due_on` only where the new `learned_to` is greater.
-- [ ] **Step 4:** Tests pass. Commit `Remember how much to learn and how far each line is learned`.
+- [x] **Step 1: Failing tests** in `tests/settings.rs`: `the_amount_follows_the_level_until_the_player_changes_it` (default, kept by reset and restart) and `an_amount_this_version_does_not_know_is_an_error`.
+- [x] **Step 2:** They fail to compile.
+- [x] **Step 3: Implement** one new migration: `settings.amount TEXT NOT NULL DEFAULT 'follow-level'` and `learned_line.learned_to INTEGER` (nullable, null means to the end). `add_learned_line` on conflict updates `learned_to`, `interval_days` and `due_on` only where the new `learned_to` is greater.
+- [x] **Step 4:** Tests pass. Commit `Remember how much to learn and how far each line is learned`.
 
 ### Task 3: Length in Learn and Practice
 
@@ -104,7 +104,7 @@ Frequencies::line_share(&self, level, opening, path: &[usize], missing: f64) -> 
 ```
 `OpeningSummary.lines` and `.learned_lines` count distinct Lines.
 
-- [ ] **Step 1: Failing tests** in `tests/amount.rs`:
+- [x] **Step 1: Failing tests** in `tests/amount.rs`:
   - `lines_are_cut_at_the_players_last_move_within_the_limit`: last step for Giuoco Pianissimo / Scandinavian Main Line is 7/8, 9/10, 11/12 at the three Levels, and the same for A little, More, Everything whatever the Level.
   - `lines_outside_the_course_are_cut_too`: Ruy Lopez Morphy ends at 7.
   - `practice_goes_as_far_as_the_line_is_learned`: learned at A little, raised to Everything, Practice still ends at 7; learn again, Practice ends at 11.
@@ -114,9 +114,9 @@ Frequencies::line_share(&self, level, opening, path: &[usize], missing: f64) -> 
   - `equal_lines_part_when_the_amount_is_raised`: then Polerio is not learned, Fried Liver is, and 1 of 4 is learned.
   - `progress_from_before_amounts_is_learned_to_the_end`: database with `user_version = 6` and all Italian Lines; Practice ends at 11 at Beginner, 3 of 3 learned, and Fried Liver and Polerio are both Due.
   - `a_session_keeps_its_length_when_the_amount_changes`.
-- [ ] **Step 2:** They fail.
-- [ ] **Step 3: Implement.** The session's positions end at the chosen step. Completing Learn saves that step. Practice weights use the share up to the learned step. Older tests that need whole Lines set `Amount::Everything`.
-- [ ] **Step 4:** All tests pass. Commit `Cut lines to what the player's level calls for`.
+- [x] **Step 2:** They fail.
+- [x] **Step 3: Implement.** The session's positions end at the chosen step. Completing Learn saves that step. Practice weights use the share up to the learned step. Older tests that need whole Lines set `Amount::Everything`.
+- [x] **Step 4:** All tests pass. Commit `Cut lines to what the player's level calls for`.
 
 ### Task 4: Suggestions
 
@@ -128,7 +128,7 @@ Plan::next_line(&self, opening: &Opening) -> Option<LineToLearn>;
 Plan::line_to_learn(&self, openings: &[Opening], course: &Course) -> Option<LineToLearn>;
 ```
 
-- [ ] **Step 1: Failing tests** in `tests/course.rs`, learning each suggestion in turn:
+- [x] **Step 1: Failing tests** in `tests/course.rs`, learning each suggestion in turn:
   - `a_beginner_takes_turns_between_the_course_openings`: `italian-fried-liver, scandinavian-main-line, queens-pawn-london, italian-giuoco-pianissimo, scandinavian-e5, queens-pawn-queens-gambit-declined, italian-philidor, scandinavian-nf3, queens-pawn-colle`.
   - `after_the_course_other_openings_are_suggested`: the tenth suggestion is not from the course; with a Caro-Kann Line learned, it is from the Caro-Kann.
   - `an_opening_that_is_behind_gets_the_next_turn`: Philidor learned freely, then the Scandinavian is suggested.
@@ -136,9 +136,9 @@ Plan::line_to_learn(&self, openings: &[Opening], course: &Course) -> Option<Line
   - `at_most_five_lines_per_opening_are_suggested_to_a_beginner`: an Opening of six Lines gives 5, 6 at Improving; the sixth can still be learned freely.
   - `a_line_without_a_number_is_suggested_last`.
   - In `tests/repeat_lines.rs`: nothing is suggested when all is learned, also at Beginner.
-- [ ] **Step 2:** They fail.
-- [ ] **Step 3: Implement.** Candidates are the distinct Lines within the number limit, and any Line with a rest, that are not learned to the present end. After the course: an Opening the player has started, then the first in the register. Practice of an Opening with nothing learned starts Learn with `Plan::next_line`.
-- [ ] **Step 4:** Tests pass. Commit `Suggest the most common line of each course opening in turn`.
+- [x] **Step 2:** They fail.
+- [x] **Step 3: Implement.** Candidates are the distinct Lines within the number limit, and any Line with a rest, that are not learned to the present end. After the course: an Opening the player has started, then the first in the register. Practice of an Opening with nothing learned starts Learn with `Plan::next_line`.
+- [x] **Step 4:** Tests pass. Commit `Suggest the most common line of each course opening in turn`.
 
 ### Task 5: Showing it
 
@@ -148,9 +148,9 @@ pub struct Guide { pub replies: Vec<Reply>, pub lines: Vec<LineGuide>, /** nodes
 pub struct LineGuide { pub id: String, pub learned: bool, pub due: bool, pub has_rest: bool }
 ```
 
-- [ ] **Step 1: Failing tests** in `tests/guide.rs`: `moves_after_the_end_of_a_line_are_later_moves` (Italian Game at Beginner: `later_moves` starts at step 8 on every path; empty at Everything; Fried Liver learned to 11 leaves only Polerio's and the others' own moves); `the_guide_tells_what_is_learned_due_and_left` (also for the equal Line).
-- [ ] **Step 2:** They fail. **Step 3:** Implement in Rust, then `cargo test -p trainer` passes.
-- [ ] **Step 4: UI.**
+- [x] **Step 1: Failing tests** in `tests/guide.rs`: `moves_after_the_end_of_a_line_are_later_moves` (Italian Game at Beginner: `later_moves` starts at step 8 on every path; empty at Everything; Fried Liver learned to 11 leaves only Polerio's and the others' own moves); `the_guide_tells_what_is_learned_due_and_left` (also for the equal Line).
+- [x] **Step 2:** They fail. **Step 3:** Implement in Rust, then `cargo test -p trainer` passes.
+- [x] **Step 4: UI.**
   - Tauri commands `amount` and `set_amount`. Remove `learned_lines` and `due_lines`, which the guide replaces.
   - `App`: `guide` is its own state, fetched again with progress. Changing Level or amount refreshes progress.
   - `Register`: "Starter course" on top, always open, "1. Italian Game". The groups are unchanged.
@@ -158,9 +158,9 @@ pub struct LineGuide { pub id: String, pub learned: bool, pub due: bool, pub has
   - `Browse`: with a rest, "Learn the rest of this line" is the primary button next to "Practice this line".
   - `Start` and `Session`: "Learn the rest of <line>" when `is_rest`. The text when nothing is left says "every line for your level".
   - `Settings`: a select for "How much to learn" below Level, with lengths in whole moves (4, 5, whole lines).
-- [ ] **Step 5:** `npm run check`, `npm run build`, `cargo clippy --workspace --all-targets -- -D warnings` pass. Update `GLOSSARY.md` (Course, Amount, Learned Line) and the README's list of content. Commit `Show the course and where lines end`.
+- [x] **Step 5:** `npm run check`, `npm run build`, `cargo clippy --workspace --all-targets -- -D warnings` pass. Update `GLOSSARY.md` (Course, Amount, Learned Line) and the README's list of content. Commit `Show the course and where lines end`.
 
 ### Task 6: Verify
 
-- [ ] All CI commands pass locally. One independent review of the whole branch; fix what holds up.
+- [x] All CI commands pass locally. One independent review of the whole branch; fix what holds up.
 - [ ] With the owner's word only: try the app on Linux, including the arrow-keys hint above the move tree.

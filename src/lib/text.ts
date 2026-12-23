@@ -28,6 +28,7 @@ export const text = {
   nothingDueHint: "Learn a new line, or choose an opening to practice freely.",
   allLearnedHint:
     "You have learned every line the app suggests for you. Choose an opening to practice freely, or see how much to learn under Settings.",
+  suggestedFrom: (opening: string) => `From ${opening}`,
   welcome: "Welcome to Chess Trainer",
   welcomeHint: "Start with your first line. After that, the app brings it back when it is time to repeat it.",
   groups: {
@@ -43,7 +44,7 @@ export const text = {
   start: "Starting position",
   startHint: "Choose a move below, or step forward.",
   keysHint: "Arrow keys: left and right to step, up and down to change line.",
-  laterMovesHint: "Faded moves come after the part you learn now. You can choose to learn more under Settings.",
+  laterMovesHint: "Faded moves are for later. You can choose to learn more under Settings.",
   laterMove: "After the part you learn now",
   back: "Back",
   forward: "Forward",
@@ -84,7 +85,7 @@ export const text = {
   hintPiece: "Hint: move the highlighted piece.",
   hintArrow: "Hint: follow the arrow.",
   flawless: "Flawless!",
-  flawlessHint: "You played the whole line without a wrong move.",
+  flawlessHint: "You played every move from memory without a wrong one.",
   lineComplete: "Line complete",
   wrongMoveCount: (count: number) =>
     count === 1 ? "You made 1 wrong move." : `You made ${count} wrong moves.`,
@@ -93,7 +94,7 @@ export const text = {
   nextDueLine: (left: number) => `Next line (${left} left)`,
   allDueDone: "That was the last line due today. Well done!",
   lineLearned: "Line learned",
-  lineLearnedHint: "You have played it all the way through. It is now one of your learned lines.",
+  lineLearnedHint: "You have played as much of it as you learn for now. It is one of your learned lines.",
   settings: "Settings",
   sound: "Play a sound for each move",
   mute: "Mute",

@@ -179,6 +179,53 @@ fn equal_lines_part_when_the_amount_is_raised() {
     assert_eq!(started.line.as_deref(), Some(POLERIO));
 }
 
+#[test]
+fn equal_lines_stay_one_when_the_amount_is_raised_and_lowered() {
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = calendar.open(Path::new(":memory:"));
+    learn(&mut trainer, FRIED_LIVER);
+    trainer.set_amount(Amount::More).unwrap();
+    learn(&mut trainer, FRIED_LIVER);
+    trainer.set_amount(Amount::ALittle).unwrap();
+
+    // Learned to 5. exd5, where the two Lines are still equal.
+    let practised = practise(&mut trainer, POLERIO);
+    assert_eq!(
+        (practised.line.as_deref(), practised.step),
+        (Some(FRIED_LIVER), 9)
+    );
+    learn(&mut trainer, POLERIO);
+    calendar.advance(1);
+    assert_eq!(trainer.due_lines().unwrap(), [FRIED_LIVER]);
+}
+
+#[test]
+fn a_line_that_parts_from_a_longer_learned_one_can_still_be_learned() {
+    let mut trainer = trainer_at(Amount::Everything);
+    learn(&mut trainer, FRIED_LIVER);
+    trainer.set_amount(Amount::ALittle).unwrap();
+    let view = learn(&mut trainer, POLERIO);
+    assert_eq!((view.line.as_deref(), view.step), (Some(POLERIO), 7));
+}
+
+#[test]
+fn a_due_session_keeps_the_learned_lengths_when_the_amount_changes() {
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = calendar.open(Path::new(":memory:"));
+    learn(&mut trainer, GIUOCO);
+    learn(&mut trainer, PHILIDOR);
+    calendar.advance(1);
+
+    let started = trainer.start_due_practice().unwrap().unwrap();
+    trainer.set_amount(Amount::Everything).unwrap();
+    assert_eq!(
+        play_from_memory(&mut trainer, started).pop().unwrap().step,
+        7
+    );
+    let next = trainer.next_due_line().unwrap().unwrap();
+    assert_eq!(play_from_memory(&mut trainer, next).pop().unwrap().step, 7);
+}
+
 /// Version 0.1.x knew nothing about amounts, so its players learned whole Lines.
 #[test]
 fn progress_from_before_amounts_is_learned_to_the_end() {

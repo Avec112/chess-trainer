@@ -198,3 +198,43 @@ fn practising_an_opening_with_nothing_learned_teaches_its_most_common_line() {
     let view = trainer.start_opening_practice("italian-game").unwrap();
     assert_eq!(view.line.as_deref(), Some("italian-fried-liver"));
 }
+
+#[test]
+fn a_suggestion_names_its_opening() {
+    let mut trainer = trainer();
+    learn_suggestions(&mut trainer, 2);
+    // Without it, this would look like White's London System.
+    let next = suggestion(&trainer).unwrap();
+    assert_eq!(
+        (next.name.as_str(), next.opening_name.as_str()),
+        ("London System", "Queen's Pawn Game (1...d5)")
+    );
+}
+
+#[test]
+fn the_most_common_of_equal_lines_is_suggested() {
+    let start = "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5";
+    let (rare, common) = (format!("{start} Na5 Bb5+"), format!("{start} Nxd5 Nxf7"));
+    let file = opening("white", &[("rare", &rare), ("common", &common)]);
+    let frequencies = format!(
+        "[positions.\"{start}\"]
+        beginner = {{ games = 1000, moves = {{ Na5 = 100, Nxd5 = 700 }} }}"
+    );
+    let trainer = trainer_with_frequencies(&[&file], &frequencies);
+    assert_eq!(suggestion(&trainer).unwrap().line, "common");
+}
+
+#[test]
+fn the_rest_of_a_started_line_is_offered_outside_the_number_of_lines() {
+    let replies = [
+        "e5", "c5", "e6", "c6", "d6", "g6", "g5", "f6", "Nc6", "Nf6", "h5",
+    ];
+    let lines = replies.map(|reply| (reply, format!("e4 {reply} Nf3 a5 g3 a4 Bg2 a3 O-O")));
+    let lines: Vec<_> = lines.iter().map(|(id, moves)| (*id, &moves[..])).collect();
+    let mut trainer = trainer_with(&[&opening("white", &lines)]).unwrap();
+    learn(&mut trainer, "h5");
+    trainer.set_amount(Amount::More).unwrap();
+
+    assert_eq!(learn_suggestions(&mut trainer, 11), replies);
+    assert_eq!(suggestion(&trainer), None);
+}

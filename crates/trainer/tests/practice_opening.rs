@@ -275,3 +275,30 @@ fn an_opening_for_the_other_side_is_not_named() {
         ["King's Pawn Game (1...e5)"]
     );
 }
+
+#[test]
+fn only_the_learned_part_of_a_line_makes_it_common() {
+    let start = "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5";
+    let (rare, common) = (format!("{start} Na5 Bb5+"), format!("{start} Nxd5 Nxf7"));
+    let file = opening(
+        "white",
+        &[
+            ("rare-end", &rare),
+            ("common-end", &common),
+            ("sicilian", "e4 c5 Nf3"),
+        ],
+    );
+    let frequencies = format!(
+        "[positions.e4]
+        beginner = {{ games = 1000, moves = {{ e5 = 400, c5 = 400 }} }}
+        [positions.\"{start}\"]
+        beginner = {{ games = 1000, moves = {{ Na5 = 1, Nxd5 = 900 }} }}"
+    );
+    let mut trainer = trainer_with_frequencies(&[&file], &frequencies);
+    learn(&mut trainer, "rare-end");
+    learn(&mut trainer, "sicilian");
+    let chosen = chosen_lines_in(&rare, &mut trainer, 120);
+
+    // Both are equally common as far as they are learned.
+    assert!(count(&chosen, "rare-end") > 40, "{chosen:?}");
+}

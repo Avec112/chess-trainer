@@ -40,6 +40,7 @@
       </button>
     {/if}
   </div>
+  {#if suggestion}<p class="from">{text.suggestedFrom(suggestion.openingName)}</p>{/if}
 </section>
 
 <style>
@@ -61,5 +62,9 @@
     margin: 0 0 24px;
     font-size: 18px;
     color: var(--muted);
+  }
+  .from {
+    margin: 8px 0 0;
+    font-size: 14px;
   }
 </style>
