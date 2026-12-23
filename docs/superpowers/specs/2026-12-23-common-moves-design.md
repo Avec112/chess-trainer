@@ -82,6 +82,7 @@ Four parts, each planned and released on its own, in this order.
 - The result is a small readable file in `content`, built into the app. It records its source and the number of games. Positions with fewer than 100 games in a band have no number there.
 - The register's move tree lists the **opponent's** replies in order of frequency. At Beginner, the first one is marked "Most common" and there are no numbers. At the other levels, each reply has its percentage. Learn and Practice show neither.
 - A **Level** setting chooses the band, named Beginner, Improving and Experienced with the Lichess ratings shown. Beginner until changed. The app never asks for it at the start.
+- When an Opening is chosen in the register, the board shows its typical position instead of the starting position (owner's request). The Opening's file says how many half-moves into its first Line that is, such as 3. Bc4 for the Italian Game and 2. Bf4 for the London. The move tree marks the move, and Back and Forward step through the moves as today. It is the app's own board, not a picture, so it follows any later choice of board and pieces.
 - In Practice of an Opening, Lines are still weighted by Wrong Moves, and now also by how common they are. No Learned Line's chance becomes zero.
 
 ### B. Starter course

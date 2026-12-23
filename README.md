@@ -2,8 +2,6 @@
 
 A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition. It works offline, and only uses the network to [look for new versions](#updating).
 
-The app is under development and has no release yet. See the [plan for the first release](https://github.com/Avec112/chess-trainer/issues/1).
-
 ## Installation
 
 Download the package for your computer from [GitHub Releases](https://github.com/Avec112/chess-trainer/releases):
@@ -106,7 +104,6 @@ You need the signing key above.
 2. Tag the commit with the same version and push the tag, such as `git tag v0.1.0 && git push origin v0.1.0`.
 3. The [Packages workflow](.github/workflows/packages.yml) builds and signs every package and attaches them to a draft release, with a `latest.json` that tells installed apps about it.
 4. Try the packages, then publish the draft on GitHub as the latest release. Installed apps offer it as an update from then on, but not if it is marked as a pre-release. The release is hidden until then, but anyone signed in to GitHub can download the same packages from the workflow run for 7 days.
-5. After the first release, remove the line about having no release at the top of this file.
 
 To build the packages without a release, run the workflow by hand from the Actions tab. Without the signing key, those packages cannot be used as updates. Packages built before the public key is in `tauri.conf.json` never look for updates either.
 
