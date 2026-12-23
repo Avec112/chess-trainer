@@ -7,6 +7,7 @@
   import Start from "./lib/Start.svelte";
   import { text } from "./lib/text";
   import * as trainer from "./lib/trainer";
+  import { checkForUpdate } from "./lib/updates";
   import UpdateDialog from "./lib/UpdateDialog.svelte";
 
   const REFRESH_MS = 60_000;
@@ -83,9 +84,9 @@
     }
   }
 
-  async function checkForUpdate() {
+  async function lookForUpdate() {
     try {
-      newVersion = (await trainer.checkForUpdate()) ?? newVersion;
+      newVersion = (await checkForUpdate()) ?? newVersion;
     } catch (error) {
       // Training does not depend on updates.
       console.error(error);
@@ -124,7 +125,7 @@
   }
 
   refreshProgress();
-  checkForUpdate();
+  lookForUpdate();
   trainer.soundOn().then((on) => (soundOn = on), fail);
   trainer.updateChecksOn().then((on) => (updateChecksOn = on), fail);
 
@@ -132,7 +133,7 @@
   $effect(() => {
     const timer = setInterval(() => {
       refreshProgress();
-      checkForUpdate();
+      lookForUpdate();
     }, REFRESH_MS);
     return () => clearInterval(timer);
   });

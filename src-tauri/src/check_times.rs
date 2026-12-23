@@ -2,7 +2,8 @@
 
 use jiff::{Error, Timestamp, ToSpan, Zoned};
 
-/// The hour of the daily check, in the player's time zone.
+/// The hour of the daily check, in the player's time zone. The settings and
+/// the README mention it too.
 const DAILY_HOUR: i8 = 20;
 
 /// How often a failed check is repeated. Right after the computer wakes up,

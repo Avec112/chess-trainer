@@ -5,7 +5,10 @@ import { join } from "node:path";
 
 const [version, signatures] = process.argv.slice(2);
 
-/** Each kind of installed package can only be updated by a package of its own kind. */
+/**
+ * Each kind of installed package can only be updated by a package of its own kind.
+ * The file names are chosen in .github/workflows/packages.yml.
+ */
 const PACKAGES = {
   "windows-x86_64-nsis": `chess-trainer_${version}_windows_x64-setup.exe`,
   "darwin-aarch64-app": `chess-trainer_${version}_macos_apple-silicon.app.tar.gz`,

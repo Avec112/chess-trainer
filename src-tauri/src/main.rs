@@ -5,6 +5,7 @@ mod check_times;
 mod updates;
 
 use std::{
+    fmt::Display,
     hash::{BuildHasher, RandomState},
     sync::Mutex,
 };
@@ -40,6 +41,18 @@ impl From<TrainerError> for Failure {
     }
 }
 
+/// Logs an error that the player can do nothing about.
+fn logged_failure(error: impl Display) -> Failure {
+    eprintln!("{error}");
+    Failure::Other
+}
+
+fn open_in_browser(app: &AppHandle, address: &str) -> Result<(), Failure> {
+    app.opener()
+        .open_url(address, None::<&str>)
+        .map_err(logged_failure)
+}
+
 /// Runs one action on the Trainer.
 fn with_trainer<T>(
     trainer: &SharedTrainer,
@@ -68,12 +81,7 @@ fn open_article(app: AppHandle, trainer: SharedTrainer, opening_id: &str) -> Res
         Some(opening) => Ok(opening.article.clone()),
         None => Err(TrainerError::UnknownOpening(opening_id.to_owned())),
     })?;
-    app.opener()
-        .open_url(article, None::<&str>)
-        .map_err(|error| {
-            eprintln!("{error}");
-            Failure::Other
-        })
+    open_in_browser(&app, &article)
 }
 
 #[tauri::command]

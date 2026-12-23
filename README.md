@@ -108,7 +108,7 @@ You need the signing key above.
 4. Try the packages, then publish the draft on GitHub as the latest release. Installed apps offer it as an update from then on, but not if it is marked as a pre-release. The release is hidden until then, but anyone signed in to GitHub can download the same packages from the workflow run for 7 days.
 5. After the first release, remove the line about having no release at the top of this file.
 
-To build the packages without a release, run the workflow by hand from the Actions tab. Without the signing key, those packages cannot be used as updates.
+To build the packages without a release, run the workflow by hand from the Actions tab. Without the signing key, those packages cannot be used as updates. Packages built before the public key is in `tauri.conf.json` never look for updates either.
 
 Terms are defined in [GLOSSARY.md](GLOSSARY.md), and decisions in [docs/adr](docs/adr).
 

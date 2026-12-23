@@ -1,5 +1,5 @@
 /** The Trainer's interface as seen from the UI. The rules live in the Rust crate `trainer`. */
-import { Channel, invoke } from "@tauri-apps/api/core";
+import { invoke } from "@tauri-apps/api/core";
 
 export type Side = "white" | "black";
 /** Color and kind, such as `wK` or `bN`. */
@@ -130,16 +130,6 @@ export const setSoundOn = (on: boolean) => invoke<void>("set_sound_on", { on });
 /** Whether the app may look for newer versions of itself. */
 export const updateChecksOn = () => invoke<boolean>("update_checks_on");
 export const setUpdateChecksOn = (on: boolean) => invoke<void>("set_update_checks_on", { on });
-/**
- * Looks for a newer version if it is time to, and returns its number.
- * `null` if there is none, it is not time, or GitHub could not be reached.
- */
-export const checkForUpdate = () => invoke<string | null>("check_for_update");
-/** Installs the version found last and restarts the app. Only returns if that fails. */
-export const installUpdate = (onProgress: (percent: number) => void) =>
-  invoke<void>("install_update", { onProgress: new Channel(onProgress) });
-/** Opens the page with all packages in the browser. */
-export const openDownloadPage = () => invoke<void>("open_download_page");
 /** Removes all training progress and ends any session. Settings are kept. */
 export const resetProgress = () => invoke<void>("reset_progress");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });

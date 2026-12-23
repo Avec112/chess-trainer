@@ -155,7 +155,10 @@
   });
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.key === "Escape") onleave();
+    if (event.key !== "Escape") return;
+    // The same key press must not close a dialog that waited for the session to end.
+    event.preventDefault();
+    onleave();
   }
 
   onDestroy(() => (left = true));

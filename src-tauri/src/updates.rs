@@ -5,10 +5,11 @@ use std::{sync::Mutex, time::Duration};
 
 use jiff::Zoned;
 use tauri::{AppHandle, State, async_runtime::spawn_blocking, ipc::Channel};
-use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-use crate::{Failure, SharedTrainer, check_times::CheckTimes, with_trainer};
+use crate::{
+    Failure, SharedTrainer, check_times::CheckTimes, logged_failure, open_in_browser, with_trainer,
+};
 
 const DOWNLOAD_PAGE: &str = "https://github.com/Avec112/chess-trainer/releases/latest";
 
@@ -33,13 +34,16 @@ pub async fn check_for_update(
 ) -> Result<Option<String>, Failure> {
     // Without the player's settings, assume they do not want the check.
     let allowed = with_trainer(&trainer, |trainer| trainer.update_checks_on()).unwrap_or(false);
-    if !allowed || !is_due(&updates)? {
+    if !allowed || !can_verify_updates(&app) || !is_due(&updates)? {
         return Ok(None);
     }
     match find_update(&app).await {
         Ok(update) => {
             let version = update.as_ref().map(|update| update.version.clone());
-            *updates.found.lock().map_err(|_| Failure::Other)? = update;
+            // The player may still be looking at an earlier offer, so keep that one.
+            if update.is_some() {
+                *updates.found.lock().map_err(|_| Failure::Other)? = update;
+            }
             Ok(version)
         }
         Err(error) => {
@@ -50,9 +54,17 @@ pub async fn check_for_update(
     }
 }
 
+/// Whether this build has the public key that updates are checked against.
+/// Without it, every update would be downloaded only to be rejected.
+fn can_verify_updates(app: &AppHandle) -> bool {
+    let updater = app.config().plugins.0.get("updater");
+    let key = updater.and_then(|config| config["pubkey"].as_str());
+    key.is_some_and(|key| !key.is_empty())
+}
+
 fn is_due(updates: &Updates) -> Result<bool, Failure> {
     let mut times = updates.times.lock().map_err(|_| Failure::Other)?;
-    times.start_if_due(&Zoned::now()).map_err(log)
+    times.start_if_due(&Zoned::now()).map_err(logged_failure)
 }
 
 async fn find_update(app: &AppHandle) -> tauri_plugin_updater::Result<Option<Update>> {
@@ -85,35 +97,30 @@ pub async fn install_update(
             |chunk, total| {
                 downloaded += chunk as u64;
                 let percent = total.map(|total| downloaded * 100 / total.max(1));
-                if percent != reported {
-                    reported = percent;
+                if let Some(percent) = percent
+                    && reported != Some(percent)
+                {
+                    reported = Some(percent);
                     // The download goes on even if its progress cannot be shown.
-                    percent.map(|percent| on_progress.send(percent));
+                    let _ = on_progress.send(percent);
                 }
             },
             || {},
         )
         .await
-        .map_err(log)?;
+        .map_err(logged_failure)?;
 
     // Waits for the player's password when the package manager needs it.
     // On Windows, the installer ends the app here and starts the new version.
     spawn_blocking(move || update.install(package))
         .await
-        .map_err(log)?
-        .map_err(log)?;
+        .map_err(logged_failure)?
+        .map_err(logged_failure)?;
     app.restart()
 }
 
 /// Opens the page with all packages in the player's browser.
 #[tauri::command]
 pub fn open_download_page(app: AppHandle) -> Result<(), Failure> {
-    app.opener()
-        .open_url(DOWNLOAD_PAGE, None::<&str>)
-        .map_err(log)
-}
-
-fn log(error: impl std::fmt::Display) -> Failure {
-    eprintln!("{error}");
-    Failure::Other
+    open_in_browser(&app, DOWNLOAD_PAGE)
 }
