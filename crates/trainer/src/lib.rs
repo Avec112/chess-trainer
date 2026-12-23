@@ -21,8 +21,8 @@ use course::Course;
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use guide::{Guide, Reply};
-pub use plan::Amount;
 use plan::Plan;
+pub use plan::{Amount, LineToLearn};
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
 use schedule::{Schedule, is_due};
 use session::Session;
@@ -114,18 +114,8 @@ pub struct StartScreen {
     pub learned_lines: usize,
     /// The days until a Line is Due again, when none are Due today.
     pub next_due_in_days: Option<i32>,
-    /// `None` when every Line is learned.
+    /// `None` when everything the app suggests at the present Amount is learned.
     pub line_to_learn: Option<LineToLearn>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct LineToLearn {
-    /// The id of the Opening.
-    pub opening: String,
-    /// The id of the Line.
-    pub line: String,
-    pub name: String,
 }
 
 /// What the register shows before an Opening is chosen.
@@ -233,7 +223,7 @@ impl Trainer {
             due_lines,
             learned_lines: days_left.len(),
             next_due_in_days: next_due.filter(|_| due_lines == 0),
-            line_to_learn: self.line_to_learn()?,
+            line_to_learn: self.plan()?.line_to_learn(&self.openings, &self.course),
         })
     }
 
@@ -247,27 +237,6 @@ impl Trainer {
             }
         }
         Ok(days_left)
-    }
-
-    /// The first Line that is not learned, preferably in an Opening the player
-    /// has started on.
-    fn line_to_learn(&self) -> Result<Option<LineToLearn>, TrainerError> {
-        let learned = self.learned_lines()?;
-        let is_learned = |line: &Line| learned.contains(&line.id);
-        let candidate = |opening: &Opening| {
-            let line = opening.lines.iter().find(|line| !is_learned(line))?;
-            Some(LineToLearn {
-                opening: opening.id.clone(),
-                line: line.id.clone(),
-                name: line.name.clone(),
-            })
-        };
-        let started = self
-            .openings
-            .iter()
-            .filter(|opening| opening.lines.iter().any(is_learned))
-            .find_map(candidate);
-        Ok(started.or_else(|| self.openings.iter().find_map(candidate)))
     }
 
     /// All Wrong Moves the player has ever made in a Line. 0 if it is not learned.
@@ -349,7 +318,7 @@ impl Trainer {
 
     /// Starts Practice of a random Learned Line in an Opening, without telling
     /// which. Common Lines and Lines with Wrong Moves are more likely. An
-    /// Opening with no Learned Lines starts Learn with its first Line.
+    /// Opening with no Learned Lines starts Learn with its most common Line.
     pub fn start_opening_practice(
         &mut self,
         opening_id: &str,
@@ -357,8 +326,8 @@ impl Trainer {
         let opening = self
             .opening(opening_id)
             .ok_or_else(|| TrainerError::UnknownOpening(opening_id.to_owned()))?;
-        let first_line = opening.lines[0].id.clone();
         let plan = self.plan()?;
+        let first_line = plan.next_line(opening);
         let level = self.level()?;
         let mut candidates = vec![];
         for line in &opening.lines {
@@ -386,7 +355,11 @@ impl Trainer {
             Some(line_id) => self
                 .new_session(Mode::Practice, &line_id)?
                 .with_secret_line(),
-            None => self.new_session(Mode::Learn, &first_line)?,
+            None => {
+                let first_line =
+                    first_line.expect("an opening with nothing learned has something to learn");
+                self.new_session(Mode::Learn, &first_line.line)?
+            }
         };
         Ok(self.start(session))
     }
@@ -542,7 +515,9 @@ impl Trainer {
                 .is_some_and(|queue| queue.iter().any(|line| line.id == session.line_id));
             view.returns_in_days = schedule.map(|schedule| schedule.days_left(self.today()));
             if session.mode == Mode::Learn {
-                view.next_line = self.next_line(&session.line_id)?;
+                let plan = self.plan()?;
+                let opening = self.opening(&session.opening_id);
+                view.next_line = opening.and_then(|opening| plan.next_line(opening));
             }
         }
         Ok(view)
@@ -550,26 +525,6 @@ impl Trainer {
 
     fn today(&self) -> Date {
         (self.environment.clock)()
-    }
-
-    /// The first Line after this one in its Opening that is not learned,
-    /// starting over from the top when needed.
-    fn next_line(&self, line_id: &str) -> Result<Option<String>, TrainerError> {
-        let learned = self.learned_lines()?;
-        let position = |lines: &[Line]| lines.iter().position(|line| line.id == line_id);
-        let Some((lines, current)) = self
-            .openings
-            .iter()
-            .find_map(|opening| Some((&opening.lines, position(&opening.lines)?)))
-        else {
-            return Ok(None);
-        };
-        let (before, after) = lines.split_at(current);
-        let next = after
-            .iter()
-            .chain(before)
-            .find(|line| !learned.contains(&line.id));
-        Ok(next.map(|line| line.id.clone()))
     }
 }
 

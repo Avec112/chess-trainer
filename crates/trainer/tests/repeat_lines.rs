@@ -316,8 +316,8 @@ fn the_start_screen_suggests_a_first_line_to_a_new_player() {
     assert_eq!(screen.next_due_in_days, None);
     let suggestion = screen.line_to_learn.unwrap();
     assert_eq!(suggestion.opening, "italian-game");
-    assert_eq!(suggestion.line, "italian-giuoco-pianissimo");
-    assert_eq!(suggestion.name, "Giuoco Pianissimo");
+    assert_eq!(suggestion.line, "italian-fried-liver");
+    assert_eq!(suggestion.name, "Fried Liver Attack");
 }
 
 #[test]
@@ -335,32 +335,22 @@ fn the_start_screen_counts_due_lines_or_tells_when_the_next_one_is() {
 }
 
 #[test]
-fn the_suggested_line_continues_an_opening_the_player_has_started() {
-    let (_, mut trainer) = start();
-    learn(&mut trainer, CARO);
-    let suggestion = trainer.start_screen().unwrap().line_to_learn.unwrap();
-    assert_eq!(suggestion.line, "caro-kann-exchange");
-
-    learn(&mut trainer, "caro-kann-exchange");
-    learn(&mut trainer, "caro-kann-classical");
-    let suggestion = trainer.start_screen().unwrap().line_to_learn.unwrap();
-    assert_eq!(suggestion.line, "italian-giuoco-pianissimo");
-}
-
-#[test]
 fn nothing_is_suggested_when_every_line_is_learned() {
-    let (_, mut trainer) = start();
-    trainer.set_amount(Amount::Everything).unwrap();
-    let lines: Vec<_> = trainer
-        .openings()
-        .unwrap()
-        .iter()
-        .flat_map(|summary| trainer.opening(&summary.id).unwrap().lines.clone())
-        .collect();
-    for line in &lines {
-        learn(&mut trainer, &line.id);
+    for amount in [Amount::Everything, Amount::ALittle] {
+        let (_, mut trainer) = start();
+        trainer.set_amount(amount).unwrap();
+        // More rounds than there are Lines, so a Line that comes back is noticed.
+        for _ in 0..40 {
+            let Some(suggestion) = trainer.start_screen().unwrap().line_to_learn else {
+                break;
+            };
+            learn(&mut trainer, &suggestion.line);
+        }
+        assert_eq!(trainer.start_screen().unwrap().line_to_learn, None);
+        for opening in trainer.openings().unwrap() {
+            assert_eq!(opening.learned_lines, opening.lines, "{}", opening.id);
+        }
     }
-    assert_eq!(trainer.start_screen().unwrap().line_to_learn, None);
 }
 
 #[test]

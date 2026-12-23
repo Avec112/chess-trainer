@@ -5,7 +5,7 @@ use cozy_chess::{Board, util};
 use serde::Serialize;
 
 use crate::{
-    Line, Opening, PlayedMove, Position, Side,
+    Line, LineToLearn, Opening, PlayedMove, Position, Side,
     position::{SquareMove, legal_moves},
 };
 
@@ -30,9 +30,9 @@ pub struct SessionView {
     pub highlight: Option<String>,
     /// Empty unless it is the player's turn.
     pub legal_moves: Vec<SquareMove>,
-    /// When the Line is complete in Learn: the Line to learn next, unless all
-    /// are learned.
-    pub next_line: Option<String>,
+    /// When the Line is complete in Learn: what to learn next in the Opening,
+    /// if anything is left.
+    pub next_line: Option<LineToLearn>,
     /// Wrong Moves so far in this round of the Line. Always 0 in Learn.
     pub wrong_moves: u32,
     /// When the Line is complete: the days until it is Due. 0 or less if it is
@@ -97,7 +97,7 @@ pub enum MoveOutcome {
 
 pub(crate) struct Session {
     pub(crate) mode: Mode,
-    opening_id: String,
+    pub(crate) opening_id: String,
     pub(crate) line_id: String,
     /// Whether the player should not know which Line this is.
     line_is_secret: bool,

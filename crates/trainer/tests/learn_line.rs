@@ -224,33 +224,6 @@ fn an_unknown_line_and_a_missing_session_are_errors() {
 }
 
 #[test]
-fn a_completed_line_suggests_the_next_line_that_is_not_learned() {
-    let mut trainer = trainer_with_whole_lines();
-    let next = |view: SessionView| view.next_line;
-
-    // Lines in order: Giuoco Pianissimo, Fried Liver, Polerio, Philidor.
-    assert_eq!(
-        next(learn(&mut trainer, "italian-fried-liver")).as_deref(),
-        Some("italian-polerio")
-    );
-    assert_eq!(
-        next(learn(&mut trainer, "italian-polerio")).as_deref(),
-        Some(PHILIDOR)
-    );
-    let giuoco = Some("italian-giuoco-pianissimo");
-    assert_eq!(
-        next(learn(&mut trainer, PHILIDOR)).as_deref(),
-        giuoco,
-        "starts over from the top"
-    );
-    assert_eq!(
-        next(learn(&mut trainer, "italian-giuoco-pianissimo")),
-        None,
-        "all are learned"
-    );
-}
-
-#[test]
 fn no_next_line_is_suggested_before_the_line_is_complete() {
     let mut trainer = trainer();
     assert_eq!(trainer.start_learning(PHILIDOR).unwrap().next_line, None);
