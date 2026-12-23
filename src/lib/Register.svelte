@@ -27,6 +27,11 @@
     oncredits,
   }: Props = $props();
 
+  const course = $derived(
+    openings
+      .filter(({ courseNumber }) => courseNumber !== null)
+      .sort((a, b) => a.courseNumber! - b.courseNumber!),
+  );
   const selectedOpening = $derived(typeof selected === "object" ? selected.opening : null);
   const groups = $derived(
     (Object.keys(text.groups) as RegisterGroup[]).map((group) => {
@@ -41,6 +46,16 @@
   );
 </script>
 
+{#snippet entry({ id, name, eco, lines, learnedLines, dueLines }: OpeningSummary, number?: number | null)}
+  <button aria-current={id === selectedOpening} onclick={() => onselect(id)}>
+    <span class="row">{number ? `${number}. ${name}` : name}<span class="muted">{eco}</span></span>
+    <span class="row">
+      <span class="muted">{text.learnedCount(learnedLines, lines)}</span>
+      {#if dueLines > 0}<span class="due">{text.dueShort(dueLines)}</span>{/if}
+    </span>
+  </button>
+{/snippet}
+
 <nav aria-label={text.register}>
   <button aria-current={selected === "start"} onclick={onstartscreen}>
     <span class="row">
@@ -49,6 +64,12 @@
     </span>
   </button>
   <button aria-current={selected === "settings"} onclick={onsettings}>{text.settings}</button>
+  {#if course.length > 0}
+    <h2 class="course">{text.course}</h2>
+    {#each course as opening (opening.id)}
+      {@render entry(opening, opening.courseNumber)}
+    {/each}
+  {/if}
   {#each groups as { group, side, members, due } (group)}
     <h2>
       <button aria-expanded={side === openSide} onclick={() => (openSide = side === openSide ? null : side)}>
@@ -59,14 +80,8 @@
       </button>
     </h2>
     {#if side === openSide}
-      {#each members as { id, name, eco, lines, learnedLines, dueLines } (id)}
-        <button aria-current={id === selectedOpening} onclick={() => onselect(id)}>
-          <span class="row">{name}<span class="muted">{eco}</span></span>
-          <span class="row">
-            <span class="muted">{text.learnedCount(learnedLines, lines)}</span>
-            {#if dueLines > 0}<span class="due">{text.dueShort(dueLines)}</span>{/if}
-          </span>
-        </button>
+      {#each members as opening (opening.id)}
+        {@render entry(opening)}
       {:else}
         <p>{text.emptyGroup}</p>
       {/each}
@@ -81,6 +96,10 @@
     font-size: 14px;
     font-weight: 600;
     color: var(--muted);
+  }
+
+  .course {
+    padding: 8px 12px;
   }
 
   h2 .row {

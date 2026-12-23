@@ -1,7 +1,9 @@
 mod common;
 
-use common::{opening, trainer, trainer_with, trainer_with_frequencies};
-use trainer::{Content, Level, Trainer, TrainerError};
+use std::path::Path;
+
+use common::{Calendar, learn, opening, trainer, trainer_with, trainer_with_frequencies};
+use trainer::{Amount, Content, Level, LineGuide, Trainer, TrainerError};
 
 /// The id of the Opening below: the first Line's moves.
 const OPENING: &str = "e4 c5 Nf3";
@@ -45,6 +47,11 @@ fn sans(trainer: &Trainer) -> Vec<String> {
     replies.map(|(san, _, _)| san).collect()
 }
 
+fn line_ids(trainer: &Trainer) -> Vec<String> {
+    let lines = trainer.guide(OPENING).unwrap().lines.into_iter();
+    lines.map(|line| line.id).collect()
+}
+
 fn marked(trainer: &Trainer) -> Vec<String> {
     let replies = replies(trainer, OPENING).into_iter();
     replies
@@ -64,7 +71,7 @@ const NUMBERS: &str = "e5 = 570, c5 = 60, d5 = 120";
 fn replies_come_in_order_of_frequency() {
     let trainer = guided(Level::Beginner, &after_e4("beginner", 1000, NUMBERS));
     assert_eq!(sans(&trainer), ["e5", "d5", "c5"]);
-    assert_eq!(trainer.guide(OPENING).unwrap().lines, ["e5", "d5", "c5"]);
+    assert_eq!(line_ids(&trainer), ["e5", "d5", "c5"]);
 }
 
 #[test]
@@ -178,7 +185,7 @@ fn without_frequencies_the_guide_follows_the_file() {
     trainer.set_level(Level::Improving).unwrap();
     assert_eq!(sans(&trainer), ["c5", "e5", "d5"]);
     assert_eq!(percentages(&trainer), [None, None, None]);
-    assert_eq!(trainer.guide(OPENING).unwrap().lines, ["c5", "e5", "d5"]);
+    assert_eq!(line_ids(&trainer), ["c5", "e5", "d5"]);
 }
 
 #[test]
@@ -203,4 +210,69 @@ fn malformed_frequencies_are_rejected() {
     );
     let error = result.err().unwrap().to_string();
     assert!(error.starts_with("malformed content file"), "{error}");
+}
+
+/// The moves of the Italian Game that come after the end of every Line.
+fn later_moves(trainer: &Trainer) -> Vec<String> {
+    let opening = trainer.opening("italian-game").unwrap();
+    let later = trainer.guide("italian-game").unwrap().later_moves;
+    later
+        .iter()
+        .map(|&node| opening.san(node).to_owned())
+        .collect()
+}
+
+#[test]
+fn moves_after_the_end_of_every_line_are_later_moves() {
+    let mut trainer = trainer();
+    let giuoco = ["Nf6", "d3", "d6", "O-O"];
+    let fried_liver = ["d5", "exd5", "Nxd5", "Nxf7"];
+    let polerio = ["Na5", "Bb5+", "c6", "dxc6"];
+    let philidor = ["Nf6", "Nc3"];
+    assert_eq!(
+        later_moves(&trainer),
+        [&giuoco[..], &fried_liver, &polerio, &philidor].concat()
+    );
+
+    trainer.set_amount(Amount::More).unwrap();
+    assert_eq!(
+        later_moves(&trainer),
+        [&giuoco[2..], &fried_liver[2..], &polerio].concat()
+    );
+    trainer.set_amount(Amount::Everything).unwrap();
+    assert!(later_moves(&trainer).is_empty());
+
+    // What is learned is never a later move.
+    learn(&mut trainer, "italian-fried-liver");
+    trainer.set_amount(Amount::ALittle).unwrap();
+    assert_eq!(
+        later_moves(&trainer),
+        [&giuoco[..], &polerio, &philidor].concat()
+    );
+}
+
+#[test]
+fn the_guide_tells_which_lines_are_learned_due_and_have_a_rest() {
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = calendar.open(Path::new(":memory:"));
+    let marks = |trainer: &Trainer, id: &str| {
+        let lines = trainer.guide("italian-game").unwrap().lines;
+        let line: LineGuide = lines.into_iter().find(|line| line.id == id).unwrap();
+        (line.learned, line.due, line.has_rest)
+    };
+    let (fried_liver, polerio) = ("italian-fried-liver", "italian-polerio");
+    assert_eq!(marks(&trainer, fried_liver), (false, false, false));
+
+    learn(&mut trainer, fried_liver);
+    assert_eq!(marks(&trainer, fried_liver), (true, false, false));
+    assert_eq!(marks(&trainer, polerio), (true, false, false), "equal");
+    calendar.advance(1);
+    assert_eq!(marks(&trainer, fried_liver), (true, true, false));
+    assert_eq!(marks(&trainer, polerio), (true, true, false));
+
+    trainer.set_amount(Amount::Everything).unwrap();
+    assert_eq!(marks(&trainer, fried_liver), (true, true, true));
+    assert_eq!(marks(&trainer, polerio), (false, false, false));
+    learn(&mut trainer, fried_liver);
+    assert_eq!(marks(&trainer, fried_liver), (true, false, false));
 }

@@ -36,7 +36,7 @@
         class={{ primary: screen.dueLines === 0 }}
         onclick={() => onstart({ kind: "learn", openingId: suggestion.opening, lineId: suggestion.line })}
       >
-        {text.learnNext(suggestion.name)}
+        {text.learnNext(suggestion)}
       </button>
     {/if}
   </div>

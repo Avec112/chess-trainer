@@ -63,7 +63,7 @@
   const lastLabel = $derived(session && last ? numbered(last.san, session.step) : "");
   const canMove = $derived(session?.turn === "player" && !waiting);
 
-  const nextLine = $derived(opening?.lines.find(({ id }) => id === session?.nextLine));
+  const nextLine = $derived(session?.nextLine);
 
   /** Asks the Trainer, and ignores the answer if the player has left in the meantime. */
   async function ask<T>(call: Promise<T>, use: (answer: T) => void) {
@@ -277,8 +277,8 @@
         {/if}
       {/if}
       {#if nextLine}
-        <button onclick={() => onstart({ kind: "learn", openingId: session!.opening, lineId: nextLine.id })}>
-          {text.learnNext(nextLine.name)}
+        <button onclick={() => onstart({ kind: "learn", openingId: nextLine.opening, lineId: nextLine.line })}>
+          {text.learnNext(nextLine)}
         </button>
       {/if}
       <button class={{ primary: session.dueLinesLeft === 0 && session.turn === "complete" }} onclick={onleave}>

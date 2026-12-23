@@ -11,19 +11,17 @@
     opening: Opening;
     guide: Guide;
     lineIndex: number;
-    learned: string[];
-    due: string[];
     onstart: (request: SessionRequest) => void;
   }
 
-  let { opening, guide, lineIndex = $bindable(), learned, due, onstart }: Props = $props();
+  let { opening, guide, lineIndex = $bindable(), onstart }: Props = $props();
 
   // Starts at the Opening's typical position, also when the player comes back from a session.
   let step = $state(untrack(() => Math.min(opening.shows, opening.lines[lineIndex].path.length - 1)));
   let articleFailed = $state(false);
 
   const line = $derived(opening.lines[lineIndex]);
-  const isLearned = $derived(learned.includes(line.id));
+  const progress = $derived(guide.lines.find(({ id }) => id === line.id));
   const node = $derived(line.path[step]);
   const position = $derived(opening.tree[node].position);
   const lastStep = $derived(line.path.length - 1);
@@ -37,19 +35,20 @@
   /** Shows a move from the tree, staying on the current Line if the move is in it. */
   function goToNode(target: number) {
     if (!line.path.includes(target)) {
-      lineIndex = guide.lines.map(indexOf).find((index) => opening.lines[index].path.includes(target))!;
+      lineIndex = guide.lines.map(({ id }) => indexOf(id)).find((index) => opening.lines[index].path.includes(target))!;
     }
     step = opening.lines[lineIndex].path.indexOf(target);
   }
 
   /** Moves to another Line in the order of the tree, at least as far as the first move that sets it apart. */
   function changeLine(change: number) {
-    const nextId = guide.lines[guide.lines.indexOf(line.id) + change];
-    if (!nextId) return;
-    const next = opening.lines[indexOf(nextId)];
+    const current = guide.lines.findIndex(({ id }) => id === line.id);
+    const nextIndex = indexOf(guide.lines[current + change]?.id);
+    if (nextIndex === -1) return;
+    const next = opening.lines[nextIndex];
     const split = next.path.findIndex((target, index) => target !== line.path[index]);
     step = Math.min(Math.max(step, split), next.path.length - 1);
-    lineIndex = indexOf(nextId);
+    lineIndex = nextIndex;
   }
 
   async function readMore() {
@@ -88,10 +87,18 @@
   <div class="controls">
     <button onclick={() => goToStep(step - 1)} disabled={step === 0}>{text.back}</button>
     <button onclick={() => goToStep(step + 1)} disabled={step === lastStep}>{text.forward}</button>
-    {#if isLearned}
-      <button class="primary" onclick={() => onstart({ kind: "practice", openingId: opening.id, lineId: line.id })}>{text.practice}</button>
-      <button onclick={() => onstart({ kind: "learn", openingId: opening.id, lineId: line.id })}>
-        {text.learnAgain}
+    {#if progress?.learned}
+      <button
+        class={{ primary: !progress.hasRest }}
+        onclick={() => onstart({ kind: "practice", openingId: opening.id, lineId: line.id })}
+      >
+        {text.practice}
+      </button>
+      <button
+        class={{ primary: progress.hasRest }}
+        onclick={() => onstart({ kind: "learn", openingId: opening.id, lineId: line.id })}
+      >
+        {progress.hasRest ? text.learnRest : text.learnAgain}
       </button>
     {:else}
       <button class="primary" onclick={() => onstart({ kind: "learn", openingId: opening.id, lineId: line.id })}>
@@ -103,8 +110,9 @@
     </button>
   </div>
   <p class="muted keys">{text.keysHint}</p>
+  {#if guide.laterMoves.length > 0}<p class="muted later">{text.laterMovesHint}</p>{/if}
   <div class="tree" role="group" aria-label={text.moves}>
-    <MoveTree {opening} {guide} {line} current={node} {learned} {due} onselect={goToNode} />
+    <MoveTree {opening} {guide} {line} current={node} onselect={goToNode} />
   </div>
 </section>
 
@@ -118,6 +126,10 @@
 
   .details .keys {
     margin-top: 20px;
+  }
+
+  .details .keys,
+  .details .later {
     font-size: 13px;
   }
 

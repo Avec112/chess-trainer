@@ -128,6 +128,12 @@ impl<'a> Plan<'a> {
         end.max(self.learned_to(line).unwrap_or(0))
     }
 
+    /// Whether a Learned Line has more to learn within the present limit.
+    pub(crate) fn has_rest(&self, opening: &Opening, line: &Line) -> bool {
+        self.learned_to(line)
+            .is_some_and(|step| step < self.learn_end(opening, line))
+    }
+
     /// The Learned Line to practise when the player asks for `line`: usually
     /// the Line itself. If only a Line that is equal to it is learned, there is
     /// nothing new in this one, so it is that one instead.

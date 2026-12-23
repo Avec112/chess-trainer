@@ -14,8 +14,8 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
-    Environment, Guide, Level, MoveResult, Opening, OpeningSummary, SessionView, StartScreen,
-    Trainer, TrainerError,
+    Amount, Environment, Guide, Level, MoveResult, Opening, OpeningSummary, SessionView,
+    StartScreen, Trainer, TrainerError,
 };
 
 /// The Trainer, or the reason it could not be opened.
@@ -108,16 +108,6 @@ fn open_credit_page(app: AppHandle, address: &str) -> Result<(), Failure> {
 }
 
 #[tauri::command]
-fn learned_lines(trainer: SharedTrainer) -> Result<Vec<String>, Failure> {
-    with_trainer(&trainer, |trainer| trainer.learned_lines())
-}
-
-#[tauri::command]
-fn due_lines(trainer: SharedTrainer) -> Result<Vec<String>, Failure> {
-    with_trainer(&trainer, |trainer| trainer.due_lines())
-}
-
-#[tauri::command]
 fn start_screen(trainer: SharedTrainer) -> Result<StartScreen, Failure> {
     with_trainer(&trainer, |trainer| trainer.start_screen())
 }
@@ -150,6 +140,16 @@ fn level(trainer: SharedTrainer) -> Result<Level, Failure> {
 #[tauri::command]
 fn set_level(trainer: SharedTrainer, level: Level) -> Result<(), Failure> {
     with_trainer(&trainer, |trainer| trainer.set_level(level))
+}
+
+#[tauri::command]
+fn amount(trainer: SharedTrainer) -> Result<Amount, Failure> {
+    with_trainer(&trainer, |trainer| trainer.amount())
+}
+
+#[tauri::command]
+fn set_amount(trainer: SharedTrainer, amount: Amount) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_amount(amount))
 }
 
 #[tauri::command]
@@ -227,8 +227,6 @@ fn main() {
             guide,
             open_article,
             open_credit_page,
-            learned_lines,
-            due_lines,
             start_screen,
             sound_on,
             set_sound_on,
@@ -236,6 +234,8 @@ fn main() {
             set_update_checks_on,
             level,
             set_level,
+            amount,
+            set_amount,
             reset_progress,
             start_learning,
             start_practice,

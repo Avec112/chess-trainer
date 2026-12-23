@@ -9,6 +9,9 @@ export type RegisterGroup = "white" | "black-vs-e4" | "black-vs-d4";
 /** The strength of the opponents the player expects. */
 export type Level = "beginner" | "improving" | "experienced";
 
+/** How much the player wants to learn. */
+export type Amount = "follow-level" | "a-little" | "more" | "everything";
+
 /** Why a call to the Trainer failed. */
 export type Failure = "newerProgress" | "progress" | "other";
 
@@ -20,6 +23,9 @@ interface OpeningInfo {
 }
 
 export interface OpeningSummary extends OpeningInfo {
+  /** The Opening's place in the starter course, counted from 1. */
+  courseNumber: number | null;
+  /** Lines that are equal as far as the player is asked to learn them count as one. */
   lines: number;
   learnedLines: number;
   dueLines: number;
@@ -31,8 +37,19 @@ export interface StartScreen {
   learnedLines: number;
   /** The days until a Line is Due again, when none are Due today. */
   nextDueInDays: number | null;
-  /** `opening` and `line` are ids. `null` when every Line is learned. */
-  lineToLearn: { opening: string; line: string; name: string } | null;
+  /** `null` when everything the app suggests at the present Amount is learned. */
+  lineToLearn: LineToLearn | null;
+}
+
+/** A Line the app suggests to learn. */
+export interface LineToLearn {
+  /** The id of the Opening. */
+  opening: string;
+  /** The id of the Line. */
+  line: string;
+  name: string;
+  /** Whether the player has learned the first part of the Line already. */
+  isRest: boolean;
 }
 
 export interface PlayedMove {
@@ -75,8 +92,22 @@ export interface Opening extends OpeningInfo {
 export interface Guide {
   /** Every opponent reply in the tree. Replies to the same position are in display order. */
   replies: Reply[];
-  /** The ids of all Lines, in the order the tree shows them. */
-  lines: string[];
+  /** All Lines, in the order the tree shows them. */
+  lines: LineGuide[];
+  /**
+   * The indexes in the tree of the moves that come after the end of every Line,
+   * as far as the player is asked to learn them.
+   */
+  laterMoves: number[];
+}
+
+/** What the player has done with a Line. */
+export interface LineGuide {
+  id: string;
+  learned: boolean;
+  due: boolean;
+  /** Whether the player has learned the first part, and may now learn more. */
+  hasRest: boolean;
 }
 
 export interface Reply {
@@ -117,8 +148,8 @@ export interface SessionView {
   highlight: string | null;
   /** Empty unless it is the player's turn. */
   legalMoves: SquareMove[];
-  /** When the Line is complete in Learn: the Line to learn next, unless all are learned. */
-  nextLine: string | null;
+  /** When the Line is complete in Learn: what to learn next in the Opening, if anything is left. */
+  nextLine: LineToLearn | null;
   /** Wrong Moves so far in this round of the Line. Always 0 in Learn. */
   wrongMoves: number;
   /** When the Line is complete: the days until it is Due. 0 or less if it is Due already. */
@@ -144,13 +175,12 @@ export interface MoveResult {
 
 export const openings = () => invoke<OpeningSummary[]>("openings");
 export const opening = (id: string) => invoke<Opening | null>("opening", { id });
-/** Follows the player's Level. */
+/** Follows the player's Level, Amount and progress. */
 export const guide = (openingId: string) => invoke<Guide>("guide", { openingId });
 /** Opens the Opening's article in the browser. */
 export const openArticle = (openingId: string) => invoke<void>("open_article", { openingId });
 /** Opens a page from the credits in the browser. */
 export const openCreditPage = (address: string) => invoke<void>("open_credit_page", { address });
-export const learnedLines = () => invoke<string[]>("learned_lines");
 export const soundOn = () => invoke<boolean>("sound_on");
 export const setSoundOn = (on: boolean) => invoke<void>("set_sound_on", { on });
 /** Whether the app may look for newer versions of itself. */
@@ -158,10 +188,11 @@ export const updateChecksOn = () => invoke<boolean>("update_checks_on");
 export const setUpdateChecksOn = (on: boolean) => invoke<void>("set_update_checks_on", { on });
 export const level = () => invoke<Level>("level");
 export const setLevel = (level: Level) => invoke<void>("set_level", { level });
+export const amount = () => invoke<Amount>("amount");
+export const setAmount = (amount: Amount) => invoke<void>("set_amount", { amount });
 /** Removes all training progress and ends any session. Settings are kept. */
 export const resetProgress = () => invoke<void>("reset_progress");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });
-export const dueLines = () => invoke<string[]>("due_lines");
 export const startScreen = () => invoke<StartScreen>("start_screen");
 /** Starts in Learn instead if the Line is not Learned. */
 export const startPractice = (lineId: string) => invoke<SessionView>("start_practice", { lineId });

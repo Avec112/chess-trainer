@@ -254,6 +254,7 @@ fn the_trainer_reads_what_the_tool_writes() {
     let toml = count_in(&opening, &pgn).to_toml("It's \"quoted\" \\ here");
 
     let guide = trainer(&file, Some(&toml)).guide("test").unwrap();
-    assert_eq!(guide.lines, ["e4 e5 Nf3", "e4 c5 Nf3"]);
+    let lines: Vec<_> = guide.lines.iter().map(|line| &line.id).collect();
+    assert_eq!(lines, ["e4 e5 Nf3", "e4 c5 Nf3"]);
     assert!(guide.replies[0].most_common);
 }

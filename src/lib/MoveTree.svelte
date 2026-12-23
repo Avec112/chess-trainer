@@ -10,10 +10,6 @@
     guide: Guide;
     line: Line;
     current: number;
-    /** The ids of the player's Learned Lines. */
-    learned: string[];
-    /** The ids of the Learned Lines that are Due. */
-    due: string[];
     onselect: (node: number) => void;
     /** The first move to show, and how many moves from the start it is. */
     firstNode?: number;
@@ -25,8 +21,6 @@
     guide,
     line,
     current,
-    learned,
-    due,
     onselect,
     firstNode = opening.tree[0].children[0],
     step = 1,
@@ -49,6 +43,7 @@
   );
   /** The Line that ends here, if the tree does not split again. */
   const ending = $derived(opening.lines.find((l) => l.path[l.path.length - 1] === last));
+  const progress = $derived(guide.lines.find(({ id }) => id === ending?.id));
 
   const san = (node: number) => opening.tree[node].position.lastMove!.san;
 
@@ -73,14 +68,15 @@
 {#if ending}
   <h3 class={{ active: ending.id === line.id }}>
     {ending.name}
-    {#if learned.includes(ending.id)}<span class="learned">✓ {text.learned}</span>{/if}
-    {#if due.includes(ending.id)}<span class="due">{text.due}</span>{/if}
+    {#if progress?.learned}<span class="learned">✓ {text.learned}</span>{/if}
+    {#if progress?.due}<span class="due">{text.due}</span>{/if}
   </h3>
 {/if}
 <div class="run">
   {#each run as node, index (node)}
     <button
-      class={{ "in-line": line.path.includes(node) }}
+      class={{ "in-line": line.path.includes(node), later: guide.laterMoves.includes(node) }}
+      title={guide.laterMoves.includes(node) ? text.laterMove : undefined}
       aria-current={node === current ? "step" : undefined}
       onclick={() => onselect(node)}
       {@attach keepVisible(node === current)}
@@ -94,7 +90,7 @@
   <ul>
     {#each replies as reply (reply)}
       <li>
-        <MoveTree {opening} {guide} {line} {current} {learned} {due} {onselect} firstNode={reply} step={step + run.length} />
+        <MoveTree {opening} {guide} {line} {current} {onselect} firstNode={reply} step={step + run.length} />
       </li>
     {/each}
   </ul>
@@ -140,6 +136,11 @@
 
   button.in-line {
     color: var(--text);
+  }
+
+  button.later,
+  button.later .frequency {
+    color: var(--faded);
   }
 
   button:hover {

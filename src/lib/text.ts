@@ -1,4 +1,4 @@
-import type { Failure, Level, Piece, RegisterGroup, Side } from "./trainer";
+import type { Amount, Failure, Level, LineToLearn, Piece, RegisterGroup, Side } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -26,7 +26,8 @@ export const text = {
   nothingDue: "Nothing is due today",
   nextDue: (days: number) => `Your next line is due ${inDays(days)}.`,
   nothingDueHint: "Learn a new line, or choose an opening to practice freely.",
-  allLearnedHint: "You have learned every line. Choose an opening to practice freely.",
+  allLearnedHint:
+    "You have learned every line the app suggests for you. Choose an opening to practice freely, or see how much to learn under Settings.",
   welcome: "Welcome to Chess Trainer",
   welcomeHint: "Start with your first line. After that, the app brings it back when it is time to repeat it.",
   groups: {
@@ -34,6 +35,7 @@ export const text = {
     "black-vs-e4": "Black vs 1. e4",
     "black-vs-d4": "Black vs 1. d4",
   } satisfies Record<RegisterGroup, string>,
+  course: "Starter course",
   emptyGroup: "No openings yet",
   moves: "Moves",
   mostCommon: "Most common",
@@ -41,6 +43,8 @@ export const text = {
   start: "Starting position",
   startHint: "Choose a move below, or step forward.",
   keysHint: "Arrow keys: left and right to step, up and down to change line.",
+  laterMovesHint: "Faded moves come after the part you learn now. You can choose to learn more under Settings.",
+  laterMove: "After the part you learn now",
   back: "Back",
   forward: "Forward",
   failures: {
@@ -58,7 +62,8 @@ export const text = {
   learnedCount: (learned: number, lines: number) => `${learned} of ${lines} learned`,
   learn: "Learn this line",
   learnAgain: "Learn this line again",
-  learnNext: (line: string) => `Learn ${line}`,
+  learnRest: "Learn the rest of this line",
+  learnNext: ({ name, isRest }: LineToLearn) => (isRest ? `Learn the rest of ${name}` : `Learn ${name}`),
   practice: "Practice this line",
   practiceOpening: "Practice this opening",
   practiceOpeningHint: "React to the opponent. You will see which line it was at the end.",
@@ -88,18 +93,28 @@ export const text = {
   nextDueLine: (left: number) => `Next line (${left} left)`,
   allDueDone: "That was the last line due today. Well done!",
   lineLearned: "Line learned",
-  lineLearnedHint: "You have played this line to the end. It is now one of your learned lines.",
+  lineLearnedHint: "You have played it all the way through. It is now one of your learned lines.",
   settings: "Settings",
   sound: "Play a sound for each move",
   mute: "Mute",
   unmute: "Unmute",
   level: "Level",
-  levelHint: "Shows how opponents at this level usually reply, and practices common replies more often.",
+  levelHint:
+    "Shows how opponents at this level usually reply, and teaches and practices the most common replies first.",
   levels: {
     beginner: "Beginner (Lichess rating below 1100)",
     improving: "Improving (1100 to 1499)",
     experienced: "Experienced (1500 and up)",
   } satisfies Record<Level, string>,
+  amount: "How much to learn",
+  amountHint:
+    "Decides how long the lines are, and how many the app suggests in each opening. Nothing you have learned is lost.",
+  amounts: {
+    "follow-level": "Follow my level",
+    "a-little": "A little (up to 4 moves, 5 lines)",
+    more: "More (up to 5 moves, 10 lines)",
+    everything: "Everything (whole lines, all of them)",
+  } satisfies Record<Amount, string>,
   updates: "Updates",
   updateChecksHint: "The app asks GitHub when it starts and every day at 20:00. You decide whether to update.",
   currentVersion: (version: string) => `You have version ${version}.`,

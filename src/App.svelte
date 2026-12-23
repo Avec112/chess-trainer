@@ -13,23 +13,19 @@
 
   const REFRESH_MS = 60_000;
 
-  interface BrowsedOpening {
-    opening: trainer.Opening;
-    guide: trainer.Guide;
-  }
-
   let openings = $state.raw<trainer.OpeningSummary[]>([]);
-  let learned = $state.raw<string[]>([]);
-  let due = $state.raw<string[]>([]);
   let screen = $state.raw<trainer.StartScreen | null>(null);
   let soundOn = $state(true);
   let level = $state<trainer.Level>("beginner");
+  let amount = $state<trainer.Amount>("follow-level");
   let updateChecksOn = $state(true);
   /** A newer version to tell the player about, when there is no session to interrupt. */
   let newVersion = $state<string | null>(null);
   /** What is shown when there is no session. An Opening is being browsed. */
-  let place = $state.raw<"start" | "settings" | "credits" | BrowsedOpening>("start");
-  const opening = $derived(typeof place === "object" ? place.opening : null);
+  let place = $state.raw<"start" | "settings" | "credits" | trainer.Opening>("start");
+  const opening = $derived(typeof place === "object" ? place : null);
+  /** The guide to the Opening being browsed. Follows the player's progress. */
+  let guide = $state.raw<trainer.Guide | null>(null);
   let lineIndex = $state(0);
   /** The Side listed in the register. Follows the player, who can also choose it there. */
   let openSide = $state<trainer.Side | null>("white");
@@ -41,12 +37,15 @@
 
   async function refreshProgress() {
     try {
-      [openings, learned, due, screen] = await Promise.all([
+      const browsed = opening?.id;
+      const [summaries, startScreen, refreshedGuide] = await Promise.all([
         trainer.openings(),
-        trainer.learnedLines(),
-        trainer.dueLines(),
         trainer.startScreen(),
+        browsed ? trainer.guide(browsed) : null,
       ]);
+      openings = summaries;
+      screen = startScreen;
+      if (refreshedGuide && opening?.id === browsed) guide = refreshedGuide;
     } catch (error) {
       fail(error);
     }
@@ -55,10 +54,11 @@
   async function openOpening(id: string) {
     requestedOpening = id;
     try {
-      const [chosen, guide] = await Promise.all([trainer.opening(id), trainer.guide(id)]);
+      const [chosen, chosenGuide] = await Promise.all([trainer.opening(id), trainer.guide(id)]);
       if (requestedOpening !== id) return;
       if (!chosen) throw new Error(`Unknown opening: ${id}`);
-      place = { opening: chosen, guide };
+      place = chosen;
+      guide = chosenGuide;
       openSide = chosen.side;
       lineIndex = 0;
       leaveSession();
@@ -89,6 +89,17 @@
     } catch (error) {
       fail(error);
     }
+    await refreshProgress();
+  }
+
+  async function changeAmount(chosen: trainer.Amount) {
+    try {
+      await trainer.setAmount(chosen);
+      amount = chosen;
+    } catch (error) {
+      fail(error);
+    }
+    await refreshProgress();
   }
 
   async function changeUpdateChecks(on: boolean) {
@@ -144,6 +155,7 @@
   lookForUpdate();
   trainer.soundOn().then((on) => (soundOn = on), fail);
   trainer.level().then((current) => (level = current), fail);
+  trainer.amount().then((current) => (amount = current), fail);
   trainer.updateChecksOn().then((on) => (updateChecksOn = on), fail);
 
   // A new day may begin while the app is open, or while the computer sleeps.
@@ -166,7 +178,7 @@
       <Register
         {openings}
         totalDue={screen.dueLines}
-        selected={typeof place === "object" ? { opening: place.opening.id } : place}
+        selected={typeof place === "object" ? { opening: place.id } : place}
         bind:openSide
         onselect={openOpening}
         onstartscreen={() => open("start")}
@@ -189,9 +201,9 @@
           onsoundchange={changeSound}
         />
       {/key}
-    {:else if typeof place === "object"}
-      {#key place}
-        <Browse opening={place.opening} guide={place.guide} bind:lineIndex {learned} {due} onstart={startSession} />
+    {:else if opening && guide}
+      {#key opening}
+        <Browse {opening} {guide} bind:lineIndex onstart={startSession} />
       {/key}
     {:else if place === "settings"}
       <Settings
@@ -199,6 +211,8 @@
         onsoundchange={changeSound}
         {level}
         onlevelchange={changeLevel}
+        {amount}
+        onamountchange={changeAmount}
         {updateChecksOn}
         onupdatecheckschange={changeUpdateChecks}
         onreset={resetProgress}

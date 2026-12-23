@@ -20,7 +20,7 @@ pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 use course::Course;
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
-pub use guide::{Guide, Reply};
+pub use guide::{Guide, LineGuide, Reply};
 use plan::Plan;
 pub use plan::{Amount, LineToLearn};
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
@@ -195,12 +195,18 @@ impl Trainer {
         self.openings.iter().find(|opening| opening.id == id)
     }
 
-    /// How to show the moves of an Opening at the player's Level.
+    /// How to show the moves of an Opening to the player.
     pub fn guide(&self, opening_id: &str) -> Result<Guide, TrainerError> {
         let opening = self
             .opening(opening_id)
             .ok_or_else(|| TrainerError::UnknownOpening(opening_id.to_owned()))?;
-        Ok(Guide::new(opening, &self.frequencies, self.level()?))
+        Ok(Guide::new(
+            opening,
+            &self.frequencies,
+            self.level()?,
+            &self.plan()?,
+            &self.due_lines()?,
+        ))
     }
 
     /// The ids of all Learned Lines.

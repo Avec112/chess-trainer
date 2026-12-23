@@ -73,7 +73,7 @@ npm run check         # type-check the UI
 ```
 
 - `crates/trainer`: all training rules, tested through the public interface of `Trainer`
-- `content`: the openings and how often their moves are played, as readable text files built into the app
+- `content`: the openings, the starter course and how often moves are played, as readable text files built into the app
 - `crates/count-moves`: the tool that [counts how often moves are played](#counting-moves), not part of the app
 - `src`: the Svelte UI
 - `src-tauri`: the desktop shell connecting the two, which also updates the app

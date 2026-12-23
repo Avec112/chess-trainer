@@ -1,21 +1,32 @@
 <script lang="ts">
   import { getVersion } from "@tauri-apps/api/app";
   import { text } from "./text";
-  import type { Level } from "./trainer";
+  import type { Amount, Level } from "./trainer";
 
   interface Props {
     soundOn: boolean;
     onsoundchange: (on: boolean) => void;
     level: Level;
     onlevelchange: (level: Level) => void;
+    amount: Amount;
+    onamountchange: (amount: Amount) => void;
     updateChecksOn: boolean;
     onupdatecheckschange: (on: boolean) => void;
     /** Called when the player has confirmed. */
     onreset: () => Promise<void>;
   }
 
-  let { soundOn, onsoundchange, level, onlevelchange, updateChecksOn, onupdatecheckschange, onreset }: Props =
-    $props();
+  let {
+    soundOn,
+    onsoundchange,
+    level,
+    onlevelchange,
+    amount,
+    onamountchange,
+    updateChecksOn,
+    onupdatecheckschange,
+    onreset,
+  }: Props = $props();
 
   let confirmation: HTMLDialogElement;
   let wasReset = $state(false);
@@ -47,6 +58,14 @@
   <p id="level-hint">{text.levelHint}</p>
   <select aria-labelledby="level" aria-describedby="level-hint" bind:value={() => level, onlevelchange}>
     {#each Object.entries(text.levels) as [value, name] (value)}
+      <option {value}>{name}</option>
+    {/each}
+  </select>
+
+  <h2 id="amount">{text.amount}</h2>
+  <p id="amount-hint">{text.amountHint}</p>
+  <select aria-labelledby="amount" aria-describedby="amount-hint" bind:value={() => amount, onamountchange}>
+    {#each Object.entries(text.amounts) as [value, name] (value)}
       <option {value}>{name}</option>
     {/each}
   </select>

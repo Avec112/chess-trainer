@@ -22,6 +22,10 @@ _Avoid_: Player colour, team
 The browsable collection of all **Openings**, grouped as White, Black vs 1. e4 and Black vs 1. d4.
 _Avoid_: Library, catalogue, repertoire
 
+**Course**:
+The **Openings** the app recommends learning first, in a fixed order. They are also in the **Register** like any other.
+_Avoid_: Curriculum, path, programme
+
 ### Training
 
 **Learn**:
@@ -37,7 +41,7 @@ A legal move made in **Practice** that is not the move the **Line** calls for. I
 _Avoid_: Mistake, blunder, error
 
 **Learned Line**:
-A **Line** the player has completed in **Learn** at least once.
+A **Line** the player has completed in **Learn** at least once, as far as their **Amount** went at the time. **Practice** goes equally far. **Lines** that are equal that far count as one.
 _Avoid_: Known line, unlocked line, mastered line
 
 **Due**:
@@ -47,6 +51,10 @@ _Avoid_: Overdue, pending
 **Level**:
 The strength of the opponents the player expects, as a range of Lichess ratings: Beginner, Improving or Experienced.
 _Avoid_: Rating, difficulty
+
+**Amount**:
+How much the player wants to learn: how long **Lines** are, and how many of them the app suggests in each **Opening**. It follows the **Level** unless the player chooses otherwise.
+_Avoid_: Depth, limit
 
 **Frequency**:
 How often opponents at a **Level** play a move in a position.
