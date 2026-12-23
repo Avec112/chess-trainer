@@ -5,6 +5,7 @@ mod content;
 mod course;
 mod frequencies;
 mod guide;
+mod plan;
 mod position;
 mod schedule;
 mod session;
@@ -20,6 +21,7 @@ use course::Course;
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use guide::{Guide, Reply};
+pub use plan::Amount;
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
 use schedule::{Schedule, is_due};
 use session::Session;
@@ -298,6 +300,16 @@ impl Trainer {
         self.storage.set_level(level)
     }
 
+    /// How much the player wants to learn. Follows the Level until the player
+    /// changes it.
+    pub fn amount(&self) -> Result<Amount, TrainerError> {
+        self.storage.amount()
+    }
+
+    pub fn set_amount(&mut self, amount: Amount) -> Result<(), TrainerError> {
+        self.storage.set_amount(amount)
+    }
+
     /// Forgets every Learned Line with its schedule and Wrong Moves, and
     /// ends any session in progress. Settings are kept.
     pub fn reset_progress(&mut self) -> Result<(), TrainerError> {
@@ -475,9 +487,12 @@ impl Trainer {
         let session = self.session.as_ref().ok_or(TrainerError::NoSession)?;
         let line_id = &session.line_id;
         match session.mode {
-            Mode::Learn => self
-                .storage
-                .add_learned_line(line_id, today, Schedule::first(today)),
+            Mode::Learn => self.storage.add_learned_line(
+                line_id,
+                session.step(),
+                today,
+                Schedule::first(today),
+            ),
             Mode::Practice if session.wrong_moves > 0 => {
                 if let Some(queue) = &mut self.due_queue {
                     queue.push_back(DueLine {

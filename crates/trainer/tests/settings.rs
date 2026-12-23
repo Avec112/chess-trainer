@@ -3,7 +3,7 @@ mod common;
 use std::path::Path;
 
 use common::{Calendar, environment, learn, trainer};
-use trainer::{Level, Trainer, TrainerError};
+use trainer::{Amount, Level, Trainer, TrainerError};
 
 const PHILIDOR: &str = "italian-philidor";
 const CARO: &str = "caro-kann-advance";
@@ -166,4 +166,40 @@ fn a_level_this_version_does_not_know_is_an_error() {
         .execute("UPDATE settings SET level = 'master'", ())
         .unwrap();
     assert!(matches!(trainer.level(), Err(TrainerError::Database(_))));
+}
+
+#[test]
+fn the_amount_follows_the_level_until_the_player_changes_it() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let open = || Trainer::open(environment(&database)).unwrap();
+    let mut first = open();
+    assert_eq!(first.amount().unwrap(), Amount::FollowLevel);
+    drop(first);
+
+    for amount in [
+        Amount::ALittle,
+        Amount::More,
+        Amount::Everything,
+        Amount::FollowLevel,
+    ] {
+        first = open();
+        first.set_amount(amount).unwrap();
+        first.reset_progress().unwrap();
+        assert_eq!(first.amount().unwrap(), amount, "kept by the reset");
+        drop(first);
+        assert_eq!(open().amount().unwrap(), amount, "remembered");
+    }
+}
+
+#[test]
+fn an_amount_this_version_does_not_know_is_an_error() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let trainer = Trainer::open(environment(&database)).unwrap();
+    let other = rusqlite::Connection::open(&database).unwrap();
+    other
+        .execute("UPDATE settings SET amount = 'endless'", ())
+        .unwrap();
+    assert!(matches!(trainer.amount(), Err(TrainerError::Database(_))));
 }

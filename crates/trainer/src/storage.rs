@@ -5,7 +5,7 @@ use std::{fs, path::Path};
 use jiff::civil::Date;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
-use crate::{Level, TrainerError, schedule::Schedule};
+use crate::{Amount, Level, TrainerError, schedule::Schedule};
 
 /// Each entry upgrades the database by one schema version.
 /// Never change an entry after a release: add a new one.
@@ -27,6 +27,10 @@ const MIGRATIONS: &[&str] = &[
      INSERT INTO settings DEFAULT VALUES",
     "ALTER TABLE settings ADD COLUMN update_checks_on INTEGER NOT NULL DEFAULT 1",
     "ALTER TABLE settings ADD COLUMN level TEXT NOT NULL DEFAULT 'beginner'",
+    // `learned_to` counts moves by White and Black. Lines learned before it
+    // existed have none, and are learned to the end.
+    "ALTER TABLE settings ADD COLUMN amount TEXT NOT NULL DEFAULT 'follow-level';
+     ALTER TABLE learned_line ADD COLUMN learned_to INTEGER",
 ];
 
 pub(crate) struct Storage {
@@ -55,22 +59,29 @@ impl Storage {
         Ok(Self { connection })
     }
 
-    /// Learning a Line again keeps the first date and the schedule.
+    /// Learning a Line again keeps the first date. It also keeps the schedule,
+    /// unless the player got further than before.
     pub(crate) fn add_learned_line(
         &self,
         line_id: &str,
+        learned_to: usize,
         today: Date,
         schedule: Schedule,
     ) -> Result<(), TrainerError> {
         self.connection.execute(
-            "INSERT INTO learned_line (line_id, learned_on, interval_days, due_on)
-             VALUES (?1, ?2, ?3, ?4)
-             ON CONFLICT (line_id) DO NOTHING",
+            "INSERT INTO learned_line (line_id, learned_on, interval_days, due_on, learned_to)
+             VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT (line_id) DO UPDATE
+             SET interval_days = excluded.interval_days,
+                 due_on = excluded.due_on,
+                 learned_to = excluded.learned_to
+             WHERE excluded.learned_to > learned_line.learned_to",
             (
                 line_id,
                 today.to_string(),
                 schedule.interval_days,
                 schedule.due_on.to_string(),
+                learned_to as u32,
             ),
         )?;
         Ok(())
@@ -183,24 +194,42 @@ impl Storage {
     }
 
     pub(crate) fn level(&self) -> Result<Level, TrainerError> {
-        let level = self
-            .connection
-            .query_row("SELECT level FROM settings", (), |row| {
-                let name: String = row.get(0)?;
-                Level::from_name(&name).ok_or_else(|| {
-                    rusqlite::Error::FromSqlConversionFailure(
-                        0,
-                        Type::Text,
-                        format!("there is no level called {name}").into(),
-                    )
-                })
-            })?;
-        Ok(level)
+        self.named_setting("level", Level::from_name)
     }
 
     pub(crate) fn set_level(&self, level: Level) -> Result<(), TrainerError> {
         self.connection
             .execute("UPDATE settings SET level = ?1", [level.name()])?;
         Ok(())
+    }
+
+    pub(crate) fn amount(&self) -> Result<Amount, TrainerError> {
+        self.named_setting("amount", Amount::from_name)
+    }
+
+    pub(crate) fn set_amount(&self, amount: Amount) -> Result<(), TrainerError> {
+        self.connection
+            .execute("UPDATE settings SET amount = ?1", [amount.name()])?;
+        Ok(())
+    }
+
+    /// A setting stored as the name of a choice.
+    fn named_setting<T>(
+        &self,
+        column: &str,
+        from_name: impl Fn(&str) -> Option<T>,
+    ) -> Result<T, TrainerError> {
+        let query = format!("SELECT {column} FROM settings");
+        let setting = self.connection.query_row(&query, (), |row| {
+            let name: String = row.get(0)?;
+            from_name(&name).ok_or_else(|| {
+                rusqlite::Error::FromSqlConversionFailure(
+                    0,
+                    Type::Text,
+                    format!("there is no {column} called {name}").into(),
+                )
+            })
+        })?;
+        Ok(setting)
     }
 }

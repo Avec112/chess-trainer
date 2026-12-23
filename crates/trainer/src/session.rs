@@ -173,6 +173,11 @@ impl Session {
         }
     }
 
+    /// How many moves by White and Black have been played.
+    pub(crate) fn step(&self) -> usize {
+        self.step
+    }
+
     pub(crate) fn turn(&self) -> Turn {
         if self.next_move().is_none() {
             Turn::Complete
