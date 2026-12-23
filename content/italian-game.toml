@@ -4,6 +4,7 @@
 id = "italian-game"
 name = "Italian Game"
 eco = "C50"
+article = "https://en.wikipedia.org/wiki/Italian_Game"
 side = "white"
 group = "white"
 

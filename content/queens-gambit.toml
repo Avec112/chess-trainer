@@ -3,6 +3,7 @@
 id = "queens-gambit"
 name = "Queen's Gambit"
 eco = "D06"
+article = "https://en.wikipedia.org/wiki/Queen%27s_Gambit"
 side = "white"
 group = "white"
 

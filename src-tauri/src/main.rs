@@ -7,7 +7,8 @@ use std::{
 };
 
 use serde::Serialize;
-use tauri::{Manager, State};
+use tauri::{AppHandle, Manager, State};
+use tauri_plugin_opener::OpenerExt;
 use trainer::{
     Environment, MoveResult, Opening, OpeningSummary, SessionView, StartScreen, Trainer,
     TrainerError,
@@ -54,6 +55,22 @@ fn openings(trainer: SharedTrainer) -> Result<Vec<OpeningSummary>, Failure> {
 #[tauri::command]
 fn opening(trainer: SharedTrainer, id: &str) -> Result<Option<Opening>, Failure> {
     with_trainer(&trainer, |trainer| Ok(trainer.opening(id).cloned()))
+}
+
+/// Opens the article about an Opening in the player's browser. The UI cannot
+/// choose the address, only the Opening.
+#[tauri::command]
+fn open_article(app: AppHandle, trainer: SharedTrainer, opening_id: &str) -> Result<(), Failure> {
+    let article = with_trainer(&trainer, |trainer| match trainer.opening(opening_id) {
+        Some(opening) => Ok(opening.article.clone()),
+        None => Err(TrainerError::UnknownOpening(opening_id.to_owned())),
+    })?;
+    app.opener()
+        .open_url(article, None::<&str>)
+        .map_err(|error| {
+            eprintln!("{error}");
+            Failure::Other
+        })
 }
 
 #[tauri::command]
@@ -128,6 +145,7 @@ fn play_opponent_move(trainer: SharedTrainer) -> Result<SessionView, Failure> {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let environment = Environment {
                 clock: Box::new(|| jiff::Zoned::now().date()),
@@ -144,6 +162,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             openings,
             opening,
+            open_article,
             learned_lines,
             due_lines,
             start_screen,

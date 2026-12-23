@@ -58,6 +58,8 @@ export interface Line {
 }
 
 export interface Opening extends OpeningInfo {
+  /** The address of an article for players who want to read more. */
+  article: string;
   side: Side;
   /** Every move in the Opening once. The first node is the starting position. */
   tree: TreeNode[];
@@ -120,6 +122,8 @@ export interface MoveResult {
 
 export const openings = () => invoke<OpeningSummary[]>("openings");
 export const opening = (id: string) => invoke<Opening | null>("opening", { id });
+/** Opens the Opening's article in the browser. */
+export const openArticle = (openingId: string) => invoke<void>("open_article", { openingId });
 export const learnedLines = () => invoke<string[]>("learned_lines");
 export const soundOn = () => invoke<boolean>("sound_on");
 export const setSoundOn = (on: boolean) => invoke<void>("set_sound_on", { on });

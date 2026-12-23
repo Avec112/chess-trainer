@@ -255,3 +255,20 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         assert!(explanation.contains(wording), "{error}: {explanation}");
     }
 }
+
+#[test]
+fn every_opening_has_an_article_to_read() {
+    for (id, article) in [
+        ("italian-game", "Italian_Game"),
+        ("ruy-lopez", "Ruy_Lopez"),
+        ("queens-gambit", "Queen%27s_Gambit"),
+        ("london-system", "London_System"),
+        ("kings-pawn-game", "Open_Game"),
+        ("scandinavian-defense", "Scandinavian_Defense"),
+        ("caro-kann-defense", "Caro%E2%80%93Kann_Defence"),
+        ("queens-pawn-game", "Closed_Game"),
+    ] {
+        let expected = format!("https://en.wikipedia.org/wiki/{article}");
+        assert_eq!(opening(id).article, expected);
+    }
+}

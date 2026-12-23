@@ -4,7 +4,7 @@
   import { numbered } from "./notation";
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
-  import type { Opening } from "./trainer";
+  import { openArticle, type Opening } from "./trainer";
 
   interface Props {
     opening: Opening;
@@ -17,6 +17,7 @@
   let { opening, lineIndex = $bindable(), learned, due, onstart }: Props = $props();
 
   let step = $state(0);
+  let articleFailed = $state(false);
 
   const line = $derived(opening.lines[lineIndex]);
   const isLearned = $derived(learned.includes(line.id));
@@ -45,6 +46,17 @@
     lineIndex += change;
   }
 
+  async function readMore() {
+    articleFailed = false;
+    try {
+      await openArticle(opening.id);
+    } catch (error) {
+      // Training does not depend on the browser, so only say it here.
+      console.error(error);
+      articleFailed = true;
+    }
+  }
+
   function onkeydown(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === "ArrowLeft") goToStep(step - 1);
@@ -61,6 +73,8 @@
 <div><Board {position} side={opening.side} /></div>
 <section class="details">
   <h1>{opening.name} <span class="eco">{opening.eco}</span></h1>
+  <button class="read-more" onclick={readMore}>{text.readMore}</button>
+  {#if articleFailed}<p class="muted" role="alert">{text.readMoreFailed(opening.article)}</p>{/if}
   <div class="explanation" aria-live="polite">
     <h2>{position.lastMove ? numbered(position.lastMove.san, step) : text.start}</h2>
     <p>{position.lastMove?.explanation ?? text.startHint}</p>
@@ -99,6 +113,21 @@
     font-size: 15px;
     font-weight: 400;
     color: var(--muted);
+  }
+
+  .read-more {
+    align-self: start;
+    margin-top: 4px;
+    padding: 0;
+    font-size: 14px;
+    text-align: left;
+    text-decoration: underline;
+    color: var(--muted);
+    background: none;
+  }
+
+  .read-more:hover {
+    color: var(--text);
   }
 
   .explanation {

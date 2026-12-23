@@ -3,6 +3,7 @@
 id = "caro-kann-defense"
 name = "Caro-Kann Defense"
 eco = "B10"
+article = "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"
 side = "black"
 group = "black-vs-e4"
 

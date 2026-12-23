@@ -3,6 +3,7 @@
 id = "ruy-lopez"
 name = "Ruy Lopez"
 eco = "C60"
+article = "https://en.wikipedia.org/wiki/Ruy_Lopez"
 side = "white"
 group = "white"
 

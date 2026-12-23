@@ -3,6 +3,7 @@
 id = "london-system"
 name = "London System"
 eco = "A48"
+article = "https://en.wikipedia.org/wiki/London_System"
 side = "white"
 group = "white"
 

@@ -47,6 +47,8 @@ export const text = {
       "Your progress could not be read or saved. Check that the disk is not full, then restart the app.",
     other: "Something went wrong. Restart the app to try again.",
   } satisfies Record<Failure, string>,
+  readMore: "Read about this opening on Wikipedia",
+  readMoreFailed: (address: string) => `Your browser could not be opened. The address is ${address}`,
   learned: "Learned",
   due: "Due",
   dueShort: (lines: number) => `${lines} due`,

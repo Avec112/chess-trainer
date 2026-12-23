@@ -3,6 +3,7 @@
 id = "queens-pawn-game"
 name = "Queen's Pawn Game (1...d5)"
 eco = "D00"
+article = "https://en.wikipedia.org/wiki/Closed_Game"
 side = "black"
 group = "black-vs-d4"
 

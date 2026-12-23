@@ -3,6 +3,7 @@
 id = "scandinavian-defense"
 name = "Scandinavian Defense"
 eco = "B01"
+article = "https://en.wikipedia.org/wiki/Scandinavian_Defense"
 side = "black"
 group = "black-vs-e4"
 

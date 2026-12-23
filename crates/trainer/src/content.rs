@@ -7,6 +7,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::{PlayedMove, Position};
 
+/// The app opens articles in the player's browser, so they all come from one
+/// trusted site.
+const ARTICLE_SITE: &str = "https://en.wikipedia.org/wiki/";
+
 #[derive(Debug, thiserror::Error)]
 pub enum ContentError {
     #[error("malformed opening file: {0}")]
@@ -33,6 +37,8 @@ pub enum ContentError {
     ContainedLine { line: String },
     #[error("line {line}: this id is used more than once")]
     DuplicateLine { line: String },
+    #[error("opening {opening}: its article is not on Wikipedia")]
+    UnknownArticleSite { opening: String },
     #[error("opening {opening}: has no lines")]
     NoLines { opening: String },
     #[error("opening {opening}: this id is used more than once")]
@@ -79,6 +85,7 @@ struct OpeningFile {
     id: String,
     name: String,
     eco: String,
+    article: String,
     side: Side,
     group: RegisterGroup,
     lines: Vec<LineFile>,
@@ -108,6 +115,8 @@ pub struct Opening {
     pub id: String,
     pub name: String,
     pub eco: String,
+    /// The address of an article on Wikipedia for players who want to read more.
+    pub article: String,
     pub side: Side,
     pub group: RegisterGroup,
     /// Every move in the Opening once. The first node is the starting position.
@@ -252,6 +261,10 @@ impl Opening {
         if file.side != file.group.side() {
             return Err(ContentError::SideMismatch { opening: file.name });
         }
+        let page = file.article.strip_prefix(ARTICLE_SITE);
+        if page.is_none_or(str::is_empty) {
+            return Err(ContentError::UnknownArticleSite { opening: file.id });
+        }
         if file.lines.is_empty() {
             return Err(ContentError::NoLines { opening: file.id });
         }
@@ -279,6 +292,7 @@ impl Opening {
             id: file.id,
             name: file.name,
             eco: file.eco,
+            article: file.article,
             side: file.side,
             group: file.group,
             tree: builder.tree,

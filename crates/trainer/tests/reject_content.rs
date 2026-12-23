@@ -169,7 +169,7 @@ fn an_opening_id_used_twice_is_rejected() {
 
 #[test]
 fn an_opening_without_lines_is_rejected() {
-    let file = "id = \"a\"\nname = \"Test\"\neco = \"A00\"\nside = \"white\"\ngroup = \"white\"\nlines = []\n";
+    let file = "id = \"a\"\nname = \"Test\"\neco = \"A00\"\narticle = \"https://en.wikipedia.org/wiki/Test\"\nside = \"white\"\ngroup = \"white\"\nlines = []\n";
     assert_eq!(rejection(&[file]), "opening a: has no lines");
 }
 
@@ -180,4 +180,20 @@ fn lines_that_start_with_different_moves_are_rejected() {
         rejection(&[&file]),
         "line b: starts with another move than the rest of the opening"
     );
+}
+
+#[test]
+fn an_article_outside_wikipedia_is_rejected() {
+    let file = opening("white", &[("a", "e4")]);
+    for address in [
+        "http://en.wikipedia.org/wiki/Test",
+        "https://en.wikipedia.org.example.com/wiki/Test",
+        "https://en.wikipedia.org/wiki/",
+    ] {
+        let file = file.replace("https://en.wikipedia.org/wiki/Test", address);
+        assert_eq!(
+            rejection(&[&file]),
+            "opening e4: its article is not on Wikipedia"
+        );
+    }
 }
