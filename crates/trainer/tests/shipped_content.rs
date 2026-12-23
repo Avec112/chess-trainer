@@ -1,7 +1,7 @@
 mod common;
 
 use common::trainer;
-use trainer::{Opening, RegisterGroup};
+use trainer::{Level, Opening, RegisterGroup};
 
 fn opening(id: &str) -> Opening {
     trainer()
@@ -294,5 +294,16 @@ fn every_opening_shows_its_typical_position() {
             (opening.shows, last_move.unwrap().san.as_str()),
             (shows, san)
         );
+    }
+}
+
+#[test]
+fn every_opening_has_numbers() {
+    let mut trainer = trainer();
+    trainer.set_level(Level::Improving).unwrap();
+    for opening in trainer.openings().unwrap() {
+        let guide = trainer.guide(&opening.id).unwrap();
+        // The replies to the first position where the opponent moves come first.
+        assert!(guide.replies[0].percent.is_some(), "{}", opening.id);
     }
 }

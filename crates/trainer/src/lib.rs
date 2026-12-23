@@ -35,6 +35,9 @@ const SHIPPED_CONTENT: &[&str] = &[
     include_str!("../../../content/queens-pawn-game.toml"),
 ];
 
+/// Written by `crates/count-moves`.
+const SHIPPED_FREQUENCIES: &str = include_str!("../../../content/frequencies.toml");
+
 #[derive(Debug, thiserror::Error)]
 pub enum TrainerError {
     #[error(transparent)]
@@ -122,7 +125,7 @@ pub struct OpeningSummary {
 impl Trainer {
     /// Opens the Trainer with the content that ships in the app.
     pub fn open(environment: Environment) -> Result<Self, TrainerError> {
-        Self::with_content(environment, SHIPPED_CONTENT, None)
+        Self::with_content(environment, SHIPPED_CONTENT, Some(SHIPPED_FREQUENCIES))
     }
 
     /// Opens the Trainer with other content. Each file holds one Opening.
