@@ -73,8 +73,8 @@
 <div><Board {position} side={opening.side} /></div>
 <section class="details">
   <h1>{opening.name} <span class="eco">{opening.eco}</span></h1>
-  <button class="read-more" onclick={readMore}>{text.readMore}</button>
-  {#if articleFailed}<p class="muted" role="alert">{text.readMoreFailed(opening.article)}</p>{/if}
+  <button class="link" onclick={readMore}>{text.readMore}</button>
+  {#if articleFailed}<p class="muted" role="alert">{text.browserFailed(opening.article)}</p>{/if}
   <div class="explanation" aria-live="polite">
     <h2>{position.lastMove ? numbered(position.lastMove.san, step) : text.start}</h2>
     <p>{position.lastMove?.explanation ?? text.startHint}</p>
@@ -115,19 +115,9 @@
     color: var(--muted);
   }
 
-  .read-more {
+  .link {
     align-self: start;
     margin-top: 4px;
-    padding: 0;
-    font-size: 14px;
-    text-align: left;
-    text-decoration: underline;
-    color: var(--muted);
-    background: none;
-  }
-
-  .read-more:hover {
-    color: var(--text);
   }
 
   .explanation {

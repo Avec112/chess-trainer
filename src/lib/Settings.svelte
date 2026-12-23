@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getVersion } from "@tauri-apps/api/app";
   import { text } from "./text";
 
   interface Props {
@@ -14,6 +15,9 @@
 
   let confirmation: HTMLDialogElement;
   let wasReset = $state(false);
+  let version = $state("");
+
+  getVersion().then((current) => (version = current), console.error);
 
   function askToReset() {
     wasReset = false;
@@ -27,7 +31,7 @@
   }
 </script>
 
-<section>
+<section class="page">
   <h1>{text.settings}</h1>
 
   <label>
@@ -36,7 +40,7 @@
   </label>
 
   <h2>{text.updates}</h2>
-  <p>{text.updateChecksHint}</p>
+  <p>{version && text.currentVersion(version)} {text.updateChecksHint}</p>
   <label>
     <input type="checkbox" bind:checked={() => updateChecksOn, onupdatecheckschange} />
     {text.updateChecks}
@@ -46,14 +50,6 @@
   <p>{text.resetHint}</p>
   <button onclick={askToReset}>{text.reset}</button>
   <p role="status">{wasReset ? text.resetDone : ""}</p>
-
-  <h2>{text.credits}</h2>
-  <dl>
-    {#each text.creditList as { what, credit, url } (what)}
-      <dt>{what}</dt>
-      <dd>{credit}<br /><span class="url">{url}</span></dd>
-    {/each}
-  </dl>
 </section>
 
 <dialog bind:this={confirmation} aria-labelledby="reset-question">
@@ -67,18 +63,6 @@
 </dialog>
 
 <style>
-  section {
-    grid-column: 2 / -1;
-    max-width: 40em;
-    overflow-y: auto;
-  }
-
-  h1 {
-    margin: 0 0 20px;
-    font-size: 32px;
-    line-height: 1.25;
-  }
-
   /* The dialog has its own headings and paragraphs. */
   section > h2 {
     margin: 32px 0 4px;
@@ -108,23 +92,5 @@
     min-height: 1.5em;
     margin: 8px 0 0;
     color: var(--success);
-  }
-
-  dl {
-    margin: 0;
-  }
-
-  dt {
-    margin-top: 12px;
-    font-weight: 600;
-  }
-
-  dd {
-    margin: 0;
-    color: var(--muted);
-  }
-
-  .url {
-    font-size: 13px;
   }
 </style>

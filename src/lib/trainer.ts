@@ -124,6 +124,8 @@ export const openings = () => invoke<OpeningSummary[]>("openings");
 export const opening = (id: string) => invoke<Opening | null>("opening", { id });
 /** Opens the Opening's article in the browser. */
 export const openArticle = (openingId: string) => invoke<void>("open_article", { openingId });
+/** Opens a page from the credits in the browser. */
+export const openCreditPage = (address: string) => invoke<void>("open_credit_page", { address });
 export const learnedLines = () => invoke<string[]>("learned_lines");
 export const soundOn = () => invoke<boolean>("sound_on");
 export const setSoundOn = (on: boolean) => invoke<void>("set_sound_on", { on });

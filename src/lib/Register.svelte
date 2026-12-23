@@ -7,12 +7,13 @@
     /** How many Lines are Due today in all Openings. */
     totalDue: number;
     /** The id of an Opening, or the other screen that is shown. */
-    selected: { opening: string } | "start" | "settings";
+    selected: { opening: string } | "start" | "settings" | "credits";
     /** The Side whose Openings are listed. The others are folded away. */
     openSide: Side | null;
     onselect: (id: string) => void;
     onstartscreen: () => void;
     onsettings: () => void;
+    oncredits: () => void;
   }
 
   let {
@@ -23,6 +24,7 @@
     onselect,
     onstartscreen,
     onsettings,
+    oncredits,
   }: Props = $props();
 
   const selectedOpening = $derived(typeof selected === "object" ? selected.opening : null);
@@ -70,6 +72,7 @@
       {/each}
     {/if}
   {/each}
+  <button class="credits" aria-current={selected === "credits"} onclick={oncredits}>{text.credits}</button>
 </nav>
 
 <style>
@@ -112,6 +115,10 @@
   button[aria-current="true"] {
     background: var(--surface);
     box-shadow: inset 3px 0 var(--accent);
+  }
+
+  .credits {
+    margin-top: 16px;
   }
 
   .row {

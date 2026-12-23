@@ -21,6 +21,14 @@ use trainer::{
 /// The Trainer, or the reason it could not be opened.
 type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
 
+/// The pages of those the app gives credit to. The UI shows the same addresses
+/// and cannot open any others.
+const CREDIT_PAGES: [&str; 3] = [
+    "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "https://github.com/lichess-org/chess-openings",
+    "https://polyformproject.org/licenses/noncommercial/1.0.0",
+];
+
 /// Why an action failed. The UI turns this into text for the player.
 #[derive(Debug, Clone, Copy, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -82,6 +90,15 @@ fn open_article(app: AppHandle, trainer: SharedTrainer, opening_id: &str) -> Res
         None => Err(TrainerError::UnknownOpening(opening_id.to_owned())),
     })?;
     open_in_browser(&app, &article)
+}
+
+/// Opens one of the credit pages in the player's browser.
+#[tauri::command]
+fn open_credit_page(app: AppHandle, address: &str) -> Result<(), Failure> {
+    if !CREDIT_PAGES.contains(&address) {
+        return Err(logged_failure(format!("not a credit page: {address}")));
+    }
+    open_in_browser(&app, address)
 }
 
 #[tauri::command]
@@ -170,6 +187,12 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(updates::Updates::default())
         .setup(|app| {
+            let package = app.package_info();
+            let title = format!("{} {}", package.name, package.version);
+            for window in app.webview_windows().values() {
+                window.set_title(&title)?;
+            }
+
             let environment = Environment {
                 clock: Box::new(|| jiff::Zoned::now().date()),
                 // The standard library seeds each RandomState randomly.
@@ -186,6 +209,7 @@ fn main() {
             openings,
             opening,
             open_article,
+            open_credit_page,
             learned_lines,
             due_lines,
             start_screen,

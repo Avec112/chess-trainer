@@ -1,5 +1,6 @@
 <script lang="ts">
   import Browse from "./lib/Browse.svelte";
+  import Credits from "./lib/Credits.svelte";
   import Register from "./lib/Register.svelte";
   import Session, { type SessionRequest } from "./lib/Session.svelte";
   import Settings from "./lib/Settings.svelte";
@@ -21,7 +22,7 @@
   /** A newer version to tell the player about, when there is no session to interrupt. */
   let newVersion = $state<string | null>(null);
   /** What is shown when there is no session. An Opening is being browsed. */
-  let place = $state.raw<"start" | "settings" | trainer.Opening>("start");
+  let place = $state.raw<"start" | "settings" | "credits" | trainer.Opening>("start");
   const opening = $derived(typeof place === "object" ? place : null);
   let lineIndex = $state(0);
   /** The Side listed in the register. Follows the player, who can also choose it there. */
@@ -60,7 +61,7 @@
     }
   }
 
-  function open(screen: "start" | "settings") {
+  function open(screen: "start" | "settings" | "credits") {
     requestedOpening = null;
     place = screen;
     leaveSession();
@@ -154,6 +155,7 @@
         onselect={openOpening}
         onstartscreen={() => open("start")}
         onsettings={() => open("settings")}
+        oncredits={() => open("credits")}
       />
     </div>
     {#if requestedSession}
@@ -183,6 +185,8 @@
         onupdatecheckschange={changeUpdateChecks}
         onreset={resetProgress}
       />
+    {:else if place === "credits"}
+      <Credits />
     {:else}
       <Start {screen} onstart={startSession} />
     {/if}

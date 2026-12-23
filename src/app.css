@@ -41,6 +41,33 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* A button that opens a page in the browser. */
+button.link {
+  padding: 0;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: underline;
+  color: var(--muted);
+  background: none;
+}
+
+button.link:hover {
+  color: var(--text);
+}
+
+/* A screen without a board. */
+.page {
+  grid-column: 2 / -1;
+  max-width: 40em;
+  overflow-y: auto;
+}
+
+.page h1 {
+  margin: 0 0 20px;
+  font-size: 32px;
+  line-height: 1.25;
+}
+
 /* The pane to the right of the board. */
 .details {
   display: flex;
