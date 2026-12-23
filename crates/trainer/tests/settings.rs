@@ -3,7 +3,7 @@ mod common;
 use std::path::Path;
 
 use common::{Calendar, environment, learn, trainer};
-use trainer::{Trainer, TrainerError};
+use trainer::{Level, Trainer, TrainerError};
 
 const PHILIDOR: &str = "italian-philidor";
 const CARO: &str = "caro-kann-advance";
@@ -95,4 +95,75 @@ fn a_reset_and_the_sound_setting_survive_a_restart() {
     let third = open();
     assert!(!third.sound_on().unwrap());
     assert!(third.learned_lines().unwrap().is_empty());
+}
+
+#[test]
+fn the_level_is_beginner_until_the_player_changes_it() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let open = || Trainer::open(environment(&database)).unwrap();
+    let mut first = open();
+    assert_eq!(first.level().unwrap(), Level::Beginner);
+    first.set_level(Level::Improving).unwrap();
+    first.reset_progress().unwrap();
+    assert_eq!(
+        first.level().unwrap(),
+        Level::Improving,
+        "kept by the reset"
+    );
+    drop(first);
+
+    let mut second = open();
+    assert_eq!(second.level().unwrap(), Level::Improving, "remembered");
+    second.set_level(Level::Experienced).unwrap();
+    assert_eq!(second.level().unwrap(), Level::Experienced);
+}
+
+/// The database of version 0.1.2, the last one without a Level.
+const DATABASE_0_1_2: &str = "
+    CREATE TABLE learned_line (
+        line_id TEXT PRIMARY KEY,
+        learned_on TEXT NOT NULL
+    ) STRICT;
+    ALTER TABLE learned_line ADD COLUMN wrong_moves INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE learned_line ADD COLUMN interval_days INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE learned_line ADD COLUMN due_on TEXT NOT NULL DEFAULT '';
+    UPDATE learned_line SET due_on = date(learned_on, '+1 day');
+    CREATE TABLE settings (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        sound_on INTEGER NOT NULL DEFAULT 1
+    ) STRICT;
+    INSERT INTO settings DEFAULT VALUES;
+    ALTER TABLE settings ADD COLUMN update_checks_on INTEGER NOT NULL DEFAULT 1;
+    PRAGMA user_version = 5;
+    INSERT INTO learned_line (line_id, learned_on, due_on)
+        VALUES ('italian-philidor', '2026-01-01', '2026-01-02');
+    UPDATE settings SET sound_on = 0;
+";
+
+#[test]
+fn progress_from_before_levels_is_kept() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let old = rusqlite::Connection::open(&database).unwrap();
+    old.execute_batch(DATABASE_0_1_2).unwrap();
+    drop(old);
+
+    let trainer = Trainer::open(environment(&database)).unwrap();
+    assert_eq!(trainer.learned_lines().unwrap(), [PHILIDOR]);
+    assert_eq!(trainer.start_screen().unwrap().next_due_in_days, Some(1));
+    assert!(!trainer.sound_on().unwrap());
+    assert_eq!(trainer.level().unwrap(), Level::Beginner);
+}
+
+#[test]
+fn a_level_this_version_does_not_know_is_an_error() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let trainer = Trainer::open(environment(&database)).unwrap();
+    let other = rusqlite::Connection::open(&database).unwrap();
+    other
+        .execute("UPDATE settings SET level = 'master'", ())
+        .unwrap();
+    assert!(matches!(trainer.level(), Err(TrainerError::Database(_))));
 }

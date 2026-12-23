@@ -5,7 +5,7 @@ use std::{fs, path::Path};
 use jiff::civil::Date;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
-use crate::{TrainerError, schedule::Schedule};
+use crate::{Level, TrainerError, schedule::Schedule};
 
 /// Each entry upgrades the database by one schema version.
 /// Never change an entry after a release: add a new one.
@@ -26,6 +26,7 @@ const MIGRATIONS: &[&str] = &[
      ) STRICT;
      INSERT INTO settings DEFAULT VALUES",
     "ALTER TABLE settings ADD COLUMN update_checks_on INTEGER NOT NULL DEFAULT 1",
+    "ALTER TABLE settings ADD COLUMN level TEXT NOT NULL DEFAULT 'beginner'",
 ];
 
 pub(crate) struct Storage {
@@ -178,6 +179,28 @@ impl Storage {
     pub(crate) fn set_update_checks_on(&self, on: bool) -> Result<(), TrainerError> {
         self.connection
             .execute("UPDATE settings SET update_checks_on = ?1", [on])?;
+        Ok(())
+    }
+
+    pub(crate) fn level(&self) -> Result<Level, TrainerError> {
+        let level = self
+            .connection
+            .query_row("SELECT level FROM settings", (), |row| {
+                let name: String = row.get(0)?;
+                Level::from_name(&name).ok_or_else(|| {
+                    rusqlite::Error::FromSqlConversionFailure(
+                        0,
+                        Type::Text,
+                        format!("there is no level called {name}").into(),
+                    )
+                })
+            })?;
+        Ok(level)
+    }
+
+    pub(crate) fn set_level(&self, level: Level) -> Result<(), TrainerError> {
+        self.connection
+            .execute("UPDATE settings SET level = ?1", [level.name()])?;
         Ok(())
     }
 }

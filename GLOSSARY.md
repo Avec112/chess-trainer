@@ -43,3 +43,11 @@ _Avoid_: Known line, unlocked line, mastered line
 **Due**:
 Said of a **Learned Line** whose next scheduled **Practice** date has arrived.
 _Avoid_: Overdue, pending
+
+**Level**:
+The strength of the opponents the player expects, as a range of Lichess ratings: Beginner, Improving or Experienced.
+_Avoid_: Rating, difficulty
+
+**Frequency**:
+How often opponents at a **Level** play a move in a position.
+_Avoid_: Popularity

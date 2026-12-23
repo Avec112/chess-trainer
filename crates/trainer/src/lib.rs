@@ -2,6 +2,7 @@
 //! sends player actions here and renders what comes back.
 
 mod content;
+mod frequencies;
 mod position;
 mod schedule;
 mod session;
@@ -13,6 +14,7 @@ use jiff::civil::Date;
 use serde::Serialize;
 
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
+pub use frequencies::Level;
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
 use schedule::{Schedule, is_due};
 use session::Session;
@@ -234,6 +236,16 @@ impl Trainer {
 
     pub fn set_update_checks_on(&mut self, on: bool) -> Result<(), TrainerError> {
         self.storage.set_update_checks_on(on)
+    }
+
+    /// The strength of the player's opponents. Beginner until the player
+    /// changes it.
+    pub fn level(&self) -> Result<Level, TrainerError> {
+        self.storage.level()
+    }
+
+    pub fn set_level(&mut self, level: Level) -> Result<(), TrainerError> {
+        self.storage.set_level(level)
     }
 
     /// Forgets every Learned Line with its schedule and Wrong Moves, and
