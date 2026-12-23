@@ -295,7 +295,8 @@ impl Trainer {
     }
 
     /// Starts Practice of a random Learned Line in an Opening, without telling
-    /// which. An Opening with no Learned Lines starts Learn with its first Line.
+    /// which. Common Lines and Lines with Wrong Moves are more likely. An
+    /// Opening with no Learned Lines starts Learn with its first Line.
     pub fn start_opening_practice(
         &mut self,
         opening_id: &str,
@@ -305,12 +306,23 @@ impl Trainer {
             .ok_or_else(|| TrainerError::UnknownOpening(opening_id.to_owned()))?;
         let first_line = opening.lines[0].id.clone();
         let learned = self.learned_lines()?;
-        let mut weighted_lines = vec![];
+        let level = self.level()?;
+        let mut candidates = vec![];
         for line in opening.lines.iter().filter(|l| learned.contains(&l.id)) {
-            // A Line without Wrong Moves must have a chance too.
-            let weight = 1 + self.wrong_moves(&line.id)?;
-            weighted_lines.push((line.id.clone(), weight));
+            let share = self.frequencies.line_share(level, opening, line);
+            candidates.push((line.id.clone(), self.wrong_moves(&line.id)?, share));
         }
+        let highest_share = candidates
+            .iter()
+            .fold(0.0, |highest: f64, &(_, _, share)| highest.max(share));
+        let weighted_lines = candidates
+            .into_iter()
+            .map(|(line_id, wrong_moves, share)| {
+                // A Line without Wrong Moves must have a chance too.
+                let weight = (1 + wrong_moves) * frequency_factor(share, highest_share);
+                (line_id, weight)
+            })
+            .collect();
         let session = match self.choose_line(weighted_lines) {
             Some(line_id) => self
                 .new_session(Mode::Practice, &line_id)?
@@ -499,4 +511,13 @@ impl Trainer {
             .find(|line| !learned.contains(&line.id));
         Ok(next.map(|line| line.id.clone()))
     }
+}
+
+/// How much more likely a Line is in Practice because it is common: from 1 for
+/// the rarest to 5 for the most common one that can be chosen.
+fn frequency_factor(share: f64, highest_share: f64) -> u32 {
+    if highest_share == 0.0 {
+        return 1;
+    }
+    1 + (4.0 * share / highest_share).round() as u32
 }

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::ContentError;
+use crate::{ContentError, Line, Opening};
 
 /// With fewer games than this, a position has no numbers.
 const FEWEST_GAMES: u32 = 100;
@@ -72,6 +72,19 @@ impl Frequencies {
     pub(crate) fn highest_share(&self, level: Level, moves_before: &str) -> Option<f64> {
         let count = self.count(level, moves_before)?;
         count.moves.values().max().map(|&times| count.share(times))
+    }
+
+    /// The part of the games, from 0 to 1, that follow a Line to its end when
+    /// the player does. A reply without a number does not count against it.
+    pub(crate) fn line_share(&self, level: Level, opening: &Opening, line: &Line) -> f64 {
+        let moves: Vec<_> = line.path[1..]
+            .iter()
+            .map(|&node| opening.san(node))
+            .collect();
+        (0..moves.len())
+            .filter(|&step| !opening.side.plays_after(step))
+            .filter_map(|step| self.share(level, &position_key(&moves[..step]), moves[step]))
+            .product()
     }
 
     fn count(&self, level: Level, moves_before: &str) -> Option<&Count> {

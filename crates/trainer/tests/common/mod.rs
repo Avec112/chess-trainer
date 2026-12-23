@@ -22,6 +22,18 @@ pub fn trainer() -> Trainer {
     Trainer::open(environment(":memory:")).unwrap()
 }
 
+/// The Opening files that ship in the app, in the same order.
+pub const SHIPPED_OPENINGS: &[&str] = &[
+    include_str!("../../../../content/italian-game.toml"),
+    include_str!("../../../../content/ruy-lopez.toml"),
+    include_str!("../../../../content/queens-gambit.toml"),
+    include_str!("../../../../content/london-system.toml"),
+    include_str!("../../../../content/kings-pawn-game.toml"),
+    include_str!("../../../../content/scandinavian-defense.toml"),
+    include_str!("../../../../content/caro-kann-defense.toml"),
+    include_str!("../../../../content/queens-pawn-game.toml"),
+];
+
 /// A Trainer with the given content files instead of the shipped ones.
 pub fn trainer_with(files: &[&str]) -> Result<Trainer, TrainerError> {
     Trainer::with_content(environment(":memory:"), files, None)

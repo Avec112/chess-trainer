@@ -1,18 +1,22 @@
 mod common;
 
-use common::{environment, learn, opening, play_from_memory, trainer, trainer_with};
+use common::{
+    SHIPPED_OPENINGS, environment, learn, opening, play_from_memory, trainer, trainer_with,
+    trainer_with_frequencies,
+};
 use trainer::{Environment, Mode, MoveOutcome, SessionView, Trainer, TrainerError, Turn};
 
 const ITALIAN: &str = "italian-game";
 const PHILIDOR: &str = "italian-philidor";
 const POLERIO: &str = "italian-polerio";
 
+/// Without frequencies, so that only Wrong Moves make a Line more likely.
 fn trainer_with_learned(seed: u64, lines: &[&str]) -> Trainer {
-    let mut trainer = Trainer::open(Environment {
+    let environment = Environment {
         seed,
         ..environment(":memory:")
-    })
-    .unwrap();
+    };
+    let mut trainer = Trainer::with_content(environment, SHIPPED_OPENINGS, None).unwrap();
     for line in lines {
         learn(&mut trainer, line);
     }
@@ -26,8 +30,12 @@ fn practise(trainer: &mut Trainer, opening: &str) -> Vec<SessionView> {
 
 /// The Lines chosen in `times` rounds of Practice.
 fn chosen_lines(trainer: &mut Trainer, times: usize) -> Vec<String> {
+    chosen_lines_in(ITALIAN, trainer, times)
+}
+
+fn chosen_lines_in(opening: &str, trainer: &mut Trainer, times: usize) -> Vec<String> {
     (0..times)
-        .map(|_| practise(trainer, ITALIAN).pop().unwrap().line.unwrap())
+        .map(|_| practise(trainer, opening).pop().unwrap().line.unwrap())
         .collect()
 }
 
@@ -65,6 +73,50 @@ fn lines_with_more_wrong_moves_are_chosen_more_often() {
     // Five times as likely, so about 100 of 120.
     assert!((85..=112).contains(&count(&chosen, PHILIDOR)), "{chosen:?}");
     assert!(count(&chosen, POLERIO) > 0, "{chosen:?}");
+}
+
+/// A Trainer where the Lines `open` and `sicilian` are learned, and opponents
+/// at Beginner answer 1. e4 with these moves in 1000 games.
+fn trainer_with_replies(moves: &str) -> Trainer {
+    let file = opening("white", &[("open", "e4 e5 Nf3"), ("sicilian", "e4 c5 Nf3")]);
+    let frequencies =
+        format!("[positions.e4]\nbeginner = {{ games = 1000, moves = {{ {moves} }} }}");
+    let mut trainer = trainer_with_frequencies(&[&file], &frequencies);
+    learn(&mut trainer, "open");
+    learn(&mut trainer, "sicilian");
+    trainer
+}
+
+#[test]
+fn common_lines_are_chosen_more_often() {
+    let mut trainer = trainer_with_replies("e5 = 900, c5 = 100");
+    let chosen = chosen_lines_in("e4 e5 Nf3", &mut trainer, 120);
+
+    // The factors are 5 and 1, so about 100 of 120.
+    assert!((85..=112).contains(&count(&chosen, "open")), "{chosen:?}");
+    assert!(count(&chosen, "sicilian") > 0, "{chosen:?}");
+}
+
+#[test]
+fn a_very_rare_line_is_still_chosen() {
+    let mut trainer = trainer_with_replies("e5 = 900, c5 = 1");
+    let chosen = chosen_lines_in("e4 e5 Nf3", &mut trainer, 120);
+    assert!(count(&chosen, "sicilian") > 0, "{chosen:?}");
+}
+
+#[test]
+fn lines_that_nobody_plays_are_equally_likely() {
+    let mut trainer = trainer_with_replies("e5 = 0, c5 = 0, d5 = 1000");
+    let chosen = chosen_lines_in("e4 e5 Nf3", &mut trainer, 60);
+    assert!(count(&chosen, "open") > 15, "{chosen:?}");
+    assert!(count(&chosen, "sicilian") > 15, "{chosen:?}");
+}
+
+#[test]
+fn a_line_without_numbers_is_not_held_back() {
+    let mut trainer = trainer_with_replies("e5 = 100");
+    let chosen = chosen_lines_in("e4 e5 Nf3", &mut trainer, 120);
+    assert!(count(&chosen, "sicilian") > 60, "{chosen:?}");
 }
 
 #[test]
