@@ -4,6 +4,56 @@ A free desktop app for Linux, macOS and Windows that helps beginners learn commo
 
 The app is under development and has no release yet. See the [plan for the first release](https://github.com/Avec112/chess-trainer/issues/1).
 
+## Installation
+
+Download the package for your computer from [GitHub Releases](https://github.com/Avec112/chess-trainer/releases):
+
+| Computer | Package |
+|---|---|
+| Windows 10 or 11 | `chess-trainer_<version>_windows_x64.zip` |
+| Mac with Apple Silicon (M1 or later) | `chess-trainer_<version>_macos_apple-silicon.dmg` |
+| Mac with an Intel processor | `chess-trainer_<version>_macos_intel.dmg` |
+| Linux | `chess-trainer_<version>_linux_x64.AppImage` |
+| Debian, Ubuntu and relatives | `chess-trainer_<version>_linux_x64.deb` |
+
+The packages are not signed with a paid certificate, so Windows and macOS warn you the first time you open the app. Only continue if you downloaded it from the page above.
+
+To update, replace the old package with the new one. Your progress is stored separately and is kept.
+
+### Windows
+
+1. Right-click the `.zip`, choose **Extract All**, and open the extracted folder.
+2. Open `Chess Trainer.exe`. No installation is needed.
+3. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
+
+The app needs the Microsoft Edge WebView2 Runtime. It is part of Windows 11 and already on most Windows 10 computers. If the app does not start, install it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/consumer/).
+
+### macOS
+
+1. Open the `.dmg` and drag Chess Trainer to Applications.
+2. Open Chess Trainer. macOS says it cannot check the app, so close the message with **Done**.
+3. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
+4. Confirm that you want to open the app. macOS remembers your choice.
+
+### Linux
+
+Both packages need a distribution at least as new as Ubuntu 24.04 or Debian 13, on a 64-bit Intel or AMD processor.
+
+The AppImage includes what it needs, which makes it much larger than the `.deb`. Make it executable and run it:
+
+```sh
+chmod +x chess-trainer_*_linux_x64.AppImage
+./chess-trainer_*_linux_x64.AppImage
+```
+
+If it complains about FUSE, install `libfuse2t64` (`libfuse2` on some distributions), or run it with `--appimage-extract-and-run`.
+
+The `.deb` uses the system's WebKitGTK 4.1 (`libwebkit2gtk-4.1-0`). Install it with `apt`, which fetches WebKitGTK if it is missing:
+
+```sh
+sudo apt install ./chess-trainer_*_linux_x64.deb
+```
+
 ## Development
 
 You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 22 or later, and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your operating system.
@@ -19,6 +69,17 @@ npm run check         # type-check the UI
 - `content`: the openings, as readable text files built into the app
 - `src`: the Svelte UI
 - `src-tauri`: the desktop shell connecting the two
+
+To build a package on your own computer, run `npm run tauri build`. The AppImage also needs `patchelf`.
+
+### Releasing
+
+1. Set the new version in `Cargo.toml` under `[workspace.package]`, run `cargo check` to update `Cargo.lock`, and commit both.
+2. Tag the commit with the same version and push the tag, such as `git tag v0.1.0 && git push origin v0.1.0`.
+3. The [Packages workflow](.github/workflows/packages.yml) builds every package and attaches them to a draft release.
+4. Try the packages, then publish the draft on GitHub. Nothing is public before that.
+
+To build the packages without a release, run the workflow by hand from the Actions tab.
 
 Terms are defined in [GLOSSARY.md](GLOSSARY.md), and decisions in [docs/adr](docs/adr).
 

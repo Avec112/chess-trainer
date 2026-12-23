@@ -1,0 +1,123 @@
+name: Packages
+
+# A version tag builds every package and attaches them to a draft release.
+# A run by hand builds the packages without a release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        name: Read the version and compare it with the tag
+        run: |
+          version=$(cargo metadata --locked --no-deps --format-version 1 |
+            jq -er '.packages[] | select(.name == "chess-trainer") | .version')
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but Cargo.toml has version $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Linux the packages run on is the one they are built on.
+          - { name: linux_x64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, bundles: "deb,appimage" }
+          - { name: windows_x64, os: windows-2025, target: x86_64-pc-windows-msvc }
+          - { name: macos_apple-silicon, os: macos-26, target: aarch64-apple-darwin, bundles: dmg }
+          - { name: macos_intel, os: macos-26, target: x86_64-apple-darwin, bundles: dmg }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACKAGE: chess-trainer_${{ needs.version.outputs.version }}_${{ matrix.name }}
+      RELEASE: target/${{ matrix.target }}/release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: rustup target add ${{ matrix.target }}
+
+      - name: Install Tauri's system libraries
+        if: runner.os == 'Linux'
+        # The GStreamer plugins are copied into the AppImage to play sounds.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev \
+            patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+
+      - name: Build
+        run: npm run tauri build -- --ci --target ${{ matrix.target }} ${{ matrix.bundles && format('--bundles {0}', matrix.bundles) || '--no-bundle' }} -- --locked
+
+      - name: Collect the Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          mkdir packages
+          cp "$RELEASE"/bundle/deb/*.deb "packages/$PACKAGE.deb"
+          cp "$RELEASE"/bundle/appimage/*.AppImage "packages/$PACKAGE.AppImage"
+
+      - name: Collect the macOS package
+        if: runner.os == 'macOS'
+        run: |
+          mkdir packages
+          cp "$RELEASE"/bundle/dmg/*.dmg "packages/$PACKAGE.dmg"
+
+      - name: Collect the portable Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $folder = "portable/Chess Trainer"
+          New-Item -ItemType Directory $folder, packages | Out-Null
+          Copy-Item "$env:RELEASE/chess-trainer.exe" "$folder/Chess Trainer.exe"
+          Copy-Item LICENSE.md $folder
+          Compress-Archive $folder "packages/$env:PACKAGE.zip"
+
+      - name: Report the sizes
+        run: |
+          cd packages
+          for file in *; do
+            echo "- \`$file\`: $(( $(wc -c < "$file") / 1000 )) kB" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: packages/*
+          if-no-files-found: error
+
+  draft-release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Create a draft release with the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" packages/* --draft --verify-tag \
+            --title "Chess Trainer ${GITHUB_REF_NAME#v}" --generate-notes
