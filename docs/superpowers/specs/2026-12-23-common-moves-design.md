@@ -1,0 +1,117 @@
+# Teach what is most common, easiest and most robust
+
+Terms follow `GLOSSARY.md`. "Decided" marks what the owner decided. Everything else is a proposal from the design work, open to correction.
+
+## Why
+
+The app is a tool for beginners, so what it teaches should follow from what they meet. Today the 27 Lines are chosen by hand, and nothing in the app says how common a move is.
+
+The owner's principles (decided):
+
+- Teach the most common first, combined with the easiest.
+- Prefer openings that work against most replies, with moves that can be memorised and played in most cases.
+- Openings that are specific and depend on the opponent's moves are not preferred for beginners.
+- No Opening is removed, and the player stays free to choose anything.
+- The register grows by many Openings, with more Lines and perhaps longer ones. The player can search it.
+
+The player chooses their own moves, so "common" is about the **opponent's** replies.
+
+## What the numbers say
+
+Measured on the first 387,228 games in the Lichess dump for November 2026 (CC0), without bullet, both players in the same rating band.
+
+If the player follows our moves, the share of games (600-1099) that is still inside our Lines after the opponent's first, second and third move:
+
+| Opening | 1 | 2 | 3 |
+|---|---|---|---|
+| Italian Game | 57% | 39% | 22% |
+| Ruy Lopez | 57% | 32% | 22% |
+| Queen's Gambit | 53% | 37% | 11% |
+| London System | 61% | 11% | 2% |
+| Black: 1...e5 | 65% | 44% | 23% |
+| Black: Scandinavian | 65% | 41% | 23% |
+| Black: Caro-Kann | 65% | 20% | 18% |
+| Black: 1...d5 | 22% | 13% | 5% |
+
+- The London answers almost everything with the same setup, yet our Lines miss even the most common reply (2...Nc6, 38%).
+- As Black, 65% of games start with 1. e4, 22% with 1. d4 and 13% with something else, which the register has no group for.
+- 40 opening families cover 92% of the games.
+- Few exact positions are common after 8 half-moves. **More Lines help far more than longer ones.**
+- The bands differ. The Sicilian is 4% of games at 600-1099 and 12% at 1500-1999.
+
+## Goals
+
+1. The player sees how common each opponent reply is, for players at their own level.
+2. A new player gets one recommended path: one Opening as White, one against 1. e4, one against 1. d4.
+3. Those three Openings cover most of what beginners actually play against them.
+4. The register can hold about 40 Openings and still be easy to use.
+
+## Non-goals
+
+- Letting the player step outside a Line and play on, or a chess engine in the app. Training a setup against any reply may be built on this later.
+- Statistics from the player's own games.
+- Fetching numbers while the app runs.
+- Win rates. They say more about the players than the moves at this level.
+
+## Anti-goals
+
+- Hiding or locking Openings. The path recommends, it never blocks.
+- Drowning a beginner in numbers. A percentage stands next to a reply, and nowhere else in training.
+- Adding Openings faster than their moves and explanations can be checked.
+
+## Approaches
+
+1. **Fill the gaps.** Keep eight equal Openings and add Lines. Least work, but a beginner still has to choose among them.
+2. **A starter course (chosen).** One Opening for each situation, taught in a fixed order, with everything else still available. The owner chose this, on the condition that the freedom to choose is kept.
+3. **Train setups instead of Lines.** Fits "works against anything" best, but needs new training rules. It can be built on top of 2.
+
+## The parts
+
+Four parts, each planned and released on its own, in this order.
+
+### A. Frequencies
+
+- A maintainer's tool reads a Lichess dump and counts, for every position in our Opening trees, how often each next move is played, in three bands of Lichess rating: 600-1099, 1100-1499 and 1500-1999. Both players must be in the band. Bullet is left out.
+- Moves that are common but missing from our trees are counted too. The tool lists them by how often a player would meet them. That list drives parts B and D.
+- The result is a small readable file in `content`, built into the app. It records its source and the number of games. Positions with fewer than 100 games in a band have no number there.
+- The register's move tree shows the percentage next to each **opponent** reply, with replies in order of frequency. Learn and Practice stay as they are, without numbers.
+- A **Level** setting chooses the band, named Beginner, Improving and Experienced with the ratings shown. Beginner until changed.
+- In Practice of an Opening, Lines are still weighted by Wrong Moves, and now also by how common they are. No Learned Line's chance becomes zero.
+
+### B. Starter course
+
+- An ordered list of Openings in `content`: London System, Scandinavian Defense, Queen's Pawn Game (1...d5).
+- Lines within an Opening are ordered by how common they are at the player's Level, so the start screen's suggestion becomes: the most common unlearned Line in the first course Opening that still has any, then the next course Opening, then the rest.
+- The course stands at the top of the register, numbered. Its Openings stay in their normal groups too.
+- The three course Openings get Lines until at least 80% of games at Beginner are still covered after the opponent's second move, counted from the position where the Opening applies (for the Scandinavian, from 1. e4).
+- Every new Line follows the setup where the position allows it. A move that depends on the reply gets an explanation that says why.
+
+### C. Finding openings
+
+- A search field above the register matches name, ECO code, Line name and moves (`fried`, `C50`, `e4 c5`). It ignores case, move numbers and check signs. Results replace the groups while there is text in the field.
+- Sorting: by how common at the chosen Level (default), or by name.
+- A fourth register group, "Black vs other", for first moves other than 1. e4 and 1. d4.
+
+### D. More openings
+
+- Grow towards about 40 Openings in batches of three to five, chosen by frequency at Beginner and by how simple and robust they are.
+- Lines are 6 to 14 half-moves. Go beyond 10 only where the position is still common or a well-known trap needs it.
+
+## Quality of content
+
+- Every position in a new Line is checked with Stockfish. A player move is accepted if it is at most 0.5 pawns worse than the best move. An opponent move may be a mistake if it is common, and the explanation says so.
+- Claude drafts the explanations. The owner reads each batch before it is released.
+- Existing rules hold: one correct player move per position within an Opening, every Line ends on a player move, every move is explained, and line ids never change after a release.
+
+## Constraints
+
+- The app works offline. All rules live in the Trainer and are tested through its public interface. The UI only renders what it returns.
+- Progress and settings from earlier versions are kept, through a database migration for Level.
+- Lichess ratings are often higher than ratings elsewhere, so the UI says "Lichess rating".
+- Stockfish and the Lichess dumps are maintainer's tools. Neither is shipped.
+
+## Left to the builder
+
+- The language and place of the tool, the file format, and how large a sample is needed for stable numbers.
+- The exact weighting in Practice.
+- The look of the percentages, the course and the search field, within the app's current style.
