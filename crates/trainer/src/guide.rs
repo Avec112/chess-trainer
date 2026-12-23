@@ -6,7 +6,7 @@ use serde::Serialize;
 
 use crate::{
     Level, Opening,
-    frequencies::{Frequencies, position_key},
+    frequencies::{Frequencies, moves_key},
 };
 
 /// How to show the moves of an Opening to a player at one Level.
@@ -49,7 +49,7 @@ impl Guide {
                     .find(|line| line.path.last() == Some(&node));
                 guide.lines.extend(line.map(|line| line.id.clone()));
             } else if !opening.side.plays_after(moves.len()) {
-                let key = position_key(&moves);
+                let key = moves_key(&moves);
                 let share = |node: usize| frequencies.share(level, &key, opening.san(node));
                 // The sort is stable and `None` is less than any number, so
                 // replies without a number come last in the order of the file.

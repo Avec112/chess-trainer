@@ -13,7 +13,7 @@ const ARTICLE_SITE: &str = "https://en.wikipedia.org/wiki/";
 
 #[derive(Debug, thiserror::Error)]
 pub enum ContentError {
-    #[error("malformed opening file: {0}")]
+    #[error("malformed content file: {0}")]
     Malformed(#[from] toml::de::Error),
     #[error("line {line}: {san} is not a legal move")]
     IllegalMove { line: String, san: String },

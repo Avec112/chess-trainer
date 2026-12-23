@@ -39,7 +39,8 @@ export const text = {
   mostCommon: "Most common",
   frequency: (percent: number) => (percent === 0 ? "<1%" : `${percent}%`),
   start: "Starting position",
-  startHint: "Choose a move, or use the arrow keys: left and right to step, up and down to change line.",
+  startHint: "Choose a move below, or step forward.",
+  keysHint: "Arrow keys: left and right to step, up and down to change line.",
   back: "Back",
   forward: "Forward",
   failures: {

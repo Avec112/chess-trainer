@@ -88,8 +88,8 @@ You need `zstd` and the start of a month from the [Lichess database](https://dat
 
 ```sh
 curl -r 0-1499999999 -o ~/lichess.pgn.zst https://database.lichess.org/standard/lichess_db_standard_rated_2026-11.pgn.zst
-zstd -dc ~/lichess.pgn.zst | cargo run --release -p count-moves -- "Lichess rated games, November 2026 (CC0)" > ~/frequencies.toml
-mv ~/frequencies.toml content/
+zstd -dc ~/lichess.pgn.zst | cargo run --release -p count-moves -- "Lichess rated games, November 2026 (CC0)" > ~/frequencies.toml &&
+  mv ~/frequencies.toml content/
 ```
 
 `zstd` complains that the file ends too early, which is fine. Do not write straight to `content/frequencies.toml`: that empties the file while the tool, which includes it, is being built.

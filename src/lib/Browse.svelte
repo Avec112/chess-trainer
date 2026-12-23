@@ -102,6 +102,7 @@
       {text.practiceOpening}
     </button>
   </div>
+  <p class="muted keys">{text.keysHint}</p>
   <div class="tree" role="group" aria-label={text.moves}>
     <MoveTree {opening} {guide} {line} current={node} {learned} {due} onselect={goToNode} />
   </div>
@@ -111,8 +112,13 @@
   .tree {
     flex: 1;
     min-height: 0;
-    margin-top: 24px;
+    margin-top: 12px;
     overflow-y: auto;
+  }
+
+  .details .keys {
+    margin-top: 20px;
+    font-size: 13px;
   }
 
   .eco {

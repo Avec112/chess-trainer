@@ -45,7 +45,7 @@ impl Level {
 /// people who read it.
 #[derive(Default, Deserialize)]
 pub(crate) struct Frequencies {
-    /// The keys are from `position_key`.
+    /// The keys are from `moves_key`.
     positions: HashMap<String, HashMap<Level, Count>>,
 }
 
@@ -85,7 +85,7 @@ impl Frequencies {
             .collect();
         (0..moves.len())
             .filter(|&step| opening.tree[line.path[step]].children.len() > 1)
-            .filter_map(|step| self.share(level, &position_key(&moves[..step]), moves[step]))
+            .filter_map(|step| self.share(level, &moves_key(&moves[..step]), moves[step]))
             .product()
     }
 
@@ -103,7 +103,7 @@ impl Count {
 
 /// Identifies a position in `frequencies.toml` by the moves that lead to it
 /// from the start, without check and mate signs.
-pub fn position_key(moves: &[&str]) -> String {
+pub fn moves_key(moves: &[&str]) -> String {
     let moves: Vec<_> = moves.iter().map(|san| plain(san)).collect();
     moves.join(" ")
 }

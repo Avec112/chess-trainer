@@ -194,5 +194,6 @@ fn malformed_frequencies_are_rejected() {
     let file = three_replies();
     let environment = common::environment(":memory:");
     let result = Trainer::with_content(environment, &[&file], Some("positions = 1"));
-    assert!(matches!(result, Err(TrainerError::Content(_))));
+    let error = result.err().unwrap().to_string();
+    assert!(error.starts_with("malformed content file"), "{error}");
 }

@@ -16,7 +16,7 @@ use serde::Serialize;
 
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 use frequencies::Frequencies;
-pub use frequencies::{Level, position_key};
+pub use frequencies::{Level, moves_key};
 pub use guide::{Guide, Reply};
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
 use schedule::{Schedule, is_due};

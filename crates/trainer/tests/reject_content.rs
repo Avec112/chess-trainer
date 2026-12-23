@@ -27,7 +27,7 @@ fn a_move_without_an_explanation_is_rejected() {
     assert_eq!(rejection(&[&blank]), "line bad: e4 has no explanation");
 
     let missing = opening("white", &[("bad", "e4")]).replace(", \"Why.\"", "");
-    assert!(rejection(&[&missing]).starts_with("malformed opening file"));
+    assert!(rejection(&[&missing]).starts_with("malformed content file"));
 }
 
 #[test]

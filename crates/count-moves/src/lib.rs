@@ -6,7 +6,7 @@ use std::{
     io::{self, BufRead},
 };
 
-use trainer::{Level, Opening, position_key};
+use trainer::{Level, Opening, moves_key};
 
 /// The most gaps to list for one Opening.
 const MOST_GAPS: usize = 15;
@@ -139,7 +139,7 @@ impl Counts {
                             .played
                             .get_or_insert_with(Default::default);
                     }
-                    position = counts.follow(position, &position_key(&[opening.san(node)]));
+                    position = counts.follow(position, &moves_key(&[opening.san(node)]));
                 }
             }
         }
@@ -246,7 +246,7 @@ impl Counts {
                 };
                 let mut answered = vec![];
                 for &child in &opening.tree[node].children {
-                    let san = position_key(&[opening.san(child)]);
+                    let san = moves_key(&[opening.san(child)]);
                     let next = position.next[&san];
                     reached.push((child, next, after(&key, &san), percent_after(&san)));
                     answered.push(san);
