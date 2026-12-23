@@ -45,6 +45,10 @@ pub enum ContentError {
     UnknownPosition { opening: String },
     #[error("opening {opening}: this id is used more than once")]
     DuplicateOpening { opening: String },
+    #[error("course: there is no opening called {opening}")]
+    UnknownCourseOpening { opening: String },
+    #[error("course: {opening} is listed more than once")]
+    DuplicateCourseOpening { opening: String },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

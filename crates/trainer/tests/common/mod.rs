@@ -7,7 +7,7 @@ use std::{
 
 use jiff::{ToSpan, civil::Date};
 
-use trainer::{Environment, SessionView, Trainer, TrainerError, Turn};
+use trainer::{Content, Environment, SessionView, Trainer, TrainerError, Turn};
 
 pub fn environment(database: impl Into<PathBuf>) -> Environment {
     Environment {
@@ -36,12 +36,21 @@ pub const SHIPPED_OPENINGS: &[&str] = &[
 
 /// A Trainer with the given content files instead of the shipped ones.
 pub fn trainer_with(files: &[&str]) -> Result<Trainer, TrainerError> {
-    Trainer::with_content(environment(":memory:"), files, None)
+    let content = Content {
+        openings: files,
+        ..Content::default()
+    };
+    Trainer::with_content(environment(":memory:"), content)
 }
 
 /// A Trainer with the given content files and frequencies.
 pub fn trainer_with_frequencies(files: &[&str], frequencies: &str) -> Trainer {
-    Trainer::with_content(environment(":memory:"), files, Some(frequencies)).unwrap()
+    let content = Content {
+        openings: files,
+        frequencies: Some(frequencies),
+        ..Content::default()
+    };
+    Trainer::with_content(environment(":memory:"), content).unwrap()
 }
 
 /// An Opening file for `side` with one Line per entry in `lines`.

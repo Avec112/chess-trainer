@@ -1,7 +1,7 @@
 mod common;
 
 use common::{opening, trainer, trainer_with, trainer_with_frequencies};
-use trainer::{Level, Trainer, TrainerError};
+use trainer::{Content, Level, Trainer, TrainerError};
 
 /// The id of the Opening below: the first Line's moves.
 const OPENING: &str = "e4 c5 Nf3";
@@ -193,7 +193,14 @@ fn the_guide_of_an_unknown_opening_is_an_error() {
 fn malformed_frequencies_are_rejected() {
     let file = three_replies();
     let environment = common::environment(":memory:");
-    let result = Trainer::with_content(environment, &[&file], Some("positions = 1"));
+    let result = Trainer::with_content(
+        environment,
+        Content {
+            openings: &[&file],
+            frequencies: Some("positions = 1"),
+            ..Content::default()
+        },
+    );
     let error = result.err().unwrap().to_string();
     assert!(error.starts_with("malformed content file"), "{error}");
 }

@@ -1,5 +1,5 @@
 use count_moves::{Counts, count};
-use trainer::{Environment, Opening, Trainer};
+use trainer::{Content, Environment, Opening, Trainer};
 
 const BLITZ: &str = "Rated Blitz game";
 
@@ -40,7 +40,12 @@ fn trainer(file: &str, frequencies: Option<&str>) -> Trainer {
         seed: 1,
         database: ":memory:".into(),
     };
-    Trainer::with_content(environment, &[file], frequencies).unwrap()
+    let content = Content {
+        openings: &[file],
+        frequencies,
+        ..Content::default()
+    };
+    Trainer::with_content(environment, content).unwrap()
 }
 
 fn white(lines: &[&str]) -> Opening {

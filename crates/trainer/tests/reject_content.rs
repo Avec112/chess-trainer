@@ -1,6 +1,7 @@
 mod common;
 
-use common::{opening, trainer_with};
+use common::{environment, opening, trainer_with};
+use trainer::{Content, Trainer};
 
 fn rejection(files: &[&str]) -> String {
     match trainer_with(files) {
@@ -210,4 +211,40 @@ fn a_typical_position_outside_the_first_line_is_rejected() {
     }
     let last = file.replace("shows = 1", "shows = 3");
     assert!(trainer_with(&[&last]).is_ok());
+}
+
+/// Why a course is rejected in a register with one Opening, called `e4`.
+fn course_rejection(course: &str) -> String {
+    let content = Content {
+        openings: &[&opening("white", &[("a", "e4")])],
+        course: Some(course),
+        ..Content::default()
+    };
+    match Trainer::with_content(environment(":memory:"), content) {
+        Ok(_) => panic!("the course was accepted"),
+        Err(error) => error.to_string(),
+    }
+}
+
+#[test]
+fn a_course_with_an_unknown_opening_is_rejected() {
+    assert_eq!(
+        course_rejection("openings = ['e4', 'nope']"),
+        "course: there is no opening called nope"
+    );
+}
+
+#[test]
+fn a_course_that_lists_an_opening_twice_is_rejected() {
+    assert_eq!(
+        course_rejection("openings = ['e4', 'e4']"),
+        "course: e4 is listed more than once"
+    );
+}
+
+#[test]
+fn a_malformed_course_is_rejected() {
+    for course in ["", "openings = 'e4'", "openings = []\nextra = 1"] {
+        assert!(course_rejection(course).starts_with("malformed content file"));
+    }
 }

@@ -4,7 +4,7 @@ use common::{
     SHIPPED_OPENINGS, environment, learn, opening, play_from_memory, trainer, trainer_with,
     trainer_with_frequencies,
 };
-use trainer::{Environment, Mode, MoveOutcome, SessionView, Trainer, TrainerError, Turn};
+use trainer::{Content, Environment, Mode, MoveOutcome, SessionView, Trainer, TrainerError, Turn};
 
 const ITALIAN: &str = "italian-game";
 const PHILIDOR: &str = "italian-philidor";
@@ -16,7 +16,14 @@ fn trainer_with_learned(seed: u64, lines: &[&str]) -> Trainer {
         seed,
         ..environment(":memory:")
     };
-    let mut trainer = Trainer::with_content(environment, SHIPPED_OPENINGS, None).unwrap();
+    let mut trainer = Trainer::with_content(
+        environment,
+        Content {
+            openings: SHIPPED_OPENINGS,
+            ..Content::default()
+        },
+    )
+    .unwrap();
     for line in lines {
         learn(&mut trainer, line);
     }

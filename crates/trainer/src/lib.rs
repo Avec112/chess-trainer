@@ -2,6 +2,7 @@
 //! sends player actions here and renders what comes back.
 
 mod content;
+mod course;
 mod frequencies;
 mod guide;
 mod position;
@@ -15,6 +16,7 @@ use jiff::civil::Date;
 use serde::Serialize;
 
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
+use course::Course;
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use guide::{Guide, Reply};
@@ -37,6 +39,19 @@ const SHIPPED_CONTENT: &[&str] = &[
 
 /// Written by `crates/count-moves`.
 const SHIPPED_FREQUENCIES: &str = include_str!("../../../content/frequencies.toml");
+
+const SHIPPED_COURSE: &str = include_str!("../../../content/course.toml");
+
+/// The content files the Trainer teaches from.
+#[derive(Clone, Copy, Default)]
+pub struct Content<'a> {
+    /// Each file holds one Opening.
+    pub openings: &'a [&'a str],
+    /// `frequencies.toml`. Without it, no reply has a number.
+    pub frequencies: Option<&'a str>,
+    /// `course.toml`. Without it, there is no starter course.
+    pub course: Option<&'a str>,
+}
 
 #[derive(Debug, thiserror::Error)]
 pub enum TrainerError {
@@ -70,6 +85,7 @@ pub struct Trainer {
     environment: Environment,
     openings: Vec<Opening>,
     frequencies: Frequencies,
+    course: Course,
     storage: Storage,
     random: fastrand::Rng,
     session: Option<Session>,
@@ -117,6 +133,8 @@ pub struct OpeningSummary {
     pub name: String,
     pub eco: String,
     pub group: RegisterGroup,
+    /// The Opening's place in the starter course, counted from 1.
+    pub course_number: Option<usize>,
     pub lines: usize,
     pub learned_lines: usize,
     pub due_lines: usize,
@@ -125,20 +143,26 @@ pub struct OpeningSummary {
 impl Trainer {
     /// Opens the Trainer with the content that ships in the app.
     pub fn open(environment: Environment) -> Result<Self, TrainerError> {
-        Self::with_content(environment, SHIPPED_CONTENT, Some(SHIPPED_FREQUENCIES))
+        let content = Content {
+            openings: SHIPPED_CONTENT,
+            frequencies: Some(SHIPPED_FREQUENCIES),
+            course: Some(SHIPPED_COURSE),
+        };
+        Self::with_content(environment, content)
     }
 
-    /// Opens the Trainer with other content. Each file holds one Opening.
-    /// `frequencies` is the content of `frequencies.toml`. Without it, no reply
-    /// has a number.
-    pub fn with_content(
-        environment: Environment,
-        files: &[&str],
-        frequencies: Option<&str>,
-    ) -> Result<Self, TrainerError> {
+    /// Opens the Trainer with other content.
+    pub fn with_content(environment: Environment, content: Content) -> Result<Self, TrainerError> {
+        let openings = content::load(content.openings)?;
         Ok(Self {
-            openings: content::load(files)?,
-            frequencies: frequencies
+            course: content
+                .course
+                .map(|file| Course::read(file, &openings))
+                .transpose()?
+                .unwrap_or_default(),
+            openings,
+            frequencies: content
+                .frequencies
                 .map(Frequencies::read)
                 .transpose()?
                 .unwrap_or_default(),
@@ -163,6 +187,7 @@ impl Trainer {
             name: opening.name.clone(),
             eco: opening.eco.clone(),
             group: opening.group,
+            course_number: self.course.number(&opening.id),
             lines: opening.lines.len(),
             learned_lines: count(opening, &learned),
             due_lines: count(opening, &due),
