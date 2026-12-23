@@ -62,6 +62,16 @@ fn open_in_browser(app: &AppHandle, address: &str) -> Result<(), Failure> {
         .map_err(logged_failure)
 }
 
+/// The file with the player's progress. While developing, it is another one: a
+/// newer database cannot be read by the app that is installed on the computer.
+fn database_name(is_dev: bool) -> &'static str {
+    if is_dev {
+        "progress-dev.sqlite"
+    } else {
+        "progress.sqlite"
+    }
+}
+
 /// Runs one action on the Trainer.
 fn with_trainer<T>(
     trainer: &SharedTrainer,
@@ -213,7 +223,10 @@ fn main() {
                 clock: Box::new(|| jiff::Zoned::now().date()),
                 // The standard library seeds each RandomState randomly.
                 seed: RandomState::new().hash_one(0),
-                database: app.path().app_data_dir()?.join("progress.sqlite"),
+                database: app
+                    .path()
+                    .app_data_dir()?
+                    .join(database_name(tauri::is_dev())),
             };
             // The window opens even if this fails, so the player can be told why.
             app.manage(Mutex::new(
@@ -250,4 +263,15 @@ fn main() {
         ])
         .run(tauri::generate_context!())
         .expect("the app could not start");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn development_leaves_the_progress_of_the_installed_app_alone() {
+        assert_eq!(database_name(false), "progress.sqlite");
+        assert_ne!(database_name(true), database_name(false));
+    }
 }

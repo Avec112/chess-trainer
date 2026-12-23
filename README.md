@@ -72,6 +72,8 @@ cargo test            # test the training rules, opening content, move counting 
 npm run check         # type-check the UI
 ```
 
+`npm run tauri dev` keeps its own progress, in `progress-dev.sqlite` next to the `progress.sqlite` of the installed app.
+
 - `crates/trainer`: all training rules, tested through the public interface of `Trainer`
 - `content`: the openings, the starter course and how often moves are played, as readable text files built into the app
 - `crates/count-moves`: the tool that [counts how often moves are played](#counting-moves), not part of the app
