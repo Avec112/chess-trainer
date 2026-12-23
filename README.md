@@ -77,7 +77,8 @@ To build a package on your own computer, run `npm run tauri build`. The AppImage
 1. Set the new version in `Cargo.toml` under `[workspace.package]`, run `cargo check` to update `Cargo.lock`, and commit both.
 2. Tag the commit with the same version and push the tag, such as `git tag v0.1.0 && git push origin v0.1.0`.
 3. The [Packages workflow](.github/workflows/packages.yml) builds every package and attaches them to a draft release.
-4. Try the packages, then publish the draft on GitHub. Nothing is public before that.
+4. Try the packages, then publish the draft on GitHub. The release is hidden until then, but anyone signed in to GitHub can download the same packages from the workflow run for 7 days.
+5. After the first release, remove the line about having no release at the top of this file.
 
 To build the packages without a release, run the workflow by hand from the Actions tab.
 

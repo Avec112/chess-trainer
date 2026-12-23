@@ -35,10 +35,10 @@ jobs:
       matrix:
         include:
           # The oldest Linux the packages run on is the one they are built on.
-          - { name: linux_x64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, bundles: "deb,appimage" }
-          - { name: windows_x64, os: windows-2025, target: x86_64-pc-windows-msvc }
-          - { name: macos_apple-silicon, os: macos-26, target: aarch64-apple-darwin, bundles: dmg }
-          - { name: macos_intel, os: macos-26, target: x86_64-apple-darwin, bundles: dmg }
+          - { name: linux_x64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, bundle: "--bundles deb,appimage" }
+          - { name: windows_x64, os: windows-2025, target: x86_64-pc-windows-msvc, bundle: --no-bundle }
+          - { name: macos_apple-silicon, os: macos-26, target: aarch64-apple-darwin, bundle: --bundles dmg }
+          - { name: macos_intel, os: macos-26, target: x86_64-apple-darwin, bundle: --bundles dmg }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     defaults:
@@ -65,7 +65,7 @@ jobs:
             patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good
 
       - name: Build
-        run: npm run tauri build -- --ci --target ${{ matrix.target }} ${{ matrix.bundles && format('--bundles {0}', matrix.bundles) || '--no-bundle' }} -- --locked
+        run: npm run tauri build -- --ci --target ${{ matrix.target }} ${{ matrix.bundle }} -- --locked
 
       - name: Collect the Linux packages
         if: runner.os == 'Linux'
@@ -102,9 +102,10 @@ jobs:
           name: ${{ matrix.name }}
           path: packages/*
           if-no-files-found: error
+          retention-days: 7
 
   draft-release:
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
