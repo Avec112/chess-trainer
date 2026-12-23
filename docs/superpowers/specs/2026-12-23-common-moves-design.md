@@ -40,6 +40,8 @@ If the player follows our moves, the share of games (600-1099) that is still ins
 - As Black, 65% of games start with 1. e4, 22% with 1. d4 and 13% with something else, which the register has no group for.
 - 40 opening families cover 92% of the games.
 - Few exact positions are common after 8 half-moves. **More Lines help far more than longer ones.**
+- The London is not a beginner's favourite: 3.4% of games below 800, rising to 7.1% at 1200-1499 (735,743 games, November 2026, no bullet, at most 200 points apart). White scores about as well with it as with the Italian Game, so it is not a bad choice.
+- Below 1000, five Lines cover 63% of the opponent's first two replies if White plays 1. e4, 2. Nf3 and aims for the Italian Game, against 47% for the London. Ten cover 75% and 56%.
 - The bands differ. The Sicilian is 4% of games at 600-1099 and 12% at 1500-1999.
 
 ## Goals
@@ -84,8 +86,9 @@ Four parts, each planned and released on its own, in this order.
 
 ### B. Starter course
 
-- An ordered list of Openings in `content`: London System, Scandinavian Defense, Queen's Pawn Game (1...d5).
-- Lines within an Opening are ordered by how common they are at the player's Level. The start screen suggests one Line at a time and takes turns: the most common unlearned Line in the London, then in the Scandinavian, then in 1...d5, and round again. After three Lines, the player has an answer in every situation.
+- An ordered list of Openings in `content`: Italian Game, Scandinavian Defense, Queen's Pawn Game (1...d5). The owner questioned the London as a first opening, and the numbers above agree. The London stays in the register as the simple alternative for players who want one setup against everything.
+- 1. e4 also meets 1...d5, 1...c5, 1...e6 and 1...c6, which the Italian Game does not cover. A companion Opening, "1. e4 against other replies", holds the most common Lines against them. In the course, the two count as one, and share its number of Lines.
+- Lines within an Opening are ordered by how common they are at the player's Level. The start screen suggests one Line at a time and takes turns: the most common unlearned Line for White, then in the Scandinavian, then in 1...d5, and round again. After three Lines, the player has an answer in every situation.
 - Level sets how much the course contains:
 
   | Level | Lines per Opening | Longest Line |
@@ -99,7 +102,7 @@ Four parts, each planned and released on its own, in this order.
 - When the limit is raised, Learned Lines stay learned with their schedule. The start screen offers the rest of a longer Line as something to learn, and Practice includes it only after that. When the limit is lowered, nothing learned is lost.
 - The limits apply to what the app suggests and to how long Lines are. The player can still open and learn any Line in the register.
 - The course stands at the top of the register, numbered. Its Openings stay in their normal groups too.
-- Each course Opening grows to about ten Lines, chosen by how many games they cover. Coverage is counted over the opponent's next two moves after the Opening begins (1. d4, 1. e4 d5 and 1. d4 d5). Five Lines cover 34-51% of them at Beginner, and ten cover 51-63%. Covering 80% would take 30-40 Lines each, too much for a beginner.
+- Each course Opening grows to about ten Lines, chosen by how many games they cover. Coverage is counted over the opponent's next two moves after the Opening begins (1. e4, 1. e4 d5 and 1. d4 d5). Five Lines cover 34-63% of them at Beginner, and ten cover 51-75%. Covering 80% as Black would take 30-40 Lines each, too much for a beginner.
 - Each course Opening also gets a short plan, "Your setup": the moves to aim for, in order, when the opponent plays something the Lines do not cover. It is text with a position, shown when browsing the Opening.
 - Every new Line follows the setup where the position allows it. A move that depends on the reply gets an explanation that says why.
 
