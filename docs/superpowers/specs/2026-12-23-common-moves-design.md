@@ -20,7 +20,7 @@ The player chooses their own moves, so "common" is about the **opponent's** repl
 
 Measured on the first 387,228 games in the Lichess dump for November 2026 (CC0), without bullet, both players in the same rating band.
 
-If the player follows our moves, the share of games (600-1099) that is still inside our Lines after the opponent's first, second and third move:
+If the player follows our moves, the share of games (600-1099) that is still inside our Lines after the opponent's first, second and third move. As Black, White's first move is the first one:
 
 | Opening | 1 | 2 | 3 |
 |---|---|---|---|
@@ -43,7 +43,7 @@ If the player follows our moves, the share of games (600-1099) that is still ins
 
 1. The player sees how common each opponent reply is, for players at their own level.
 2. A new player gets one recommended path: one Opening as White, one against 1. e4, one against 1. d4.
-3. Those three Openings cover most of what beginners actually play against them.
+3. Those three Openings cover the replies beginners meet most, and give a plan for the rest.
 4. The register can hold about 40 Openings and still be easy to use.
 
 ## Non-goals
@@ -73,6 +73,7 @@ Four parts, each planned and released on its own, in this order.
 
 - A maintainer's tool reads a Lichess dump and counts, for every position in our Opening trees, how often each next move is played, in three bands of Lichess rating: 600-1099, 1100-1499 and 1500-1999. Both players must be in the band. Bullet is left out.
 - Moves that are common but missing from our trees are counted too. The tool lists them by how often a player would meet them. That list drives parts B and D.
+- An Opening's file says where the Opening begins, as a number of half-moves shared by its Lines (London: 1. d4; Italian Game: 1. e4 e5). How common an **Opening** is means how often the opponent allows that position when the player aims for it. This favours Openings that work against most replies, and is what parts C and D sort and choose by.
 - The result is a small readable file in `content`, built into the app. It records its source and the number of games. Positions with fewer than 100 games in a band have no number there.
 - The register's move tree shows the percentage next to each **opponent** reply, with replies in order of frequency. Learn and Practice stay as they are, without numbers.
 - A **Level** setting chooses the band, named Beginner, Improving and Experienced with the ratings shown. Beginner until changed.
@@ -83,14 +84,15 @@ Four parts, each planned and released on its own, in this order.
 - An ordered list of Openings in `content`: London System, Scandinavian Defense, Queen's Pawn Game (1...d5).
 - Lines within an Opening are ordered by how common they are at the player's Level, so the start screen's suggestion becomes: the most common unlearned Line in the first course Opening that still has any, then the next course Opening, then the rest.
 - The course stands at the top of the register, numbered. Its Openings stay in their normal groups too.
-- The three course Openings get Lines until at least 80% of games at Beginner are still covered after the opponent's second move, counted from the position where the Opening applies (for the Scandinavian, from 1. e4).
+- Each course Opening grows to about ten Lines, chosen by how many games they cover. Coverage is counted over the opponent's next two moves after the Opening begins (1. d4, 1. e4 d5 and 1. d4 d5). Ten Lines cover 51-63% of them at Beginner. Covering 80% would take 30-40 Lines each, too much for a beginner.
+- Each course Opening also gets a short plan, "Your setup": the moves to aim for, in order, when the opponent plays something the Lines do not cover. It is text with a position, shown when browsing the Opening.
 - Every new Line follows the setup where the position allows it. A move that depends on the reply gets an explanation that says why.
 
 ### C. Finding openings
 
 - A search field above the register matches name, ECO code, Line name and moves (`fried`, `C50`, `e4 c5`). It ignores case, move numbers and check signs. Results replace the groups while there is text in the field.
 - Sorting: by how common at the chosen Level (default), or by name.
-- A fourth register group, "Black vs other", for first moves other than 1. e4 and 1. d4.
+- A fourth register group, "Black vs other", for first moves other than 1. e4 and 1. d4. It holds one Opening that plays the 1...d5 setup against all of them, so the rule that all Lines in an Opening start with the same move is relaxed for this group.
 
 ### D. More openings
 
@@ -99,7 +101,7 @@ Four parts, each planned and released on its own, in this order.
 
 ## Quality of content
 
-- Every position in a new Line is checked with Stockfish. A player move is accepted if it is at most 0.5 pawns worse than the best move. An opponent move may be a mistake if it is common, and the explanation says so.
+- Every position in a new Line is checked with Stockfish. A player move after the Opening begins is accepted if it is at most 0.5 pawns worse than the best move. The moves that define the Opening are exempt, since the player chose them. An opponent move may be a mistake if it is common, and the explanation says so.
 - Claude drafts the explanations. The owner reads each batch before it is released.
 - Existing rules hold: one correct player move per position within an Opening, every Line ends on a player move, every move is explained, and line ids never change after a release.
 
