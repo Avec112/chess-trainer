@@ -37,8 +37,9 @@ jobs:
           # The oldest Linux the packages run on is the one they are built on.
           - { name: linux_x64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, bundle: "--bundles deb,appimage" }
           - { name: windows_x64, os: windows-2025, target: x86_64-pc-windows-msvc, bundle: --no-bundle }
-          - { name: macos_apple-silicon, os: macos-26, target: aarch64-apple-darwin, bundle: --bundles dmg }
-          - { name: macos_intel, os: macos-26, target: x86_64-apple-darwin, bundle: --bundles dmg }
+          # Both Mac packages are built on Intel, since GitHub often lacks free Apple Silicon runners.
+          - { name: macos_apple-silicon, os: macos-26-intel, target: aarch64-apple-darwin, bundle: --bundles dmg }
+          - { name: macos_intel, os: macos-26-intel, target: x86_64-apple-darwin, bundle: --bundles dmg }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     defaults:
