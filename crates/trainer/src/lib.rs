@@ -3,6 +3,7 @@
 
 mod content;
 mod frequencies;
+mod guide;
 mod position;
 mod schedule;
 mod session;
@@ -14,7 +15,9 @@ use jiff::civil::Date;
 use serde::Serialize;
 
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
+use frequencies::Frequencies;
 pub use frequencies::Level;
+pub use guide::{Guide, Reply};
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
 use schedule::{Schedule, is_due};
 use session::Session;
@@ -63,6 +66,7 @@ pub struct Environment {
 pub struct Trainer {
     environment: Environment,
     openings: Vec<Opening>,
+    frequencies: Frequencies,
     storage: Storage,
     random: fastrand::Rng,
     session: Option<Session>,
@@ -118,13 +122,23 @@ pub struct OpeningSummary {
 impl Trainer {
     /// Opens the Trainer with the content that ships in the app.
     pub fn open(environment: Environment) -> Result<Self, TrainerError> {
-        Self::with_content(environment, SHIPPED_CONTENT)
+        Self::with_content(environment, SHIPPED_CONTENT, None)
     }
 
     /// Opens the Trainer with other content. Each file holds one Opening.
-    pub fn with_content(environment: Environment, files: &[&str]) -> Result<Self, TrainerError> {
+    /// `frequencies` is the content of `frequencies.toml`. Without it, no reply
+    /// has a number.
+    pub fn with_content(
+        environment: Environment,
+        files: &[&str],
+        frequencies: Option<&str>,
+    ) -> Result<Self, TrainerError> {
         Ok(Self {
             openings: content::load(files)?,
+            frequencies: frequencies
+                .map(Frequencies::read)
+                .transpose()?
+                .unwrap_or_default(),
             storage: Storage::open(&environment.database)?,
             random: fastrand::Rng::with_seed(environment.seed),
             environment,
@@ -155,6 +169,14 @@ impl Trainer {
 
     pub fn opening(&self, id: &str) -> Option<&Opening> {
         self.openings.iter().find(|opening| opening.id == id)
+    }
+
+    /// How to show the moves of an Opening at the player's Level.
+    pub fn guide(&self, opening_id: &str) -> Result<Guide, TrainerError> {
+        let opening = self
+            .opening(opening_id)
+            .ok_or_else(|| TrainerError::UnknownOpening(opening_id.to_owned()))?;
+        Ok(Guide::new(opening, &self.frequencies, self.level()?))
     }
 
     /// The ids of all Learned Lines.

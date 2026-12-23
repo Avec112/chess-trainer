@@ -59,6 +59,15 @@ impl Side {
             Color::Black => self == Side::Black,
         }
     }
+
+    /// Whether this Side makes the next move after `moves` moves by White and
+    /// Black from the starting position.
+    pub(crate) fn plays_after(self, moves: usize) -> bool {
+        match self {
+            Self::White => moves.is_multiple_of(2),
+            Self::Black => !moves.is_multiple_of(2),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -299,6 +308,12 @@ impl Opening {
             lines,
             correct_moves: builder.correct_moves,
         })
+    }
+
+    /// The move that leads to a node in the tree. Empty for the starting position.
+    pub(crate) fn san(&self, node: usize) -> &str {
+        let last_move = self.tree[node].position.last_move.as_ref();
+        last_move.map_or("", |last_move| &last_move.san)
     }
 
     /// Whether `san` is the player's correct move in this position. Always

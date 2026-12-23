@@ -24,7 +24,12 @@ pub fn trainer() -> Trainer {
 
 /// A Trainer with the given content files instead of the shipped ones.
 pub fn trainer_with(files: &[&str]) -> Result<Trainer, TrainerError> {
-    Trainer::with_content(environment(":memory:"), files)
+    Trainer::with_content(environment(":memory:"), files, None)
+}
+
+/// A Trainer with the given content files and frequencies.
+pub fn trainer_with_frequencies(files: &[&str], frequencies: &str) -> Trainer {
+    Trainer::with_content(environment(":memory:"), files, Some(frequencies)).unwrap()
 }
 
 /// An Opening file for `side` with one Line per entry in `lines`.
