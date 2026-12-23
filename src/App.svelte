@@ -19,6 +19,8 @@
   let place = $state.raw<"start" | "settings" | trainer.Opening>("start");
   const opening = $derived(typeof place === "object" ? place : null);
   let lineIndex = $state(0);
+  /** The Side listed in the register. Follows the player, who can also choose it there. */
+  let openSide = $state<trainer.Side | null>("white");
   /** The session asked for last. A new object starts a new session, also for the same Line. */
   let requestedSession = $state.raw<SessionRequest | null>(null);
   let failure = $state<trainer.Failure | null>(null);
@@ -45,6 +47,7 @@
       if (requestedOpening !== id) return;
       if (!chosen) throw new Error(`Unknown opening: ${id}`);
       place = chosen;
+      openSide = chosen.side;
       lineIndex = 0;
       leaveSession();
     } catch (error) {
@@ -119,6 +122,7 @@
         {openings}
         totalDue={screen.dueLines}
         selected={typeof place === "object" ? { opening: place.id } : place}
+        bind:openSide
         onselect={openOpening}
         onstartscreen={() => open("start")}
         onsettings={() => open("settings")}
@@ -133,6 +137,7 @@
           onstart={startSession}
           onleave={leaveSession}
           onfail={fail}
+          onbegun={(side) => (openSide = side)}
           onsound={play}
           {soundOn}
           onsoundchange={changeSound}

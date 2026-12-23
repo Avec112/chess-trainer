@@ -24,27 +24,59 @@ export function movedPieces(before: Position, after: Position): SquareMove[] {
   });
 }
 
+const HEAD = 0.42;
+const HEAD_HALF_WIDTH = 0.27;
+const SHAFT_HALF_WIDTH = 0.1;
+const TAIL_GAP = 0.3;
+
+const outline = (points: Point[]) =>
+  `M${points.map(({ x, y }) => `${x.toFixed(3)} ${y.toFixed(3)}`).join("L")}Z`;
+
 /** An arrow between the centers of two squares, on a board of 8 by 8 units. */
 export function arrowPath(from: Point, to: Point): string {
-  const length = Math.hypot(to.x - from.x, to.y - from.y);
-  const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
-  const HEAD = 0.42;
-  const TAIL_GAP = 0.3;
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  // Only a knight moves two squares one way and one the other.
+  if (Math.abs(dx * dy) === 2) return knightArrowPath(from, to);
+  const length = Math.hypot(dx, dy);
+  const along = { x: dx / length, y: dy / length };
   /** A point `distance` along the arrow and `side` to the left of it. */
-  const at = (distance: number, side: number) => {
-    const x = from.x + 0.5 + along.x * distance - along.y * side;
-    const y = from.y + 0.5 + along.y * distance + along.x * side;
-    return `${x.toFixed(3)} ${y.toFixed(3)}`;
-  };
+  const at = (distance: number, side: number) => ({
+    x: from.x + 0.5 + along.x * distance - along.y * side,
+    y: from.y + 0.5 + along.y * distance + along.x * side,
+  });
   const neck = length - HEAD;
-  const outline = [
-    at(TAIL_GAP, 0.1),
-    at(neck, 0.1),
-    at(neck, 0.27),
+  return outline([
+    at(TAIL_GAP, SHAFT_HALF_WIDTH),
+    at(neck, SHAFT_HALF_WIDTH),
+    at(neck, HEAD_HALF_WIDTH),
     at(length, 0),
-    at(neck, -0.27),
-    at(neck, -0.1),
-    at(TAIL_GAP, -0.1),
-  ];
-  return `M${outline.join("L")}Z`;
+    at(neck, -HEAD_HALF_WIDTH),
+    at(neck, -SHAFT_HALF_WIDTH),
+    at(TAIL_GAP, -SHAFT_HALF_WIDTH),
+  ]);
+}
+
+/** An arrow with a right angle: two squares first, then one to the side. */
+function knightArrowPath(from: Point, to: Point): string {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const isWide = Math.abs(dx) === 2;
+  /** A point `long` squares along the first leg and `short` along the second. */
+  const at = (long: number, short: number) => ({
+    x: from.x + 0.5 + Math.sign(dx) * (isWide ? long : short),
+    y: from.y + 0.5 + Math.sign(dy) * (isWide ? short : long),
+  });
+  const neck = 1 - HEAD;
+  return outline([
+    at(TAIL_GAP, -SHAFT_HALF_WIDTH),
+    at(2 + SHAFT_HALF_WIDTH, -SHAFT_HALF_WIDTH),
+    at(2 + SHAFT_HALF_WIDTH, neck),
+    at(2 + HEAD_HALF_WIDTH, neck),
+    at(2, 1),
+    at(2 - HEAD_HALF_WIDTH, neck),
+    at(2 - SHAFT_HALF_WIDTH, neck),
+    at(2 - SHAFT_HALF_WIDTH, SHAFT_HALF_WIDTH),
+    at(TAIL_GAP, SHAFT_HALF_WIDTH),
+  ]);
 }

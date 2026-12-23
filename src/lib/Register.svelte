@@ -1,6 +1,6 @@
 <script lang="ts">
   import { text } from "./text";
-  import type { OpeningSummary, RegisterGroup } from "./trainer";
+  import type { OpeningSummary, RegisterGroup, Side } from "./trainer";
 
   interface Props {
     openings: OpeningSummary[];
@@ -8,16 +8,35 @@
     totalDue: number;
     /** The id of an Opening, or the other screen that is shown. */
     selected: { opening: string } | "start" | "settings";
+    /** The Side whose Openings are listed. The others are folded away. */
+    openSide: Side | null;
     onselect: (id: string) => void;
     onstartscreen: () => void;
     onsettings: () => void;
   }
 
-  let { openings, totalDue, selected, onselect, onstartscreen, onsettings }: Props = $props();
+  let {
+    openings,
+    totalDue,
+    selected,
+    openSide = $bindable(),
+    onselect,
+    onstartscreen,
+    onsettings,
+  }: Props = $props();
 
-  const groups = Object.keys(text.groups) as RegisterGroup[];
   const selectedOpening = $derived(typeof selected === "object" ? selected.opening : null);
-  const inGroup = (group: RegisterGroup) => openings.filter((opening) => opening.group === group);
+  const groups = $derived(
+    (Object.keys(text.groups) as RegisterGroup[]).map((group) => {
+      const members = openings.filter((opening) => opening.group === group);
+      return {
+        group,
+        side: group === "white" ? "white" : "black",
+        members,
+        due: members.reduce((sum, { dueLines }) => sum + dueLines, 0),
+      } as const;
+    }),
+  );
 </script>
 
 <nav aria-label={text.register}>
@@ -28,28 +47,53 @@
     </span>
   </button>
   <button aria-current={selected === "settings"} onclick={onsettings}>{text.settings}</button>
-  {#each groups as group (group)}
-    <h2>{text.groups[group]}</h2>
-    {#each inGroup(group) as { id, name, eco, lines, learnedLines, dueLines } (id)}
-      <button aria-current={id === selectedOpening} onclick={() => onselect(id)}>
-        <span class="row">{name}<span class="muted">{eco}</span></span>
+  {#each groups as { group, side, members, due } (group)}
+    <h2>
+      <button aria-expanded={side === openSide} onclick={() => (openSide = side === openSide ? null : side)}>
         <span class="row">
-          <span class="muted">{text.learnedCount(learnedLines, lines)}</span>
-          {#if dueLines > 0}<span class="due">{text.dueShort(dueLines)}</span>{/if}
+          {text.groups[group]}
+          {#if side !== openSide && due > 0}<span class="due">{text.dueShort(due)}</span>{/if}
         </span>
       </button>
-    {:else}
-      <p>{text.emptyGroup}</p>
-    {/each}
+    </h2>
+    {#if side === openSide}
+      {#each members as { id, name, eco, lines, learnedLines, dueLines } (id)}
+        <button aria-current={id === selectedOpening} onclick={() => onselect(id)}>
+          <span class="row">{name}<span class="muted">{eco}</span></span>
+          <span class="row">
+            <span class="muted">{text.learnedCount(learnedLines, lines)}</span>
+            {#if dueLines > 0}<span class="due">{text.dueShort(dueLines)}</span>{/if}
+          </span>
+        </button>
+      {:else}
+        <p>{text.emptyGroup}</p>
+      {/each}
+    {/if}
   {/each}
 </nav>
 
 <style>
   h2 {
-    margin: 0 0 8px;
+    margin: 16px 0 0;
     font-size: 14px;
     font-weight: 600;
     color: var(--muted);
+  }
+
+  h2 .row {
+    justify-content: start;
+  }
+
+  h2 .due {
+    margin-left: auto;
+  }
+
+  h2 .row::before {
+    content: "▸";
+  }
+
+  h2 [aria-expanded="true"] .row::before {
+    content: "▾";
   }
 
   button {
@@ -91,9 +135,5 @@
     margin: 0;
     padding: 0 12px;
     color: var(--muted);
-  }
-
-  h2 {
-    margin-top: 24px;
   }
 </style>
