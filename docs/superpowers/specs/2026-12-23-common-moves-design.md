@@ -14,6 +14,9 @@ The owner's principles (decided):
 - No Opening is removed, and the player stays free to choose anything.
 - The register grows by many Openings, with more Lines and perhaps longer ones. The player can search it.
 
+- The player's rating decides how many Lines to learn and how deep they go, and the player can override it.
+- It must be easy, without too much information for a beginner.
+
 The player chooses their own moves, so "common" is about the **opponent's** replies.
 
 ## What the numbers say
@@ -56,7 +59,7 @@ If the player follows our moves, the share of games (600-1099) that is still ins
 ## Anti-goals
 
 - Hiding or locking Openings. The path recommends, it never blocks.
-- Drowning a beginner in numbers. A percentage stands next to a reply, and nowhere else in training.
+- Drowning a beginner. Level is one choice that sets everything else, and a beginner sees words, not numbers.
 - Adding Openings faster than their moves and explanations can be checked.
 
 ## Approaches
@@ -75,16 +78,28 @@ Four parts, each planned and released on its own, in this order.
 - Moves that are common but missing from our trees are counted too. The tool lists them by how often a player would meet them. That list drives parts B and D.
 - An Opening's file says where the Opening begins, as a number of half-moves shared by its Lines (London: 1. d4; Italian Game: 1. e4 e5). How common an **Opening** is means how often the opponent allows that position when the player aims for it. This favours Openings that work against most replies, and is what parts C and D sort and choose by.
 - The result is a small readable file in `content`, built into the app. It records its source and the number of games. Positions with fewer than 100 games in a band have no number there.
-- The register's move tree shows the percentage next to each **opponent** reply, with replies in order of frequency. Learn and Practice stay as they are, without numbers.
-- A **Level** setting chooses the band, named Beginner, Improving and Experienced with the ratings shown. Beginner until changed.
+- The register's move tree lists the **opponent's** replies in order of frequency. At Beginner, the first one is marked "Most common" and there are no numbers. At the other levels, each reply has its percentage. Learn and Practice show neither.
+- A **Level** setting chooses the band, named Beginner, Improving and Experienced with the Lichess ratings shown. Beginner until changed. The app never asks for it at the start.
 - In Practice of an Opening, Lines are still weighted by Wrong Moves, and now also by how common they are. No Learned Line's chance becomes zero.
 
 ### B. Starter course
 
 - An ordered list of Openings in `content`: London System, Scandinavian Defense, Queen's Pawn Game (1...d5).
-- Lines within an Opening are ordered by how common they are at the player's Level, so the start screen's suggestion becomes: the most common unlearned Line in the first course Opening that still has any, then the next course Opening, then the rest.
+- Lines within an Opening are ordered by how common they are at the player's Level. The start screen suggests one Line at a time and takes turns: the most common unlearned Line in the London, then in the Scandinavian, then in 1...d5, and round again. After three Lines, the player has an answer in every situation.
+- Level sets how much the course contains:
+
+  | Level | Lines per Opening | Longest Line |
+  |---|---|---|
+  | Beginner | 5 | 8 half-moves |
+  | Improving | 10 | 10 half-moves |
+  | Experienced | all | whole Line |
+
+- One more setting, "How much to learn", overrides this: Follow my level (default), A little, More, Everything. It uses the same three rows.
+- A longer Line is cut at the player's last move within the limit. Lines that become equal when cut count as one, the most common of them.
+- When the limit is raised, Learned Lines stay learned with their schedule. The start screen offers the rest of a longer Line as something to learn, and Practice includes it only after that. When the limit is lowered, nothing learned is lost.
+- The limits apply to what the app suggests and to how long Lines are. The player can still open and learn any Line in the register.
 - The course stands at the top of the register, numbered. Its Openings stay in their normal groups too.
-- Each course Opening grows to about ten Lines, chosen by how many games they cover. Coverage is counted over the opponent's next two moves after the Opening begins (1. d4, 1. e4 d5 and 1. d4 d5). Ten Lines cover 51-63% of them at Beginner. Covering 80% would take 30-40 Lines each, too much for a beginner.
+- Each course Opening grows to about ten Lines, chosen by how many games they cover. Coverage is counted over the opponent's next two moves after the Opening begins (1. d4, 1. e4 d5 and 1. d4 d5). Five Lines cover 34-51% of them at Beginner, and ten cover 51-63%. Covering 80% would take 30-40 Lines each, too much for a beginner.
 - Each course Opening also gets a short plan, "Your setup": the moves to aim for, in order, when the opponent plays something the Lines do not cover. It is text with a position, shown when browsing the Opening.
 - Every new Line follows the setup where the position allows it. A move that depends on the reply gets an explanation that says why.
 
@@ -108,7 +123,7 @@ Four parts, each planned and released on its own, in this order.
 ## Constraints
 
 - The app works offline. All rules live in the Trainer and are tested through its public interface. The UI only renders what it returns.
-- Progress and settings from earlier versions are kept, through a database migration for Level.
+- Progress and settings from earlier versions are kept, through a database migration for Level, how much to learn, and how far each Line is learned. Lines learned before this count as learned to their end.
 - Lichess ratings are often higher than ratings elsewhere, so the UI says "Lichess rating".
 - Stockfish and the Lichess dumps are maintainer's tools. Neither is shipped.
 
