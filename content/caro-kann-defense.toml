@@ -6,6 +6,7 @@ eco = "B10"
 article = "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"
 side = "black"
 group = "black-vs-e4"
+shows = 2
 
 [[lines]]
 id = "caro-kann-advance"

@@ -6,6 +6,7 @@ eco = "A48"
 article = "https://en.wikipedia.org/wiki/London_System"
 side = "white"
 group = "white"
+shows = 3
 
 [[lines]]
 id = "london-c5"

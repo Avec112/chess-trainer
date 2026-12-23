@@ -6,6 +6,7 @@ eco = "C20"
 article = "https://en.wikipedia.org/wiki/Open_Game"
 side = "black"
 group = "black-vs-e4"
+shows = 2
 
 [[lines]]
 id = "kings-pawn-giuoco-pianissimo"

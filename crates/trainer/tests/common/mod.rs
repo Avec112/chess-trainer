@@ -56,7 +56,7 @@ pub fn opening(side: &str, lines: &[(&str, &str)]) -> String {
     let mut file = format!(
         "id = \"{}\"
 name = \"Test\"
-eco = \"A00\"\narticle = \"https://en.wikipedia.org/wiki/Test\"\nside = \"{side}\"\ngroup = \"{group}\"\n",
+eco = \"A00\"\narticle = \"https://en.wikipedia.org/wiki/Test\"\nside = \"{side}\"\ngroup = \"{group}\"\nshows = 1\n",
         lines[0].1
     );
     for (id, moves) in lines {

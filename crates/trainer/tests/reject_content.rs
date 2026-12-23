@@ -169,7 +169,7 @@ fn an_opening_id_used_twice_is_rejected() {
 
 #[test]
 fn an_opening_without_lines_is_rejected() {
-    let file = "id = \"a\"\nname = \"Test\"\neco = \"A00\"\narticle = \"https://en.wikipedia.org/wiki/Test\"\nside = \"white\"\ngroup = \"white\"\nlines = []\n";
+    let file = "id = \"a\"\nname = \"Test\"\neco = \"A00\"\narticle = \"https://en.wikipedia.org/wiki/Test\"\nside = \"white\"\ngroup = \"white\"\nshows = 1\nlines = []\n";
     assert_eq!(rejection(&[file]), "opening a: has no lines");
 }
 
@@ -196,4 +196,18 @@ fn an_article_outside_wikipedia_is_rejected() {
             "opening e4: its article is not on Wikipedia"
         );
     }
+}
+
+#[test]
+fn a_typical_position_outside_the_first_line_is_rejected() {
+    let file = opening("white", &[("a", "e4 e5 Nf3"), ("b", "e4 c5 Nf3 d6 d4")]);
+    for shows in ["0", "4"] {
+        let file = file.replace("shows = 1", &format!("shows = {shows}"));
+        assert_eq!(
+            rejection(&[&file]),
+            "opening e4 e5 Nf3: shows a position that is not in its first line"
+        );
+    }
+    let last = file.replace("shows = 1", "shows = 3");
+    assert!(trainer_with(&[&last]).is_ok());
 }

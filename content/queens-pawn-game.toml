@@ -6,6 +6,7 @@ eco = "D00"
 article = "https://en.wikipedia.org/wiki/Closed_Game"
 side = "black"
 group = "black-vs-d4"
+shows = 2
 
 [[lines]]
 id = "queens-pawn-queens-gambit-declined"

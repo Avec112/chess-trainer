@@ -41,6 +41,8 @@ pub enum ContentError {
     UnknownArticleSite { opening: String },
     #[error("opening {opening}: has no lines")]
     NoLines { opening: String },
+    #[error("opening {opening}: shows a position that is not in its first line")]
+    UnknownPosition { opening: String },
     #[error("opening {opening}: this id is used more than once")]
     DuplicateOpening { opening: String },
 }
@@ -97,6 +99,7 @@ struct OpeningFile {
     article: String,
     side: Side,
     group: RegisterGroup,
+    shows: usize,
     lines: Vec<LineFile>,
 }
 
@@ -128,6 +131,8 @@ pub struct Opening {
     pub article: String,
     pub side: Side,
     pub group: RegisterGroup,
+    /// Where in the path of the first Line the Opening's typical position is.
+    pub shows: usize,
     /// Every move in the Opening once. The first node is the starting position.
     pub tree: Vec<TreeNode>,
     pub lines: Vec<Line>,
@@ -283,6 +288,9 @@ impl Opening {
             .into_iter()
             .map(|line| builder.add(line))
             .collect::<Result<Vec<_>, _>>()?;
+        if !(1..lines[0].path.len()).contains(&file.shows) {
+            return Err(ContentError::UnknownPosition { opening: file.id });
+        }
         let mut ends = HashSet::new();
         for line in &lines {
             if line.path[1] != lines[0].path[1] {
@@ -304,6 +312,7 @@ impl Opening {
             article: file.article,
             side: file.side,
             group: file.group,
+            shows: file.shows,
             tree: builder.tree,
             lines,
             correct_moves: builder.correct_moves,

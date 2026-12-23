@@ -272,3 +272,27 @@ fn every_opening_has_an_article_to_read() {
         assert_eq!(opening(id).article, expected);
     }
 }
+
+#[test]
+fn every_opening_shows_its_typical_position() {
+    let expected = [
+        ("italian-game", 5, "Bc4"),
+        ("ruy-lopez", 5, "Bb5"),
+        ("queens-gambit", 3, "c4"),
+        ("london-system", 3, "Bf4"),
+        ("kings-pawn-game", 2, "e5"),
+        ("scandinavian-defense", 2, "d5"),
+        ("caro-kann-defense", 2, "c6"),
+        ("queens-pawn-game", 2, "d5"),
+    ];
+    assert_eq!(trainer().openings().unwrap().len(), expected.len());
+    for (id, shows, san) in expected {
+        let opening = opening(id);
+        let node = opening.lines[0].path[opening.shows];
+        let last_move = opening.tree[node].position.last_move.as_ref();
+        assert_eq!(
+            (opening.shows, last_move.unwrap().san.as_str()),
+            (shows, san)
+        );
+    }
+}

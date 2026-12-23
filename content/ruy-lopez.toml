@@ -6,6 +6,7 @@ eco = "C60"
 article = "https://en.wikipedia.org/wiki/Ruy_Lopez"
 side = "white"
 group = "white"
+shows = 5
 
 [[lines]]
 id = "ruy-lopez-morphy"

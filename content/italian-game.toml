@@ -1,5 +1,6 @@
 # Each move is [notation, explanation]. White and Black alternate, starting with White.
 # A move that an earlier line has already explained is written as notation only.
+# `shows` is how many moves by White and Black into the first line the typical position is.
 # Progress is stored under each line's id. Never change an id after a release.
 id = "italian-game"
 name = "Italian Game"
@@ -7,6 +8,7 @@ eco = "C50"
 article = "https://en.wikipedia.org/wiki/Italian_Game"
 side = "white"
 group = "white"
+shows = 5
 
 [[lines]]
 id = "italian-giuoco-pianissimo"
