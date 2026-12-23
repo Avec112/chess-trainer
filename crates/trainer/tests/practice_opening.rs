@@ -97,6 +97,33 @@ fn common_lines_are_chosen_more_often() {
     assert!(count(&chosen, "sicilian") > 0, "{chosen:?}");
 }
 
+/// Too few games reach the end of a rare Line, so its last replies have no
+/// numbers. Those of a common Line must not count against it.
+#[test]
+fn only_replies_that_set_lines_apart_make_a_line_common() {
+    let file = opening(
+        "white",
+        &[
+            ("open", "e4 e5 Nf3 Nc6 Bc4"),
+            ("sicilian", "e4 c5 Nf3 d6 d4"),
+        ],
+    );
+    let frequencies = "
+        [positions.e4]
+        beginner = { games = 1000, moves = { e5 = 900, c5 = 100 } }
+        [positions.\"e4 e5 Nf3\"]
+        beginner = { games = 900, moves = { Nc6 = 90 } }
+        [positions.\"e4 c5 Nf3\"]
+        beginner = { games = 99, moves = { d6 = 10 } }";
+    let mut trainer = trainer_with_frequencies(&[&file], frequencies);
+    learn(&mut trainer, "open");
+    learn(&mut trainer, "sicilian");
+    let chosen = chosen_lines_in("e4 e5 Nf3 Nc6 Bc4", &mut trainer, 120);
+
+    // The factors are 5 and 1, so about 100 of 120.
+    assert!((85..=112).contains(&count(&chosen, "open")), "{chosen:?}");
+}
+
 #[test]
 fn a_very_rare_line_is_still_chosen() {
     let mut trainer = trainer_with_replies("e5 = 900, c5 = 1");

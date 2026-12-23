@@ -74,15 +74,17 @@ impl Frequencies {
         count.moves.values().max().map(|&times| count.share(times))
     }
 
-    /// The part of the games, from 0 to 1, that follow a Line to its end when
-    /// the player does. A reply without a number does not count against it.
+    /// How often, from 0 to 1, the player meets this Line rather than another
+    /// one in the Opening. Only replies where the Lines part count: the others
+    /// say nothing about which Line it is, and would make a long Line look
+    /// rare. A reply without a number does not count against its Line.
     pub(crate) fn line_share(&self, level: Level, opening: &Opening, line: &Line) -> f64 {
         let moves: Vec<_> = line.path[1..]
             .iter()
             .map(|&node| opening.san(node))
             .collect();
         (0..moves.len())
-            .filter(|&step| !opening.side.plays_after(step))
+            .filter(|&step| opening.tree[line.path[step]].children.len() > 1)
             .filter_map(|step| self.share(level, &position_key(&moves[..step]), moves[step]))
             .product()
     }
