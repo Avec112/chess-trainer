@@ -1,0 +1,12 @@
+[package]
+name = "count-moves"
+description = "Counts how often moves are played in Lichess games. A maintainer's tool, never shipped"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+jiff = "0.2"
+toml = "1"
+trainer = { path = "../trainer" }

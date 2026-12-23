@@ -68,16 +68,33 @@ You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 22 or later, a
 ```sh
 npm install
 npm run tauri dev     # run the app
-cargo test            # test the training rules, opening content and when to look for updates
+cargo test            # test the training rules, opening content, move counting and when to look for updates
 npm run check         # type-check the UI
 ```
 
 - `crates/trainer`: all training rules, tested through the public interface of `Trainer`
-- `content`: the openings, as readable text files built into the app
+- `content`: the openings and how often their moves are played, as readable text files built into the app
+- `crates/count-moves`: the tool that [counts how often moves are played](#counting-moves), not part of the app
 - `src`: the Svelte UI
 - `src-tauri`: the desktop shell connecting the two, which also updates the app
 
 To build a package on your own computer, run `npm run tauri build`. The AppImage also needs `patchelf`.
+
+### Counting moves
+
+`content/frequencies.toml` holds how often opponents play each reply in our lines, at three levels. Count again after adding lines. Until then, the app shows the new replies last and without a number.
+
+You need `zstd` and the start of a month from the [Lichess database](https://database.lichess.org/), outside this repository. The first 1.5 GB is enough:
+
+```sh
+curl -r 0-1499999999 -o ~/lichess.pgn.zst https://database.lichess.org/standard/lichess_db_standard_rated_2026-11.pgn.zst
+zstd -dc ~/lichess.pgn.zst | cargo run --release -p count-moves -- "Lichess rated games, November 2026 (CC0)" > ~/frequencies.toml
+mv ~/frequencies.toml content/
+```
+
+`zstd` complains that the file ends too early, which is fine. Do not write straight to `content/frequencies.toml`: that empties the file while the tool, which includes it, is being built.
+
+The tool also lists the common replies that each opening has no line for.
 
 ### The signing key
 
@@ -118,3 +135,5 @@ The chess pieces are the Staunty set by sadsnake1, licensed separately under [CC
 The sounds of moves and captures come from recordings by simone_ds and el_boss on Freesound (CC0). See [their sources and licences](public/sounds/LICENSE.md).
 
 Opening names and ECO codes come from [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0).
+
+How often moves are played is counted in rated games from the [Lichess database](https://database.lichess.org/) (CC0).

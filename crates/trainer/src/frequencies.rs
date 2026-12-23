@@ -24,10 +24,10 @@ pub enum Level {
 }
 
 impl Level {
-    const ALL: [Self; 3] = [Self::Beginner, Self::Improving, Self::Experienced];
+    pub const ALL: [Self; 3] = [Self::Beginner, Self::Improving, Self::Experienced];
 
     /// The name it is stored under, the same as in files and in the UI.
-    pub(crate) fn name(self) -> &'static str {
+    pub fn name(self) -> &'static str {
         match self {
             Self::Beginner => "beginner",
             Self::Improving => "improving",
@@ -99,8 +99,9 @@ impl Count {
     }
 }
 
-/// Identifies a position by the moves that lead to it from the start.
-pub(crate) fn position_key(moves: &[&str]) -> String {
+/// Identifies a position in `frequencies.toml` by the moves that lead to it
+/// from the start, without check and mate signs.
+pub fn position_key(moves: &[&str]) -> String {
     let moves: Vec<_> = moves.iter().map(|san| plain(san)).collect();
     moves.join(" ")
 }

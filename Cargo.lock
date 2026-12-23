@@ -537,6 +537,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "count-moves"
+version = "0.1.2"
+dependencies = [
+ "jiff",
+ "toml",
+ "trainer",
+]
+
+[[package]]
 name = "cozy-chess"
 version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
