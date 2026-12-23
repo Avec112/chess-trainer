@@ -161,6 +161,13 @@ pub struct Line {
     pub path: Vec<usize>,
 }
 
+impl Line {
+    /// How many moves by White and Black the whole Line has.
+    pub(crate) fn end(&self) -> usize {
+        self.path.len() - 1
+    }
+}
+
 /// The player's one correct move in each position of an Opening.
 type CorrectMoves = HashMap<u64, String>;
 

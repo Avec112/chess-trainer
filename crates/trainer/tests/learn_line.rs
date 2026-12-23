@@ -1,6 +1,8 @@
 mod common;
 
-use common::{environment, follow_arrow, learn, opening, trainer, trainer_with};
+use common::{
+    environment, follow_arrow, learn, opening, trainer, trainer_with, trainer_with_whole_lines,
+};
 use trainer::{MoveOutcome, SessionView, Trainer, TrainerError, Turn};
 
 const PHILIDOR: &str = "italian-philidor";
@@ -123,7 +125,7 @@ fn legal_moves_are_offered_only_on_the_players_turn() {
 
 #[test]
 fn castling_is_played_by_moving_the_king_two_squares() {
-    let mut trainer = trainer();
+    let mut trainer = trainer_with_whole_lines();
     let mut view = trainer.start_learning("italian-giuoco-pianissimo").unwrap();
     while arrow(&view) != ("e1", "g1") {
         view = follow_arrow(&mut trainer, &view);
@@ -205,7 +207,7 @@ fn the_register_counts_learned_lines_per_opening() {
 
     let openings = trainer.openings().unwrap();
     let italian = openings.iter().find(|o| o.id == "italian-game").unwrap();
-    assert_eq!((italian.learned_lines, italian.lines), (1, 4));
+    assert_eq!((italian.learned_lines, italian.lines), (1, 3));
 }
 
 #[test]
@@ -223,7 +225,7 @@ fn an_unknown_line_and_a_missing_session_are_errors() {
 
 #[test]
 fn a_completed_line_suggests_the_next_line_that_is_not_learned() {
-    let mut trainer = trainer();
+    let mut trainer = trainer_with_whole_lines();
     let next = |view: SessionView| view.next_line;
 
     // Lines in order: Giuoco Pianissimo, Fried Liver, Polerio, Philidor.

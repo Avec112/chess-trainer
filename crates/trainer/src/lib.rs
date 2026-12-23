@@ -22,6 +22,7 @@ use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use guide::{Guide, Reply};
 pub use plan::Amount;
+use plan::Plan;
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
 use schedule::{Schedule, is_due};
 use session::Session;
@@ -137,6 +138,8 @@ pub struct OpeningSummary {
     pub group: RegisterGroup,
     /// The Opening's place in the starter course, counted from 1.
     pub course_number: Option<usize>,
+    /// Lines that are equal as far as the player is asked to learn them count
+    /// as one.
     pub lines: usize,
     pub learned_lines: usize,
     pub due_lines: usize,
@@ -178,21 +181,22 @@ impl Trainer {
     }
 
     pub fn openings(&self) -> Result<Vec<OpeningSummary>, TrainerError> {
-        let learned = self.learned_lines()?;
+        let plan = self.plan()?;
         let due = self.due_lines()?;
-        let count = |opening: &Opening, ids: &[String]| {
-            let lines = opening.lines.iter();
-            lines.filter(|line| ids.contains(&line.id)).count()
-        };
-        let summary = |opening: &Opening| OpeningSummary {
-            id: opening.id.clone(),
-            name: opening.name.clone(),
-            eco: opening.eco.clone(),
-            group: opening.group,
-            course_number: self.course.number(&opening.id),
-            lines: opening.lines.len(),
-            learned_lines: count(opening, &learned),
-            due_lines: count(opening, &due),
+        let summary = |opening: &Opening| {
+            let lines = plan.distinct_lines(opening);
+            let learned = lines.iter().filter(|line| plan.is_learned(line));
+            let due = opening.lines.iter().filter(|line| due.contains(&line.id));
+            OpeningSummary {
+                id: opening.id.clone(),
+                name: opening.name.clone(),
+                eco: opening.eco.clone(),
+                group: opening.group,
+                course_number: self.course.number(&opening.id),
+                lines: lines.len(),
+                learned_lines: learned.count(),
+                due_lines: due.count(),
+            }
         };
         Ok(self.openings.iter().map(summary).collect())
     }
@@ -319,18 +323,27 @@ impl Trainer {
         Ok(())
     }
 
-    /// Starts Learn from the beginning of a Line, replacing any session in progress.
+    /// Starts Learn from the beginning of a Line, replacing any session in
+    /// progress. It ends where the player's Level or Amount says, but not before
+    /// the player has seen all that is learned already.
     pub fn start_learning(&mut self, line_id: &str) -> Result<SessionView, TrainerError> {
         let session = self.new_session(Mode::Learn, line_id)?;
         Ok(self.start(session))
     }
 
+    fn plan(&self) -> Result<Plan<'_>, TrainerError> {
+        Ok(Plan::new(
+            self.amount()?,
+            self.level()?,
+            &self.frequencies,
+            self.storage.learned_to()?,
+        ))
+    }
+
     /// Starts Practice from the beginning of a Line, replacing any session in
     /// progress. A Line that is not Learned starts in Learn instead.
     pub fn start_practice(&mut self, line_id: &str) -> Result<SessionView, TrainerError> {
-        let learned = self.learned_lines()?.iter().any(|id| id == line_id);
-        let mode = if learned { Mode::Practice } else { Mode::Learn };
-        let session = self.new_session(mode, line_id)?;
+        let session = self.new_session(Mode::Practice, line_id)?;
         Ok(self.start(session))
     }
 
@@ -345,11 +358,17 @@ impl Trainer {
             .opening(opening_id)
             .ok_or_else(|| TrainerError::UnknownOpening(opening_id.to_owned()))?;
         let first_line = opening.lines[0].id.clone();
-        let learned = self.learned_lines()?;
+        let plan = self.plan()?;
         let level = self.level()?;
         let mut candidates = vec![];
-        for line in opening.lines.iter().filter(|l| learned.contains(&l.id)) {
-            let share = self.frequencies.line_share(level, opening, line);
+        for line in &opening.lines {
+            let Some(end) = plan.learned_to(line) else {
+                continue;
+            };
+            // A reply without a number must not hold its Line back.
+            let missing = 1.0;
+            let path = &line.path[..=end];
+            let share = self.frequencies.line_share(level, opening, path, missing);
             candidates.push((line.id.clone(), self.wrong_moves(&line.id)?, share));
         }
         let highest_share = candidates
@@ -434,6 +453,8 @@ impl Trainer {
         self.session.insert(session).view()
     }
 
+    /// A session with a Line, or with a Learned Line that is equal to it as far
+    /// as the player is asked to learn. Without one, Practice becomes Learn.
     fn new_session(&self, mode: Mode, line_id: &str) -> Result<Session, TrainerError> {
         let (opening, line) = self
             .openings
@@ -441,18 +462,14 @@ impl Trainer {
             .flat_map(|opening| opening.lines.iter().map(move |line| (opening, line)))
             .find(|(_, line)| line.id == line_id)
             .ok_or_else(|| TrainerError::UnknownLine(line_id.to_owned()))?;
-        let positions = line
-            .path
-            .iter()
-            .map(|&node| opening.tree[node].position.clone())
-            .collect();
-        Ok(Session::new(
-            mode,
-            opening.id.clone(),
-            line.id.clone(),
-            opening.side,
-            positions,
-        ))
+        let plan = self.plan()?;
+        let learned = plan.learned_as(opening, line);
+        let line = learned.unwrap_or(line);
+        let (mode, end) = match learned.and_then(|line| plan.learned_to(line)) {
+            Some(end) if mode == Mode::Practice => (mode, end),
+            _ => (Mode::Learn, plan.learn_end(opening, line)),
+        };
+        Ok(Session::new(mode, opening, line, end))
     }
 
     /// Plays a move for the player. Completing the Line, or a Wrong Move, is

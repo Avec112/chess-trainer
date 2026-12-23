@@ -1,13 +1,13 @@
 mod common;
 
-use common::{environment, learn, trainer};
-use trainer::{Mode, MoveOutcome, SessionView, Trainer, TrainerError, Turn};
+use common::{environment, learn, trainer, trainer_with_whole_lines};
+use trainer::{Amount, Mode, MoveOutcome, SessionView, Trainer, TrainerError, Turn};
 
 const PHILIDOR: &str = "italian-philidor";
 
 /// A Trainer where the Philidor Defense is a Learned Line.
 fn trainer_with_learned_line() -> Trainer {
-    let mut trainer = trainer();
+    let mut trainer = trainer_with_whole_lines();
     learn(&mut trainer, PHILIDOR);
     trainer
 }
@@ -160,6 +160,7 @@ fn wrong_moves_are_remembered_per_line_across_sessions_and_restarts() {
     let folder = tempfile::tempdir().unwrap();
     let database = folder.path().join("progress.sqlite");
     let mut first = Trainer::open(environment(&database)).unwrap();
+    first.set_amount(Amount::Everything).unwrap();
     learn(&mut first, PHILIDOR);
     learn(&mut first, "italian-polerio");
     assert_eq!(first.wrong_moves(PHILIDOR).unwrap(), 0);

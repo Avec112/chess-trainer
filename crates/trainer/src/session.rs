@@ -5,7 +5,7 @@ use cozy_chess::{Board, util};
 use serde::Serialize;
 
 use crate::{
-    Opening, PlayedMove, Position, Side,
+    Line, Opening, PlayedMove, Position, Side,
     position::{SquareMove, legal_moves},
 };
 
@@ -102,7 +102,7 @@ pub(crate) struct Session {
     /// Whether the player should not know which Line this is.
     line_is_secret: bool,
     side: Side,
-    /// Every position in the Line, from start to end.
+    /// Every position from the start to where this session ends the Line.
     positions: Vec<Position>,
     step: usize,
     board: Board,
@@ -111,20 +111,18 @@ pub(crate) struct Session {
 }
 
 impl Session {
-    pub(crate) fn new(
-        mode: Mode,
-        opening_id: String,
-        line_id: String,
-        side: Side,
-        positions: Vec<Position>,
-    ) -> Self {
+    /// A session with a Line up to `end`, counted in moves by White and Black.
+    pub(crate) fn new(mode: Mode, opening: &Opening, line: &Line, end: usize) -> Self {
         Self {
             mode,
-            opening_id,
-            line_id,
+            opening_id: opening.id.clone(),
+            line_id: line.id.clone(),
             line_is_secret: false,
-            side,
-            positions,
+            side: opening.side,
+            positions: line.path[..=end]
+                .iter()
+                .map(|&node| opening.tree[node].position.clone())
+                .collect(),
             step: 0,
             board: Board::default(),
             wrong_moves: 0,

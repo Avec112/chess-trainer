@@ -7,7 +7,7 @@ use std::{
 
 use jiff::{ToSpan, civil::Date};
 
-use trainer::{Content, Environment, SessionView, Trainer, TrainerError, Turn};
+use trainer::{Amount, Content, Environment, SessionView, Trainer, TrainerError, Turn};
 
 pub fn environment(database: impl Into<PathBuf>) -> Environment {
     Environment {
@@ -20,6 +20,13 @@ pub fn environment(database: impl Into<PathBuf>) -> Environment {
 /// A Trainer with the content that ships in the app and no saved progress.
 pub fn trainer() -> Trainer {
     Trainer::open(environment(":memory:")).unwrap()
+}
+
+/// The same, for a player who wants to learn whole Lines.
+pub fn trainer_with_whole_lines() -> Trainer {
+    let mut trainer = trainer();
+    trainer.set_amount(Amount::Everything).unwrap();
+    trainer
 }
 
 /// The Opening files that ship in the app, in the same order.

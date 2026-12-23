@@ -3,7 +3,7 @@ mod common;
 use std::path::Path;
 
 use common::{Calendar, learn, play_from_memory};
-use trainer::{Mode, SessionView, Trainer, Turn};
+use trainer::{Amount, Mode, SessionView, Trainer, Turn};
 
 const PHILIDOR: &str = "italian-philidor";
 
@@ -350,6 +350,7 @@ fn the_suggested_line_continues_an_opening_the_player_has_started() {
 #[test]
 fn nothing_is_suggested_when_every_line_is_learned() {
     let (_, mut trainer) = start();
+    trainer.set_amount(Amount::Everything).unwrap();
     let lines: Vec<_> = trainer
         .openings()
         .unwrap()

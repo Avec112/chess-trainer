@@ -1,6 +1,6 @@
 //! Progress and settings on disk.
 
-use std::{fs, path::Path};
+use std::{collections::HashMap, fs, path::Path};
 
 use jiff::civil::Date;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
@@ -156,6 +156,21 @@ impl Storage {
             .prepare("SELECT line_id FROM learned_line ORDER BY line_id")?;
         let lines = query
             .query_map((), |row| row.get(0))?
+            .collect::<Result<_, _>>()?;
+        Ok(lines)
+    }
+
+    /// How far each Learned Line is learned, in moves by White and Black.
+    /// `None` means to the end.
+    pub(crate) fn learned_to(&self) -> Result<HashMap<String, Option<usize>>, TrainerError> {
+        let mut query = self
+            .connection
+            .prepare("SELECT line_id, learned_to FROM learned_line")?;
+        let lines = query
+            .query_map((), |row| {
+                let step: Option<u32> = row.get(1)?;
+                Ok((row.get(0)?, step.map(|step| step as usize)))
+            })?
             .collect::<Result<_, _>>()?;
         Ok(lines)
     }
