@@ -5,7 +5,7 @@ use std::{collections::HashMap, fs, path::Path};
 use jiff::civil::Date;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
-use crate::{Amount, Level, TrainerError, schedule::Schedule};
+use crate::{Account, Amount, Level, Site, TrainerError, schedule::Schedule};
 
 /// Each entry upgrades the database by one schema version.
 /// Never change an entry after a release: add a new one.
@@ -31,6 +31,13 @@ const MIGRATIONS: &[&str] = &[
     // existed have none, and are learned to the end.
     "ALTER TABLE settings ADD COLUMN amount TEXT NOT NULL DEFAULT 'follow-level';
      ALTER TABLE learned_line ADD COLUMN learned_to INTEGER",
+    // The sites see no difference between upper and lower case.
+    "CREATE TABLE account (
+        id INTEGER PRIMARY KEY,
+        site TEXT NOT NULL,
+        username TEXT NOT NULL COLLATE NOCASE,
+        UNIQUE (site, username)
+     ) STRICT",
 ];
 
 pub(crate) struct Storage {
@@ -225,6 +232,43 @@ impl Storage {
     pub(crate) fn set_amount(&self, amount: Amount) -> Result<(), TrainerError> {
         self.connection
             .execute("UPDATE settings SET amount = ?1", [amount.name()])?;
+        Ok(())
+    }
+
+    pub(crate) fn accounts(&self) -> Result<Vec<Account>, TrainerError> {
+        let mut query = self
+            .connection
+            .prepare("SELECT site, username FROM account ORDER BY id")?;
+        let accounts = query
+            .query_map((), |row| {
+                let (site, username): (String, String) = (row.get(0)?, row.get(1)?);
+                Site::from_name(&site)
+                    .and_then(|site| Account::new(site, &username))
+                    .ok_or_else(|| {
+                        rusqlite::Error::FromSqlConversionFailure(
+                            0,
+                            Type::Text,
+                            format!("there can be no account {username} on {site}").into(),
+                        )
+                    })
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(accounts)
+    }
+
+    pub(crate) fn add_account(&self, account: &Account) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "INSERT INTO account (site, username) VALUES (?1, ?2) ON CONFLICT DO NOTHING",
+            (account.site().name(), account.username()),
+        )?;
+        Ok(())
+    }
+
+    pub(crate) fn remove_account(&self, account: &Account) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "DELETE FROM account WHERE site = ?1 AND username = ?2",
+            (account.site().name(), account.username()),
+        )?;
         Ok(())
     }
 

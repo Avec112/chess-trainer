@@ -10,8 +10,10 @@ use crate::{ContentError, Opening};
 const FEWEST_GAMES: u32 = 100;
 
 /// The strength of the opponents the player expects, as a range of Lichess
-/// ratings.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
+/// ratings. A stronger Level is greater.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum Level {
     /// 600 to 1099.

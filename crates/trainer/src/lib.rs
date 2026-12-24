@@ -1,6 +1,7 @@
 //! The Trainer owns every training rule and all opening content. The UI only
 //! sends player actions here and renders what comes back.
 
+mod account;
 mod content;
 mod course;
 mod frequencies;
@@ -18,6 +19,7 @@ use std::{collections::VecDeque, path::PathBuf};
 use jiff::civil::Date;
 use serde::Serialize;
 
+pub use account::{Account, Rating, Site, Speed, Suggestion};
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 use course::Course;
 use frequencies::Frequencies;
@@ -297,6 +299,20 @@ impl Trainer {
 
     pub fn set_amount(&mut self, amount: Amount) -> Result<(), TrainerError> {
         self.storage.set_amount(amount)
+    }
+
+    /// The player's Accounts, in the order they were added.
+    pub fn accounts(&self) -> Result<Vec<Account>, TrainerError> {
+        self.storage.accounts()
+    }
+
+    /// Changes nothing if the player has the Account already.
+    pub fn add_account(&mut self, account: &Account) -> Result<(), TrainerError> {
+        self.storage.add_account(account)
+    }
+
+    pub fn remove_account(&mut self, account: &Account) -> Result<(), TrainerError> {
+        self.storage.remove_account(account)
     }
 
     /// Forgets every Learned Line with its schedule and Wrong Moves, and
