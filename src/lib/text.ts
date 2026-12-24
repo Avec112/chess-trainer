@@ -144,13 +144,14 @@ export const text = {
     `${speed === "blitz" ? "Blitz" : "Rapid"} ${rating}: ${level}${isUncertain ? " (uncertain)" : ""}`,
   lookupFailures: {
     unknownAccount: "No such account",
-    noRating: "No blitz or rapid games",
+    noRating: "No blitz or rapid rating found",
     tooManyRequests: "Too many requests. Try again later.",
     noConnection: "Could not connect. Try again later.",
     site: "The site did not give a rating. Try again later.",
   } satisfies Record<LookupFailure, string>,
   suggestedLevel: (level: string, isUncertain: boolean) =>
     isUncertain ? `${level} may suit you, but your ratings are uncertain.` : `${level} suits you.`,
+  noLevelFound: "No level found. See why next to each account.",
   sameLevel: "You already use this level.",
   useLevel: "Use this level",
   accountsPrivacy:

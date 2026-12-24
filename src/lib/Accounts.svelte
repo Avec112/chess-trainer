@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  import type { LevelSearch } from "./trainer";
+
+  /** The search in progress. It goes on when the player leaves Settings, so they must not start another. */
+  let running: Promise<LevelSearch> | null = null;
+</script>
+
 <script lang="ts">
   import { text } from "./text";
   import * as trainer from "./trainer";
@@ -17,10 +24,13 @@
   let isSearching = $state(false);
   /** The answer for the Accounts in the list. Gone when the list changes. */
   let search = $state.raw<trainer.LevelSearch | null>(null);
+  let usernameField: HTMLInputElement;
+  let answer: HTMLElement;
 
   const suggestion = $derived(search?.suggestion);
 
   trainer.accounts().then((current) => (accounts = current), (error) => onfail(error));
+  if (running) findLevel();
 
   /** What the last search says about the Account at a place in the list. */
   function found(index: number) {
@@ -49,19 +59,30 @@
       await trainer.removeAccount(account);
       search = null;
       accounts = await trainer.accounts();
+      // The button that had the focus is gone.
+      usernameField.focus();
     } catch (error) {
       onfail(error);
     }
   }
 
+  function useLevel(suggested: trainer.Level) {
+    onlevelchange(suggested);
+    // The button disappears.
+    answer.focus();
+  }
+
   async function findLevel() {
+    if (isSearching) return;
     isSearching = true;
     search = null;
     try {
-      search = await trainer.findLevel();
+      running ??= trainer.findLevel();
+      search = await running;
     } catch (error) {
       onfail(error);
     }
+    running = null;
     isSearching = false;
   }
 </script>
@@ -81,6 +102,7 @@
     autocapitalize="off"
     spellcheck="false"
     bind:value={username}
+    bind:this={usernameField}
     disabled={isSearching}
   />
   <button disabled={isSearching || !username.trim()}>{text.addAccount}</button>
@@ -102,19 +124,22 @@
       </li>
     {/each}
   </ul>
-  <button disabled={isSearching} onclick={findLevel}>{isSearching ? text.findingLevel : text.findMyLevel}</button>
+  <!-- Not disabled, so it keeps the focus. -->
+  <button aria-disabled={isSearching} onclick={findLevel}>{isSearching ? text.findingLevel : text.findMyLevel}</button>
 {/if}
 
-<div role="status">
+<div role="status" tabindex="-1" bind:this={answer}>
   {#if suggestion}
     <p class="suggestion">
       {text.suggestedLevel(text.levelNames[suggestion.level], suggestion.isUncertain)}
       {#if suggestion.level === level}{text.sameLevel}{/if}
     </p>
+  {:else if search}
+    <p class="suggestion">{text.noLevelFound}</p>
   {/if}
 </div>
 {#if suggestion && suggestion.level !== level}
-  <button class="primary" onclick={() => onlevelchange(suggestion.level)}>{text.useLevel}</button>
+  <button class="primary" onclick={() => useLevel(suggestion.level)}>{text.useLevel}</button>
 {/if}
 <p class="privacy">{text.accountsPrivacy}</p>
 
