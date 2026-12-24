@@ -161,3 +161,44 @@ fn an_opening_may_lack_an_assessment_and_recommendations() {
     assert_eq!(opening.recommendations, []);
     assert_eq!(opening.recommended_as, None);
 }
+
+#[test]
+fn the_register_tells_the_learning_curve() {
+    let openings = trainer().openings().unwrap();
+    let curve_of = |id| {
+        let opening = openings.iter().find(|opening| opening.id == id);
+        opening.unwrap().learning_curve
+    };
+
+    assert_eq!(curve_of("italian-game"), Some(LearningCurve::EasyToMedium));
+    assert_eq!(curve_of("kings-pawn-game"), None);
+}
+
+#[test]
+fn an_opening_lists_every_page_it_links_to() {
+    let with_all = opening_from(
+        "recommended_by = [
+            'https://www.365chess.com/view/?p=1',
+            'https://www.chess.com/article/view/test',
+        ]
+        [assessment]
+        author = 'GM Test'
+        learning_curve = 'easy'
+        ratings = [400, 2000]
+        page = 'https://taketaketake.com/openings/test'",
+    );
+    let pages: Vec<_> = with_all.pages().collect();
+    assert_eq!(
+        pages,
+        [
+            "https://en.wikipedia.org/wiki/Test",
+            "https://taketaketake.com/openings/test",
+            "https://www.365chess.com/view/?p=1",
+            "https://www.chess.com/article/view/test",
+        ]
+    );
+
+    let with_article = opening_from("");
+    let pages: Vec<_> = with_article.pages().collect();
+    assert_eq!(pages, ["https://en.wikipedia.org/wiki/Test"]);
+}

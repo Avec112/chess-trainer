@@ -1,4 +1,4 @@
-import type { Amount, Failure, Level, LineToLearn, Piece, RegisterGroup, Side } from "./trainer";
+import type { Amount, Failure, LearningCurve, Level, LineToLearn, Piece, RegisterGroup, Side } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -55,6 +55,27 @@ export const text = {
       "Your progress could not be read or saved. Check that the disk is not full, then restart the app.",
     other: "Something went wrong. Restart the app to try again.",
   } satisfies Record<Failure, string>,
+  moreAbout: "More about this opening",
+  learningCurve: "Learning curve",
+  learningCurves: {
+    easy: "easy",
+    "easy-to-medium": "easy to medium",
+    moderate: "moderate",
+    "moderate-to-high": "moderate to high",
+    high: "high",
+  } satisfies Record<LearningCurve, string>,
+  /** One word, for the register. */
+  learningCurvesShort: {
+    easy: "Easy",
+    "easy-to-medium": "Easy–medium",
+    moderate: "Moderate",
+    "moderate-to-high": "Moderate–high",
+    high: "High",
+  } satisfies Record<LearningCurve, string>,
+  suitedFor: ([lowest, highest]: [number, number]) => `Suited for ratings ${lowest} to ${highest}`,
+  assessedBy: (author: string) => `Assessed by ${author} at Take Take Take`,
+  recommendedBy: (name: string | null) =>
+    name ? `Recommended for beginners as the ${name} by` : "Recommended for beginners by",
   readMore: "Read about this opening on Wikipedia",
   browserFailed: (address: string) => `Your browser could not be opened. The address is ${address}`,
   learned: "Learned",

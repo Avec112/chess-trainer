@@ -97,15 +97,25 @@ fn guide(trainer: SharedTrainer, opening_id: &str) -> Result<Guide, Failure> {
     with_trainer(&trainer, |trainer| trainer.guide(opening_id))
 }
 
-/// Opens the article about an Opening in the player's browser. The UI cannot
-/// choose the address, only the Opening.
+/// Opens a page about an Opening in the player's browser. The UI cannot open
+/// any other pages than those the Opening links to.
 #[tauri::command]
-fn open_article(app: AppHandle, trainer: SharedTrainer, opening_id: &str) -> Result<(), Failure> {
-    let article = with_trainer(&trainer, |trainer| match trainer.opening(opening_id) {
-        Some(opening) => Ok(opening.article.clone()),
+fn open_page(
+    app: AppHandle,
+    trainer: SharedTrainer,
+    opening_id: &str,
+    address: &str,
+) -> Result<(), Failure> {
+    let is_linked = with_trainer(&trainer, |trainer| match trainer.opening(opening_id) {
+        Some(opening) => Ok(opening.pages().any(|page| page == address)),
         None => Err(TrainerError::UnknownOpening(opening_id.to_owned())),
     })?;
-    open_in_browser(&app, &article)
+    if !is_linked {
+        return Err(logged_failure(format!(
+            "{opening_id} has no link to {address}"
+        )));
+    }
+    open_in_browser(&app, address)
 }
 
 /// Opens one of the credit pages in the player's browser.
@@ -238,7 +248,7 @@ fn main() {
             openings,
             opening,
             guide,
-            open_article,
+            open_page,
             open_credit_page,
             start_screen,
             sound_on,

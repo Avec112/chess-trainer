@@ -5,7 +5,7 @@
   import { numbered } from "./notation";
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
-  import { openArticle, type Guide, type Opening } from "./trainer";
+  import { openPage, type Guide, type Opening } from "./trainer";
 
   interface Props {
     opening: Opening;
@@ -18,8 +18,10 @@
 
   // Starts at the Opening's typical position, also when the player comes back from a session.
   let step = $state(untrack(() => Math.min(opening.shows, opening.lines[lineIndex].path.length - 1)));
-  let articleFailed = $state(false);
+  /** The address that could not be opened. */
+  let failedAddress = $state<string | null>(null);
 
+  const assessment = $derived(opening.assessment);
   const line = $derived(opening.lines[lineIndex]);
   const progress = $derived(guide.lines.find(({ id }) => id === line.id));
   const node = $derived(line.path[step]);
@@ -51,14 +53,14 @@
     lineIndex = nextIndex;
   }
 
-  async function readMore() {
-    articleFailed = false;
+  async function open(address: string) {
+    failedAddress = null;
     try {
-      await openArticle(opening.id);
+      await openPage(opening.id, address);
     } catch (error) {
       // Training does not depend on the browser, so only say it here.
       console.error(error);
-      articleFailed = true;
+      failedAddress = address;
     }
   }
 
@@ -75,11 +77,31 @@
 
 <svelte:window {onkeydown} />
 
+{#snippet link(label: string, address: string)}
+  <button class="link" onclick={() => open(address)}>{label}</button>
+{/snippet}
+
 <div><Board {position} side={opening.side} /></div>
-<section class="details">
+<section class="details browse">
   <h1>{opening.name} <span class="eco">{opening.eco}</span></h1>
-  <button class="link" onclick={readMore}>{text.readMore}</button>
-  {#if articleFailed}<p class="muted" role="alert">{text.browserFailed(opening.article)}</p>{/if}
+  <p class="description">{opening.description}</p>
+  <details>
+    <summary>{text.moreAbout}</summary>
+    {#if assessment}
+      <p>
+        {text.learningCurve}: {text.learningCurves[assessment.learningCurve]}. {text.suitedFor(assessment.ratings)}.
+        {@render link(text.assessedBy(assessment.author), assessment.page)}
+      </p>
+    {/if}
+    {#if opening.recommendations.length > 0}
+      <p class="sources">
+        {text.recommendedBy(opening.recommendedAs)}
+        {#each opening.recommendations as { source, page } (page)}{@render link(source, page)}{/each}
+      </p>
+    {/if}
+    <p>{@render link(text.readMore, opening.article)}</p>
+    {#if failedAddress}<p role="alert">{text.browserFailed(failedAddress)}</p>{/if}
+  </details>
   <div class="explanation" aria-live="polite">
     <h2>{position.lastMove ? numbered(position.lastMove.san, step) : text.start}</h2>
     <p>{position.lastMove?.explanation ?? text.startHint}</p>
@@ -117,9 +139,18 @@
 </section>
 
 <style>
+  /* When the window is low, the whole pane scrolls instead of hiding the tree. */
+  .browse {
+    overflow-y: auto;
+  }
+
+  .browse > * {
+    flex-shrink: 0;
+  }
+
   .tree {
     flex: 1;
-    min-height: 0;
+    min-height: 7em;
     margin-top: 12px;
     overflow-y: auto;
   }
@@ -139,13 +170,31 @@
     color: var(--muted);
   }
 
-  .link {
-    align-self: start;
+  .description,
+  details {
     margin-top: 4px;
+    font-size: 14px;
+  }
+
+  details {
+    color: var(--muted);
+  }
+
+  details p {
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  .sources .link {
+    margin-right: 0.6em;
   }
 
   .explanation {
     min-height: 8.5em;
-    margin-top: 20px;
+    margin-top: 12px;
   }
 </style>

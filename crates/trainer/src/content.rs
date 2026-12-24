@@ -382,6 +382,16 @@ impl Opening {
         last_move.map_or("", |last_move| &last_move.san)
     }
 
+    /// Every page the app links to from this Opening.
+    pub fn pages(&self) -> impl Iterator<Item = &str> {
+        let assessment = self.assessment.iter().map(|it| &it.page);
+        let recommendations = self.recommendations.iter().map(|by| &by.page);
+        std::iter::once(&self.article)
+            .chain(assessment)
+            .chain(recommendations)
+            .map(String::as_str)
+    }
+
     /// Whether `san` is the player's correct move in this position. Always
     /// false when the other Side is to move.
     pub(crate) fn calls_for(&self, board: &Board, san: &str) -> bool {

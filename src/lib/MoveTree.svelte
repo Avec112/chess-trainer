@@ -58,9 +58,15 @@
     return reply && reply.percent !== null ? text.frequency(reply.percent) : "";
   }
 
+  /** Scrolls only the tree. `scrollIntoView` would move the text above it out of sight. */
   function keepVisible(isCurrent: boolean) {
     return (button: HTMLElement) => {
-      if (isCurrent) button.scrollIntoView({ block: "nearest" });
+      const tree = button.closest(".tree");
+      if (!isCurrent || !tree) return;
+      const { top, bottom } = button.getBoundingClientRect();
+      const visible = tree.getBoundingClientRect();
+      if (top < visible.top) tree.scrollTop -= visible.top - top;
+      else if (bottom > visible.bottom) tree.scrollTop += bottom - visible.bottom;
     };
   }
 </script>

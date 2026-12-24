@@ -12,6 +12,9 @@ export type Level = "beginner" | "improving" | "experienced";
 /** How much the player wants to learn. */
 export type Amount = "follow-level" | "a-little" | "more" | "everything";
 
+/** How hard an Opening is to learn, in the words of the one who assessed it. */
+export type LearningCurve = "easy" | "easy-to-medium" | "moderate" | "moderate-to-high" | "high";
+
 /** Why a call to the Trainer failed. */
 export type Failure = "newerProgress" | "progress" | "other";
 
@@ -23,6 +26,8 @@ interface OpeningInfo {
 }
 
 export interface OpeningSummary extends OpeningInfo {
+  /** `null` when nobody has assessed the Opening. */
+  learningCurve: LearningCurve | null;
   /** The Opening's place in the starter course, counted from 1. Openings may share a place. */
   courseNumber: number | null;
   /** Lines that are equal as far as the player is asked to learn them count as one. */
@@ -79,7 +84,31 @@ export interface Line {
   path: number[];
 }
 
+/** What a named author at Take Take Take says about an Opening. */
+export interface Assessment {
+  author: string;
+  learningCurve: LearningCurve;
+  /** The lowest and the highest rating the Opening suits. */
+  ratings: [number, number];
+  /** The address of the assessment. */
+  page: string;
+}
+
+export interface Recommendation {
+  /** The name of the source. */
+  source: string;
+  /** The address of the recommendation. */
+  page: string;
+}
+
 export interface Opening extends OpeningInfo {
+  /** What the Opening is about. */
+  description: string;
+  assessment: Assessment | null;
+  /** The sources that recommend the Opening for beginners. */
+  recommendations: Recommendation[];
+  /** The name those sources use, when it says something else than ours. */
+  recommendedAs: string | null;
   /** The address of an article for players who want to read more. */
   article: string;
   side: Side;
@@ -179,8 +208,9 @@ export const openings = () => invoke<OpeningSummary[]>("openings");
 export const opening = (id: string) => invoke<Opening | null>("opening", { id });
 /** Follows the player's Level, Amount and progress. */
 export const guide = (openingId: string) => invoke<Guide>("guide", { openingId });
-/** Opens the Opening's article in the browser. */
-export const openArticle = (openingId: string) => invoke<void>("open_article", { openingId });
+/** Opens a page the Opening links to in the browser. */
+export const openPage = (openingId: string, address: string) =>
+  invoke<void>("open_page", { openingId, address });
 /** Opens a page from the credits in the browser. */
 export const openCreditPage = (address: string) => invoke<void>("open_credit_page", { address });
 export const soundOn = () => invoke<boolean>("sound_on");

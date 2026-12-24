@@ -391,27 +391,30 @@ fn every_opening_has_the_assessment_of_its_source() {
     }
 }
 
+/// The name and the address of a source.
+type Source = (&'static str, &'static str);
+
 /// Read on 2026-12-24.
 #[test]
 fn every_opening_names_who_recommends_it() {
-    const CHESS_COM: (&str, &str) = (
+    const CHESS_COM: Source = (
         "Chess.com",
         "https://www.chess.com/article/view/the-best-chess-openings-for-beginners",
     );
-    const CHESS_COM_BLACK: (&str, &str) = (
+    const CHESS_COM_BLACK: Source = (
         "Chess.com",
         "https://www.chess.com/article/view/black-chess-openings-for-beginners",
     );
-    const CHESSREPS: (&str, &str) = (
+    const CHESSREPS: Source = (
         "Chessreps",
         "https://www.chessreps.com/openings/best-for-beginners",
     );
-    const THEORIA: (&str, &str) = (
+    const THEORIA: Source = (
         "Theoria",
         "https://theoriachess.app/articles/best-chess-openings-for-beginners",
     );
-    const CHESS_365: (&str, &str) = ("365Chess", "https://www.365chess.com/view/?p=17534");
-    let expected: &[(&str, &[(&str, &str)], Option<&str>)] = &[
+    const CHESS_365: Source = ("365Chess", "https://www.365chess.com/view/?p=17534");
+    let expected: &[(&str, &[Source], Option<&str>)] = &[
         (
             "italian-game",
             &[CHESS_COM, CHESSREPS, THEORIA, CHESS_365],

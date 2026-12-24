@@ -51,13 +51,19 @@
   );
 </script>
 
-{#snippet entry({ id, name, eco, lines, learnedLines, dueLines }: OpeningSummary, number?: number | null)}
+{#snippet entry({ id, name, eco, learningCurve, lines, learnedLines, dueLines }: OpeningSummary, number?: number | null)}
   <button aria-current={id === selectedOpening} onclick={() => onselect(id)}>
     <span class="row">{number ? `${number}. ${name}` : name}<span class="muted">{eco}</span></span>
     <span class="row">
       <span class="muted">{text.learnedCount(learnedLines, lines)}</span>
       {#if dueLines > 0}<span class="due">{text.dueShort(dueLines)}</span>{/if}
     </span>
+    {#if learningCurve}
+      <span class="muted curve" title={text.learningCurve}>
+        <span class="visually-hidden">{text.learningCurve}:</span>
+        {text.learningCurvesShort[learningCurve]}
+      </span>
+    {/if}
   </button>
 {/snippet}
 
@@ -159,6 +165,10 @@
   .muted {
     font-size: 13px;
     color: var(--muted);
+  }
+
+  .curve {
+    display: block;
   }
 
   .due {

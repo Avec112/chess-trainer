@@ -26,6 +26,10 @@ _Avoid_: Library, catalogue, repertoire
 The **Openings** the app recommends learning first, in a fixed order. **Openings** that are learned side by side share a place. They are also in the **Register** like any other.
 _Avoid_: Curriculum, path, programme
 
+**Learning Curve**:
+How hard an **Opening** is to learn, as assessed by the author we name and link to. Never our own grade.
+_Avoid_: Difficulty, Level
+
 ### Training
 
 **Learn**:

@@ -42,6 +42,16 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* Only for screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* A button that opens a page in the browser. */
 button.link {
   padding: 0;
