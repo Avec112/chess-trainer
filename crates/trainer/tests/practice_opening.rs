@@ -236,6 +236,27 @@ fn every_opening_the_move_belongs_to_is_named() {
     );
 }
 
+/// Black chooses the Englund Gambit, so 1. d4 does not belong to it, but what
+/// White plays against it does.
+#[test]
+fn an_opening_the_opponent_chooses_is_named_once_it_is_chosen() {
+    let ours = opening("white", &[("ours", "d4 e5 e3")]);
+    let other = opening("white", &[("other", "d4 e5 dxe5")])
+        .replace("Test", "Other")
+        .replace("shows = 1", "shows = 2");
+    let first = opening("white", &[("first", "e4")]);
+    let mut trainer = trainer_with(&[&first, &ours, &other]).unwrap();
+    learn(&mut trainer, "first");
+    trainer.start_practice("first").unwrap();
+    assert_eq!(play_wrong_move(&mut trainer, "d2", "d4"), ["Test"]);
+
+    learn(&mut trainer, "ours");
+    trainer.start_practice("ours").unwrap();
+    trainer.play_move("d2", "d4").unwrap();
+    trainer.play_opponent_move().unwrap();
+    assert_eq!(play_wrong_move(&mut trainer, "d4", "e5"), ["Other"]);
+}
+
 #[test]
 fn a_move_that_belongs_to_another_opening_still_counts_as_wrong() {
     let mut trainer = trainer_with_learned(1, &[PHILIDOR]);

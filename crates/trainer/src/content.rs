@@ -174,6 +174,8 @@ pub struct Opening {
     /// Every move in the Opening once. The first node is the starting position.
     pub tree: Vec<TreeNode>,
     pub lines: Vec<Line>,
+    /// Without the moves before the opponent has chosen the Opening, which say
+    /// nothing about it.
     #[serde(skip)]
     correct_moves: CorrectMoves,
 }
@@ -360,6 +362,15 @@ impl Opening {
                 });
             }
         }
+        if !file.side.plays_after(file.shows - 1) {
+            let mut board = Board::default();
+            for &node in &lines[0].path[1..=file.shows] {
+                builder.correct_moves.remove(&position_key(&board));
+                let last_move = builder.tree[node].position.last_move.as_ref();
+                let san = &last_move.expect("only the first node has no move").san;
+                board.play(util::parse_san_move(&board, san).expect("the move was just checked"));
+            }
+        }
         Ok(Self {
             id: file.id,
             name: file.name,
@@ -395,7 +406,8 @@ impl Opening {
     }
 
     /// Whether `san` is the player's correct move in this position. Always
-    /// false when the other Side is to move.
+    /// false when the other Side is to move, and until the opponent has chosen
+    /// the Opening if it is named after their reply.
     pub(crate) fn calls_for(&self, board: &Board, san: &str) -> bool {
         self.correct_moves
             .get(&position_key(board))

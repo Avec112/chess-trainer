@@ -680,6 +680,190 @@ fn the_replies_to_e3_have_their_lines() {
     );
 }
 
+#[test]
+fn the_englund_gambit_has_its_lines() {
+    assert_opening(
+        RegisterGroup::White,
+        "englund-gambit",
+        "Englund Gambit",
+        "A40",
+        &[
+            (
+                "Main Line, with Bb4",
+                "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Rb3 Qa5 e4",
+            ),
+            (
+                "Main Line, with Nb4",
+                "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5",
+            ),
+            (
+                "Hartlaub-Charlick Gambit, with f6",
+                "d4 e5 dxe5 d6 Nf3 Nc6 Bg5 f6 exf6 Nxf6 Nc3 Be7 e3 O-O Bd3",
+            ),
+            (
+                "Hartlaub-Charlick Gambit, with Be7",
+                "d4 e5 dxe5 d6 Nf3 Nc6 Bg5 Be7 Bxe7 Qxe7 exd6 cxd6 Nc3 Nf6 e3",
+            ),
+            (
+                "Hartlaub-Charlick Gambit, with Bg4",
+                "d4 e5 dxe5 d6 Nf3 Bg4 Bg5 Qd7 exd6 Bxd6 Nbd2",
+            ),
+            (
+                "Hartlaub-Charlick Gambit, with dxe5",
+                "d4 e5 dxe5 d6 Nf3 dxe5 Qxd8+ Kxd8 Nxe5 Be6 Nc3",
+            ),
+            (
+                "Englund Gambit, with Bc5",
+                "d4 e5 dxe5 Bc5 Nf3 d6 exd6 Ne7 Nc3 Bxd6 e4 O-O Be3",
+            ),
+            (
+                "Soller Gambit, with fxe5",
+                "d4 e5 dxe5 f6 e4 fxe5 Qh5+ g6 Qxe5+ Qe7 Qxh8 Qxe4+ Be2",
+            ),
+            (
+                "Soller Gambit, with Nc6",
+                "d4 e5 dxe5 f6 e4 Nc6 Nf3 fxe5 Bc4 Nf6 Ng5 d5 exd5",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_philidor_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::White,
+        "philidor-defense",
+        "Philidor Defense",
+        "C41",
+        &[
+            (
+                "Exchange, with Nf6",
+                "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O O-O",
+            ),
+            (
+                "Exchange, with Nc6",
+                "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nc6 Nc3 Nxd4 Qxd4 Nf6 Bf4 Be7 O-O-O",
+            ),
+            (
+                "Exchange, with c5",
+                "e4 e5 Nf3 d6 d4 exd4 Nxd4 c5 Nf3 Nc6 Nc3 Nf6 Bf4 Be7 Qd2 O-O O-O-O",
+            ),
+            (
+                "Bg4, with Nf6 and Qe7",
+                "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Qxb7 Qb4+ Qxb4 Bxb4+ Bd2",
+            ),
+            (
+                "Bg4, with Nf6 and Qd7",
+                "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qd7 Qxb7 Qc6 Bb5 Qxb5 Qxb5+",
+            ),
+            (
+                "Bg4, with Qf6",
+                "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Qf6 Qb3 b6 Nc3 c6 Nd5 cxd5 Bb5+ Nc6 exd5",
+            ),
+            (
+                "Bg4, with dxe5",
+                "e4 e5 Nf3 d6 d4 Bg4 dxe5 dxe5 Qxd8+ Kxd8 Nxe5 Be6 Nc3",
+            ),
+            (
+                "Bg4, with Nc6",
+                "e4 e5 Nf3 d6 d4 Bg4 dxe5 Nc6 exd6 Bxd6 Nc3 Nf6 h3 Bh5 Bb5",
+            ),
+            (
+                "Nc6, with Nce7",
+                "e4 e5 Nf3 d6 d4 Nc6 d5 Nce7 c4 Ng6 Nc3 Nf6 Be2 Be7 O-O",
+            ),
+            (
+                "Nc6, with Nd4",
+                "e4 e5 Nf3 d6 d4 Nc6 d5 Nd4 Nxd4 exd4 Qxd4 Nf6 Nc3",
+            ),
+            (
+                "Philidor Defense, with f6",
+                "e4 e5 Nf3 d6 d4 f6 Bc4 Ne7 dxe5 fxe5 Nxe5 dxe5 Bf7+ Kxf7 Qxd8",
+            ),
+            (
+                "Hanham Variation, with Be7",
+                "e4 e5 Nf3 d6 d4 Nd7 Bc4 Be7 dxe5 dxe5 Qd5 Nh6 Bxh6 O-O Be3",
+            ),
+            (
+                "Hanham Variation, with c6",
+                "e4 e5 Nf3 d6 d4 Nd7 Bc4 c6 O-O Be7 dxe5 dxe5 Ng5 Bxg5 Qh5 g6 Qxg5",
+            ),
+            (
+                "Hanham Variation, with h6",
+                "e4 e5 Nf3 d6 d4 Nd7 Bc4 h6 dxe5 dxe5 Bxf7+ Kxf7 Nxe5+ Nxe5 Qxd8",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_petrovs_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::White,
+        "petrovs-defense",
+        "Petrov's Defense",
+        "C42",
+        &[
+            (
+                "Classical Attack, with Bd6",
+                "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Bd6 O-O O-O c4 c6 Re1",
+            ),
+            (
+                "Classical Attack, with Be7",
+                "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Be7 O-O O-O c4 Nf6 Nc3",
+            ),
+            (
+                "Classical Attack, with Bf5",
+                "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Bf5 O-O Be7 Re1 O-O c4",
+            ),
+            (
+                "Damiano Variation, with Nf6",
+                "e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6 Nc6+ Be7 Nxd8",
+            ),
+            (
+                "Damiano Variation, with Qe7",
+                "e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Qe7 Qxe4 d6 d4 dxe5 dxe5 Nc6 Bb5 Bd7 Nc3",
+            ),
+            (
+                "Damiano Variation, with d5",
+                "e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 d5 d3 Qe7 dxe4 Qxe5 exd5 Qxe2+ Bxe2",
+            ),
+            (
+                "Stafford Gambit, with h5 and Bb6",
+                "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Be2 h5 c3 Ng4 d4 Bb6 h3",
+            ),
+            (
+                "Stafford Gambit, with h5 and Qh4",
+                "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Be2 h5 c3 Ng4 d4 Qh4 g3 Qf6 Bf3",
+            ),
+            (
+                "Stafford Gambit, with Ng4",
+                "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Be2 Ng4 Bxg4 Qh4 Qf3 Qxg4 Qxg4 Bxg4 f3",
+            ),
+            (
+                "Qe7, with Nxe4 and Bg4",
+                "e4 e5 Nf3 Nf6 Nxe5 Qe7 d4 d6 Nf3 Nxe4 Be2 Bg4 O-O Nc6 d5 Ne5 Nxe5 Bxe2 Qxe2",
+            ),
+            (
+                "Qe7, with Qxe4+ and Bg4",
+                "e4 e5 Nf3 Nf6 Nxe5 Qe7 d4 d6 Nf3 Qxe4+ Be2 Bg4 O-O Nc6 h3 Bh5 Nc3",
+            ),
+            (
+                "Qe7, with Qxe4+ and Be7",
+                "e4 e5 Nf3 Nf6 Nxe5 Qe7 d4 d6 Nf3 Qxe4+ Be2 Be7 O-O O-O h3",
+            ),
+            (
+                "Qe7, with Nxe4 at Once",
+                "e4 e5 Nf3 Nf6 Nxe5 Qe7 d4 Nxe4 Bd3 Nf6 O-O d6 Nf3",
+            ),
+            (
+                "Petrov's Defense, with Bc5",
+                "e4 e5 Nf3 Nf6 Nxe5 Bc5 d4 Bb6 Nc3 d6 Nc4 O-O Nxb6 axb6 Be2",
+            ),
+        ],
+    );
+}
+
 /// The clear errors by the opponent that Stockfish 19 found when the Openings
 /// were added. Extend the list when a new Line relies on one.
 /// Gambits and early queen moves get a description of what is wrong instead of
@@ -726,6 +910,32 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("e3-replies", "e3-qh5-qf3", "Ne2", "mistake"),
         ("e3-replies", "e3-nf3", "Bxd3", "mistake"),
         ("e3-replies", "e3-bc4", "Nf3", "mistake"),
+        ("englund-gambit", "englund-qe7-bb4", "e5", "risky"),
+        ("englund-gambit", "englund-qe7-nb4", "Nb4", "mistake"),
+        ("englund-gambit", "englund-qe7-nb4", "c5", "mistake"),
+        ("englund-gambit", "englund-f6-fxe5", "fxe5", "mistake"),
+        ("englund-gambit", "englund-f6-fxe5", "Qxe4+", "mistake"),
+        ("philidor-defense", "philidor-bg4-qe7", "Bxf3", "mistake"),
+        ("philidor-defense", "philidor-bg4-qe7", "Nf6", "mistake"),
+        ("philidor-defense", "philidor-bg4-qd7", "Qd7", "mistake"),
+        ("philidor-defense", "philidor-bg4-qd7", "Qc6", "mistake"),
+        ("philidor-defense", "philidor-bg4-qf6", "b6", "mistake"),
+        ("philidor-defense", "philidor-nc6-nd4", "Nd4", "mistake"),
+        ("philidor-defense", "philidor-f6", "f6", "mistake"),
+        ("philidor-defense", "philidor-f6", "Ne7", "mistake"),
+        ("philidor-defense", "philidor-f6", "fxe5", "mistake"),
+        ("philidor-defense", "philidor-nd7-be7", "Be7", "mistake"),
+        ("philidor-defense", "philidor-nd7-h6", "h6", "mistake"),
+        ("philidor-defense", "philidor-nd7-h6", "Nxe5", "mistake"),
+        ("petrovs-defense", "petrov-nxe4-nf6", "Nxe4", "risky"),
+        ("petrovs-defense", "petrov-nxe4-d5", "d5", "mistake"),
+        ("petrovs-defense", "petrov-stafford-h5", "Nc6", "mistake"),
+        ("petrovs-defense", "petrov-stafford-h5", "h5", "mistake"),
+        ("petrovs-defense", "petrov-qe7-nxe4-bg4", "Bg4", "mistake"),
+        ("petrovs-defense", "petrov-qe7-nxe4-bg4", "Nc6", "mistake"),
+        ("petrovs-defense", "petrov-qe7-qxe4-bg4", "Bg4", "mistake"),
+        ("petrovs-defense", "petrov-bc5", "Bc5", "mistake"),
+        ("petrovs-defense", "petrov-bc5", "d6", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
@@ -759,6 +969,9 @@ fn every_opening_has_an_article_to_read() {
         ("c4-replies", "English_Opening"),
         ("nf3-replies", "Zukertort_Opening"),
         ("e3-replies", "Van_%27t_Kruijs_Opening"),
+        ("englund-gambit", "Englund_Gambit"),
+        ("philidor-defense", "Philidor_Defence"),
+        ("petrovs-defense", "Petrov%27s_Defence"),
     ] {
         let expected = format!("https://en.wikipedia.org/wiki/{article}");
         assert_eq!(opening(id).article, expected);
@@ -784,6 +997,9 @@ fn every_opening_shows_its_typical_position() {
         ("c4-replies", 1, "c4"),
         ("nf3-replies", 1, "Nf3"),
         ("e3-replies", 1, "e3"),
+        ("englund-gambit", 2, "e5"),
+        ("philidor-defense", 4, "d6"),
+        ("petrovs-defense", 4, "Nf6"),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, shows, san) in expected {
@@ -846,6 +1062,9 @@ fn every_opening_has_the_assessment_of_its_source() {
         ("c4-replies", None),
         ("nf3-replies", None),
         ("e3-replies", None),
+        ("englund-gambit", None),
+        ("philidor-defense", None),
+        ("petrovs-defense", None),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, expected) in expected {
@@ -921,6 +1140,9 @@ fn every_opening_names_who_recommends_it() {
         ("c4-replies", &[], None),
         ("nf3-replies", &[], None),
         ("e3-replies", &[], None),
+        ("englund-gambit", &[], None),
+        ("philidor-defense", &[], None),
+        ("petrovs-defense", &[], None),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for &(id, sources, name) in expected {

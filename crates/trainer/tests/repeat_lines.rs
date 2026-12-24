@@ -340,7 +340,7 @@ fn nothing_is_suggested_when_every_line_is_learned() {
         let (_, mut trainer) = start();
         trainer.set_amount(amount).unwrap();
         // More rounds than there are Lines, so a Line that comes back is noticed.
-        for _ in 0..120 {
+        for _ in 0..200 {
             let Some(suggestion) = trainer.start_screen().unwrap().line_to_learn else {
                 break;
             };

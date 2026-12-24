@@ -1,0 +1,155 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "englund-gambit"
+name = "Englund Gambit"
+eco = "A40"
+article = "https://en.wikipedia.org/wiki/Englund_Gambit"
+side = "white"
+group = "white"
+shows = 2
+description = "What to play when Black answers 1. d4 with a pawn offer. Take it, avoid a few well-known traps, and you are simply better."
+
+[[lines]]
+id = "englund-qe7-bb4"
+name = "Main Line, with Bb4"
+moves = [
+  ["d4", "Take space in the center and open the way for your bishop on c1."],
+  ["e5", "Black offers a pawn at once. This is the Englund Gambit. It is risky, but full of traps."],
+  ["dxe5", "Take the pawn. Black gets too little for it."],
+  ["Nc6", "Black develops a knight and attacks your pawn."],
+  ["Nf3", "Develop a knight and defend e5."],
+  ["Qe7", "Black attacks e5 again, but the queen shuts in the bishop on f8."],
+  ["Bf4", "Develop your bishop and defend e5 once more."],
+  ["Qb4+", "Black gives check and attacks both your bishop and your pawn on b2."],
+  ["Bd2", "Save the bishop, block the check and attack the queen."],
+  ["Qxb2", "Black takes a pawn and attacks your rook on a1."],
+  ["Nc3", "Open the way for your queen to defend the rook. Bc3 falls into the trap, because Bb4 then wins material for Black."],
+  ["Bb4", "Black attacks your knight a second time."],
+  ["Rb1", "Attack the queen, so it must move again."],
+  ["Qa3", "Black saves the queen and defends the bishop."],
+  ["Rb3", "Chase the queen once more."],
+  ["Qa5", "This is the queen's fifth move. Most of Black's other pieces are still at home."],
+  ["e4", "Take the center and free your other bishop. Black has the pawn back, but you are far ahead in development."],
+]
+
+[[lines]]
+id = "englund-qe7-nb4"
+name = "Main Line, with Nb4"
+moves = [
+  "d4", "e5", "dxe5", "Nc6", "Nf3", "Qe7", "Bf4", "Qb4+", "Bd2", "Qxb2", "Nc3",
+  ["Nb4", "Black attacks c2, but this is a mistake. Your knight can defend it with an attack of its own."],
+  ["Nd4", "Defend c2 and get ready to jump to b5."],
+  ["c5", "Black chases the knight. This is a mistake too, because the knight wants to move on."],
+  ["Rb1", "Attack the queen first."],
+  ["Qa3", "Black saves the queen."],
+  ["Ndb5", "Attack the queen again. You also threaten Nc7+, which attacks king and rook. Black cannot stop everything."],
+]
+
+[[lines]]
+id = "englund-d6-f6"
+name = "Hartlaub-Charlick Gambit, with f6"
+moves = [
+  "d4", "e5", "dxe5",
+  ["d6", "Black offers to trade pawns and open the way for the bishops."],
+  ["Nf3", "Develop a knight and defend e5. You keep the extra pawn."],
+  ["Nc6", "Black develops a knight and attacks e5 again."],
+  ["Bg5", "Develop your bishop and attack the queen."],
+  ["f6", "Black blocks with a pawn and attacks your bishop."],
+  ["exf6", "Take the pawn. If Black takes back with the knight, your bishop pins it."],
+  ["Nxf6", "Black takes back and develops a knight."],
+  ["Nc3", "Develop your other knight and take control of d5."],
+  ["Be7", "Black gets out of the pin and prepares to castle."],
+  ["e3", "Open the way for your last bishop."],
+  ["O-O", "Black castles."],
+  ["Bd3", "Develop the bishop and get ready to castle. You are a pawn ahead and have no weak points."],
+]
+
+[[lines]]
+id = "englund-d6-be7"
+name = "Hartlaub-Charlick Gambit, with Be7"
+moves = [
+  "d4", "e5", "dxe5", "d6", "Nf3", "Nc6", "Bg5",
+  ["Be7", "Black blocks with the bishop."],
+  ["Bxe7", "Trade bishops. Trades help the one who is ahead."],
+  ["Qxe7", "Black takes back and attacks e5 once more."],
+  ["exd6", "Take on d6 before Black takes on e5. You keep the extra pawn."],
+  ["cxd6", "Black takes back. No other pawn can defend d6 now."],
+  ["Nc3", "Develop a knight, and get ready to jump to d5 and attack the queen."],
+  ["Nf6", "Black develops and guards d5."],
+  ["e3", "Open the way for your bishop. You are a pawn ahead, and d6 is easy to attack."],
+]
+
+[[lines]]
+id = "englund-d6-bg4"
+name = "Hartlaub-Charlick Gambit, with Bg4"
+moves = [
+  "d4", "e5", "dxe5", "d6", "Nf3",
+  ["Bg4", "Black attacks the knight that defends e5."],
+  ["Bg5", "Develop your bishop and attack the queen."],
+  ["Qd7", "Black moves the queen to safety."],
+  ["exd6", "Trade pawns while you are ahead."],
+  ["Bxd6", "Black takes back and develops the bishop."],
+  ["Nbd2", "Defend the other knight. If Black takes it, you can take back with a knight and keep your pawns together. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "englund-d6-dxe5"
+name = "Hartlaub-Charlick Gambit, with dxe5"
+moves = [
+  "d4", "e5", "dxe5", "d6", "Nf3",
+  ["dxe5", "Black wins the pawn back, but this is a mistake."],
+  ["Qxd8+", "Trade queens. Only the king can take back."],
+  ["Kxd8", "Black's king is out and can no longer castle."],
+  ["Nxe5", "Take the pawn and attack f7, where your knight would attack king and rook."],
+  ["Be6", "Black defends f7."],
+  ["Nc3", "Develop your other knight. You are a pawn ahead, and Black's king is stuck in the center."],
+]
+
+[[lines]]
+id = "englund-bc5"
+name = "Englund Gambit, with Bc5"
+moves = [
+  "d4", "e5", "dxe5",
+  ["Bc5", "Black lets the pawn go, develops the bishop and aims at f2."],
+  ["Nf3", "Develop a knight. It defends e5 and keeps the queen away from h4."],
+  ["d6", "Black offers another pawn to get the pieces out."],
+  ["exd6", "Take it. You are two pawns ahead."],
+  ["Ne7", "Black sets a trap. If you take the knight, Bxf2+ draws your king away, and Black takes your queen."],
+  ["Nc3", "Develop a knight that guards d1. Now you really threaten to take on e7."],
+  ["Bxd6", "Black wins one pawn back and stops your threat."],
+  ["e4", "Take the center and open the way for your bishop."],
+  ["O-O", "Black castles."],
+  ["Be3", "Develop your bishop. You are a pawn ahead and control the center."],
+]
+
+[[lines]]
+id = "englund-f6-fxe5"
+name = "Soller Gambit, with fxe5"
+moves = [
+  "d4", "e5", "dxe5",
+  ["f6", "Black offers to open lines, but this weakens the king."],
+  ["e4", "Open the way for your queen. You are ready to punish Black for taking on e5."],
+  ["fxe5", "Black wins the pawn back, but this is a big mistake. The way to the king is open."],
+  ["Qh5+", "Give check. Black has no good answer."],
+  ["g6", "Black blocks the check and attacks your queen."],
+  ["Qxe5+", "Take the pawn with check, and attack the rook on h8 at the same time."],
+  ["Qe7", "Black blocks the check, but cannot save the rook."],
+  ["Qxh8", "Take the rook."],
+  ["Qxe4+", "Black takes a pawn with check, but this is a mistake. The knight on g8 is left without help."],
+  ["Be2", "Block the check. You are a whole rook ahead, and your queen attacks the knight on g8."],
+]
+
+[[lines]]
+id = "englund-f6-nc6"
+name = "Soller Gambit, with Nc6"
+moves = [
+  "d4", "e5", "dxe5", "f6", "e4",
+  ["Nc6", "Black attacks e5 once more instead of taking at once."],
+  ["Nf3", "Develop a knight and defend e5."],
+  ["fxe5", "Black wins the pawn back, but the king has lost its shelter."],
+  ["Bc4", "Develop your bishop and point it at f7 and g8. It is hard for Black to castle."],
+  ["Nf6", "Black develops and attacks your pawn on e4."],
+  ["Ng5", "Threaten to jump to f7 and attack queen and rook."],
+  ["d5", "Black blocks your bishop. This is the best defense."],
+  ["exd5", "Take the pawn and attack the knight on c6. You are a pawn ahead, and Black's king is in danger."],
+]

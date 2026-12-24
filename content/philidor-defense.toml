@@ -1,0 +1,237 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+# The moves agree with the line against the Philidor in italian-game.toml.
+id = "philidor-defense"
+name = "Philidor Defense"
+eco = "C41"
+article = "https://en.wikipedia.org/wiki/Philidor_Defence"
+side = "white"
+group = "white"
+shows = 4
+description = "What to play when Black defends e5 with a pawn. You strike in the center with d4 and get more space, and many natural replies lose something."
+
+[[lines]]
+id = "philidor-exchange-nf6"
+name = "Exchange, with Nf6"
+moves = [
+  ["e4", "Take space in the center and open the way for your bishop and queen."],
+  ["e5", "Black claims an equal share of the center."],
+  ["Nf3", "Develop a knight and attack the pawn on e5."],
+  ["d6", "Black defends the pawn, but shuts in the bishop on f8. This is the Philidor Defense."],
+  ["d4", "Strike in the center at once, while Black is a little cramped."],
+  ["exd4", "Black trades pawns instead of defending e5 again."],
+  ["Nxd4", "Take back. Your knight stands well in the center."],
+  ["Nf6", "Black develops and attacks your pawn on e4."],
+  ["Nc3", "Defend e4 and develop your other knight. You have more space."],
+  ["Be7", "Black develops the bishop and gets ready to castle."],
+  ["Be2", "Develop your bishop and get ready to castle too."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. Your knight stands well in the center, and you have more space."],
+]
+
+[[lines]]
+id = "philidor-exchange-nc6"
+name = "Exchange, with Nc6"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4", "exd4", "Nxd4",
+  ["Nc6", "Black develops a knight and attacks yours."],
+  ["Nc3", "Develop your other knight. If Black trades on d4, your queen gets a strong square."],
+  ["Nxd4", "Black trades knights, which helps you."],
+  ["Qxd4", "Take back. The queen stands well here, because Black's other knight cannot easily chase it."],
+  ["Nf6", "Black develops and gets ready to castle."],
+  ["Bf4", "Develop your bishop and aim at the pawn on d6."],
+  ["Be7", "Black defends d6 and prepares to castle."],
+  ["O-O-O", "Castle on the queenside. Your king is safe, and your rook joins the queen on the d-file, against d6."],
+]
+
+[[lines]]
+id = "philidor-exchange-c5"
+name = "Exchange, with c5"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4", "exd4", "Nxd4",
+  ["c5", "Black chases your knight, but leaves the pawn on d6 weak."],
+  ["Nf3", "Bring the knight to safety. No black pawn can guard d5 any more."],
+  ["Nc6", "Black develops a knight and takes control of d4."],
+  ["Nc3", "Develop your other knight and aim at d5."],
+  ["Nf6", "Black develops and guards d5."],
+  ["Bf4", "Attack d6. No other pawn can defend it."],
+  ["Be7", "Black defends d6."],
+  ["Qd2", "Make room to castle on the queenside, so your rook can join the attack on d6."],
+  ["O-O", "Black castles."],
+  ["O-O-O", "Castle. Your queen, rook and bishop all aim at d6, which will need defending for a long time."],
+]
+
+[[lines]]
+id = "philidor-bg4-qe7"
+name = "Bg4, with Nf6 and Qe7"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4",
+  ["Bg4", "Black pins your knight to the queen, but it is too early."],
+  ["dxe5", "Take the pawn. Black cannot simply take back, because your queen now looks down the d-file."],
+  ["Bxf3", "Black gives up the bishop to win the pawn back. This is a mistake, because it brings your queen into play."],
+  ["Qxf3", "Take back with the queen, which now looks at f7."],
+  ["dxe5", "Black wins the pawn back."],
+  ["Bc4", "Develop your bishop and threaten checkmate on f7."],
+  ["Nf6", "Black blocks the queen's way to f7. It looks natural, but it is a mistake."],
+  ["Qb3", "Attack f7 and b7 at the same time. Black cannot defend both well."],
+  ["Qe7", "Black defends f7 and gives up b7."],
+  ["Qxb7", "Take the pawn and attack the rook on a8."],
+  ["Qb4+", "Black saves the rook by giving check, which forces a trade of queens."],
+  ["Qxb4", "Trade queens. You keep the extra pawn."],
+  ["Bxb4+", "Black takes back with check."],
+  ["Bd2", "Block the check and offer another trade. You are a pawn ahead, and Black's queenside pawns are weak."],
+]
+
+[[lines]]
+id = "philidor-bg4-qd7"
+name = "Bg4, with Nf6 and Qd7"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4", "Bg4", "dxe5", "Bxf3", "Qxf3", "dxe5", "Bc4", "Nf6", "Qb3",
+  ["Qd7", "Black defends f7, but this is a mistake. The rook on a8 is in danger."],
+  ["Qxb7", "Take the pawn and attack the rook."],
+  ["Qc6", "Black offers to trade queens to save the rook, but this mistake loses the queen."],
+  ["Bb5", "Pin the queen to the king. It cannot get away, and it cannot take your queen."],
+  ["Qxb5", "Black takes the bishop, since the queen is lost anyway."],
+  ["Qxb5+", "Take the queen with check. You gave up only a bishop for it."],
+]
+
+[[lines]]
+id = "philidor-bg4-qf6"
+name = "Bg4, with Qf6"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4", "Bg4", "dxe5", "Bxf3", "Qxf3", "dxe5", "Bc4",
+  ["Qf6", "Black defends f7 and offers to trade queens."],
+  ["Qb3", "Say no to the trade and attack b7."],
+  ["b6", "Black saves the pawn, but this is a mistake. It weakens c6 and b5."],
+  ["Nc3", "Develop, and get ready to jump to d5, where the knight attacks the queen and c7."],
+  ["c6", "Black guards d5 with a pawn."],
+  ["Nd5", "Jump in anyway. You attack the queen and threaten Nc7+."],
+  ["cxd5", "Black takes the knight, but the way to the king is open."],
+  ["Bb5+", "Give check. The bishop is safe here, and Black does best to block."],
+  ["Nc6", "Black blocks the check with the knight."],
+  ["exd5", "Take the pawn and attack the pinned knight. You win the piece back and keep a strong attack."],
+]
+
+[[lines]]
+id = "philidor-bg4-dxe5"
+name = "Bg4, with dxe5"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4", "Bg4", "dxe5",
+  ["dxe5", "Black takes back at once, but this is a mistake. The d-file is open, and your queen can trade on d8."],
+  ["Qxd8+", "Trade queens. This also ends the pin on your knight."],
+  ["Kxd8", "Black's king is out and can no longer castle."],
+  ["Nxe5", "Take the pawn. Your knight attacks both the bishop on g4 and f7."],
+  ["Be6", "Black saves the bishop and defends f7."],
+  ["Nc3", "Develop your other knight. You are a pawn ahead, and Black's king is stuck in the center."],
+]
+
+[[lines]]
+id = "philidor-bg4-nc6"
+name = "Bg4, with Nc6"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4", "Bg4", "dxe5",
+  ["Nc6", "Black develops a knight and attacks e5 instead of taking back."],
+  ["exd6", "Take on d6. You are a pawn ahead."],
+  ["Bxd6", "Black takes back and gets the pieces out quickly."],
+  ["Nc3", "Develop your other knight and defend e4."],
+  ["Nf6", "Black develops and gets ready to castle."],
+  ["h3", "Ask the bishop to trade or move away."],
+  ["Bh5", "Black keeps the pin on your knight."],
+  ["Bb5", "Pin Black's knight in return, and get ready to castle. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "philidor-nc6-nce7"
+name = "Nc6, with Nce7"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4",
+  ["Nc6", "Black develops a knight and defends e5 again."],
+  ["d5", "Push the pawn and chase the knight."],
+  ["Nce7", "Black moves the knight back, where it blocks the bishop on f8."],
+  ["c4", "Support d5 and take more space."],
+  ["Ng6", "Black moves the knight a third time, to let the bishop out."],
+  ["Nc3", "Develop your knight and defend e4."],
+  ["Nf6", "Black develops the other knight."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["Be7", "Black gets ready to castle too."],
+  ["O-O", "Castle. You have much more space, and Black's pieces are in each other's way."],
+]
+
+[[lines]]
+id = "philidor-nc6-nd4"
+name = "Nc6, with Nd4"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4", "Nc6", "d5",
+  ["Nd4", "Black offers to trade knights, but this mistake loses a pawn."],
+  ["Nxd4", "Take the knight."],
+  ["exd4", "Black takes back, and the pawn on d4 has no defender."],
+  ["Qxd4", "Take the pawn. Your queen stands well in the center."],
+  ["Nf6", "Black develops and attacks your pawn on e4."],
+  ["Nc3", "Defend e4 and develop. You are a pawn ahead and have more space."],
+]
+
+[[lines]]
+id = "philidor-f6"
+name = "Philidor Defense, with f6"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4",
+  ["f6", "Black defends e5 with another pawn, but this is a mistake. It weakens the king."],
+  ["Bc4", "Develop your bishop to the diagonal f6 has opened. Black cannot castle for now."],
+  ["Ne7", "Black develops, but this is a mistake. The knight shuts in both the bishop and the queen."],
+  ["dxe5", "Take the pawn and open the center, where Black's king stands."],
+  ["fxe5", "Black takes back, but this mistake lets your knight in."],
+  ["Nxe5", "Take the pawn. If Black takes your knight, you win the queen."],
+  ["dxe5", "Black takes the knight. This mistake opens the way to the queen on d8."],
+  ["Bf7+", "Give check and draw the king away from the queen."],
+  ["Kxf7", "Black must take, because the king has no other move."],
+  ["Qxd8", "Take the queen. You gave up only a knight and a bishop for it."],
+]
+
+[[lines]]
+id = "philidor-nd7-be7"
+name = "Hanham Variation, with Be7"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4",
+  ["Nd7", "Black defends e5 with a knight, but shuts in the bishop on c8."],
+  ["Bc4", "Develop your bishop and aim at f7."],
+  ["Be7", "Black prepares to develop the other knight. It looks natural, but it is a mistake."],
+  ["dxe5", "Take the pawn. Black has no good way to take back."],
+  ["dxe5", "Black takes back with the pawn, but this mistake opens the way for your queen."],
+  ["Qd5", "Threaten checkmate on f7. Black has no good defense."],
+  ["Nh6", "Black defends f7 with the knight."],
+  ["Bxh6", "Take the knight. If Black takes your bishop, Qxf7 is checkmate."],
+  ["O-O", "Black castles to defend f7."],
+  ["Be3", "Bring the bishop to safety. You are a whole piece ahead."],
+]
+
+[[lines]]
+id = "philidor-nd7-c6"
+name = "Hanham Variation, with c6"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4", "Nd7", "Bc4",
+  ["c6", "Black keeps your queen away from d5."],
+  ["O-O", "Castle and bring your king to safety."],
+  ["Be7", "Black prepares to develop the other knight."],
+  ["dxe5", "Trade pawns to open the way for your queen."],
+  ["dxe5", "Black takes back."],
+  ["Ng5", "Attack f7 with both knight and bishop."],
+  ["Bxg5", "Black takes the knight. This is the best defense."],
+  ["Qh5", "Threaten checkmate on f7, and attack the bishop at the same time."],
+  ["g6", "Black stops the checkmate and attacks your queen."],
+  ["Qxg5", "Win the piece back. You still have both bishops, and the dark squares around Black's king are weak."],
+]
+
+[[lines]]
+id = "philidor-nd7-h6"
+name = "Hanham Variation, with h6"
+moves = [
+  "e4", "e5", "Nf3", "d6", "d4", "Nd7", "Bc4",
+  ["h6", "Black keeps your pieces away from g5, but this is a mistake. It does nothing for f7."],
+  ["dxe5", "Trade pawns to open the way for your queen."],
+  ["dxe5", "Black takes back with the pawn. This is a mistake, because the king is about to be drawn out."],
+  ["Bxf7+", "Give up the bishop to draw the king into the open."],
+  ["Kxf7", "Black takes the bishop."],
+  ["Nxe5+", "Take the pawn with check. If Black takes the knight, the queen on d8 has no defender."],
+  ["Nxe5", "Black takes the knight, but this is a mistake. The way to the queen is open."],
+  ["Qxd8", "Take the queen. You gave up only a bishop and a knight for it."],
+]

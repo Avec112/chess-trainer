@@ -1,0 +1,226 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "petrovs-defense"
+name = "Petrov's Defense"
+eco = "C42"
+article = "https://en.wikipedia.org/wiki/Petrov%27s_Defence"
+side = "white"
+group = "white"
+shows = 4
+description = "What to play when Black attacks your pawn on e4 instead of defending e5. You take the pawn, and learn which natural replies are mistakes."
+
+[[lines]]
+id = "petrov-d6-bd6"
+name = "Classical Attack, with Bd6"
+moves = [
+  ["e4", "Take space in the center and open the way for your bishop and queen."],
+  ["e5", "Black claims an equal share of the center."],
+  ["Nf3", "Develop a knight and attack the pawn on e5."],
+  ["Nf6", "Black attacks your pawn on e4 instead of defending e5. This is Petrov's Defense."],
+  ["Nxe5", "Take the pawn."],
+  ["d6", "Black chases your knight before taking on e4. This is the best order."],
+  ["Nf3", "Bring the knight back to safety."],
+  ["Nxe4", "Black wins the pawn back."],
+  ["d4", "Take the center and open the way for your bishop on c1."],
+  ["d5", "Black defends the knight with a pawn."],
+  ["Bd3", "Develop your bishop and attack the knight."],
+  ["Bd6", "Black develops a bishop and gets ready to castle."],
+  ["O-O", "Castle. Your rook can soon go to the open e-file."],
+  ["O-O", "Black castles."],
+  ["c4", "Attack d5, the pawn that holds the knight in place."],
+  ["c6", "Black defends d5 again."],
+  ["Re1", "Put the rook on the open file and attack the knight once more. Your pieces are active, and Black must defend."],
+]
+
+[[lines]]
+id = "petrov-d6-be7"
+name = "Classical Attack, with Be7"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5", "d6", "Nf3", "Nxe4", "d4", "d5", "Bd3",
+  ["Be7", "Black develops a bishop and gets ready to castle."],
+  ["O-O", "Castle. Your rook can soon go to the open e-file."],
+  ["O-O", "Black castles."],
+  ["c4", "Attack d5, the pawn that holds the knight in place."],
+  ["Nf6", "Black brings the knight back to defend d5."],
+  ["Nc3", "Develop your knight and attack d5 again. Black has moved the same knight three times, so you are ahead in development."],
+]
+
+[[lines]]
+id = "petrov-d6-bf5"
+name = "Classical Attack, with Bf5"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5", "d6", "Nf3", "Nxe4", "d4", "d5", "Bd3",
+  ["Bf5", "Black defends the knight with the bishop."],
+  ["O-O", "Castle. Your rook can soon go to the open e-file."],
+  ["Be7", "Black gets ready to castle."],
+  ["Re1", "Put the rook on the open file and attack the knight again."],
+  ["O-O", "Black castles."],
+  ["c4", "Attack d5, the pawn that holds the knight in place. Your pieces are active, and Black must defend."],
+]
+
+[[lines]]
+id = "petrov-nxe4-nf6"
+name = "Damiano Variation, with Nf6"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5",
+  ["Nxe4", "Black takes back at once. This is risky, because the e-file is now open to the king."],
+  ["Qe2", "Attack the knight, with your queen on the same file as Black's king."],
+  ["Nf6", "Black saves the knight, but this is a big mistake."],
+  ["Nc6+", "Move your knight away with check from the queen. The knight attacks Black's queen at the same time."],
+  ["Be7", "Black blocks the check, but cannot save the queen too."],
+  ["Nxd8", "Take the queen."],
+]
+
+[[lines]]
+id = "petrov-nxe4-qe7"
+name = "Damiano Variation, with Qe7"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5", "Nxe4", "Qe2",
+  ["Qe7", "Black attacks your knight in return. This is the best reply."],
+  ["Qxe4", "Take the knight."],
+  ["d6", "Black attacks your knight, which is pinned to your queen."],
+  ["d4", "Defend the knight. Black wins it back, but you keep an extra pawn."],
+  ["dxe5", "Black takes the knight."],
+  ["dxe5", "Take back. You are a pawn ahead."],
+  ["Nc6", "Black develops a knight and attacks e5."],
+  ["Bb5", "Pin the knight, so it no longer attacks your pawn."],
+  ["Bd7", "Black ends the pin."],
+  ["Nc3", "Develop your knight. You are a pawn ahead, and your pieces are coming out quickly."],
+]
+
+[[lines]]
+id = "petrov-nxe4-d5"
+name = "Damiano Variation, with d5"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5", "Nxe4", "Qe2",
+  ["d5", "Black defends the knight, but this mistake loses a pawn."],
+  ["d3", "Attack the knight with a pawn. It cannot move away, because Nc6+ would then win Black's queen."],
+  ["Qe7", "Black attacks your knight in return."],
+  ["dxe4", "Take the knight."],
+  ["Qxe5", "Black takes yours."],
+  ["exd5", "Take the pawn. The queens now face each other, and a trade suits you."],
+  ["Qxe2+", "Black trades queens."],
+  ["Bxe2", "Take back and develop your bishop. You are a pawn ahead and ready to castle."],
+]
+
+[[lines]]
+id = "petrov-stafford-h5"
+name = "Stafford Gambit, with h5 and Bb6"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5",
+  ["Nc6", "Black gives up a pawn for quick development. This is the Stafford Gambit. It is really a mistake, but full of traps."],
+  ["Nxc6", "Trade knights and keep the pawn."],
+  ["dxc6", "Black takes back and opens the way for the bishop and queen."],
+  ["d3", "Defend e4 with a quiet move. You are ahead, so you do not need to hurry."],
+  ["Bc5", "Black aims at f2. Now Bg5 falls into a trap: Black plays Nxe4, and if you take the queen, you are checkmated."],
+  ["Be2", "Develop your bishop and guard g4, where Black's pieces want to go."],
+  ["h5", "Black supports a knight on g4, but this is a mistake. It is too slow."],
+  ["c3", "Prepare to push a pawn to d4 and shut out the bishop on c5."],
+  ["Ng4", "Black attacks f2 with knight and bishop."],
+  ["d4", "Shut out the bishop and attack it. The attack on f2 is over."],
+  ["Bb6", "Black saves the bishop."],
+  ["h3", "Chase the knight away. You are a pawn ahead and have a strong center."],
+]
+
+[[lines]]
+id = "petrov-stafford-qh4"
+name = "Stafford Gambit, with h5 and Qh4"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5", "Nc6", "Nxc6", "dxc6", "d3", "Bc5", "Be2", "h5", "c3", "Ng4", "d4",
+  ["Qh4", "Black attacks f2 with the queen too, and leaves the bishop."],
+  ["g3", "Block the queen's way to f2 and attack it."],
+  ["Qf6", "Black attacks f2 from the other side."],
+  ["Bf3", "Block again. Black's bishop is still attacked, and the threats are over."],
+]
+
+[[lines]]
+id = "petrov-stafford-ng4"
+name = "Stafford Gambit, with Ng4"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5", "Nc6", "Nxc6", "dxc6", "d3", "Bc5", "Be2",
+  ["Ng4", "Black attacks f2 at once and gives up the knight for a moment."],
+  ["Bxg4", "Take the knight."],
+  ["Qh4", "Black attacks your bishop and threatens checkmate on f2."],
+  ["Qf3", "Defend f2 and the bishop with one move."],
+  ["Qxg4", "Black wins the piece back."],
+  ["Qxg4", "Trade queens. Without them, Black has no attack."],
+  ["Bxg4", "Black takes back."],
+  ["f3", "Chase the bishop and support e4. You are a pawn ahead, and the traps are behind you."],
+]
+
+[[lines]]
+id = "petrov-qe7-nxe4-bg4"
+name = "Qe7, with Nxe4 and Bg4"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5",
+  ["Qe7", "Black attacks your knight, but the queen shuts in the bishop on f8."],
+  ["d4", "Defend the knight and take the center."],
+  ["d6", "Black chases the knight."],
+  ["Nf3", "Bring the knight back to safety."],
+  ["Nxe4", "Black wins the pawn back, but knight and queen now stand on the open e-file."],
+  ["Be2", "Block the file and get ready to castle. Then your rook can go to e1."],
+  ["Bg4", "Black develops a bishop, but this is a mistake. The knight on e4 is in danger."],
+  ["O-O", "Castle. Your rook will soon come to e1, against knight and queen."],
+  ["Nc6", "Black develops the other knight, but this is a mistake too."],
+  ["d5", "Chase the knight that just came out. It has no good square."],
+  ["Ne5", "Black offers a trade."],
+  ["Nxe5", "Take the knight. Your bishop on e2 is defended by the queen."],
+  ["Bxe2", "Black takes your bishop first."],
+  ["Qxe2", "Take back. You are a whole piece ahead."],
+]
+
+[[lines]]
+id = "petrov-qe7-qxe4-bg4"
+name = "Qe7, with Qxe4+ and Bg4"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5", "Qe7", "d4", "d6", "Nf3",
+  ["Qxe4+", "Black wins the pawn back with check, but the queen stands alone in the open."],
+  ["Be2", "Block the check and get ready to castle."],
+  ["Bg4", "Black develops a bishop, but this is a mistake. Black's king is not safe yet."],
+  ["O-O", "Castle. Your rook will soon attack along the e-file."],
+  ["Nc6", "Black develops and gets ready to castle on the queenside."],
+  ["h3", "Ask the bishop to trade or move away."],
+  ["Bh5", "Black keeps an eye on your knight."],
+  ["Nc3", "Develop your knight and attack the queen. You are far ahead in development, and Black's queen must move again."],
+]
+
+[[lines]]
+id = "petrov-qe7-qxe4-be7"
+name = "Qe7, with Qxe4+ and Be7"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5", "Qe7", "d4", "d6", "Nf3", "Qxe4+", "Be2",
+  ["Be7", "Black blocks the e-file and gets ready to castle."],
+  ["O-O", "Castle. Your king is safe, and your rook can use the e-file."],
+  ["O-O", "Black castles too."],
+  ["h3", "Keep Black's pieces away from g4. Next, Nc3 and Re1 come with attacks on the queen."],
+]
+
+[[lines]]
+id = "petrov-qe7-nxe4-nf6"
+name = "Qe7, with Nxe4 at Once"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5", "Qe7", "d4",
+  ["Nxe4", "Black wins the pawn back at once, but knight and queen now stand on the open e-file."],
+  ["Bd3", "Develop your bishop and attack the knight."],
+  ["Nf6", "Black brings the knight to safety."],
+  ["O-O", "Castle. Your rook is ready to go to e1, against the queen."],
+  ["d6", "Black chases your knight."],
+  ["Nf3", "Bring the knight to safety. Next, Re1 attacks the queen, and Black is far behind in development."],
+]
+
+[[lines]]
+id = "petrov-bc5"
+name = "Petrov's Defense, with Bc5"
+moves = [
+  "e4", "e5", "Nf3", "Nf6", "Nxe5",
+  ["Bc5", "Black develops a bishop and aims at f2, but this is a mistake. You keep the extra pawn."],
+  ["d4", "Take the center and attack the bishop."],
+  ["Bb6", "Black saves the bishop."],
+  ["Nc3", "Develop a knight and defend e4."],
+  ["d6", "Black chases your knight, but this is a mistake. The knight has a better square."],
+  ["Nc4", "Move the knight and attack the bishop on b6."],
+  ["O-O", "Black castles."],
+  ["Nxb6", "Trade the knight for the bishop that aims at your center."],
+  ["axb6", "Black takes back."],
+  ["Be2", "Develop your bishop and get ready to castle. You are a pawn ahead and have both bishops."],
+]
