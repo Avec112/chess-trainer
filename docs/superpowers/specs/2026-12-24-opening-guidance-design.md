@@ -30,9 +30,12 @@ Read on 2026-12-24.
 | Caro-Kann Defense | Moderate | 600-1800 | Yes | Chess.com, Chessreps, Theoria |
 | Queen's Pawn Game (1...d5) | | | | Chess.com, Chessreps, Theoria (as the Queen's Gambit Declined) |
 | King's Pawn Game (1...e5) | | | | Theoria |
+| Slav Defense | Moderate to high (Eirik Aarnes) | 1000-2800 (Eirik Aarnes) | | Chess.com, 365Chess |
+| Scotch Game | Moderate | 500-2200 | Yes | Chessreps |
 | Other Replies to 1. e4 | | | | our own collection, so none |
 
-- Howell: `https://taketaketake.com/openings/` + `italian-game`, `london-system`, `queens-gambit`, `ruy-lopez`, `scandinavian-defence`, `caro-kann`
+- Howell: `https://taketaketake.com/openings/` + `italian-game`, `london-system`, `queens-gambit`, `ruy-lopez`, `scandinavian-defence`, `caro-kann`, `scotch-game`
+- Eirik Aarnes: `https://taketaketake.com/openings/slav-defence`, the only one of these pages that Howell did not write. The app names the author of each page.
 - Chess.com: `https://www.chess.com/article/view/the-best-chess-openings-for-beginners` and, for Black, `https://www.chess.com/article/view/black-chess-openings-for-beginners`
 - Chessreps: `https://www.chessreps.com/openings/best-for-beginners`
 - Theoria: `https://theoriachess.app/articles/best-chess-openings-for-beginners`
