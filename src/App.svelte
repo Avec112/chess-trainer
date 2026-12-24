@@ -239,6 +239,8 @@
   }
 
   .register {
+    /* Keeps hidden labels inside, so they do not make the page taller than the window. */
+    position: relative;
     overflow-y: auto;
   }
 
