@@ -21,7 +21,7 @@ fn opening_file(side: &str, group: &str, lines: &[&str]) -> String {
     let mut file = format!(
         "id = \"test\"\nname = \"Test\"\neco = \"A00\"\n\
          article = \"https://en.wikipedia.org/wiki/Test\"\n\
-         side = \"{side}\"\ngroup = \"{group}\"\nshows = 1\n"
+         side = \"{side}\"\ngroup = \"{group}\"\nshows = 1\ndescription = \"About.\"\n"
     );
     for line in lines {
         let moves: Vec<_> = line

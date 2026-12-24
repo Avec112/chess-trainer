@@ -5,7 +5,10 @@ use std::collections::{HashMap, HashSet};
 use cozy_chess::{Board, Color, Piece, Rank, Square, util};
 use serde::{Deserialize, Serialize};
 
-use crate::{PlayedMove, Position};
+use crate::{
+    Assessment, PlayedMove, Position, Recommendation,
+    guidance::{is_page_on, recommendations},
+};
 
 /// The app opens articles in the player's browser, so they all come from one
 /// trusted site.
@@ -39,6 +42,20 @@ pub enum ContentError {
     DuplicateLine { line: String },
     #[error("opening {opening}: its article is not on Wikipedia")]
     UnknownArticleSite { opening: String },
+    #[error("opening {opening}: has no description")]
+    MissingDescription { opening: String },
+    #[error("opening {opening}: its assessment is not from Take Take Take")]
+    UnknownAssessmentSite { opening: String },
+    #[error("opening {opening}: its assessment has no author")]
+    MissingAuthor { opening: String },
+    #[error("opening {opening}: its ratings do not go from low to high")]
+    UnorderedRatings { opening: String },
+    #[error("opening {opening}: recommended by an unknown site: {page}")]
+    UnknownRecommendationSite { opening: String, page: String },
+    #[error("opening {opening}: {name} recommends it more than once")]
+    DuplicateRecommendation { opening: String, name: &'static str },
+    #[error("opening {opening}: recommended under another name, but by nobody")]
+    NameWithoutRecommendation { opening: String },
     #[error("opening {opening}: has no lines")]
     NoLines { opening: String },
     #[error("opening {opening}: shows a position that is not in its first line")]
@@ -106,6 +123,12 @@ struct OpeningFile {
     side: Side,
     group: RegisterGroup,
     shows: usize,
+    description: String,
+    assessment: Option<Assessment>,
+    /// The addresses of the recommendations.
+    #[serde(default)]
+    recommended_by: Vec<String>,
+    recommended_as: Option<String>,
     lines: Vec<LineFile>,
 }
 
@@ -139,6 +162,13 @@ pub struct Opening {
     pub group: RegisterGroup,
     /// Where in the path of the first Line the Opening's typical position is.
     pub shows: usize,
+    /// What the Opening is about.
+    pub description: String,
+    pub assessment: Option<Assessment>,
+    /// The sources that recommend the Opening for beginners.
+    pub recommendations: Vec<Recommendation>,
+    /// The name those sources use, when it says something else than ours.
+    pub recommended_as: Option<String>,
     /// Every move in the Opening once. The first node is the starting position.
     pub tree: Vec<TreeNode>,
     pub lines: Vec<Line>,
@@ -288,9 +318,19 @@ impl Opening {
         if file.side != file.group.side() {
             return Err(ContentError::SideMismatch { opening: file.name });
         }
-        let page = file.article.strip_prefix(ARTICLE_SITE);
-        if page.is_none_or(str::is_empty) {
+        if !is_page_on(ARTICLE_SITE, &file.article) {
             return Err(ContentError::UnknownArticleSite { opening: file.id });
+        }
+        if file.description.trim().is_empty() {
+            return Err(ContentError::MissingDescription { opening: file.id });
+        }
+        let assessment = file
+            .assessment
+            .map(|assessment| assessment.check(&file.id))
+            .transpose()?;
+        let recommendations = recommendations(file.recommended_by, &file.id)?;
+        if file.recommended_as.is_some() && recommendations.is_empty() {
+            return Err(ContentError::NameWithoutRecommendation { opening: file.id });
         }
         if file.lines.is_empty() {
             return Err(ContentError::NoLines { opening: file.id });
@@ -326,6 +366,10 @@ impl Opening {
             side: file.side,
             group: file.group,
             shows: file.shows,
+            description: file.description,
+            assessment,
+            recommendations,
+            recommended_as: file.recommended_as,
             tree: builder.tree,
             lines,
             correct_moves: builder.correct_moves,

@@ -73,7 +73,7 @@ pub fn opening(side: &str, lines: &[(&str, &str)]) -> String {
     let mut file = format!(
         "id = \"{}\"
 name = \"Test\"
-eco = \"A00\"\narticle = \"https://en.wikipedia.org/wiki/Test\"\nside = \"{side}\"\ngroup = \"{group}\"\nshows = 1\n",
+eco = \"A00\"\narticle = \"https://en.wikipedia.org/wiki/Test\"\nside = \"{side}\"\ngroup = \"{group}\"\nshows = 1\ndescription = \"About.\"\n",
         lines[0].1
     );
     for (id, moves) in lines {
@@ -87,6 +87,11 @@ eco = \"A00\"\narticle = \"https://en.wikipedia.org/wiki/Test\"\nside = \"{side}
         );
     }
     file
+}
+
+/// An Opening file with one Line and more fields before its Lines. Its id is `e4`.
+pub fn opening_with(fields: &str) -> String {
+    opening("white", &[("a", "e4")]).replacen("[[lines]]", &format!("{fields}\n[[lines]]"), 1)
 }
 
 /// Plays the move the arrow points out, whoever is to move.

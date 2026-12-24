@@ -7,6 +7,7 @@ article = "https://en.wikipedia.org/wiki/London_System"
 side = "white"
 group = "white"
 shows = 3
+description = "Build the same solid setup against almost anything Black plays. Your bishop comes out early, and the center stays calm at first."
 
 [[lines]]
 id = "london-c5"

@@ -7,6 +7,7 @@ article = "https://en.wikipedia.org/wiki/Open_Game"
 side = "black"
 group = "black-vs-e4"
 shows = 2
+description = "Answer 1. e4 with an equal share of the center. You develop quickly, and learn to meet White's most direct attacks."
 
 [[lines]]
 id = "kings-pawn-giuoco-pianissimo"

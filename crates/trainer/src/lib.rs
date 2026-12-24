@@ -4,6 +4,7 @@
 mod content;
 mod course;
 mod frequencies;
+mod guidance;
 mod guide;
 mod order;
 mod plan;
@@ -21,6 +22,7 @@ pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 use course::Course;
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
+pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 use plan::Plan;
 pub use plan::{Amount, LineToLearn};

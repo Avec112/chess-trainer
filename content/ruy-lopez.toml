@@ -7,6 +7,7 @@ article = "https://en.wikipedia.org/wiki/Ruy_Lopez"
 side = "white"
 group = "white"
 shows = 5
+description = "Put pressure on the knight that defends e5, then castle early. The fight for the center often lasts far into the game."
 
 [[lines]]
 id = "ruy-lopez-morphy"

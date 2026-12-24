@@ -1,6 +1,6 @@
 mod common;
 
-use common::{environment, opening, trainer_with};
+use common::{environment, opening, opening_with, trainer_with};
 use trainer::{Content, Trainer};
 
 fn rejection(files: &[&str]) -> String {
@@ -170,7 +170,7 @@ fn an_opening_id_used_twice_is_rejected() {
 
 #[test]
 fn an_opening_without_lines_is_rejected() {
-    let file = "id = \"a\"\nname = \"Test\"\neco = \"A00\"\narticle = \"https://en.wikipedia.org/wiki/Test\"\nside = \"white\"\ngroup = \"white\"\nshows = 1\nlines = []\n";
+    let file = "id = \"a\"\nname = \"Test\"\neco = \"A00\"\narticle = \"https://en.wikipedia.org/wiki/Test\"\nside = \"white\"\ngroup = \"white\"\nshows = 1\ndescription = \"About.\"\nlines = []\n";
     assert_eq!(rejection(&[file]), "opening a: has no lines");
 }
 
@@ -211,6 +211,100 @@ fn a_typical_position_outside_the_first_line_is_rejected() {
     }
     let last = file.replace("shows = 1", "shows = 3");
     assert!(trainer_with(&[&last]).is_ok());
+}
+
+#[test]
+fn an_opening_without_a_description_is_rejected() {
+    let file = opening("white", &[("a", "e4")]).replace("About.", " ");
+    assert_eq!(rejection(&[&file]), "opening e4: has no description");
+}
+
+const ASSESSMENT: &str = "[assessment]
+author = 'GM Test'
+learning_curve = 'easy'
+ratings = [400, 2000]
+page = 'https://taketaketake.com/openings/test'";
+
+/// Why an Opening is rejected when a part of its assessment is another one.
+fn assessment_rejection(part: &str, other: &str) -> String {
+    assert!(trainer_with(&[&opening_with(ASSESSMENT)]).is_ok());
+    assert!(ASSESSMENT.contains(part));
+    rejection(&[&opening_with(&ASSESSMENT.replace(part, other))])
+}
+
+#[test]
+fn an_assessment_from_an_unknown_site_is_rejected() {
+    for address in [
+        "http://taketaketake.com/openings/test",
+        "https://taketaketake.com.example.com/openings/test",
+        "https://taketaketake.com/openings/",
+    ] {
+        assert_eq!(
+            assessment_rejection("https://taketaketake.com/openings/test", address),
+            "opening e4: its assessment is not from Take Take Take"
+        );
+    }
+}
+
+#[test]
+fn an_assessment_without_an_author_is_rejected() {
+    assert_eq!(
+        assessment_rejection("GM Test", " "),
+        "opening e4: its assessment has no author"
+    );
+}
+
+#[test]
+fn ratings_that_do_not_go_up_are_rejected() {
+    for ratings in ["[2000, 400]", "[400, 400]"] {
+        assert_eq!(
+            assessment_rejection("[400, 2000]", ratings),
+            "opening e4: its ratings do not go from low to high"
+        );
+    }
+}
+
+#[test]
+fn an_unknown_learning_curve_is_rejected() {
+    let reason = assessment_rejection("'easy'", "'simple'");
+    assert!(reason.starts_with("malformed content file"));
+}
+
+#[test]
+fn a_recommendation_from_an_unknown_site_is_rejected() {
+    for address in [
+        "http://www.chess.com/article/view/test",
+        "https://www.chess.com.example.com/article/view/test",
+        "https://www.chess.com/article/view/",
+        "https://taketaketake.com/openings/test",
+    ] {
+        assert_eq!(
+            rejection(&[&opening_with(&format!("recommended_by = ['{address}']"))]),
+            format!("opening e4: recommended by an unknown site: {address}")
+        );
+    }
+}
+
+#[test]
+fn a_source_that_recommends_an_opening_twice_is_rejected() {
+    let file = opening_with(
+        "recommended_by = [
+            'https://www.chess.com/article/view/one',
+            'https://www.chess.com/article/view/two',
+        ]",
+    );
+    assert_eq!(
+        rejection(&[&file]),
+        "opening e4: Chess.com recommends it more than once"
+    );
+}
+
+#[test]
+fn a_recommended_name_without_a_source_is_rejected() {
+    assert_eq!(
+        rejection(&[&opening_with("recommended_as = 'Another Name'")]),
+        "opening e4: recommended under another name, but by nobody"
+    );
 }
 
 /// Why a course is rejected in a register with one Opening, called `e4`.

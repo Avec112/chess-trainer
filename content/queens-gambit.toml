@@ -7,6 +7,7 @@ article = "https://en.wikipedia.org/wiki/Queen%27s_Gambit"
 side = "white"
 group = "white"
 shows = 3
+description = "Offer a side pawn to draw Black's pawn away from the center. You can usually win it back, and get more room for your pieces."
 
 [[lines]]
 id = "queens-gambit-declined"

@@ -8,6 +8,7 @@ article = "https://en.wikipedia.org/wiki/King%27s_Pawn_Game"
 side = "white"
 group = "white"
 shows = 1
+description = "What to play when Black does not answer 1. e4 with 1...e5. You take the center and develop, whatever Black chooses."
 
 [[lines]]
 id = "e4-scandinavian-qe6"

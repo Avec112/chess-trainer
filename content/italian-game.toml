@@ -9,6 +9,7 @@ article = "https://en.wikipedia.org/wiki/Italian_Game"
 side = "white"
 group = "white"
 shows = 5
+description = "Develop quickly and aim your bishop at f7, the weakest square near Black's king. The games are open, and your pieces get natural squares."
 
 [[lines]]
 id = "italian-giuoco-pianissimo"

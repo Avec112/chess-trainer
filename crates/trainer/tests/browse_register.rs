@@ -1,7 +1,7 @@
 mod common;
 
-use common::trainer;
-use trainer::{Opening, Position, RegisterGroup, Side, TreeNode};
+use common::{opening_with, trainer, trainer_with};
+use trainer::{LearningCurve, Opening, Position, RegisterGroup, Side, TreeNode};
 
 fn italian_game() -> Opening {
     trainer().opening("italian-game").unwrap().clone()
@@ -109,4 +109,55 @@ fn castling_moves_both_pieces_and_is_shown_as_the_kings_move() {
     );
     assert_eq!(piece_on(castled, "g1").as_deref(), Some("wK"));
     assert_eq!(piece_on(castled, "f1").as_deref(), Some("wR"));
+}
+
+/// The Opening in a file with these fields.
+fn opening_from(fields: &str) -> Opening {
+    let trainer = trainer_with(&[&opening_with(fields)]).unwrap();
+    trainer.opening("e4").unwrap().clone()
+}
+
+#[test]
+fn an_opening_has_its_guidance() {
+    let opening = opening_from(
+        "recommended_by = [
+            'https://www.365chess.com/view/?p=1',
+            'https://www.chess.com/article/view/test',
+        ]
+        recommended_as = 'Another Name'
+        [assessment]
+        author = 'GM Test'
+        learning_curve = 'moderate-to-high'
+        ratings = [400, 2000]
+        page = 'https://taketaketake.com/openings/test'",
+    );
+    let assessment = opening.assessment.unwrap();
+
+    assert_eq!(opening.description, "About.");
+    assert_eq!(assessment.author, "GM Test");
+    assert_eq!(assessment.learning_curve, LearningCurve::ModerateToHigh);
+    assert_eq!(assessment.ratings, [400, 2000]);
+    assert_eq!(assessment.page, "https://taketaketake.com/openings/test");
+    let recommendations: Vec<_> = opening
+        .recommendations
+        .iter()
+        .map(|by| (by.source.as_str(), by.page.as_str()))
+        .collect();
+    assert_eq!(
+        recommendations,
+        [
+            ("365Chess", "https://www.365chess.com/view/?p=1"),
+            ("Chess.com", "https://www.chess.com/article/view/test"),
+        ]
+    );
+    assert_eq!(opening.recommended_as.as_deref(), Some("Another Name"));
+}
+
+#[test]
+fn an_opening_may_lack_an_assessment_and_recommendations() {
+    let opening = opening_from("");
+
+    assert_eq!(opening.assessment, None);
+    assert_eq!(opening.recommendations, []);
+    assert_eq!(opening.recommended_as, None);
 }
