@@ -53,7 +53,7 @@ The strength of the opponents the player expects, as a range of Lichess ratings:
 _Avoid_: Rating, difficulty
 
 **Amount**:
-How much the player wants to learn: how long **Lines** are, and how many of them the app suggests in each **Opening**. It follows the **Level** unless the player chooses otherwise.
+How much the player wants to learn: how long **Lines** are, and how many of them the app suggests in each **Opening**. **Openings** that share a place in the **Course** share that number too. It follows the **Level** unless the player chooses otherwise.
 _Avoid_: Depth, limit
 
 **Frequency**:

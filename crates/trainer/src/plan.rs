@@ -44,7 +44,8 @@ impl Amount {
 /// How much of an Opening the app asks the player to learn.
 #[derive(Clone, Copy)]
 struct Limits {
-    /// How many different Lines the app suggests in each Opening.
+    /// How many different Lines the app suggests in each Opening, or in each
+    /// place in the course.
     lines: usize,
     /// The longest Line, in moves by White and Black.
     steps: usize,

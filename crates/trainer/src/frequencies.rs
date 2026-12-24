@@ -74,7 +74,7 @@ impl Frequencies {
         count.moves.values().max().map(|&times| count.share(times))
     }
 
-    /// The same, but a move that is not among the numbers of its position is
+    /// The same as `share`, but a move that is not among the numbers of its position is
     /// taken to be rare. That happens until a new Line is counted. `None` if
     /// nothing is known about the position.
     pub(crate) fn reply_share(&self, level: Level, moves_before: &str, san: &str) -> Option<f64> {

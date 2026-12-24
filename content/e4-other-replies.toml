@@ -57,7 +57,7 @@ id = "e4-scandinavian-qa5"
 name = "Scandinavian Defense, with Qa5"
 moves = [
   "e4", "d5", "exd5", "Qxd5", "Nc3",
-  ["Qa5", "Black moves the queen to its best square, where it keeps an eye on your knight."],
+  ["Qa5", "Black moves the queen to a popular square, where it keeps an eye on your knight."],
   ["d4", "Take the center and open the way for your bishop."],
   ["Nf6", "Black develops a knight and takes control of e4 and d5."],
   ["Nf3", "Develop your other knight and defend d4."],
@@ -92,7 +92,7 @@ moves = [
   ["d5", "Black attacks your pawn on e4."],
   ["exd5", "Trade pawns, as you do against the French Defense."],
   ["cxd5", "Black takes back with the c-pawn."],
-  ["Bd3", "Develop your bishop, and make it hard for Black's to go to f5."],
+  ["Bd3", "Develop your bishop, and make it hard for Black's bishop to reach f5."],
   ["Nc6", "Black develops a knight and attacks your pawn on d4."],
   ["c3", "Defend d4 with a pawn."],
   ["Nf6", "Black develops the other knight and takes control of e4."],
@@ -110,9 +110,9 @@ moves = [
   ["d4", "Open the center, where you will have more room for your pieces."],
   ["cxd4", "Black trades a side pawn for your center pawn."],
   ["Nxd4", "Take back. Your knight stands well in the center."],
-  ["e5", "Black attacks your knight, but can no longer guard d5 and d6 with a pawn from e7."],
+  ["e5", "Black attacks your knight, but no pawn can guard d5 any more."],
   ["Nb5", "Move the knight to safety, where it threatens to give check on d6."],
-  ["d6", "Black stops the check."],
+  ["d6", "Black blocks the way to d6. If your knight takes the pawn, the bishop takes it."],
   ["N1c3", "Develop your other knight and take control of d5."],
 ]
 
@@ -142,6 +142,6 @@ moves = [
   ["Nc3", "Develop a knight and defend e4."],
   ["g6", "Black makes room for the bishop on g7."],
   ["Nf3", "Develop your other knight and support the center."],
-  ["Bg7", "Black's bishop now looks at your center from the side."],
+  ["Bg7", "Black's bishop will press on your center once the knight on f6 moves away."],
   ["Be2", "Develop your bishop and get ready to castle."],
 ]

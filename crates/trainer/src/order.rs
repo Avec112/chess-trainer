@@ -63,7 +63,9 @@ impl<'a> Branches<'a> {
         let split = self.shared_moves(a, b);
         let share = |index: usize| self.branches[index].shares.get(split);
         let (Some(share_a), Some(share_b)) = (share(a), share(b)) else {
-            return a.cmp(&b);
+            // One path is the start of the other, and comes first.
+            let length = |index: usize| self.branches[index].moves.len();
+            return length(a).cmp(&length(b)).then(a.cmp(&b));
         };
         // Replies that are equally common keep the order of the files.
         let first_with_reply = |index: usize| {

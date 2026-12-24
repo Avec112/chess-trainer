@@ -341,3 +341,66 @@ fn an_opening_whose_lines_are_not_suggested_can_still_be_practised() {
     let view = trainer.start_opening_practice("e4 a5 d4").unwrap();
     assert_eq!(view.line.as_deref(), Some("rare"));
 }
+
+/// Whether one Line is the start of others must not confuse the order.
+#[test]
+fn a_line_that_others_continue_comes_before_them() {
+    let replies = [
+        "a6", "b6", "c6", "d6", "e6", "f6", "g6", "h6", "a5", "b5", "c5", "d5", "e5", "f5", "g5",
+        "h5", "Na6", "Nc6", "Nf6", "Nh6",
+    ];
+    let lines = replies.map(|reply| (reply, format!("e4 {reply} d4")));
+    let lines: Vec<_> = lines.iter().map(|(id, moves)| (*id, &moves[..])).collect();
+    let (rare, common) = lines.split_at(10);
+    let shares: Vec<_> = (1..=20)
+        .map(|n| format!("{} = {n}", replies[n - 1]))
+        .collect();
+    let frequencies = format!(
+        "[positions.e4]\nbeginner = {{ games = 1000, moves = {{ {} }} }}",
+        shares.join(", ")
+    );
+    let content = Content {
+        openings: &[
+            &opening("white", rare),
+            &opening("white", &[("start", "e4")]),
+            &opening("white", common),
+        ],
+        frequencies: Some(&frequencies),
+        course: Some("openings = [['e4 a6 d4', 'e4', 'e4 c5 d4']]"),
+    };
+    let mut trainer = Trainer::with_content(environment(":memory:"), content).unwrap();
+    assert_eq!(learn_suggestions(&mut trainer, 3), ["start", "Nh6", "Nf6"]);
+}
+
+#[test]
+fn equally_common_replies_keep_the_order_of_the_file() {
+    let frequencies = "[positions.e4]
+        beginner = { games = 1000, moves = { e5 = 9, c5 = 50, e6 = 50, c6 = 50, d6 = 9, d5 = 9 } }";
+    let mut trainer = trainer_with_frequencies(&[&six_lines()], frequencies);
+    trainer.set_amount(Amount::Everything).unwrap();
+    assert_eq!(
+        learn_suggestions(&mut trainer, 6),
+        ["c5", "e6", "c6", "e5", "d6", "d5"]
+    );
+}
+
+/// Nothing is known about the replies after 1. e4 e5 Nf3, so they do not count
+/// against their Lines.
+#[test]
+fn a_position_without_numbers_does_not_hold_its_lines_back() {
+    let file = opening(
+        "white",
+        &[
+            ("sicilian", "e4 c5 Nf3"),
+            ("knight", "e4 e5 Nf3 Nc6 Bc4"),
+            ("philidor", "e4 e5 Nf3 d6 d4"),
+        ],
+    );
+    let frequencies = "[positions.e4]
+        beginner = { games = 1000, moves = { e5 = 600, c5 = 100 } }";
+    let mut trainer = trainer_with_frequencies(&[&file], frequencies);
+    assert_eq!(
+        learn_suggestions(&mut trainer, 3),
+        ["knight", "philidor", "sicilian"]
+    );
+}

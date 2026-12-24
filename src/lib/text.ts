@@ -109,7 +109,7 @@ export const text = {
   } satisfies Record<Level, string>,
   amount: "How much to learn",
   amountHint:
-    "Decides how long the lines are, and how many the app suggests in each opening. Nothing you have learned is lost.",
+    "Decides how long the lines are, and how many the app suggests for each opening or numbered step in the course. Nothing you have learned is lost.",
   amounts: {
     "follow-level": "Follow my level",
     "a-little": "A little (up to 4 moves, 5 lines)",
