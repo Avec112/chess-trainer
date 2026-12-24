@@ -1,6 +1,6 @@
 # Chess Trainer
 
-A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition. It works offline, and only uses the network to [look for new versions](#updating).
+A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition. It works offline, and only uses the network to [look for new versions](#updating) and, if you ask for it, to [find your level](#finding-your-level).
 
 ## Installation
 
@@ -60,6 +60,14 @@ The app looks for a new version when it starts and, if it stays open, every day 
 - If an update fails, the version you have still works. Download the new one from [GitHub Releases](https://github.com/Avec112/chess-trainer/releases/latest) and install it over the old one.
 
 To find new versions, the app contacts GitHub, which sees your IP address as with any download. It sends nothing about you or your progress. You can turn this off under **Settings > Updates**.
+
+### Finding your level
+
+Under **Settings > Level > Which level am I?**, you can add your accounts on Lichess and Chess.com and let the app find your level from your blitz or rapid ratings.
+
+The app contacts the two sites only when you choose **Find my level**. It sends them your usernames, and its own name and version, and they see your IP address. The usernames are stored on your computer, and the ratings are not stored.
+
+Chess Trainer is not affiliated with Lichess or Chess.com.
 
 ## Development
 
