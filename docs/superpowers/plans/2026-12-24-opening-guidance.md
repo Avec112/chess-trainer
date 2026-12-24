@@ -79,7 +79,7 @@ page = "https://taketaketake.com/openings/italian-game"
 ```
 Trusted sites, matched as a prefix with something after it: `https://taketaketake.com/openings/` for assessments; for recommendations `https://www.chess.com/article/view/` (Chess.com), `https://www.chessreps.com/openings/` (Chessreps), `https://theoriachess.app/articles/` (Theoria), `https://www.365chess.com/view/` (365Chess).
 
-- [ ] **Step 1: Failing tests** in `tests/reject_content.rs`. `common::opening` gets `description = "About."`. Each asserts the whole message, for an Opening with id `e4`:
+- [x] **Step 1: Failing tests** in `tests/reject_content.rs`. `common::opening` gets `description = "About."`. Each asserts the whole message, for an Opening with id `e4`:
   - `an_opening_without_a_description_is_rejected`: blank gives `opening e4: has no description`.
   - `an_assessment_from_an_unknown_site_is_rejected` (http, lookalike domain, bare prefix): `opening e4: its assessment is not from Take Take Take`.
   - `an_assessment_without_an_author_is_rejected`: `opening e4: its assessment has no author`.
@@ -88,19 +88,19 @@ Trusted sites, matched as a prefix with something after it: `https://taketaketak
   - `a_recommendation_from_an_unknown_site_is_rejected`: `opening e4: recommended by an unknown site: <address>`.
   - `a_source_that_recommends_an_opening_twice_is_rejected`: `opening e4: Chess.com recommends it more than once`.
   - `a_recommended_name_without_a_source_is_rejected`: `opening e4: recommended under another name, but by nobody`.
-- [ ] **Step 2: Failing tests** in `tests/browse_register.rs`:
+- [x] **Step 2: Failing tests** in `tests/browse_register.rs`:
   - `an_opening_has_its_guidance`: a file with all fields gives them back, with source names `Chess.com` and `365Chess` in the order of the file.
   - `an_opening_may_lack_an_assessment_and_recommendations`: `None`, empty and `None`.
-- [ ] **Step 3:** `cargo test -p trainer` fails to compile or fails. Implement, and give every shipped file its description (see Task 2). All tests pass.
-- [ ] **Step 4: Commit** `Read what an opening is about and who assesses it`.
+- [x] **Step 3:** `cargo test -p trainer` fails to compile or fails. Implement, and give every shipped file its description (see Task 2). All tests pass.
+- [x] **Step 4: Commit** `Read what an opening is about and who assesses it`.
 
 ### Task 2: The guidance of the nine Openings
 
-- [ ] **Step 1: Failing tests** in `tests/shipped_content.rs`:
+- [x] **Step 1: Failing tests** in `tests/shipped_content.rs`:
   - `every_opening_has_the_assessment_of_its_source`: id, author, curve, ratings and page, exactly as the spec's table, `None` for `queens-pawn-game`, `kings-pawn-game` and `e4-other-replies`. The count of rows equals the count of Openings.
   - `every_opening_names_who_recommends_it`: id, `(source, page)` pairs and `recommended_as`, as the spec's table. The Italian Game and the Ruy Lopez link to Chess.com's general article, the Black Openings to the one for Black.
-- [ ] **Step 2:** They fail. Fill in `content/*.toml`, and explain the fields in the header of `italian-game.toml`. They pass.
-- [ ] **Step 3: Commit** `Say how hard each opening is to learn, and who recommends it`.
+- [x] **Step 2:** They fail. Fill in `content/*.toml`, and explain the fields in the header of `italian-game.toml`. They pass.
+- [x] **Step 3: Commit** `Say how hard each opening is to learn, and who recommends it`.
 
 ### Task 3: Showing it
 
@@ -114,17 +114,17 @@ impl Opening { /** Every page the app may open for this Opening. */ pub fn pages
 export const openPage = (openingId: string, address: string) => invoke<void>("open_page", { openingId, address });
 ```
 
-- [ ] **Step 1: Failing tests** in `tests/browse_register.rs`:
+- [x] **Step 1: Failing tests** in `tests/browse_register.rs`:
   - `the_register_tells_the_learning_curve`: Italian Game `Some(EasyToMedium)`, King's Pawn Game `None`.
   - `an_opening_lists_every_page_it_links_to`: article, assessment and recommendations, in that order.
-- [ ] **Step 2:** They fail. Implement in Rust. They pass.
-- [ ] **Step 3: UI.**
+- [x] **Step 2:** They fail. Implement in Rust. They pass.
+- [x] **Step 3: UI.**
   - `Browse`, below the name: the description; then "Learning curve: easy to medium. Suited for ratings 400 to 2000." with the link "GM David Howell at Take Take Take"; then "Recommended for beginners by" and one link per source, with "as the Queen's Gambit Declined" where that applies; then the Wikipedia link. Labels only when there is something to show.
   - A failed link shows its own address.
   - The pane to the right scrolls when it is too low, and the move tree keeps a height of at least 8em.
   - `Register`: the learning curve as one word on its own line, with "Learning curve" as its tooltip and for screen readers.
-- [ ] **Step 4: Verify** without opening the app: `npm run check`, `npm run build`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all --check`. Render the built UI in a headless browser with the Tauri calls answered from the real Trainer's JSON, at 1280 x 760 and 1000 x 600, and look at Review Focus 1, 2 and 4.
-- [ ] **Step 5:** Add **Learning Curve** to `GLOSSARY.md`. Commit `Show how hard an opening is to learn, with links to the sources`.
+- [x] **Step 4: Verify** without opening the app: `npm run check`, `npm run build`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all --check`. Render the built UI in a headless browser with the Tauri calls answered from the real Trainer's JSON, at 1280 x 760 and 1000 x 600, and look at Review Focus 1, 2 and 4.
+- [x] **Step 5:** Add **Learning Curve** to `GLOSSARY.md`. Commit `Show how hard an opening is to learn, with links to the sources`.
 
 ---
 
@@ -161,14 +161,14 @@ Scotch Game, all starting `e4 e5 Nf3 Nc6 d4`:
 - `scotch-d6`, Scotch Game, with d6: `d6 dxe5 dxe5 Qxd8+ Nxd8 Nxe5`
 - `scotch-nf6`, Scotch Game, with Nf6: `Nf6 dxe5 Nxe4 Bc4`
 
-- [ ] **Step 1: Failing tests** in `tests/shipped_content.rs`: `the_slav_defense_has_its_lines` and `the_scotch_game_has_its_lines` with the moves above, and the new rows in the tests of articles, typical positions, assessments and recommendations. `lines_that_rely_on_an_opponents_error_say_so` gets "mistake" for `slav-c5` c5, `scotch-trade-nf6` Nf6 and Nh5, `scotch-classical-nf6` Nf6 and `scotch-d6` Nxd8.
-- [ ] **Step 2:** They fail. Write both files and add them to `SHIPPED_CONTENT` and `common::SHIPPED_OPENINGS`: Scotch Game after Ruy Lopez, Slav Defense last. They pass, and so do all others.
-- [ ] **Step 3: Check with Stockfish.** For every position in the 13 Lines at depth 20: list each player move after the Opening begins that is more than 0.5 pawns worse than the best, and each opponent move that loses 1 pawn or more. The first list is empty, and every move in the second is named as an error in its text. Also check each threat or tactic an explanation claims.
-- [ ] **Step 4: Commit** `Teach the Slav Defense and the Scotch Game`.
+- [x] **Step 1: Failing tests** in `tests/shipped_content.rs`: `the_slav_defense_has_its_lines` and `the_scotch_game_has_its_lines` with the moves above, and the new rows in the tests of articles, typical positions, assessments and recommendations. `lines_that_rely_on_an_opponents_error_say_so` gets "mistake" for `slav-c5` c5, `scotch-trade-nf6` Nf6 and Nh5, `scotch-classical-nf6` Nf6 and `scotch-d6` Nxd8.
+- [x] **Step 2:** They fail. Write both files and add them to `SHIPPED_CONTENT` and `common::SHIPPED_OPENINGS`: Scotch Game after Ruy Lopez, Slav Defense last. They pass, and so do all others.
+- [x] **Step 3: Check with Stockfish.** For every position in the 13 Lines at depth 20: list each player move after the Opening begins that is more than 0.5 pawns worse than the best, and each opponent move that loses 1 pawn or more. The first list is empty, and every move in the second is named as an error in its text. Also check each threat or tactic an explanation claims.
+- [x] **Step 4: Commit** `Teach the Slav Defense and the Scotch Game`.
 
 ### Task 5: Count again, and verify
 
-- [ ] **Step 1:** Count as the README says, from `~/.cache/chess-trainer/lichess-2026-11.pgn.zst`, writing to a temporary file before moving it. `games` and the numbers of the old positions are unchanged. Every Opening has numbers (`every_opening_has_numbers`).
-- [ ] **Step 2:** Add the two rows to the spec's table of sources, with the author of the Slav page. Commit `Count how often the new replies are played`.
-- [ ] **Step 3:** All CI commands pass. One independent review of both branches; fix what holds up.
+- [x] **Step 1:** Count as the README says, from `~/.cache/chess-trainer/lichess-2026-11.pgn.zst`, writing to a temporary file before moving it. `games` and the numbers of the old positions are unchanged. Every Opening has numbers (`every_opening_has_numbers`).
+- [x] **Step 2:** Add the two rows to the spec's table of sources, with the author of the Slav page. Commit `Count how often the new replies are played`.
+- [x] **Step 3:** All CI commands pass. One independent review of both branches; fix what holds up.
 - [ ] With the owner's word only: read the texts, try the app on Linux, push.

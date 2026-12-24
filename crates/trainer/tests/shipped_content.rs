@@ -548,3 +548,17 @@ fn every_opening_has_numbers() {
         assert!(guide.replies[0].percent.is_some(), "{}", opening.id);
     }
 }
+
+/// Taking the knight at once loses the queen after c5 or Qh4, and the Line
+/// ends before the player can see it.
+#[test]
+fn the_scotch_line_that_wins_a_knight_warns_about_the_queen() {
+    let opening = opening("scotch-game");
+    let mut lines = opening.lines.iter();
+    let line = lines.find(|line| line.id == "scotch-trade-nf6").unwrap();
+    let end = &opening.tree[line.path[line.path.len() - 1]].position;
+    let explanation = &end.last_move.as_ref().unwrap().explanation;
+    for word in ["c5", "Qh4", "queen"] {
+        assert!(explanation.contains(word), "{explanation}");
+    }
+}
