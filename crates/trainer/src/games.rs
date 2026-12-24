@@ -3,9 +3,10 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use cozy_chess::{Board, util};
+use jiff::civil::Date;
 use serde::Serialize;
 
-use crate::{Opening, RegisterGroup, Side, content::position_key};
+use crate::{Account, Opening, RegisterGroup, Side, content::position_key};
 
 /// The fewest games to give advice from, and to show results from.
 const FEWEST_FOR_ADVICE: u32 = 20;
@@ -38,7 +39,7 @@ pub enum GameResult {
 
 /// What games are counted as.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-enum Topic {
+pub(crate) enum Topic {
     /// An Opening in the app, by its id, and which move left its Lines. Moves by
     /// White and Black are counted from 1. `None` if the game followed a Line to
     /// its end, or ended first.
@@ -53,10 +54,10 @@ enum Topic {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-struct Results {
-    won: u32,
-    drawn: u32,
-    lost: u32,
+pub(crate) struct Results {
+    pub(crate) won: u32,
+    pub(crate) drawn: u32,
+    pub(crate) lost: u32,
 }
 
 impl Results {
@@ -93,9 +94,13 @@ impl From<GameResult> for Results {
 /// How many games there are of each kind. Nothing here tells one game from
 /// another. It does not depend on the player's Level or Amount.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct GameCounts(BTreeMap<Topic, Results>);
+pub struct GameCounts(pub(crate) BTreeMap<Topic, Results>);
 
 impl GameCounts {
+    fn games(&self) -> u32 {
+        self.0.values().map(|results| results.games()).sum()
+    }
+
     /// Adds the games of another Account.
     pub fn add(&mut self, other: &Self) {
         for (topic, &results) in &other.0 {
@@ -241,6 +246,43 @@ pub struct GameReport {
     pub less_important: Vec<UnusedOpening>,
     /// Every opening in the games, the most frequent first.
     pub openings: Vec<OpeningInGames>,
+}
+
+/// The report on the player's games, and which games it is made from.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct YourOpenings {
+    /// The Accounts whose games can be counted. Only Lichess gives them so far.
+    pub accounts: Vec<CountedAccount>,
+    pub report: GameReport,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CountedAccount {
+    pub account: Account,
+    pub games: u32,
+    /// `None` if its games are not counted yet.
+    pub counted_days_ago: Option<i32>,
+}
+
+impl CountedAccount {
+    pub(crate) fn new(account: Account, stored: Option<&StoredCounts>, today: Date) -> Self {
+        Self {
+            account,
+            games: stored.map_or(0, |stored| stored.counts.games()),
+            counted_days_ago: stored
+                .map(|stored| (today - stored.counted_on).get_days())
+                // The clock of the computer may have been set back.
+                .map(|days| days.max(0)),
+        }
+    }
+}
+
+/// The counts of one Account, from the day its games were looked up.
+pub(crate) struct StoredCounts {
+    pub(crate) counted_on: Date,
+    pub(crate) counts: GameCounts,
 }
 
 /// Something that is worth training.

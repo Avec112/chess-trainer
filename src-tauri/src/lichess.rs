@@ -1,28 +1,52 @@
-//! What everything that asks Lichess has in common.
+//! What everything that asks Lichess has in common. There is one for the whole
+//! app, so that a refusal of one request also stops the others.
 
 use std::{
-    sync::{Mutex, PoisonError},
+    sync::{Mutex, MutexGuard, PoisonError},
     time::{Duration, Instant},
 };
+
+use tauri::async_runtime;
+
+use crate::accounts::LookupFailure;
 
 /// Lichess asks for a full minute without requests after the answer "too many
 /// requests".
 const PAUSE: Duration = Duration::from_secs(60);
 
-/// Whether Lichess must be left alone. There is one for the whole app, so that a
-/// refusal of one request also stops the others. It does not outlive the app.
+/// The pause does not outlive the app.
 #[derive(Default)]
-pub struct Pause(Mutex<Option<Instant>>);
+pub struct Lichess {
+    pause_ends: Mutex<Option<Instant>>,
+    turn: async_runtime::Mutex<()>,
+}
 
-impl Pause {
-    /// Must be called when Lichess answers "too many requests".
-    pub fn start(&self, now: Instant) {
-        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(now + PAUSE);
+impl Lichess {
+    /// Sends one request when it is its turn: Lichess wants one at a time, and
+    /// none during a pause.
+    pub async fn ask<T>(
+        &self,
+        now: impl Fn() -> Instant,
+        request: impl Future<Output = Result<T, LookupFailure>>,
+    ) -> Result<T, LookupFailure> {
+        let _turn = self.turn.lock().await;
+        if self.is_paused(now()) {
+            return Err(LookupFailure::TooManyRequests);
+        }
+        let answer = request.await;
+        if matches!(answer, Err(LookupFailure::TooManyRequests)) {
+            *self.pause_ends() = Some(now() + PAUSE);
+        }
+        answer
     }
 
-    /// Must be asked before each request.
-    pub fn is_on(&self, now: Instant) -> bool {
-        let end = *self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        end.is_some_and(|end| now < end)
+    fn is_paused(&self, now: Instant) -> bool {
+        self.pause_ends().is_some_and(|end| now < end)
+    }
+
+    fn pause_ends(&self) -> MutexGuard<'_, Option<Instant>> {
+        self.pause_ends
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 }

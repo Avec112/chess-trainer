@@ -1,5 +1,5 @@
 /** The Trainer's interface as seen from the UI. The rules live in the Rust crate `trainer`. */
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 
 export type Side = "white" | "black";
 /** Color and kind, such as `wK` or `bN`. */
@@ -23,8 +23,8 @@ export interface Account {
   username: string;
 }
 
-/** Why an Account has no rating to show. */
-export type LookupFailure = "unknownAccount" | "noRating" | "tooManyRequests" | "noConnection" | "site";
+/** Why an Account has no rating or games to show. */
+export type LookupFailure = "unknownAccount" | "noRating" | "noGames" | "tooManyRequests" | "noConnection" | "site";
 
 /** What a site says about one Account. Has either a rating or a failure. */
 export interface Lookup {
@@ -37,6 +37,74 @@ export interface LevelSearch {
   lookups: Lookup[];
   /** `null` when no Account has a rating. */
   suggestion: { level: Level; isUncertain: boolean } | null;
+}
+
+/** How far the search for games has come. */
+export interface GameProgress {
+  username: string;
+  games: number;
+  mostGames: number;
+}
+
+/** How it went for one Account. Its counts are stored if nothing failed. */
+export interface GameLookup {
+  account: Account;
+  failure: LookupFailure | null;
+}
+
+export interface CountedAccount {
+  account: Account;
+  games: number;
+  /** `null` if its games are not counted yet. */
+  countedDaysAgo: number | null;
+}
+
+/** The report on the player's games, and which games it is made from. */
+export interface YourOpenings {
+  /** Only Accounts on Lichess, which are the only ones that give games. */
+  accounts: CountedAccount[];
+  report: GameReport;
+}
+
+/** What the player's games tell them. The lists have the most frequent first. */
+export interface GameReport {
+  games: number;
+  /** Whether there are enough games to give advice. */
+  hasAdvice: boolean;
+  focus: Focus[];
+  /** Openings the player has started to learn, but that never occur. */
+  lessImportant: { id: string; name: string }[];
+  openings: OpeningInGames[];
+}
+
+/** Something that is worth training. */
+export type Focus =
+  /** An Opening in the app whose Lines the player often leaves. `lineToLearn` is `null` if there is something to practise. */
+  | {
+      kind: "taught";
+      id: string;
+      name: string;
+      games: number;
+      left: number;
+      moveNumber: number;
+      lineToLearn: string | null;
+    }
+  /** An opening the app lacks. `ofGames` are all games with that Side. */
+  | { kind: "missing"; name: string; side: Side; games: number; ofGames: number };
+
+export interface OpeningInGames {
+  /** `null` if the app lacks the opening. */
+  id: string | null;
+  name: string;
+  side: Side;
+  /** `null` for Black against other first moves than 1. e4 and 1. d4. */
+  group: RegisterGroup | null;
+  games: number;
+  /** Games where the player left the Lines first. */
+  leftByPlayer: number;
+  leftByOpponent: number;
+  /** `null` when there are too few games to tell. */
+  scorePercent: number | null;
 }
 
 /** Why a call to the Trainer failed. */
@@ -256,6 +324,12 @@ export const addAccount = ({ site, username }: Account) => invoke<boolean>("add_
 export const removeAccount = ({ site, username }: Account) => invoke<void>("remove_account", { site, username });
 /** Asks the sites for the ratings of all Accounts. */
 export const findLevel = () => invoke<LevelSearch>("find_level");
+/** What the games counted so far say. Asks no site. */
+export const yourOpenings = () => invoke<YourOpenings>("your_openings");
+/** Fetches and counts the last games of every Account on Lichess. Those not reached before it is cancelled are left out. */
+export const countGames = (onProgress: (progress: GameProgress) => void) =>
+  invoke<GameLookup[]>("count_games", { onProgress: new Channel(onProgress) });
+export const cancelCounting = () => invoke<void>("cancel_counting");
 /** Removes all training progress and ends any session. Settings are kept. */
 export const resetProgress = () => invoke<void>("reset_progress");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });

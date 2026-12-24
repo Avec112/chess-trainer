@@ -6,16 +6,19 @@
 </script>
 
 <script lang="ts">
+  import { onMount } from "svelte";
   import { text } from "./text";
   import * as trainer from "./trainer";
 
   interface Props {
     level: trainer.Level;
+    /** Whether the player came to add an Account. */
+    hasFocus: boolean;
     onlevelchange: (level: trainer.Level) => void;
     onfail: (error: unknown) => void;
   }
 
-  let { level, onlevelchange, onfail }: Props = $props();
+  let { level, hasFocus, onlevelchange, onfail }: Props = $props();
 
   let accounts = $state.raw<trainer.Account[]>([]);
   let site = $state<trainer.Site>("lichess");
@@ -31,6 +34,9 @@
 
   trainer.accounts().then((current) => (accounts = current), (error) => onfail(error));
   if (running) findLevel();
+  onMount(() => {
+    if (hasFocus) usernameField.focus();
+  });
 
   /** What the last search says about the Account at a place in the list. */
   function found(index: number) {

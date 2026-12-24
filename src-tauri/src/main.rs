@@ -3,6 +3,7 @@
 
 mod accounts;
 mod check_times;
+mod games;
 mod lichess;
 mod updates;
 
@@ -231,7 +232,8 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(lichess::Pause::default())
+        .manage(games::GameSearch::default())
+        .manage(lichess::Lichess::default())
         .manage(updates::Updates::default())
         .setup(|app| {
             let package = app.package_info();
@@ -275,6 +277,9 @@ fn main() {
             accounts::add_account,
             accounts::remove_account,
             accounts::find_level,
+            games::your_openings,
+            games::count_games,
+            games::cancel_counting,
             reset_progress,
             start_learning,
             start_practice,

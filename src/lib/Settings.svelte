@@ -14,6 +14,8 @@
     onamountchange: (amount: Amount) => void;
     updateChecksOn: boolean;
     onupdatecheckschange: (on: boolean) => void;
+    /** Whether the player came to add an Account. */
+    showAccounts: boolean;
     /** Called when the player has confirmed. */
     onreset: () => Promise<void>;
     onfail: (error: unknown) => void;
@@ -28,6 +30,7 @@
     onamountchange,
     updateChecksOn,
     onupdatecheckschange,
+    showAccounts,
     onreset,
     onfail,
   }: Props = $props();
@@ -66,9 +69,9 @@
     {/each}
   </select>
 
-  <details class="rating">
+  <details class="rating" open={showAccounts}>
     <summary>{text.findLevel}</summary>
-    <Accounts {level} {onlevelchange} {onfail} />
+    <Accounts {level} hasFocus={showAccounts} {onlevelchange} {onfail} />
     <p>{text.ratingHint}</p>
     <table>
       <thead>

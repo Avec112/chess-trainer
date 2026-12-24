@@ -1,0 +1,293 @@
+<script lang="ts" module>
+  import * as trainer from "./trainer";
+
+  /** The search in progress. It goes on when the player leaves the page, so they must not start another. */
+  let progress = $state.raw<trainer.GameProgress | "starting" | null>(null);
+  /** What went wrong in the last search. */
+  let lookups = $state.raw<trainer.GameLookup[]>([]);
+
+  async function lookUp(onfail: (error: unknown) => void) {
+    if (progress) return;
+    progress = "starting";
+    lookups = [];
+    try {
+      lookups = await trainer.countGames((current) => (progress = current));
+    } catch (error) {
+      onfail(error);
+    }
+    progress = null;
+  }
+</script>
+
+<script lang="ts">
+  import { tick } from "svelte";
+  import type { SessionRequest } from "./Session.svelte";
+  import { text } from "./text";
+
+  interface Props {
+    onstart: (request: SessionRequest) => void;
+    /** Called when the player wants to add an Account. */
+    onaccounts: () => void;
+    onfail: (error: unknown) => void;
+  }
+
+  let { onstart, onaccounts, onfail }: Props = $props();
+
+  let yours = $state.raw<trainer.YourOpenings | null>(null);
+  let lookUpButton = $state<HTMLButtonElement>();
+
+  const report = $derived(yours?.report);
+  const groups = $derived(
+    ([...Object.keys(text.groups), null] as (trainer.RegisterGroup | null)[])
+      .map((group) => ({
+        group,
+        openings: report?.openings.filter((opening) => opening.group === group) ?? [],
+      }))
+      .filter(({ openings }) => openings.length > 0),
+  );
+
+  // Also when a search ends, whoever started it.
+  $effect(() => {
+    if (!progress) trainer.yourOpenings().then((current) => (yours = current), onfail);
+  });
+
+  function stateOf({ account, games, countedDaysAgo }: trainer.CountedAccount) {
+    const failure = lookups.find(({ account: { username } }) => username === account.username)?.failure;
+    const counted = countedDaysAgo === null ? text.notCounted : text.counted(games, countedDaysAgo);
+    if (!failure) return counted;
+    const reason = text.lookupFailures[failure];
+    return countedDaysAgo === null ? reason : `${reason} (${counted})`;
+  }
+
+  async function cancel() {
+    try {
+      await trainer.cancelCounting();
+    } catch (error) {
+      onfail(error);
+    }
+    // The button that had the focus is about to disappear.
+    await tick();
+    lookUpButton?.focus();
+  }
+
+  function train(id: string, lineToLearn: string | null) {
+    onstart(
+      lineToLearn
+        ? { kind: "learn", openingId: id, lineId: lineToLearn }
+        : { kind: "practiceOpening", openingId: id },
+    );
+  }
+</script>
+
+<section class="page">
+  <h1>{text.yourOpenings}</h1>
+  {#if yours}
+    {#if yours.accounts.length === 0}
+      <p>{text.accountNeeded}</p>
+      <button class="primary" onclick={onaccounts}>{text.addLichessAccount}</button>
+    {:else}
+      <p>{text.yourOpeningsHint}</p>
+      <ul class="accounts">
+        {#each yours.accounts as counted (counted.account.username)}
+          <li><span class="name">{counted.account.username}</span> {stateOf(counted)}</li>
+        {/each}
+      </ul>
+      <div class="controls">
+        <!-- Not disabled, so it keeps the focus. -->
+        <button aria-disabled={progress !== null} bind:this={lookUpButton} onclick={() => lookUp(onfail)}>
+          {progress ? text.lookingUpGames : text.lookUpGames}
+        </button>
+        {#if progress}<button onclick={cancel}>{text.cancel}</button>{/if}
+      </div>
+      <p class="visually-hidden" role="status">
+        {progress && progress !== "starting" ? text.fetchingGames(progress.username) : ""}
+      </p>
+      {#if progress && progress !== "starting"}
+        <div class="progress">
+          <progress aria-label={text.fetchingGames(progress.username)} max={progress.mostGames} value={progress.games}
+          ></progress>
+          <span aria-hidden="true">{text.fetchedGames(progress.username, progress.games)}</span>
+        </div>
+      {/if}
+    {/if}
+
+    {#if report && report.games > 0}
+      {#if report.hasAdvice}
+        <h2>{text.focusOn}</h2>
+        <ul class="advice">
+          {#each report.focus as focus (`${focus.kind} ${focus.name}`)}
+            <li>
+              {#if focus.kind === "taught"}
+                <div>
+                  <h3>{focus.name}</h3>
+                  <p>{text.oftenLeft(focus.left, focus.games, focus.moveNumber)}</p>
+                </div>
+                <button
+                  aria-label={focus.lineToLearn ? text.learnOpening(focus.name) : text.practiceNamed(focus.name)}
+                  onclick={() => train(focus.id, focus.lineToLearn)}
+                  >{focus.lineToLearn ? text.learnShort : text.practiceShort}</button
+                >
+              {:else}
+                <div>
+                  <h3>{focus.name}</h3>
+                  <p>{text.oftenMet(focus.games, focus.ofGames, focus.side)}</p>
+                </div>
+                <span class="missing">{text.notInApp}</span>
+              {/if}
+            </li>
+          {:else}
+            <li>{text.nothingToFocusOn}</li>
+          {/each}
+        </ul>
+        {#if report.lessImportant.length > 0}
+          <h2>{text.lessImportant}</h2>
+          <ul>
+            {#each report.lessImportant as { id, name } (id)}<li>{text.neverPlayed(name)}</li>{/each}
+          </ul>
+        {/if}
+      {:else}
+        <p class="few">{text.tooFewGames}</p>
+      {/if}
+
+      <h2>{text.allYourOpenings}</h2>
+      <p>{text.leavingHint}</p>
+      {#each groups as { group, openings } (group)}
+        <table>
+          <caption>{group ? text.groups[group] : text.otherFirstMoves}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{text.opening}</th>
+              <th scope="col">{text.games}</th>
+              <th scope="col">{text.leftByYou}</th>
+              <th scope="col">{text.score}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each openings as { id, name, games, leftByPlayer, scorePercent } (`${id} ${name}`)}
+              <tr>
+                <th scope="row">{name}{#if !id}<span class="missing">{text.notInApp}</span>{/if}</th>
+                <td>{games}</td>
+                <td>{id ? leftByPlayer : "–"}</td>
+                <td>{scorePercent === null ? "–" : `${scorePercent}%`}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      {/each}
+    {/if}
+
+    <p class="notes">{text.fairPlay}</p>
+    <p class="notes">{text.gamesPrivacy}</p>
+  {/if}
+</section>
+
+<style>
+  h2 {
+    margin: 32px 0 4px;
+    font-size: 20px;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  p {
+    margin: 0 0 12px;
+    color: var(--muted);
+  }
+
+  ul {
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .accounts,
+  .progress {
+    color: var(--muted);
+  }
+
+  .name {
+    margin-right: 8px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: 12px;
+  }
+
+  progress {
+    width: 200px;
+    accent-color: var(--accent);
+  }
+
+  .advice li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--surface);
+  }
+
+  .advice p {
+    margin: 0;
+  }
+
+  .few {
+    margin-top: 24px;
+  }
+
+  .missing {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  table {
+    width: 100%;
+    margin: 12px 0 24px;
+    border-collapse: collapse;
+  }
+
+  caption {
+    font-weight: 600;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 4px 0 4px 16px;
+    font-weight: 400;
+    text-align: right;
+    border-bottom: 1px solid var(--surface);
+  }
+
+  th:first-child {
+    width: 100%;
+    padding-left: 0;
+    text-align: left;
+  }
+
+  thead th {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  tbody .missing {
+    margin-left: 8px;
+  }
+
+  .notes {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+</style>

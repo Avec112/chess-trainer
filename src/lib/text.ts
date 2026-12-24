@@ -16,6 +16,13 @@ function inDays(days: number) {
   return days === 1 ? "tomorrow" : `in ${days} days`;
 }
 
+function daysAgo(days: number) {
+  if (days <= 0) return "today";
+  return days === 1 ? "yesterday" : `${days} days ago`;
+}
+
+const countOfGames = (games: number) => (games === 1 ? "1 game" : `${games} games`);
+
 /** Every text the player sees, except opening content. Translate the app here. */
 export const text = {
   register: "Openings",
@@ -95,6 +102,7 @@ export const text = {
   practiceAgain: "Practice again",
   backToOpening: "Back to the opening",
   backToStart: "Back to today",
+  backToYourOpenings: "Back to your openings",
   yourMove: (move: string) => `Your move: ${move}`,
   opponentPlays: (side: Side, move: string) => `${opponentOf(side)} plays ${move}`,
   opponentPlayed: (side: Side, move: string) => `${opponentOf(side)} played ${move}`,
@@ -118,6 +126,40 @@ export const text = {
   allDueDone: "That was the last line due today. Well done!",
   lineLearned: "Line learned",
   lineLearnedHint: "You have played it to the end. It is one of your learned lines.",
+  yourOpenings: "Your openings",
+  yourOpeningsHint: "See which openings you play and meet, from up to 200 of the last rated blitz and rapid games of each account.",
+  accountNeeded: "Your games show which openings you play and meet, and where training helps most. Add your account on Lichess to see it.",
+  addLichessAccount: "Add an account",
+  lookUpGames: "Look up my games",
+  lookingUpGames: "Looking…",
+  fetchingGames: (username: string) => `Fetching the games of ${username}`,
+  fetchedGames: (username: string, games: number) => `${username}: ${countOfGames(games)}`,
+  notCounted: "Not looked up yet",
+  counted: (games: number, days: number) => `${countOfGames(games)}, looked up ${daysAgo(days)}`,
+  focusOn: "Focus on",
+  oftenLeft: (left: number, games: number, move: number) =>
+    `You left the lines first in ${left} of ${countOfGames(games)}, most often at move ${move}.`,
+  oftenMet: (games: number, ofGames: number, side: Side) =>
+    `In ${games} of your ${countOfGames(ofGames)} as ${side === "white" ? "White" : "Black"}.`,
+  notInApp: "Not in the app yet",
+  practiceShort: "Practice",
+  practiceNamed: (opening: string) => `Practice ${opening}`,
+  learnShort: "Learn",
+  learnOpening: (opening: string) => `Learn ${opening}`,
+  nothingToFocusOn: "Nothing stands out. Keep training the lines that are due.",
+  lessImportant: "Less important now",
+  neverPlayed: (opening: string) => `${opening}: not in any of these games.`,
+  tooFewGames: "There are too few games to give advice. It takes 20.",
+  allYourOpenings: "All openings in your games",
+  leavingHint: "Leaving the lines is a choice, and other moves may be just as good. A draw is half a win in the score, shown from 20 games.",
+  opening: "Opening",
+  games: "Games",
+  leftByYou: "You left first",
+  score: "Score",
+  otherFirstMoves: "Black vs other first moves",
+  fairPlay: "Fair play: use Chess Trainer between your games, never for help during one.",
+  gamesPrivacy:
+    "The games come from Lichess, and are fetched only when you choose Look up my games. Only counts are stored, on your computer, until you remove the account. Chess Trainer is not affiliated with Lichess.",
   settings: "Settings",
   sound: "Play a sound for each move",
   mute: "Mute",
@@ -149,7 +191,8 @@ export const text = {
     noRating: "No blitz or rapid rating found",
     tooManyRequests: "Too many requests. Wait a minute, then try again.",
     noConnection: "Could not connect. Try again later.",
-    site: "The site did not give a rating. Try again later.",
+    noGames: "No rated blitz or rapid games found",
+    site: "The site gave no usable answer. Try again later.",
   } satisfies Record<LookupFailure, string>,
   suggestedLevel: (level: string, isUncertain: boolean) =>
     isUncertain ? `${level} may suit you, but your ratings are uncertain.` : `${level} suits you.`,
@@ -157,7 +200,7 @@ export const text = {
   sameLevel: "You already use this level.",
   useLevel: "Use this level",
   accountsPrivacy:
-    "The app sends the usernames to the sites only when you choose Find my level. It is not affiliated with Lichess or Chess.com.",
+    "The app sends the usernames to the sites only when you choose Find my level or Look up my games. It is not affiliated with Lichess or Chess.com.",
   /**
    * Rounded from the tables by ChessGoals, updated in July 2026, for a Lichess blitz rating of 1090 and 1490.
    * They have no numbers for lower FIDE ratings.

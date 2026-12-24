@@ -27,7 +27,10 @@ use course::Course;
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 use games::Training;
-pub use games::{Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, UnusedOpening};
+pub use games::{
+    CountedAccount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, UnusedOpening,
+    YourOpenings,
+};
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 use plan::Plan;
@@ -339,6 +342,38 @@ impl Trainer {
             first_line: plan.first_line(opening).id.clone(),
         };
         Ok(GameReport::new(&self.openings, counts, training))
+    }
+
+    /// Replaces what is stored about the games of an Account, with today's date.
+    /// Changes nothing if the player has removed the Account.
+    pub fn save_game_counts(
+        &mut self,
+        account: &Account,
+        counts: &GameCounts,
+    ) -> Result<(), TrainerError> {
+        let today = self.today();
+        self.storage.save_game_counts(account, counts, today)
+    }
+
+    /// What the stored counts of all Accounts tell the player.
+    pub fn your_openings(&self) -> Result<YourOpenings, TrainerError> {
+        let today = self.today();
+        let mut all = GameCounts::default();
+        let mut accounts = vec![];
+        for account in self.accounts()? {
+            if account.site() != Site::Lichess {
+                continue;
+            }
+            let stored = self.storage.game_counts(&account)?;
+            if let Some(stored) = &stored {
+                all.add(&stored.counts);
+            }
+            accounts.push(CountedAccount::new(account, stored.as_ref(), today));
+        }
+        Ok(YourOpenings {
+            accounts,
+            report: self.game_report(&all)?,
+        })
     }
 
     /// Forgets every Learned Line with its schedule and Wrong Moves, and

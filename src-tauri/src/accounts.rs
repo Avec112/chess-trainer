@@ -2,12 +2,12 @@
 
 use std::time::{Duration, Instant};
 
-use reqwest::{Client, StatusCode};
+use reqwest::{Client, ClientBuilder, StatusCode};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
 use trainer::{Account, Level, Rating, Site, Speed, Suggestion};
 
-use crate::{Failure, SharedTrainer, lichess::Pause, logged_failure, with_trainer};
+use crate::{Failure, SharedTrainer, lichess::Lichess, logged_failure, with_trainer};
 
 /// How long one lookup may take.
 const TIME_LIMIT: Duration = Duration::from_secs(15);
@@ -15,16 +15,33 @@ const TIME_LIMIT: Duration = Duration::from_secs(15);
 /// Far more than either site sends about one player.
 const SIZE_LIMIT: usize = 1024 * 1024;
 
-/// Why an Account has no rating to show.
+/// Why an Account has no rating or games to show.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum LookupFailure {
     UnknownAccount,
     NoRating,
+    NoGames,
     TooManyRequests,
     NoConnection,
     /// The site answered with something the app does not understand.
     Site,
+}
+
+impl LookupFailure {
+    /// What the status of an answer says. The rest of it is only worth reading
+    /// if nothing failed.
+    pub fn check(status: StatusCode) -> Result<(), Self> {
+        match status {
+            StatusCode::OK => Ok(()),
+            StatusCode::NOT_FOUND | StatusCode::GONE => Err(Self::UnknownAccount),
+            StatusCode::TOO_MANY_REQUESTS => Err(Self::TooManyRequests),
+            _ => {
+                eprintln!("a site answered {status}");
+                Err(Self::Site)
+            }
+        }
+    }
 }
 
 /// What a site says about one Account.
@@ -106,7 +123,7 @@ pub fn remove_account(trainer: SharedTrainer, site: Site, username: &str) -> Res
 pub async fn find_level(
     app: AppHandle,
     trainer: SharedTrainer<'_>,
-    lichess: State<'_, Pause>,
+    lichess: State<'_, Lichess>,
 ) -> Result<LevelSearch, Failure> {
     let accounts = with_trainer(&trainer, |trainer| trainer.accounts())?;
     let client = client(&app.package_info().version.to_string()).map_err(logged_failure)?;
@@ -121,22 +138,21 @@ type Answer = (StatusCode, Vec<u8>);
 /// asked again in the same search, and Lichess not before its pause is over.
 async fn search<F: Future<Output = reqwest::Result<Answer>>>(
     accounts: Vec<Account>,
-    lichess: &Pause,
+    lichess: &Lichess,
     now: impl Fn() -> Instant,
     fetch: impl Fn(String) -> F,
 ) -> LevelSearch {
     let mut results: Vec<(Account, Result<Rating, LookupFailure>)> = vec![];
     for account in accounts {
         let site = account.site();
-        let is_paused = site == Site::Lichess && lichess.is_on(now());
-        let result = if is_paused || is_refused_by(site, &results) {
+        let ask = async || read_answer(site, fetch(address(&account)).await);
+        let result = if is_refused_by(site, &results) {
             Err(LookupFailure::TooManyRequests)
+        } else if site == Site::Lichess {
+            lichess.ask(&now, ask()).await
         } else {
-            read_answer(site, fetch(address(&account)).await)
+            ask().await
         };
-        if site == Site::Lichess && !is_paused && result == Err(LookupFailure::TooManyRequests) {
-            lichess.start(now());
-        }
         results.push((account, result));
     }
     LevelSearch::new(results)
@@ -154,7 +170,13 @@ fn user_agent(version: &str) -> String {
     format!("chess-trainer/{version} (+https://github.com/Avec112/chess-trainer)")
 }
 
+/// Gives up on a lookup that takes too long.
 fn client(version: &str) -> reqwest::Result<Client> {
+    client_builder(version).timeout(TIME_LIMIT).build()
+}
+
+/// The same for everything the app asks the sites.
+pub fn client_builder(version: &str) -> ClientBuilder {
     // The updater does the same, but may not have run yet. It only fails if
     // there is a provider already.
     #[expect(deprecated, reason = "the updater brings ring, and no other provider")]
@@ -163,8 +185,6 @@ fn client(version: &str) -> reqwest::Result<Client> {
     Client::builder()
         .user_agent(user_agent(version))
         .https_only(true)
-        .timeout(TIME_LIMIT)
-        .build()
 }
 
 fn read_answer(site: Site, answer: reqwest::Result<Answer>) -> Result<Rating, LookupFailure> {
@@ -204,15 +224,7 @@ async fn fetch(client: &Client, address: String) -> reqwest::Result<Answer> {
 }
 
 fn read_rating(site: Site, status: StatusCode, body: &[u8]) -> Result<Rating, LookupFailure> {
-    match status {
-        StatusCode::OK => {}
-        StatusCode::NOT_FOUND | StatusCode::GONE => return Err(LookupFailure::UnknownAccount),
-        StatusCode::TOO_MANY_REQUESTS => return Err(LookupFailure::TooManyRequests),
-        _ => {
-            eprintln!("a site answered {status}");
-            return Err(LookupFailure::Site);
-        }
-    }
+    LookupFailure::check(status)?;
     let ratings = match site {
         Site::Lichess => serde_json::from_slice(body).map(LichessUser::ratings),
         Site::ChessCom => serde_json::from_slice(body).map(ChessComStats::ratings),
@@ -464,7 +476,7 @@ mod tests {
     /// request is written to `asked`, and Lichess answers `status`.
     fn search_at(
         now: Instant,
-        lichess: &Pause,
+        lichess: &Lichess,
         status: StatusCode,
         asked: &RefCell<Vec<String>>,
     ) -> Vec<Option<LookupFailure>> {
@@ -493,7 +505,7 @@ mod tests {
     #[test]
     fn lichess_is_left_alone_for_a_minute_after_a_refusal() {
         let refused = [Some(LookupFailure::TooManyRequests), None];
-        let lichess = Pause::default();
+        let lichess = Lichess::default();
         let start = Instant::now();
         let asked = RefCell::new(vec![]);
         let search = |seconds, status| {
@@ -516,7 +528,7 @@ mod tests {
 
     #[test]
     fn other_failures_do_not_stop_the_next_search() {
-        let lichess = Pause::default();
+        let lichess = Lichess::default();
         let now = Instant::now();
         for status in [StatusCode::NOT_FOUND, StatusCode::BAD_GATEWAY] {
             let asked = RefCell::default();

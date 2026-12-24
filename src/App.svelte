@@ -10,6 +10,7 @@
   import * as trainer from "./lib/trainer";
   import { checkForUpdate } from "./lib/updates";
   import UpdateDialog from "./lib/UpdateDialog.svelte";
+  import YourOpenings from "./lib/YourOpenings.svelte";
 
   const REFRESH_MS = 60_000;
 
@@ -21,9 +22,14 @@
   let updateChecksOn = $state(true);
   /** A newer version to tell the player about, when there is no session to interrupt. */
   let newVersion = $state<string | null>(null);
+  /** A page in the list on the left. `accounts` is the place in Settings where they are added. */
+  type Page = "start" | "yourOpenings" | "settings" | "accounts" | "credits";
   /** What is shown when there is no session. An Opening is being browsed. */
-  let place = $state.raw<"start" | "settings" | "credits" | trainer.Opening>("start");
+  let place = $state.raw<Page | trainer.Opening>("start");
   const opening = $derived(typeof place === "object" ? place : null);
+  const leaveLabel = $derived(
+    opening ? text.backToOpening : place === "yourOpenings" ? text.backToYourOpenings : text.backToStart,
+  );
   /** The guide to the Opening being browsed. Follows the player's progress. */
   let guide = $state.raw<trainer.Guide | null>(null);
   let lineIndex = $state(0);
@@ -68,7 +74,7 @@
     }
   }
 
-  function open(screen: "start" | "settings" | "credits") {
+  function open(screen: Page) {
     requestedOpening = null;
     place = screen;
     leaveSession();
@@ -179,11 +185,12 @@
       <Register
         {openings}
         totalDue={screen.dueLines}
-        selected={typeof place === "object" ? { opening: place.id } : place}
+        selected={typeof place === "object" ? { opening: place.id } : place === "accounts" ? "settings" : place}
         bind:openSide
         onselect={openOpening}
         onfail={fail}
         onstartscreen={() => open("start")}
+        onyouropenings={() => open("yourOpenings")}
         onsettings={() => open("settings")}
         oncredits={() => open("credits")}
       />
@@ -192,7 +199,7 @@
       {#key requestedSession}
         <Session
           request={requestedSession}
-          leaveLabel={opening ? text.backToOpening : text.backToStart}
+          {leaveLabel}
           oncompleted={refreshProgress}
           onstart={startSession}
           onleave={leaveSession}
@@ -207,7 +214,9 @@
       {#key opening}
         <Browse {opening} {guide} bind:lineIndex onstart={startSession} />
       {/key}
-    {:else if place === "settings"}
+    {:else if place === "yourOpenings"}
+      <YourOpenings onstart={startSession} onaccounts={() => open("accounts")} onfail={fail} />
+    {:else if place === "settings" || place === "accounts"}
       <Settings
         {soundOn}
         onsoundchange={changeSound}
@@ -217,6 +226,7 @@
         onamountchange={changeAmount}
         {updateChecksOn}
         onupdatecheckschange={changeUpdateChecks}
+        showAccounts={place === "accounts"}
         onreset={resetProgress}
         onfail={fail}
       />

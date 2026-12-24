@@ -7,13 +7,14 @@
     /** How many Lines are Due today in all Openings. */
     totalDue: number;
     /** The id of an Opening, or the other screen that is shown. */
-    selected: { opening: string } | "start" | "settings" | "credits";
+    selected: { opening: string } | "start" | "yourOpenings" | "settings" | "credits";
     /** The Side whose Openings are listed. The others are folded away. */
     openSide: Side | null;
     /** The Line is the index of the one the player searched for. */
     onselect: (id: string, line?: number) => void;
     onfail: (error: unknown) => void;
     onstartscreen: () => void;
+    onyouropenings: () => void;
     onsettings: () => void;
     oncredits: () => void;
   }
@@ -26,6 +27,7 @@
     onselect,
     onfail,
     onstartscreen,
+    onyouropenings,
     onsettings,
     oncredits,
   }: Props = $props();
@@ -113,6 +115,7 @@
       {#if totalDue > 0}<span class="due">{text.dueShort(totalDue)}</span>{/if}
     </span>
   </button>
+  <button aria-current={selected === "yourOpenings"} onclick={onyouropenings}>{text.yourOpenings}</button>
   <button aria-current={selected === "settings"} onclick={onsettings}>{text.settings}</button>
   <input
     type="search"

@@ -5,7 +5,11 @@ use std::{collections::HashMap, fs, path::Path};
 use jiff::civil::Date;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
-use crate::{Account, Amount, Level, Site, TrainerError, schedule::Schedule};
+use crate::{
+    Account, Amount, GameCounts, Level, Site, TrainerError,
+    games::{Results, StoredCounts, Topic},
+    schedule::Schedule,
+};
 
 /// Each entry upgrades the database by one schema version.
 /// Never change an entry after a release: add a new one.
@@ -66,6 +70,20 @@ const MIGRATIONS: &[&str] = &[
         'kings-pawn-ruy-lopez');
      UPDATE learned_line SET learned_to = 13 WHERE learned_to IS NULL AND line_id IN (
         'italian-polerio')",
+    // Rows with an `opening_id` are about an Opening in the app, and the others
+    // about one it lacks.
+    "ALTER TABLE account ADD COLUMN counted_on TEXT;
+     CREATE TABLE game_count (
+        account_id INTEGER NOT NULL REFERENCES account (id),
+        opening_id TEXT,
+        left_at INTEGER,
+        name TEXT,
+        is_white INTEGER,
+        first_move TEXT,
+        won INTEGER NOT NULL,
+        drawn INTEGER NOT NULL,
+        lost INTEGER NOT NULL
+     ) STRICT",
 ];
 
 pub(crate) struct Storage {
@@ -159,13 +177,7 @@ impl Storage {
                     let due_on: String = row.get(1)?;
                     Ok(Schedule {
                         interval_days: row.get(0)?,
-                        due_on: due_on.parse().map_err(|error| {
-                            rusqlite::Error::FromSqlConversionFailure(
-                                1,
-                                Type::Text,
-                                Box::new(error),
-                            )
-                        })?,
+                        due_on: read_date(1, &due_on)?,
                     })
                 },
             )
@@ -293,11 +305,128 @@ impl Storage {
     }
 
     pub(crate) fn remove_account(&self, account: &Account) -> Result<(), TrainerError> {
-        self.connection.execute(
-            "DELETE FROM account WHERE site = ?1 AND username = ?2",
-            (account.site().name(), account.username()),
-        )?;
+        let transaction = self.connection.unchecked_transaction()?;
+        if let Some(id) = self.account_id(account)? {
+            transaction.execute("DELETE FROM game_count WHERE account_id = ?1", [id])?;
+            transaction.execute("DELETE FROM account WHERE id = ?1", [id])?;
+        }
+        transaction.commit()?;
         Ok(())
+    }
+
+    fn account_id(&self, account: &Account) -> Result<Option<i64>, TrainerError> {
+        let id = self
+            .connection
+            .query_row(
+                "SELECT id FROM account WHERE site = ?1 AND username = ?2",
+                (account.site().name(), account.username()),
+                |row| row.get(0),
+            )
+            .optional()?;
+        Ok(id)
+    }
+
+    /// Changes nothing if there is no such Account.
+    pub(crate) fn save_game_counts(
+        &self,
+        account: &Account,
+        counts: &GameCounts,
+        today: Date,
+    ) -> Result<(), TrainerError> {
+        let transaction = self.connection.unchecked_transaction()?;
+        let Some(id) = self.account_id(account)? else {
+            return Ok(());
+        };
+        transaction.execute(
+            "UPDATE account SET counted_on = ?2 WHERE id = ?1",
+            (id, today.to_string()),
+        )?;
+        transaction.execute("DELETE FROM game_count WHERE account_id = ?1", [id])?;
+        for (topic, results) in &counts.0 {
+            let Results { won, drawn, lost } = results;
+            match topic {
+                Topic::Taught {
+                    id: opening,
+                    left_at,
+                } => transaction.execute(
+                    "INSERT INTO game_count (account_id, opening_id, left_at, won, drawn, lost)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                    (
+                        id,
+                        opening,
+                        left_at.map(|step| step as u32),
+                        won,
+                        drawn,
+                        lost,
+                    ),
+                )?,
+                Topic::Missing {
+                    name,
+                    is_white,
+                    first_move,
+                } => transaction.execute(
+                    "INSERT INTO game_count
+                     (account_id, name, is_white, first_move, won, drawn, lost)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                    (id, name, is_white, first_move, won, drawn, lost),
+                )?,
+            };
+        }
+        transaction.commit()?;
+        Ok(())
+    }
+
+    /// `None` if the games of the Account are not counted.
+    pub(crate) fn game_counts(
+        &self,
+        account: &Account,
+    ) -> Result<Option<StoredCounts>, TrainerError> {
+        let Some(id) = self.account_id(account)? else {
+            return Ok(None);
+        };
+        let counted_on = self.connection.query_row(
+            "SELECT counted_on FROM account WHERE id = ?1",
+            [id],
+            |row| {
+                let day: Option<String> = row.get(0)?;
+                day.map(|day| read_date(0, &day)).transpose()
+            },
+        )?;
+        let Some(counted_on) = counted_on else {
+            return Ok(None);
+        };
+        let mut query = self.connection.prepare(
+            "SELECT opening_id, left_at, name, is_white, first_move, won, drawn, lost
+             FROM game_count WHERE account_id = ?1",
+        )?;
+        let counts = query
+            .query_map([id], |row| {
+                let opening: Option<String> = row.get(0)?;
+                let topic = if let Some(id) = opening {
+                    let left_at: Option<u32> = row.get(1)?;
+                    Topic::Taught {
+                        id,
+                        left_at: left_at.map(|step| step as usize),
+                    }
+                } else {
+                    Topic::Missing {
+                        name: row.get(2)?,
+                        is_white: row.get(3)?,
+                        first_move: row.get(4)?,
+                    }
+                };
+                let results = Results {
+                    won: row.get(5)?,
+                    drawn: row.get(6)?,
+                    lost: row.get(7)?,
+                };
+                Ok((topic, results))
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(Some(StoredCounts {
+            counted_on,
+            counts: GameCounts(counts),
+        }))
     }
 
     /// A setting stored as the name of a choice.
@@ -319,4 +448,10 @@ impl Storage {
         })?;
         Ok(setting)
     }
+}
+
+fn read_date(column: usize, day: &str) -> rusqlite::Result<Date> {
+    day.parse().map_err(|error| {
+        rusqlite::Error::FromSqlConversionFailure(column, Type::Text, Box::new(error))
+    })
 }
