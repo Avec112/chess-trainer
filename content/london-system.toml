@@ -35,6 +35,10 @@ moves = [
   ["Nd2", "Develop a knight behind your pawns. It can help you push a pawn to e4 later."],
   ["e6", "Black defends d5 and opens the way for the bishop on f8."],
   ["Ngf3", "Develop your other knight, defend d4 and take control of e5."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bg3", "Step back and let Black decide. If Black trades, your h-pawn takes back."],
+  ["O-O", "Black castles."],
+  ["Bd3", "Point the bishop at h7. Your London setup is complete."],
 ]
 
 [[lines]]

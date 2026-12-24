@@ -64,4 +64,6 @@ moves = [
   ["Bg6", "Step back to a safe square."],
   ["h4", "White threatens to push the pawn to h5 and trap your bishop."],
   ["h6", "Give your bishop a safe square on h7."],
+  ["h5", "White attacks your bishop."],
+  ["Bh7", "Step back to the square h6 made for you. Your bishop is safe and still active."],
 ]

@@ -48,6 +48,8 @@ moves = [
   ["Re1", "Attack the knight. The rook also looks down the e-file toward Black's king."],
   ["Nd6", "Black moves the knight to safety and attacks your bishop."],
   ["Nxe5", "Win the pawn back. If Black takes your bishop, Nxc6 is check from your rook and attacks the queen."],
+  ["Be7", "Black blocks the e-file, so your rook does not attack the king."],
+  ["Bf1", "Move the bishop to safety. You have your pawn back, and your king is safe."],
 ]
 
 [[lines]]

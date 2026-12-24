@@ -60,7 +60,7 @@ fn the_italian_game_has_its_lines() {
             ),
             (
                 "Fried Liver Attack",
-                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3",
+                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Nb4 O-O c6 d4",
             ),
             (
                 "Polerio Defense",
@@ -84,7 +84,7 @@ fn the_other_replies_to_e4_have_their_lines() {
         &[
             (
                 "Scandinavian Defense, with Qe6",
-                "e4 d5 exd5 Qxd5 Nc3 Qe6+ Be2 Nc6 d4 Nf6 d5",
+                "e4 d5 exd5 Qxd5 Nc3 Qe6+ Be2 Nc6 d4 Nf6 d5 Qf5 dxc6",
             ),
             (
                 "Scandinavian Defense, with Qd8",
@@ -133,7 +133,7 @@ fn the_ruy_lopez_has_its_lines() {
             ),
             (
                 "Berlin Defense",
-                "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1 Nd6 Nxe5",
+                "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1 Nd6 Nxe5 Be7 Bf1",
             ),
             (
                 "Steinitz Defense",
@@ -181,7 +181,7 @@ fn the_london_system_has_its_lines() {
         &[
             (
                 "London System, with c5",
-                "d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3",
+                "d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3 Bd6 Bg3 O-O Bd3",
             ),
             (
                 "London System, with e6",
@@ -262,7 +262,7 @@ fn the_caro_kann_defense_has_its_lines() {
             ),
             (
                 "Classical Variation",
-                "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6",
+                "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 h5 Bh7",
             ),
         ],
     );
@@ -297,7 +297,10 @@ fn the_slav_defense_has_its_lines() {
         "Slav Defense",
         "D10",
         &[
-            ("Main Line", "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 a4 Bf5 e3 e6"),
+            (
+                "Main Line",
+                "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O O-O",
+            ),
             (
                 "Slav Defense, with Bg5",
                 "d4 d5 c4 c6 Nc3 Nf6 Bg5 dxc4 e4 b5 e5 Nd5",
@@ -364,12 +367,18 @@ fn the_sicilian_defense_has_its_lines() {
                 "Sicilian Defense, with an Early Queen",
                 "e4 c5 d4 cxd4 Qxd4 Nc6 Qd1 g6 Nf3 Bg7 Nc3 Nf6",
             ),
-            ("Bowdler Attack", "e4 c5 Bc4 Nc6 Nf3 g6 O-O Bg7"),
+            (
+                "Bowdler Attack",
+                "e4 c5 Bc4 Nc6 Nf3 g6 O-O Bg7 d3 e6 Nc3 Nge7",
+            ),
             (
                 "Bowdler Attack, with Qf3",
                 "e4 c5 Bc4 Nc6 Qf3 e6 Nc3 Nf6 d3 Nd4 Qd1 d5",
             ),
-            ("Closed Sicilian", "e4 c5 Nc3 Nc6 Nf3 g6 d4 cxd4 Nxd4 Bg7"),
+            (
+                "Closed Sicilian",
+                "e4 c5 Nc3 Nc6 Nf3 g6 d4 cxd4 Nxd4 Bg7 Be3 Nf6 Bc4 O-O",
+            ),
             (
                 "Grand Prix Attack",
                 "e4 c5 Nc3 Nc6 f4 g6 Nf3 Bg7 Bc4 e6 O-O Nge7",
@@ -412,7 +421,7 @@ fn the_french_defense_has_its_lines() {
             ),
             (
                 "Classical Variation",
-                "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7",
+                "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7 f4 O-O Nf3 c5",
             ),
             (
                 "Tarrasch Variation",
@@ -424,7 +433,7 @@ fn the_french_defense_has_its_lines() {
             ),
             (
                 "French Defense, with Nf3 and e5",
-                "e4 e6 Nf3 d5 e5 c5 d4 Nc6 c3 Qb6",
+                "e4 e6 Nf3 d5 e5 c5 d4 Nc6 c3 Qb6 Be2 cxd4 cxd4 Nge7",
             ),
             (
                 "French Defense, with Nc3",
@@ -436,7 +445,7 @@ fn the_french_defense_has_its_lines() {
             ),
             (
                 "French Defense, with an Early e5",
-                "e4 e6 e5 d5 d4 c5 c3 Nc6 Nf3 Qb6",
+                "e4 e6 e5 d5 d4 c5 c3 Nc6 Nf3 Qb6 Be2 cxd4 cxd4 Nge7",
             ),
             (
                 "King's Indian Attack",
@@ -456,11 +465,11 @@ fn the_scotch_game_has_its_lines() {
         &[
             (
                 "Knight Trade, with d6",
-                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 d6 Nc3 Nf6 Bf4",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 d6 Nc3 Nf6 Bf4 Be7 O-O-O",
             ),
             (
                 "Knight Trade, with Nf6",
-                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Nh5 g4 c5 Qe4",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Nh5 g4 c5 Qe4 g6 gxh5",
             ),
             (
                 "Classical Variation",
@@ -480,7 +489,7 @@ fn the_scotch_game_has_its_lines() {
             ),
             (
                 "Scotch Game, with Nf6",
-                "e4 e5 Nf3 Nc6 d4 Nf6 dxe5 Nxe4 Bc4 Bc5 Qd5",
+                "e4 e5 Nf3 Nc6 d4 Nf6 dxe5 Nxe4 Bc4 Bc5 Qd5 O-O Qxe4",
             ),
         ],
     );

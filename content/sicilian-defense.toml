@@ -188,6 +188,10 @@ moves = [
   ["g6", "Make room for your bishop on g7, as you do in most lines."],
   ["O-O", "White castles."],
   ["Bg7", "Develop your bishop and take control of d4."],
+  ["d3", "White defends e4 and opens the way for the bishop on c1."],
+  ["e6", "Block the bishop's way to f7 and prepare d5."],
+  ["Nc3", "White develops the other knight."],
+  ["Nge7", "Develop your knight here, so it does not block your bishop on g7. It also helps you play d5."],
 ]
 
 [[lines]]
@@ -218,6 +222,10 @@ moves = [
   ["cxd4", "Trade your c-pawn for a center pawn."],
   ["Nxd4", "White takes back with the knight."],
   ["Bg7", "Develop your bishop. Together with your knight, it attacks the knight on d4."],
+  ["Be3", "White defends the knight on d4."],
+  ["Nf6", "Develop your other knight and attack the pawn on e4."],
+  ["Bc4", "White develops the bishop and points it at f7."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
 ]
 
 [[lines]]

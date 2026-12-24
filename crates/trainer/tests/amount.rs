@@ -48,7 +48,7 @@ fn every_line_is_taught_to_its_end_whatever_the_level_and_amount() {
 #[test]
 fn a_beginner_sees_the_point_of_the_opening() {
     let mut trainer = trainer();
-    for (line, point) in [(FRIED_LIVER, "Nc3"), (DRAGON, "O-O")] {
+    for (line, point) in [(FRIED_LIVER, "d4"), (DRAGON, "O-O")] {
         let view = learn(&mut trainer, line);
         assert_eq!(view.position.last_move.unwrap().san, point);
     }

@@ -55,11 +55,14 @@ const MIGRATIONS: &[&str] = &[
         'queens-pawn-queens-gambit-declined',
         'queens-pawn-colle');
      UPDATE learned_line SET learned_to = 11 WHERE learned_to IS NULL AND line_id IN (
+        'ruy-lopez-berlin',
+        'london-c5',
         'italian-fried-liver',
         'queens-gambit-accepted-b5',
         'queens-gambit-slav',
         'ruy-lopez-morphy');
      UPDATE learned_line SET learned_to = 12 WHERE learned_to IS NULL AND line_id IN (
+        'caro-kann-classical',
         'kings-pawn-ruy-lopez');
      UPDATE learned_line SET learned_to = 13 WHERE learned_to IS NULL AND line_id IN (
         'italian-polerio')",

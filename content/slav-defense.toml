@@ -35,6 +35,10 @@ moves = [
   ["Bf5", "Bring your bishop out before you play e6, which would shut it in. It also takes control of e4."],
   ["e3", "White opens the way for the bishop, which will win the pawn on c4 back."],
   ["e6", "Open the way for your other bishop. Next you can play Bb4 and castle."],
+  ["Bxc4", "White wins the pawn back."],
+  ["Bb4", "Develop your bishop and pin the knight on c3 to the king."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your king is safe, and only your knight on b8 is left to develop."],
 ]
 
 [[lines]]

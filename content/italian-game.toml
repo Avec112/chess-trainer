@@ -58,6 +58,10 @@ moves = [
   ["Qf3+", "Give check and attack the knight on d5 a second time."],
   ["Ke6", "Black defends the knight with the king. If the king goes back, you take the knight."],
   ["Nc3", "Attack the pinned knight a third time. The king is stuck in the center, which gives you a strong attack."],
+  ["Nb4", "Black defends the knight on d5 again and attacks c2."],
+  ["O-O", "Castle. If the knight on b4 takes on c2, it no longer defends d5, and you can take there."],
+  ["c6", "Black defends d5 with a pawn too."],
+  ["d4", "Open the center, where Black's king stands. You gave up a knight and got a strong attack for it."],
 ]
 
 [[lines]]

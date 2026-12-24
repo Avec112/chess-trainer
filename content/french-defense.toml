@@ -61,7 +61,7 @@ moves = [
   ["Nf3", "White develops a knight and defends e5."],
   ["Nc6", "Develop a knight and attack e5."],
   ["Bd3", "White develops the bishop and gets ready to castle."],
-  ["Nge7", "Develop your other knight and get ready to castle. From g6 it can attack e5 as well."],
+  ["Nge7", "Develop your knight. Play Ng6 before you castle: there it attacks e5 and shields h7 from White's bishop."],
 ]
 
 [[lines]]
@@ -118,6 +118,10 @@ moves = [
   ["Nfd7", "Move the knight back and offer to trade bishops."],
   ["Bxe7", "White trades bishops."],
   ["Qxe7", "Take back with the queen. You are ready to castle."],
+  ["f4", "White defends e5 with a pawn."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nf3", "White develops a knight and defends d4."],
+  ["c5", "Attack the pawn on d4, which holds White's center together."],
 ]
 
 [[lines]]
@@ -163,6 +167,10 @@ moves = [
   ["Nc6", "Develop a knight and attack d4 again."],
   ["c3", "White defends d4 with a pawn."],
   ["Qb6", "Stand behind your c-pawn, ready to attack d4. The queen also attacks the pawn on b2."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["cxd4", "Trade pawns, so your queen attacks d4 too."],
+  ["cxd4", "White takes back and keeps a pawn in the center."],
+  ["Nge7", "Develop your other knight. From f5 it can attack d4 as well."],
 ]
 
 [[lines]]
@@ -196,7 +204,7 @@ moves = [
   ["d4", "White takes a share of the center too."],
   ["Bd6", "Develop your bishop and point it at White's kingside."],
   ["Nf3", "White develops a knight and gets ready to castle."],
-  ["O-O", "Castle. You are ready before White, who spent extra moves on the bishop."],
+  ["O-O", "Castle. You are ready before White, who moved the bishop twice."],
 ]
 
 [[lines]]
@@ -212,6 +220,10 @@ moves = [
   ["Nc6", "Develop a knight and attack d4 again."],
   ["Nf3", "White develops a knight and defends d4 once more."],
   ["Qb6", "Stand behind your c-pawn, ready to attack d4. The queen also attacks the pawn on b2."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["cxd4", "Trade pawns, so your queen attacks d4 too."],
+  ["cxd4", "White takes back and keeps a pawn in the center."],
+  ["Nge7", "Develop your other knight. From f5 it can attack d4 as well."],
 ]
 
 [[lines]]

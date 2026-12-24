@@ -25,6 +25,8 @@ moves = [
   ["d4", "Take the center. You threaten to push to d5 and attack two pieces at once."],
   ["Nf6", "Black develops, but this is a mistake. It does not stop your threat."],
   ["d5", "Your pawn attacks the queen and the knight at the same time. Your knight and queen protect it, so you win a piece."],
+  ["Qf5", "Black saves the queen, but not the knight."],
+  ["dxc6", "Take the knight. You are a whole piece ahead."],
 ]
 
 [[lines]]
