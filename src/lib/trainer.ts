@@ -15,6 +15,30 @@ export type Amount = "follow-level" | "a-little" | "more" | "everything";
 /** How hard an Opening is to learn, in the words of the one who assessed it. */
 export type LearningCurve = "easy" | "easy-to-medium" | "moderate" | "moderate-to-high" | "high";
 
+export type Site = "lichess" | "chess-com";
+
+/** A name the player uses on a site. */
+export interface Account {
+  site: Site;
+  username: string;
+}
+
+/** Why an Account has no rating to show. */
+export type LookupFailure = "unknownAccount" | "noRating" | "tooManyRequests" | "noConnection" | "site";
+
+/** What a site says about one Account. Has either a rating or a failure. */
+export interface Lookup {
+  account: Account;
+  rating: { speed: "blitz" | "rapid"; value: number; level: Level; isUncertain: boolean } | null;
+  failure: LookupFailure | null;
+}
+
+export interface LevelSearch {
+  lookups: Lookup[];
+  /** `null` when no Account has a rating. */
+  suggestion: { level: Level; isUncertain: boolean } | null;
+}
+
 /** Why a call to the Trainer failed. */
 export type Failure = "newerProgress" | "progress" | "other";
 
@@ -223,6 +247,12 @@ export const setLevel = (level: Level) => invoke<void>("set_level", { level });
 export const amount = () => invoke<Amount>("amount");
 export const setAmount = (amount: Amount) => invoke<void>("set_amount", { amount });
 /** Removes all training progress and ends any session. Settings are kept. */
+export const accounts = () => invoke<Account[]>("accounts");
+/** Returns whether the sites allow such a username. If not, nothing is added. */
+export const addAccount = ({ site, username }: Account) => invoke<boolean>("add_account", { site, username });
+export const removeAccount = ({ site, username }: Account) => invoke<void>("remove_account", { site, username });
+/** Asks the sites for the ratings of all Accounts. */
+export const findLevel = () => invoke<LevelSearch>("find_level");
 export const resetProgress = () => invoke<void>("reset_progress");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });
 export const startScreen = () => invoke<StartScreen>("start_screen");

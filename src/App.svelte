@@ -216,6 +216,7 @@
         {updateChecksOn}
         onupdatecheckschange={changeUpdateChecks}
         onreset={resetProgress}
+        onfail={fail}
       />
     {:else if place === "credits"}
       <Credits />

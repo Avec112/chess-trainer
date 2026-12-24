@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getVersion } from "@tauri-apps/api/app";
+  import Accounts from "./Accounts.svelte";
   import PageLink from "./PageLink.svelte";
   import { text } from "./text";
   import type { Amount, Level } from "./trainer";
@@ -15,6 +16,7 @@
     onupdatecheckschange: (on: boolean) => void;
     /** Called when the player has confirmed. */
     onreset: () => Promise<void>;
+    onfail: (error: unknown) => void;
   }
 
   let {
@@ -27,6 +29,7 @@
     updateChecksOn,
     onupdatecheckschange,
     onreset,
+    onfail,
   }: Props = $props();
 
   let confirmation: HTMLDialogElement;
@@ -65,6 +68,7 @@
 
   <details class="rating">
     <summary>{text.findLevel}</summary>
+    <Accounts {level} {onlevelchange} {onfail} />
     <p>{text.ratingHint}</p>
     <table>
       <thead>

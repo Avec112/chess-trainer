@@ -1,4 +1,4 @@
-import type { Amount, Failure, LearningCurve, Level, LineToLearn, Piece, RegisterGroup, Side } from "./trainer";
+import type { Amount, Failure, LearningCurve, Level, LineToLearn, LookupFailure, Piece, RegisterGroup, Side, Site } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -124,7 +124,37 @@ export const text = {
   levelHint:
     "Shows how opponents at this level usually reply, and teaches and practices the most common replies first.",
   findLevel: "Which level am I?",
-  ratingHint: "Lichess is a free chess site. Find your level from a rating you know. New to chess? Choose Beginner.",
+  ratingHint: "Or find it from a rating you know. Lichess is a free chess site. New to chess? Choose Beginner.",
+  accountsHint: "Add your accounts on Lichess and Chess.com, and the app finds your level from your ratings.",
+  site: "Site",
+  sites: { lichess: "Lichess", "chess-com": "Chess.com" } satisfies Record<Site, string>,
+  username: "Username",
+  addAccount: "Add",
+  removeAccount: "Remove",
+  removeAccountOf: (username: string, site: string) => `Remove ${username} on ${site}`,
+  impossibleUsername: "Usernames have 2 to 30 letters, digits, hyphens and underscores.",
+  findMyLevel: "Find my level",
+  findingLevel: "Looking…",
+  levelNames: {
+    beginner: "Beginner",
+    improving: "Improving",
+    experienced: "Experienced",
+  } satisfies Record<Level, string>,
+  foundRating: (speed: "blitz" | "rapid", rating: number, level: string, isUncertain: boolean) =>
+    `${speed === "blitz" ? "Blitz" : "Rapid"} ${rating}: ${level}${isUncertain ? " (uncertain)" : ""}`,
+  lookupFailures: {
+    unknownAccount: "No such account",
+    noRating: "No blitz or rapid games",
+    tooManyRequests: "Too many requests. Try again later.",
+    noConnection: "Could not connect. Try again later.",
+    site: "The site did not give a rating. Try again later.",
+  } satisfies Record<LookupFailure, string>,
+  suggestedLevel: (level: string, isUncertain: boolean) =>
+    isUncertain ? `${level} may suit you, but your ratings are uncertain.` : `${level} suits you.`,
+  sameLevel: "You already use this level.",
+  useLevel: "Use this level",
+  accountsPrivacy:
+    "The app sends the usernames to the sites only when you choose Find my level. It is not affiliated with Lichess or Chess.com.",
   /**
    * Rounded from the tables by ChessGoals, updated in July 2026, for a Lichess blitz rating of 1090 and 1490.
    * They have no numbers for lower FIDE ratings.
