@@ -348,6 +348,11 @@ fn nothing_is_suggested_when_every_line_is_learned() {
         }
         assert_eq!(trainer.start_screen().unwrap().line_to_learn, None);
         for opening in trainer.openings().unwrap() {
+            // The app suggests only some of the Lines when asked for a little.
+            if amount == Amount::ALittle && opening.id == "e4-other-replies" {
+                assert_eq!(opening.learned_lines, 2);
+                continue;
+            }
             assert_eq!(opening.learned_lines, opening.lines, "{}", opening.id);
         }
     }

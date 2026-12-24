@@ -32,6 +32,7 @@ pub fn trainer_with_whole_lines() -> Trainer {
 /// The Opening files that ship in the app, in the same order.
 pub const SHIPPED_OPENINGS: &[&str] = &[
     include_str!("../../../../content/italian-game.toml"),
+    include_str!("../../../../content/e4-other-replies.toml"),
     include_str!("../../../../content/ruy-lopez.toml"),
     include_str!("../../../../content/queens-gambit.toml"),
     include_str!("../../../../content/london-system.toml"),

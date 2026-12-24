@@ -1,7 +1,8 @@
 # The starter course: the openings to learn first, in the order the app teaches them.
-# Each entry is the id of an opening. Every opening stays in its normal group in the register too.
+# Each entry holds the ids of one or more openings that are learned side by side as one.
+# Every opening stays in its normal group in the register too.
 openings = [
-  "italian-game",
-  "scandinavian-defense",
-  "queens-pawn-game",
+  ["italian-game", "e4-other-replies"],
+  ["scandinavian-defense"],
+  ["queens-pawn-game"],
 ]

@@ -47,6 +47,8 @@ pub enum ContentError {
     DuplicateOpening { opening: String },
     #[error("course: there is no opening called {opening}")]
     UnknownCourseOpening { opening: String },
+    #[error("course: place {place} has no openings")]
+    EmptyCoursePlace { place: usize },
     #[error("course: {opening} is listed more than once")]
     DuplicateCourseOpening { opening: String },
 }

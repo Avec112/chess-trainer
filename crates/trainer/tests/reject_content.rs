@@ -229,7 +229,7 @@ fn course_rejection(course: &str) -> String {
 #[test]
 fn a_course_with_an_unknown_opening_is_rejected() {
     assert_eq!(
-        course_rejection("openings = ['e4', 'nope']"),
+        course_rejection("openings = [['e4', 'nope']]"),
         "course: there is no opening called nope"
     );
 }
@@ -237,14 +237,22 @@ fn a_course_with_an_unknown_opening_is_rejected() {
 #[test]
 fn a_course_that_lists_an_opening_twice_is_rejected() {
     assert_eq!(
-        course_rejection("openings = ['e4', 'e4']"),
+        course_rejection("openings = [['e4'], ['e4']]"),
         "course: e4 is listed more than once"
     );
 }
 
 #[test]
+fn a_place_in_the_course_without_openings_is_rejected() {
+    assert_eq!(
+        course_rejection("openings = [['e4'], []]"),
+        "course: place 2 has no openings"
+    );
+}
+
+#[test]
 fn a_malformed_course_is_rejected() {
-    for course in ["", "openings = 'e4'", "openings = []\nextra = 1"] {
+    for course in ["", "openings = ['e4']", "openings = []\nextra = 1"] {
         assert!(course_rejection(course).starts_with("malformed content file"));
     }
 }

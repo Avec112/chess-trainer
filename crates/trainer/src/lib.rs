@@ -5,6 +5,7 @@ mod content;
 mod course;
 mod frequencies;
 mod guide;
+mod order;
 mod plan;
 mod position;
 mod schedule;
@@ -31,6 +32,7 @@ use storage::Storage;
 
 const SHIPPED_CONTENT: &[&str] = &[
     include_str!("../../../content/italian-game.toml"),
+    include_str!("../../../content/e4-other-replies.toml"),
     include_str!("../../../content/ruy-lopez.toml"),
     include_str!("../../../content/queens-gambit.toml"),
     include_str!("../../../content/london-system.toml"),
@@ -126,7 +128,8 @@ pub struct OpeningSummary {
     pub name: String,
     pub eco: String,
     pub group: RegisterGroup,
-    /// The Opening's place in the starter course, counted from 1.
+    /// The Opening's place in the starter course, counted from 1. Openings may
+    /// share a place.
     pub course_number: Option<usize>,
     /// Lines that are equal as far as the player is asked to learn them count
     /// as one.
@@ -229,7 +232,7 @@ impl Trainer {
             due_lines,
             learned_lines: days_left.len(),
             next_due_in_days: next_due.filter(|_| due_lines == 0),
-            line_to_learn: self.plan()?.line_to_learn(&self.openings, &self.course),
+            line_to_learn: self.plan()?.line_to_learn(),
         })
     }
 
@@ -308,6 +311,8 @@ impl Trainer {
 
     fn plan(&self) -> Result<Plan<'_>, TrainerError> {
         Ok(Plan::new(
+            &self.openings,
+            &self.course,
             self.amount()?,
             self.level()?,
             &self.frequencies,
@@ -333,17 +338,15 @@ impl Trainer {
             .opening(opening_id)
             .ok_or_else(|| TrainerError::UnknownOpening(opening_id.to_owned()))?;
         let plan = self.plan()?;
-        let first_line = plan.next_line(opening);
+        let first_line = plan.first_line(opening).id.clone();
         let level = self.level()?;
         let mut candidates = vec![];
         for line in &opening.lines {
             let Some(end) = plan.learned_to(line) else {
                 continue;
             };
-            // A reply without a number must not hold its Line back.
-            let missing = 1.0;
             let path = &line.path[..=end];
-            let share = self.frequencies.line_share(level, opening, path, missing);
+            let share = self.frequencies.line_share(level, opening, path);
             candidates.push((line.id.clone(), self.wrong_moves(&line.id)?, share));
         }
         let highest_share = candidates
@@ -361,11 +364,7 @@ impl Trainer {
             Some(line_id) => self
                 .new_session(Mode::Practice, &line_id)?
                 .with_secret_line(),
-            None => {
-                let first_line =
-                    first_line.expect("an opening with nothing learned has something to learn");
-                self.new_session(Mode::Learn, &first_line.line)?
-            }
+            None => self.new_session(Mode::Learn, &first_line)?,
         };
         Ok(self.start(session))
     }

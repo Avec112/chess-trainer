@@ -27,10 +27,15 @@
     oncredits,
   }: Props = $props();
 
+  /** Openings that share a place stand together, and only the first one shows the number. */
   const course = $derived(
     openings
       .filter(({ courseNumber }) => courseNumber !== null)
-      .sort((a, b) => a.courseNumber! - b.courseNumber!),
+      .sort((a, b) => a.courseNumber! - b.courseNumber!)
+      .map((opening, index, all) => {
+        const isShared = opening.courseNumber === all[index - 1]?.courseNumber;
+        return { opening, number: isShared ? null : opening.courseNumber };
+      }),
   );
   const selectedOpening = $derived(typeof selected === "object" ? selected.opening : null);
   const groups = $derived(
@@ -66,8 +71,8 @@
   <button aria-current={selected === "settings"} onclick={onsettings}>{text.settings}</button>
   {#if course.length > 0}
     <h2 class="course">{text.course}</h2>
-    {#each course as opening (opening.id)}
-      {@render entry(opening, opening.courseNumber)}
+    {#each course as { opening, number } (opening.id)}
+      <div class={{ shared: number === null }}>{@render entry(opening, number)}</div>
     {/each}
   {/if}
   {#each groups as { group, side, members, due } (group)}
@@ -96,6 +101,10 @@
     font-size: 14px;
     font-weight: 600;
     color: var(--muted);
+  }
+
+  .shared {
+    margin-left: 14px;
   }
 
   .course {

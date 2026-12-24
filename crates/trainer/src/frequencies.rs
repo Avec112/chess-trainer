@@ -74,27 +74,23 @@ impl Frequencies {
         count.moves.values().max().map(|&times| count.share(times))
     }
 
+    /// The same, but a move that is not among the numbers of its position is
+    /// taken to be rare. That happens until a new Line is counted. `None` if
+    /// nothing is known about the position.
+    pub(crate) fn reply_share(&self, level: Level, moves_before: &str, san: &str) -> Option<f64> {
+        self.count(level, moves_before)?;
+        Some(self.share(level, moves_before, san).unwrap_or(0.0))
+    }
+
     /// How often, from 0 to 1, the player meets this path from the start rather
     /// than another one in the Opening. Only replies where the Lines part count:
     /// the others say nothing about which Line it is, and would make a long Line
-    /// look rare. For the same reason, positions without numbers are left out.
-    /// `missing` stands in for a reply that is not among the numbers of its
-    /// position, which happens until a new Line is counted.
-    pub(crate) fn line_share(
-        &self,
-        level: Level,
-        opening: &Opening,
-        path: &[usize],
-        missing: f64,
-    ) -> f64 {
+    /// look rare. A reply without a number does not count against its Line.
+    pub(crate) fn line_share(&self, level: Level, opening: &Opening, path: &[usize]) -> f64 {
         let moves: Vec<_> = path[1..].iter().map(|&node| opening.san(node)).collect();
         (0..moves.len())
             .filter(|&step| opening.tree[path[step]].children.len() > 1)
-            .filter_map(|step| {
-                let count = self.count(level, &moves_key(&moves[..step]))?;
-                let times = count.moves.get(plain(moves[step]));
-                Some(times.map_or(missing, |&times| count.share(times)))
-            })
+            .filter_map(|step| self.share(level, &moves_key(&moves[..step]), moves[step]))
             .product()
     }
 

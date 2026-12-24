@@ -23,7 +23,7 @@ interface OpeningInfo {
 }
 
 export interface OpeningSummary extends OpeningInfo {
-  /** The Opening's place in the starter course, counted from 1. */
+  /** The Opening's place in the starter course, counted from 1. Openings may share a place. */
   courseNumber: number | null;
   /** Lines that are equal as far as the player is asked to learn them count as one. */
   lines: number;

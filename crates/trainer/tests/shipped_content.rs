@@ -72,6 +72,51 @@ fn the_italian_game_has_its_lines() {
 }
 
 #[test]
+fn the_other_replies_to_e4_have_their_lines() {
+    assert_opening(
+        RegisterGroup::White,
+        "e4-other-replies",
+        "Other Replies to 1. e4",
+        "B00",
+        &[
+            (
+                "Scandinavian Defense, with Qe6",
+                "e4 d5 exd5 Qxd5 Nc3 Qe6+ Be2 Nc6 d4 Nf6 d5",
+            ),
+            (
+                "Scandinavian Defense, with Qd8",
+                "e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 Bg4 Be2",
+            ),
+            (
+                "Scandinavian Defense, with Qe5",
+                "e4 d5 exd5 Qxd5 Nc3 Qe5+ Be2 Bg4 d4 Bxe2 Ngxe2",
+            ),
+            (
+                "Scandinavian Defense, with Qa5",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 Bf5 Bc4",
+            ),
+            (
+                "French Defense, Exchange",
+                "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O",
+            ),
+            (
+                "Caro-Kann Defense, Exchange",
+                "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4",
+            ),
+            (
+                "Sicilian Defense, with Nc6",
+                "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 e5 Nb5 d6 N1c3",
+            ),
+            (
+                "Sicilian Defense, with d6",
+                "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2",
+            ),
+            ("Pirc Defense", "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2"),
+        ],
+    );
+}
+
+#[test]
 fn the_ruy_lopez_has_its_lines() {
     assert_opening(
         RegisterGroup::White,
@@ -222,6 +267,8 @@ fn the_queens_pawn_game_has_its_lines() {
 fn lines_that_rely_on_an_opponents_error_say_so() {
     for (id, line_id, error, wording) in [
         ("italian-game", "italian-fried-liver", "Nxd5", "mistake"),
+        ("e4-other-replies", "e4-scandinavian-qe6", "Nc6", "mistake"),
+        ("e4-other-replies", "e4-scandinavian-qe6", "Nf6", "mistake"),
         (
             "queens-gambit",
             "queens-gambit-accepted-b5",
@@ -260,6 +307,7 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
 fn every_opening_has_an_article_to_read() {
     for (id, article) in [
         ("italian-game", "Italian_Game"),
+        ("e4-other-replies", "King%27s_Pawn_Game"),
         ("ruy-lopez", "Ruy_Lopez"),
         ("queens-gambit", "Queen%27s_Gambit"),
         ("london-system", "London_System"),
@@ -277,6 +325,7 @@ fn every_opening_has_an_article_to_read() {
 fn every_opening_shows_its_typical_position() {
     let expected = [
         ("italian-game", 5, "Bc4"),
+        ("e4-other-replies", 1, "e4"),
         ("ruy-lopez", 5, "Bb5"),
         ("queens-gambit", 3, "c4"),
         ("london-system", 3, "Bf4"),

@@ -1,10 +1,10 @@
 mod common;
 
-use common::{learn, opening, trainer, trainer_with, trainer_with_frequencies};
-use trainer::{Amount, LineToLearn, Trainer};
+use common::{environment, learn, opening, trainer, trainer_with, trainer_with_frequencies};
+use trainer::{Amount, Content, LineToLearn, Trainer};
 
 #[test]
-fn the_course_has_three_openings_in_order() {
+fn the_course_has_its_openings_in_order() {
     let openings = trainer().openings().unwrap();
     let mut course: Vec<_> = openings
         .iter()
@@ -14,12 +14,13 @@ fn the_course_has_three_openings_in_order() {
     assert_eq!(
         course,
         [
+            (1, "e4-other-replies"),
             (1, "italian-game"),
             (2, "scandinavian-defense"),
             (3, "queens-pawn-game")
         ]
     );
-    assert_eq!(openings.len(), 8, "the others are still in the register");
+    assert_eq!(openings.len(), 9, "the others are still in the register");
 }
 
 fn suggestion(trainer: &Trainer) -> Option<LineToLearn> {
@@ -38,7 +39,7 @@ fn learn_suggestions(trainer: &mut Trainer, times: usize) -> Vec<String> {
 }
 
 /// How many Lines the course has for a beginner.
-const COURSE_LINES: usize = 9;
+const COURSE_LINES: usize = 11;
 
 #[test]
 fn a_beginner_takes_turns_between_the_course_openings() {
@@ -49,12 +50,14 @@ fn a_beginner_takes_turns_between_the_course_openings() {
             "italian-fried-liver",
             "scandinavian-main-line",
             "queens-pawn-london",
-            "italian-giuoco-pianissimo",
+            "e4-scandinavian-qe6",
             "scandinavian-e5",
             "queens-pawn-queens-gambit-declined",
-            "italian-philidor",
+            "italian-giuoco-pianissimo",
             "scandinavian-nf3",
             "queens-pawn-colle",
+            "italian-philidor",
+            "e4-french-exchange",
         ]
     );
 }
@@ -112,7 +115,7 @@ fn raising_the_amount_offers_the_rest_of_a_line() {
     let next = suggestion(&trainer).unwrap();
     assert_eq!(
         (next.line.as_str(), next.is_rest),
-        ("italian-giuoco-pianissimo", false)
+        ("e4-scandinavian-qe6", false)
     );
 }
 
@@ -237,4 +240,104 @@ fn the_rest_of_a_started_line_is_offered_outside_the_number_of_lines() {
 
     assert_eq!(learn_suggestions(&mut trainer, 11), replies);
     assert_eq!(suggestion(&trainer), None);
+}
+
+/// Two Openings for White that share a place in the course, and one for Black.
+fn trainer_with_shared_place() -> Trainer {
+    let open = opening(
+        "white",
+        &[
+            ("knight", "e4 e5 Nf3 Nc6 Bc4"),
+            ("philidor", "e4 e5 Nf3 d6 d4"),
+        ],
+    );
+    let others = opening(
+        "white",
+        &[
+            ("sicilian", "e4 c5 Nf3"),
+            ("queen-back", "e4 d5 exd5 Qxd5 Nc3 Qd8 d4"),
+            ("queen-side", "e4 d5 exd5 Qxd5 Nc3 Qa5 d4"),
+            ("french", "e4 e6 d4"),
+        ],
+    );
+    let black = opening("black", &[("reply", "d4 d5")]);
+    let frequencies = "
+        [positions.e4]
+        beginner = { games = 1000, moves = { e5 = 600, d5 = 130, c5 = 90, e6 = 80 } }
+        [positions.\"e4 e5 Nf3\"]
+        beginner = { games = 1000, moves = { Nc6 = 600, d6 = 200 } }
+        [positions.\"e4 d5 exd5 Qxd5 Nc3\"]
+        beginner = { games = 1000, moves = { Qd8 = 300, Qa5 = 500 } }";
+    let course = "openings = [['e4 e5 Nf3 Nc6 Bc4', 'e4 c5 Nf3'], ['d4 d5']]";
+    let content = Content {
+        openings: &[&open, &others, &black],
+        frequencies: Some(frequencies),
+        course: Some(course),
+    };
+    Trainer::with_content(environment(":memory:"), content).unwrap()
+}
+
+#[test]
+fn openings_that_share_a_place_have_the_same_number() {
+    let openings = trainer_with_shared_place().openings().unwrap();
+    let numbers: Vec<_> = openings.iter().map(|o| o.course_number).collect();
+    assert_eq!(numbers, [Some(1), Some(1), Some(2)]);
+}
+
+/// 1...d5 is met more often than 2...d6, although each Line against it is rarer.
+#[test]
+fn the_most_common_reply_without_an_answer_comes_first() {
+    let mut trainer = trainer_with_shared_place();
+    trainer.set_amount(Amount::Everything).unwrap();
+    assert_eq!(
+        learn_suggestions(&mut trainer, 7),
+        [
+            "knight",
+            "reply",
+            "queen-side",
+            "philidor",
+            "sicilian",
+            "french",
+            "queen-back"
+        ]
+    );
+    assert_eq!(suggestion(&trainer), None);
+}
+
+#[test]
+fn openings_that_share_a_place_share_the_number_of_lines() {
+    let mut trainer = trainer_with_shared_place();
+    let suggested = learn_suggestions(&mut trainer, 6);
+    assert_eq!(suggested.last().unwrap(), "french");
+    assert_eq!(suggestion(&trainer), None, "five for White, one for Black");
+
+    let next = learn(&mut trainer, "queen-back").next_line;
+    assert_eq!(next, None);
+}
+
+#[test]
+fn an_opening_whose_lines_are_not_suggested_can_still_be_practised() {
+    let open = opening(
+        "white",
+        &["Nc6", "d6", "Nf6", "Bc5", "Qe7"]
+            .map(|reply| (reply, format!("e4 e5 Nf3 {reply} d4")))
+            .each_ref()
+            .map(|(id, moves)| (*id, moves.as_str())),
+    );
+    let other = opening("white", &[("rare", "e4 a5 d4")]);
+    let content = Content {
+        openings: &[&open, &other],
+        frequencies: Some(
+            "[positions.e4]\nbeginner = { games = 1000, moves = { e5 = 900, a5 = 0 } }
+            [positions.\"e4 e5 Nf3\"]
+            beginner = { games = 1000, moves = { Nc6 = 5, d6 = 4, Nf6 = 3, Bc5 = 2, Qe7 = 1 } }",
+        ),
+        course: Some("openings = [['e4 e5 Nf3 Nc6 d4', 'e4 a5 d4']]"),
+    };
+    let mut trainer = Trainer::with_content(environment(":memory:"), content).unwrap();
+    let suggested = learn_suggestions(&mut trainer, 5);
+    assert!(!suggested.contains(&"rare".to_owned()));
+    assert_eq!(suggestion(&trainer), None);
+    let view = trainer.start_opening_practice("e4 a5 d4").unwrap();
+    assert_eq!(view.line.as_deref(), Some("rare"));
 }
