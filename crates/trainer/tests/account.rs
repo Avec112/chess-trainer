@@ -7,7 +7,7 @@ fn rating(speed: Speed, value: u32) -> Rating {
     Rating {
         speed,
         value,
-        deviation: 60,
+        deviation: Some(60),
         games: 200,
     }
 }
@@ -104,14 +104,15 @@ fn a_rating_is_uncertain_when_its_deviation_is_above_110() {
         deviation,
         ..rating(Speed::Blitz, 1200)
     };
-    assert!(!with_deviation(110).is_uncertain());
-    assert!(with_deviation(111).is_uncertain());
+    assert!(!with_deviation(Some(110)).is_uncertain());
+    assert!(with_deviation(Some(111)).is_uncertain());
+    assert!(with_deviation(None).is_uncertain(), "not known");
 }
 
 #[test]
 fn the_highest_certain_level_is_suggested() {
     let uncertain = Rating {
-        deviation: 200,
+        deviation: Some(200),
         ..rating(Speed::Blitz, 1900)
     };
     let suggestion = Suggestion::from_ratings([
@@ -131,7 +132,7 @@ fn the_highest_certain_level_is_suggested() {
 #[test]
 fn uncertain_ratings_are_used_when_there_are_no_others() {
     let uncertain = Rating {
-        deviation: 200,
+        deviation: Some(200),
         ..rating(Speed::Blitz, 1200)
     };
     assert_eq!(

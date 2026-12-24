@@ -79,7 +79,8 @@ pub struct Rating {
     pub speed: Speed,
     pub value: u32,
     /// How far off the rating may be. Falls with games and rises with time.
-    pub deviation: u32,
+    /// Chess.com leaves it out for some ratings.
+    pub deviation: Option<u32>,
     pub games: u32,
 }
 
@@ -110,7 +111,8 @@ impl Rating {
     }
 
     pub fn is_uncertain(&self) -> bool {
-        self.deviation > HIGHEST_CERTAIN_DEVIATION
+        self.deviation
+            .is_none_or(|deviation| deviation > HIGHEST_CERTAIN_DEVIATION)
     }
 }
 
