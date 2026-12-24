@@ -1,0 +1,446 @@
+//! Looks up the ratings of the player's Accounts when they ask for it.
+
+use std::time::Duration;
+
+use reqwest::{Client, StatusCode};
+use serde::{Deserialize, Serialize};
+use tauri::AppHandle;
+use trainer::{Account, Level, Rating, Site, Speed, Suggestion};
+
+use crate::{Failure, SharedTrainer, logged_failure, with_trainer};
+
+/// How long one lookup may take.
+const TIME_LIMIT: Duration = Duration::from_secs(15);
+
+/// Far more than either site sends about one player.
+const SIZE_LIMIT: usize = 1024 * 1024;
+
+/// Why an Account has no rating to show.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum LookupFailure {
+    UnknownAccount,
+    NoRating,
+    TooManyRequests,
+    NoConnection,
+    /// The site answered with something the app does not understand.
+    Site,
+}
+
+/// What a site says about one Account.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Lookup {
+    account: Account,
+    rating: Option<FoundRating>,
+    failure: Option<LookupFailure>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct FoundRating {
+    speed: Speed,
+    value: u32,
+    level: Level,
+    is_uncertain: bool,
+}
+
+/// The answer to which Level suits the player.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LevelSearch {
+    lookups: Vec<Lookup>,
+    /// `None` when no Account has a rating.
+    suggestion: Option<Suggestion>,
+}
+
+impl LevelSearch {
+    fn new(results: Vec<(Account, Result<Rating, LookupFailure>)>) -> Self {
+        let ratings = results
+            .iter()
+            .filter_map(|(account, result)| Some((account.site(), result.ok()?)));
+        let suggestion = Suggestion::from_ratings(ratings);
+        let lookups = results
+            .into_iter()
+            .map(|(account, result)| Lookup {
+                rating: result.ok().map(|rating| FoundRating {
+                    speed: rating.speed,
+                    value: rating.value,
+                    level: rating.level(account.site()),
+                    is_uncertain: rating.is_uncertain(),
+                }),
+                failure: result.err(),
+                account,
+            })
+            .collect();
+        Self {
+            lookups,
+            suggestion,
+        }
+    }
+}
+
+#[tauri::command]
+pub fn accounts(trainer: SharedTrainer) -> Result<Vec<Account>, Failure> {
+    with_trainer(&trainer, |trainer| trainer.accounts())
+}
+
+/// Returns whether the sites allow such a username. If not, nothing is added.
+#[tauri::command]
+pub fn add_account(trainer: SharedTrainer, site: Site, username: &str) -> Result<bool, Failure> {
+    let Some(account) = Account::new(site, username) else {
+        return Ok(false);
+    };
+    with_trainer(&trainer, |trainer| trainer.add_account(&account))?;
+    Ok(true)
+}
+
+#[tauri::command]
+pub fn remove_account(trainer: SharedTrainer, site: Site, username: &str) -> Result<(), Failure> {
+    let account = Account::new(site, username).ok_or(Failure::Other)?;
+    with_trainer(&trainer, |trainer| trainer.remove_account(&account))
+}
+
+/// Looks up all the player's Accounts, one at a time as the sites ask for.
+#[tauri::command]
+pub async fn find_level(
+    app: AppHandle,
+    trainer: SharedTrainer<'_>,
+) -> Result<LevelSearch, Failure> {
+    let accounts = with_trainer(&trainer, |trainer| trainer.accounts())?;
+    let client = client(&app.package_info().version.to_string()).map_err(logged_failure)?;
+    let mut results: Vec<(Account, Result<Rating, LookupFailure>)> = vec![];
+    for account in accounts {
+        let result = if is_refused_by(account.site(), &results) {
+            Err(LookupFailure::TooManyRequests)
+        } else {
+            look_up(&client, &account).await
+        };
+        results.push((account, result));
+    }
+    Ok(LevelSearch::new(results))
+}
+
+/// Whether a site has said that it gets too many requests.
+fn is_refused_by(site: Site, results: &[(Account, Result<Rating, LookupFailure>)]) -> bool {
+    results.iter().any(|(account, result)| {
+        account.site() == site && *result == Err(LookupFailure::TooManyRequests)
+    })
+}
+
+fn client(version: &str) -> reqwest::Result<Client> {
+    // The updater does the same, but may not have run yet. It only fails if
+    // there is a provider already.
+    #[expect(deprecated, reason = "the updater brings ring, and no other provider")]
+    let provider = rustls::crypto::ring::default_provider();
+    let _ = provider.install_default();
+    Client::builder()
+        .user_agent(format!("chess-trainer/{version}"))
+        .https_only(true)
+        .timeout(TIME_LIMIT)
+        .build()
+}
+
+async fn look_up(client: &Client, account: &Account) -> Result<Rating, LookupFailure> {
+    let (status, body) = fetch(client, &address(account)).await.map_err(|error| {
+        eprintln!("could not look up an account: {error}");
+        LookupFailure::NoConnection
+    })?;
+    read_rating(account.site(), status, &body)
+}
+
+/// A username only has characters that are safe in an address.
+fn address(account: &Account) -> String {
+    // Chess.com redirects names with upper case letters.
+    let username = account.username().to_ascii_lowercase();
+    match account.site() {
+        Site::Lichess => format!("https://lichess.org/api/user/{username}"),
+        Site::ChessCom => format!("https://api.chess.com/pub/player/{username}/stats"),
+    }
+}
+
+/// An answer that is too long is cut off, and then cannot be read.
+async fn fetch(client: &Client, address: &str) -> reqwest::Result<(StatusCode, Vec<u8>)> {
+    let mut response = client.get(address).send().await?;
+    let mut body = vec![];
+    while let Some(chunk) = response.chunk().await? {
+        body.extend_from_slice(&chunk);
+        if body.len() > SIZE_LIMIT {
+            body.truncate(SIZE_LIMIT);
+            break;
+        }
+    }
+    Ok((response.status(), body))
+}
+
+fn read_rating(site: Site, status: StatusCode, body: &[u8]) -> Result<Rating, LookupFailure> {
+    match status {
+        StatusCode::OK => {}
+        StatusCode::NOT_FOUND | StatusCode::GONE => return Err(LookupFailure::UnknownAccount),
+        StatusCode::TOO_MANY_REQUESTS => return Err(LookupFailure::TooManyRequests),
+        _ => {
+            eprintln!("a site answered {status}");
+            return Err(LookupFailure::Site);
+        }
+    }
+    let ratings = match site {
+        Site::Lichess => serde_json::from_slice(body).map(LichessUser::ratings),
+        Site::ChessCom => serde_json::from_slice(body).map(ChessComStats::ratings),
+    };
+    let ratings = ratings.map_err(|error| {
+        eprintln!("could not read the answer from a site: {error}");
+        LookupFailure::Site
+    })?;
+    Rating::most_played(ratings.into_iter().flatten()).ok_or(LookupFailure::NoRating)
+}
+
+/// The parts the app uses of a user on Lichess. A closed account has no ratings.
+#[derive(Deserialize)]
+struct LichessUser {
+    #[serde(default)]
+    perfs: LichessRatings,
+}
+
+#[derive(Default, Deserialize)]
+struct LichessRatings {
+    blitz: Option<LichessRating>,
+    rapid: Option<LichessRating>,
+}
+
+#[derive(Deserialize)]
+struct LichessRating {
+    games: u32,
+    rating: u32,
+    rd: u32,
+}
+
+impl LichessUser {
+    fn ratings(self) -> [Option<Rating>; 2] {
+        let rating = |speed, found: Option<LichessRating>| {
+            found.map(|found| Rating {
+                speed,
+                value: found.rating,
+                deviation: Some(found.rd),
+                games: found.games,
+            })
+        };
+        [
+            rating(Speed::Blitz, self.perfs.blitz),
+            rating(Speed::Rapid, self.perfs.rapid),
+        ]
+    }
+}
+
+/// The parts the app uses of a player's statistics on Chess.com.
+#[derive(Deserialize)]
+struct ChessComStats {
+    chess_blitz: Option<ChessComRating>,
+    chess_rapid: Option<ChessComRating>,
+}
+
+#[derive(Deserialize)]
+struct ChessComRating {
+    last: ChessComLast,
+    record: ChessComRecord,
+}
+
+#[derive(Deserialize)]
+struct ChessComLast {
+    rating: u32,
+    rd: Option<u32>,
+}
+
+#[derive(Deserialize)]
+struct ChessComRecord {
+    win: u32,
+    loss: u32,
+    draw: u32,
+}
+
+impl ChessComStats {
+    fn ratings(self) -> [Option<Rating>; 2] {
+        let rating = |speed, found: Option<ChessComRating>| {
+            found.map(|ChessComRating { last, record }| Rating {
+                speed,
+                value: last.rating,
+                deviation: last.rd,
+                games: record
+                    .win
+                    .saturating_add(record.loss)
+                    .saturating_add(record.draw),
+            })
+        };
+        [
+            rating(Speed::Blitz, self.chess_blitz),
+            rating(Speed::Rapid, self.chess_rapid),
+        ]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Shortened answers from the sites, as they were in December 2026.
+    const LICHESS: &str = r#"{"id":"someone","username":"Someone","perfs":{
+        "bullet":{"games":7484,"rating":1807,"rd":105,"prog":22},
+        "blitz":{"games":36,"rating":1277,"rd":147,"prog":10,"prov":true},
+        "rapid":{"games":1002,"rating":1434,"rd":45,"prog":18},
+        "puzzle":{"games":6022,"rating":1934,"rd":73,"prog":0},
+        "storm":{"runs":44,"score":33}},"createdAt":1290415680000}"#;
+    const CHESS_COM: &str = r#"{
+        "chess_daily":{"last":{"rating":1239,"date":1770563021,"rd":103},"record":{"win":73,"loss":11,"draw":4,"time_per_move":32755,"timeout_percent":0}},
+        "chess_rapid":{"last":{"rating":838,"date":1797608835,"rd":50},"best":{"rating":927,"date":1645902514,"game":"https://www.chess.com/game/live/1"},"record":{"win":20,"loss":69,"draw":2}},
+        "chess_blitz":{"last":{"rating":640,"date":1798062099,"rd":28},"record":{"win":60,"loss":30,"draw":2}},
+        "fide":0,"tactics":{},"puzzle_rush":{}}"#;
+
+    fn account(site: Site, username: &str) -> Account {
+        Account::new(site, username).unwrap()
+    }
+
+    fn read(site: Site, body: &str) -> Result<Rating, LookupFailure> {
+        read_rating(site, StatusCode::OK, body.as_bytes())
+    }
+
+    #[test]
+    fn the_most_played_rating_is_read_from_each_site() {
+        let lichess = Rating {
+            speed: Speed::Rapid,
+            value: 1434,
+            deviation: Some(45),
+            games: 1002,
+        };
+        let chess_com = Rating {
+            speed: Speed::Blitz,
+            value: 640,
+            deviation: Some(28),
+            games: 92,
+        };
+        assert_eq!(read(Site::Lichess, LICHESS), Ok(lichess));
+        assert_eq!(read(Site::ChessCom, CHESS_COM), Ok(chess_com));
+    }
+
+    #[test]
+    fn chess_com_may_leave_out_the_deviation() {
+        let body = r#"{"chess_rapid":{"last":{"rating":1904,"date":1794242268},"record":{"win":27,"loss":12,"draw":1}}}"#;
+        let rating = read(Site::ChessCom, body).unwrap();
+        assert_eq!((rating.value, rating.deviation), (1904, None));
+    }
+
+    #[test]
+    fn accounts_without_blitz_and_rapid_have_no_rating() {
+        let closed = r#"{"id":"someone","username":"Someone","disabled":true}"#;
+        let unplayed = r#"{"perfs":{"blitz":{"games":0,"rating":1500,"rd":500,"prov":true}}}"#;
+        for (site, body) in [
+            (Site::Lichess, closed),
+            (Site::Lichess, unplayed),
+            (Site::ChessCom, "{}"),
+        ] {
+            assert_eq!(read(site, body), Err(LookupFailure::NoRating), "{body}");
+        }
+    }
+
+    #[test]
+    fn each_kind_of_refusal_has_its_own_failure() {
+        for (status, failure) in [
+            (StatusCode::NOT_FOUND, LookupFailure::UnknownAccount),
+            (
+                StatusCode::TOO_MANY_REQUESTS,
+                LookupFailure::TooManyRequests,
+            ),
+            (StatusCode::FORBIDDEN, LookupFailure::Site),
+            (StatusCode::BAD_GATEWAY, LookupFailure::Site),
+        ] {
+            for site in [Site::Lichess, Site::ChessCom] {
+                assert_eq!(read_rating(site, status, b"{}"), Err(failure));
+            }
+        }
+        assert_eq!(
+            read(Site::Lichess, "<html>"),
+            Err(LookupFailure::Site),
+            "not what was asked for"
+        );
+    }
+
+    #[test]
+    fn the_address_has_the_name_in_lower_case() {
+        assert_eq!(
+            address(&account(Site::Lichess, "Some_One")),
+            "https://lichess.org/api/user/some_one"
+        );
+        assert_eq!(
+            address(&account(Site::ChessCom, "Some-One")),
+            "https://api.chess.com/pub/player/some-one/stats"
+        );
+    }
+
+    #[test]
+    fn a_failed_account_does_not_hide_the_others() {
+        let search = LevelSearch::new(vec![
+            (
+                account(Site::Lichess, "nobody"),
+                Err(LookupFailure::UnknownAccount),
+            ),
+            (
+                account(Site::ChessCom, "someone"),
+                read(Site::ChessCom, CHESS_COM),
+            ),
+        ]);
+        let json = serde_json::to_value(&search).unwrap();
+        assert_eq!(
+            json,
+            serde_json::json!({
+                "lookups": [
+                    {
+                        "account": { "site": "lichess", "username": "nobody" },
+                        "rating": null,
+                        "failure": "unknownAccount",
+                    },
+                    {
+                        "account": { "site": "chess-com", "username": "someone" },
+                        "rating": {
+                            "speed": "blitz",
+                            "value": 640,
+                            "level": "improving",
+                            "isUncertain": false,
+                        },
+                        "failure": null,
+                    },
+                ],
+                "suggestion": { "level": "improving", "isUncertain": false },
+            })
+        );
+    }
+
+    #[test]
+    fn only_the_site_that_refuses_is_left_alone() {
+        let results = [
+            (
+                account(Site::Lichess, "someone"),
+                Err(LookupFailure::TooManyRequests),
+            ),
+            (
+                account(Site::ChessCom, "someone"),
+                Err(LookupFailure::UnknownAccount),
+            ),
+        ];
+        assert!(is_refused_by(Site::Lichess, &results));
+        assert!(!is_refused_by(Site::ChessCom, &results));
+    }
+
+    /// Run it by hand: `cargo test -p chess-trainer -- --ignored`. The names
+    /// belong to the founders of the two sites.
+    #[test]
+    #[ignore = "asks the sites on the network"]
+    fn both_sites_answer() {
+        tauri::async_runtime::block_on(async {
+            let client = client("test").unwrap();
+            for (site, username) in [(Site::Lichess, "thibault"), (Site::ChessCom, "erik")] {
+                let rating = look_up(&client, &account(site, username)).await;
+                assert!(rating.is_ok(), "{site:?}: {rating:?}");
+                let unknown = look_up(&client, &account(site, "zzqqxxnotauser99")).await;
+                assert_eq!(unknown, Err(LookupFailure::UnknownAccount));
+            }
+        });
+    }
+}

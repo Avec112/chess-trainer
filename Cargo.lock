@@ -443,6 +443,8 @@ name = "chess-trainer"
 version = "0.1.2"
 dependencies = [
  "jiff",
+ "reqwest",
+ "rustls",
  "serde",
  "serde_json",
  "tauri",

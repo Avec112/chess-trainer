@@ -1,6 +1,7 @@
 // Do not open a console window next to the app on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod accounts;
 mod check_times;
 mod updates;
 
@@ -262,6 +263,10 @@ fn main() {
             set_level,
             amount,
             set_amount,
+            accounts::accounts,
+            accounts::add_account,
+            accounts::remove_account,
+            accounts::find_level,
             reset_progress,
             start_learning,
             start_practice,
