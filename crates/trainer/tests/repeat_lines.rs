@@ -350,8 +350,10 @@ fn nothing_is_suggested_when_every_line_is_learned() {
         for opening in trainer.openings().unwrap() {
             // The app suggests only some of the Lines when asked for a little.
             let suggested = match (amount, opening.id.as_str()) {
+                // Five in all, since they share a place in the course.
+                (Amount::ALittle, "italian-game") => 3,
                 (Amount::ALittle, "e4-other-replies") => 2,
-                (Amount::ALittle, "french-defense" | "sicilian-defense" | "slav-defense") => 5,
+                (Amount::ALittle, _) => opening.lines.min(5),
                 _ => opening.lines,
             };
             assert_eq!(opening.learned_lines, suggested, "{}", opening.id);

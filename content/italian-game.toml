@@ -54,6 +54,10 @@ moves = [
   ["exd5", "Take the pawn and attack the knight on c6."],
   ["Nxd5", "A natural move, but a mistake. Black's king will be dragged into the open."],
   ["Nxf7", "Give up the knight to attack both queen and rook. If the king takes, Qf3+ comes next and attacks the knight on d5 too."],
+  ["Kxf7", "Black takes back, but the king must now leave its shelter."],
+  ["Qf3+", "Give check and attack the knight on d5 a second time."],
+  ["Ke6", "Black defends the knight with the king. If the king goes back, you take the knight."],
+  ["Nc3", "Attack the pinned knight a third time. The king is stuck in the center, which gives you a strong attack."],
 ]
 
 [[lines]]
@@ -65,6 +69,8 @@ moves = [
   ["Bb5+", "Save the bishop with check, so Black has no time to take anything."],
   ["c6", "Black blocks the check and attacks the bishop again."],
   ["dxc6", "Take the pawn. You are ahead in material, and Black gets quick development in return."],
+  ["bxc6", "Black takes back and attacks your bishop."],
+  ["Be2", "Move the bishop to safety. You are a pawn ahead, and Black has quicker development."],
 ]
 
 [[lines]]
@@ -78,4 +84,8 @@ moves = [
   ["Nxd4", "Take back. Your knight stands well in the center."],
   ["Nf6", "Black develops and attacks your pawn on e4."],
   ["Nc3", "Defend e4 and develop your other knight. You have more space."],
+  ["Be7", "Black develops the bishop and gets ready to castle."],
+  ["Be2", "Develop your bishop and get ready to castle too."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. Your knight stands well in the center, and you have more space."],
 ]

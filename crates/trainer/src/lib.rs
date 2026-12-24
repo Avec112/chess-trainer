@@ -146,8 +146,6 @@ pub struct OpeningSummary {
     /// The Opening's place in the starter course, counted from 1. Openings may
     /// share a place.
     pub course_number: Option<usize>,
-    /// Lines that are equal as far as the player is asked to learn them count
-    /// as one.
     pub lines: usize,
     pub learned_lines: usize,
     pub due_lines: usize,
@@ -192,8 +190,8 @@ impl Trainer {
         let plan = self.plan()?;
         let due = self.due_lines()?;
         let summary = |opening: &Opening| {
-            let lines = plan.distinct_lines(opening);
-            let learned = lines.iter().filter(|line| plan.is_learned(line));
+            let lines = opening.lines.iter();
+            let learned = lines.filter(|line| plan.learned_to(line).is_some());
             let due = opening.lines.iter().filter(|line| due.contains(&line.id));
             OpeningSummary {
                 id: opening.id.clone(),
@@ -202,7 +200,7 @@ impl Trainer {
                 group: opening.group,
                 learning_curve: opening.assessment.as_ref().map(|it| it.learning_curve),
                 course_number: self.course.number(&opening.id),
-                lines: lines.len(),
+                lines: opening.lines.len(),
                 learned_lines: learned.count(),
                 due_lines: due.count(),
             }
@@ -333,19 +331,14 @@ impl Trainer {
         GameCounts::count(&self.openings, games)
     }
 
-    /// What the player's games tell them, as far as they are asked to learn now.
+    /// What the player's games tell them.
     pub fn game_report(&self, counts: &GameCounts) -> Result<GameReport, TrainerError> {
         let plan = self.plan()?;
         let training = |opening: &Opening| Training {
             is_started: plan.is_started(opening),
             first_line: plan.first_line(opening).id.clone(),
         };
-        Ok(GameReport::new(
-            &self.openings,
-            counts,
-            plan.steps(),
-            training,
-        ))
+        Ok(GameReport::new(&self.openings, counts, training))
     }
 
     /// Forgets every Learned Line with its schedule and Wrong Moves, and
@@ -358,8 +351,7 @@ impl Trainer {
     }
 
     /// Starts Learn from the beginning of a Line, replacing any session in
-    /// progress. It ends where the player's Level or Amount says, but not before
-    /// the player has seen all that is learned already.
+    /// progress.
     pub fn start_learning(&mut self, line_id: &str) -> Result<SessionView, TrainerError> {
         let session = self.new_session(Mode::Learn, line_id)?;
         Ok(self.start(session))
@@ -487,8 +479,8 @@ impl Trainer {
         self.session.insert(session).view()
     }
 
-    /// A session with a Line, or with a Learned Line that is equal to it as far
-    /// as the player is asked to learn. Without one, Practice becomes Learn.
+    /// Learn goes to the end of the Line, and Practice as far as the player has
+    /// learned it. A Line that is not Learned starts in Learn instead.
     fn new_session(&self, mode: Mode, line_id: &str) -> Result<Session, TrainerError> {
         let (opening, line) = self
             .openings
@@ -496,12 +488,9 @@ impl Trainer {
             .flat_map(|opening| opening.lines.iter().map(move |line| (opening, line)))
             .find(|(_, line)| line.id == line_id)
             .ok_or_else(|| TrainerError::UnknownLine(line_id.to_owned()))?;
-        let plan = self.plan()?;
-        let learned = plan.learned_as(opening, line);
-        let line = learned.unwrap_or(line);
-        let (mode, end) = match learned.and_then(|line| plan.learned_to(line)) {
+        let (mode, end) = match self.plan()?.learned_to(line) {
             Some(end) if mode == Mode::Practice => (mode, end),
-            _ => (Mode::Learn, plan.learn_end(opening, line)),
+            _ => (Mode::Learn, line.end()),
         };
         Ok(Session::new(mode, opening, line, end))
     }

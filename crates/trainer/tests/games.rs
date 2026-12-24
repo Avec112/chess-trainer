@@ -96,16 +96,6 @@ fn another_order_of_moves_to_the_same_position_is_no_deviation() {
 }
 
 #[test]
-fn moves_after_the_part_to_learn_do_not_count_as_leaving() {
-    let file = opening("white", &[("a", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3")]);
-    let mut trainer = trainer_with(&[&file]).unwrap();
-    let left_at_the_fifth_move = white("e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4");
-    assert_eq!(left(&trainer, left_at_the_fifth_move), (0, 0));
-    trainer.set_amount(Amount::More).unwrap();
-    assert_eq!(left(&trainer, left_at_the_fifth_move), (1, 0));
-}
-
-#[test]
 fn castling_and_check_signs_are_read() {
     let file = opening("white", &[("a", "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1")]);
     let mut trainer = trainer_with(&[&file]).unwrap();

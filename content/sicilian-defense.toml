@@ -47,6 +47,10 @@ moves = [
   ["bxc6", "Take back toward the center. The pawn on c6 helps you play d5 later."],
   ["Nc3", "White develops a knight and defends e4."],
   ["Bg7", "Develop your bishop. Nothing in the center blocks its long diagonal."],
+  ["Bc4", "White develops the bishop and points it at f7."],
+  ["d6", "Stop White's pawn from going to e5, and open the way for your bishop on c8."],
+  ["O-O", "White castles."],
+  ["Nf6", "Develop your knight and attack e4. You are ready to castle."],
 ]
 
 [[lines]]
@@ -58,6 +62,12 @@ moves = [
   ["g6", "Make room for your bishop on g7, as you do in most lines."],
   ["O-O", "White castles."],
   ["Bg7", "Develop your bishop and take control of d4."],
+  ["c3", "White prepares d4, to take back with a pawn."],
+  ["e6", "Block the bishop's way to f7 and prepare d5."],
+  ["d4", "White takes space in the center."],
+  ["cxd4", "Trade your c-pawn for a center pawn."],
+  ["cxd4", "White takes back with a pawn."],
+  ["d5", "Push in the center and attack the bishop. White's strong center is stopped."],
 ]
 
 [[lines]]
@@ -67,6 +77,10 @@ moves = [
   "e4", "c5", "Nf3", "Nc6", "Bc4", "g6",
   ["Ng5", "White attacks f7 with two pieces, but this is a mistake. You can stop it and attack the knight."],
   ["e6", "Block the bishop's way to f7. Your queen now attacks the knight on g5."],
+  ["d3", "White defends the knight with the bishop on c1."],
+  ["Bg7", "Develop your bishop and take control of d4."],
+  ["O-O", "White castles."],
+  ["Nge7", "Develop your knight. Next you can castle or attack the bishop with d5."],
 ]
 
 [[lines]]
@@ -80,6 +94,8 @@ moves = [
   ["Bg7", "Develop your bishop and take control of d4."],
   ["O-O", "White castles."],
   ["e6", "Block the bishop's way to f7 and prepare d5."],
+  ["d3", "White defends e4 and opens the way for the bishop on c1."],
+  ["Nge7", "Develop your knight here, so it does not block your bishop on g7. It also helps you play d5."],
 ]
 
 [[lines]]
@@ -93,6 +109,8 @@ moves = [
   ["dxc6", "Take back and open the way for your bishop on c8."],
   ["d3", "White defends e4 and opens the way for the bishop on c1."],
   ["Bg7", "Develop your bishop to the long diagonal. You have both bishops, White only one."],
+  ["O-O", "White castles."],
+  ["Nf6", "Develop your knight and get ready to castle."],
 ]
 
 [[lines]]
@@ -155,6 +173,8 @@ moves = [
   ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
   ["Nf3", "White develops a knight."],
   ["Bg7", "Develop your bishop. You have more pieces out than White."],
+  ["Nc3", "White develops the other knight and defends e4."],
+  ["Nf6", "Develop your other knight and attack e4. You are ready to castle."],
 ]
 
 [[lines]]
@@ -166,6 +186,8 @@ moves = [
   ["Nc6", "Develop a knight and take more control of d4."],
   ["Nf3", "White develops a knight. You also get this position when the knight comes out first."],
   ["g6", "Make room for your bishop on g7, as you do in most lines."],
+  ["O-O", "White castles."],
+  ["Bg7", "Develop your bishop and take control of d4."],
 ]
 
 [[lines]]
@@ -177,6 +199,10 @@ moves = [
   ["e6", "Block the bishop's way to f7."],
   ["Nc3", "White develops a knight and takes control of d5."],
   ["Nf6", "Develop a knight. It also blocks the queen's way to f7."],
+  ["d3", "White opens the way for the bishop on c1."],
+  ["Nd4", "Attack the queen. White must spend a move on saving it, and you also attack c2."],
+  ["Qd1", "White moves the queen home, where it defends c2."],
+  ["d5", "Take space and attack the bishop. White's early attack has only helped you."],
 ]
 
 [[lines]]
@@ -188,6 +214,10 @@ moves = [
   ["Nc6", "Develop a knight and take more control of d4."],
   ["Nf3", "White develops the other knight. You also get this position when that knight comes out first."],
   ["g6", "Make room for your bishop on g7, as you do in most lines."],
+  ["d4", "White opens the center."],
+  ["cxd4", "Trade your c-pawn for a center pawn."],
+  ["Nxd4", "White takes back with the knight."],
+  ["Bg7", "Develop your bishop. Together with your knight, it attacks the knight on d4."],
 ]
 
 [[lines]]

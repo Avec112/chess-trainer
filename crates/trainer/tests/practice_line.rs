@@ -34,12 +34,14 @@ fn practising_a_line_that_is_not_learned_starts_learn_instead() {
 }
 
 /// The player's moves in the Philidor Defense.
-const PLAYER_MOVES: [(&str, &str); 5] = [
+const PLAYER_MOVES: [(&str, &str); 7] = [
     ("e2", "e4"),
     ("g1", "f3"),
     ("d2", "d4"),
     ("f3", "d4"),
     ("b1", "c3"),
+    ("f1", "e2"),
+    ("e1", "g1"),
 ];
 
 /// Plays the player's moves from `from_move` to the end, and the replies between them.

@@ -38,6 +38,31 @@ const MIGRATIONS: &[&str] = &[
         username TEXT NOT NULL COLLATE NOCASE,
         UNIQUE (site, username)
      ) STRICT",
+    // These Lines became longer after version 0.1.2. Its players learned them to
+    // the end they had then.
+    "UPDATE learned_line SET learned_to = 8 WHERE learned_to IS NULL AND line_id IN (
+        'kings-pawn-scholars-mate',
+        'kings-pawn-kings-gambit',
+        'queens-pawn-london',
+        'scandinavian-nf3',
+        'scandinavian-e5');
+     UPDATE learned_line SET learned_to = 9 WHERE learned_to IS NULL AND line_id IN (
+        'italian-philidor',
+        'queens-gambit-accepted',
+        'ruy-lopez-steinitz');
+     UPDATE learned_line SET learned_to = 10 WHERE learned_to IS NULL AND line_id IN (
+        'caro-kann-exchange',
+        'queens-pawn-queens-gambit-declined',
+        'queens-pawn-colle');
+     UPDATE learned_line SET learned_to = 11 WHERE learned_to IS NULL AND line_id IN (
+        'italian-fried-liver',
+        'queens-gambit-accepted-b5',
+        'queens-gambit-slav',
+        'ruy-lopez-morphy');
+     UPDATE learned_line SET learned_to = 12 WHERE learned_to IS NULL AND line_id IN (
+        'kings-pawn-ruy-lopez');
+     UPDATE learned_line SET learned_to = 13 WHERE learned_to IS NULL AND line_id IN (
+        'italian-polerio')",
 ];
 
 pub(crate) struct Storage {

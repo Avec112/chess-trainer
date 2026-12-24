@@ -47,6 +47,8 @@ moves = [
   ["Nc6", "Develop a knight and attack the pawn on d4."],
   ["c3", "White defends d4 with a pawn."],
   ["Nf6", "Develop your other knight and take control of e4."],
+  ["Bf4", "White develops the other bishop outside the pawns."],
+  ["Bg4", "Bring your bishop out too, and attack the queen. Now you can play e6 without shutting it in."],
 ]
 
 [[lines]]

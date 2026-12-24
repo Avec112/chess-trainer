@@ -278,27 +278,32 @@ fn an_opening_for_the_other_side_is_not_named() {
 
 #[test]
 fn only_the_learned_part_of_a_line_makes_it_common() {
-    let start = "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5";
-    let (rare, common) = (format!("{start} Na5 Bb5+"), format!("{start} Nxd5 Nxf7"));
-    let file = opening(
-        "white",
-        &[
-            ("rare-end", &rare),
-            ("common-end", &common),
-            ("sicilian", "e4 c5 Nf3"),
-        ],
-    );
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let start = "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5";
+    let (rare, common) = (format!("{start} Bc5 Nxf7"), format!("{start} d5 exd5"));
     let frequencies = format!(
         "[positions.e4]
         beginner = {{ games = 1000, moves = {{ e5 = 400, c5 = 400 }} }}
         [positions.\"{start}\"]
-        beginner = {{ games = 1000, moves = {{ Na5 = 1, Nxd5 = 900 }} }}"
+        beginner = {{ games = 1000, moves = {{ Bc5 = 1, d5 = 900 }} }}"
     );
-    let mut trainer = trainer_with_frequencies(&[&file], &frequencies);
-    learn(&mut trainer, "rare-end");
-    learn(&mut trainer, "sicilian");
-    let chosen = chosen_lines_in(&rare, &mut trainer, 120);
+    let open = |lines: &[(&str, &str)]| {
+        let content = Content {
+            openings: &[&opening("white", lines)],
+            frequencies: Some(&frequencies),
+            ..Content::default()
+        };
+        Trainer::with_content(environment(&database), content).unwrap()
+    };
+    let sicilian = ("sicilian", "e4 c5 Nf3");
+    let mut before = open(&[("rare-end", start), sicilian]);
+    learn(&mut before, "rare-end");
+    learn(&mut before, "sicilian");
+    drop(before);
 
-    // Both are equally common as far as they are learned.
+    // The Line has become longer, but the player has not learned the rest.
+    let mut trainer = open(&[("rare-end", &rare), ("common-end", &common), sicilian]);
+    let chosen = chosen_lines_in(&rare, &mut trainer, 120);
     assert!(count(&chosen, "rare-end") > 40, "{chosen:?}");
 }

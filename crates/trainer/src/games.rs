@@ -299,8 +299,8 @@ pub struct OpeningInGames {
     /// `None` for Black against other first moves than 1. e4 and 1. d4.
     pub group: Option<RegisterGroup>,
     pub games: u32,
-    /// Games where the player left the Lines first, within what they are asked
-    /// to learn. Always 0 if the app lacks the opening.
+    /// Games where the player left the Lines first. Always 0 if the app lacks
+    /// the opening.
     pub left_by_player: u32,
     pub left_by_opponent: u32,
     /// `None` when there are too few games to tell.
@@ -323,12 +323,9 @@ struct Total {
 }
 
 impl GameReport {
-    /// `steps` is how far the player is asked to learn, in moves by White and
-    /// Black.
     pub(crate) fn new(
         openings: &[Opening],
         counts: &GameCounts,
-        steps: usize,
         training: impl Fn(&Opening) -> Training,
     ) -> Self {
         let mut totals: Vec<Total> = vec![];
@@ -347,7 +344,7 @@ impl GameReport {
                         opening.side,
                         Some(opening.group),
                     );
-                    (Some(shown), left_at.filter(|&step| step <= steps))
+                    (Some(shown), *left_at)
                 }
                 Topic::Missing {
                     name,

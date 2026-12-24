@@ -43,6 +43,8 @@ moves = [
   ["Bxc4", "Win the pawn back and develop your bishop at the same time."],
   ["e6", "Black opens the way for the bishop on f8 and blocks yours."],
   ["Nf3", "Develop a knight and get ready to castle."],
+  ["c5", "Black attacks your center."],
+  ["O-O", "Castle. Your pawn on e3 defends d4, and your pieces are ready."],
 ]
 
 [[lines]]
@@ -56,6 +58,8 @@ moves = [
   ["axb5", "Take the pawn and invite Black to take back."],
   ["cxb5", "A losing mistake. The way to the rook on a8 is now open."],
   ["Qf3", "Attack the rook on a8. Black can only save it by giving up a knight or a bishop."],
+  ["Nc6", "Black saves the rook by giving up the knight."],
+  ["Qxc6+", "Take the knight with check. You are a whole piece ahead."],
 ]
 
 [[lines]]
@@ -71,4 +75,6 @@ moves = [
   ["a4", "Stop b5, so the pawn on c4 stays weak."],
   ["Bf5", "Black brings the bishop out before moving the e-pawn."],
   ["e3", "Open the way for your bishop, which will win the pawn on c4 back."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["Bxc4", "Win the pawn back. Your bishop is developed, and you are ready to castle."],
 ]

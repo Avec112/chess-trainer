@@ -81,8 +81,7 @@
 <div class="run">
   {#each run as node, index (node)}
     <button
-      class={{ "in-line": line.path.includes(node), later: guide.laterMoves.includes(node) }}
-      title={guide.laterMoves.includes(node) ? text.laterMove : undefined}
+      class={{ "in-line": line.path.includes(node) }}
       aria-current={node === current ? "step" : undefined}
       onclick={() => onselect(node)}
       {@attach keepVisible(node === current)}
@@ -142,11 +141,6 @@
 
   button.in-line {
     color: var(--text);
-  }
-
-  button.later,
-  button.later .frequency {
-    color: var(--faded);
   }
 
   button:hover {

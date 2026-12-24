@@ -29,6 +29,8 @@ moves = [
   ["Be7", "Put your bishop in between, so the knight can move again."],
   ["e3", "White supports d4 and opens the way for the other bishop."],
   ["O-O", "Castle. Your king is safe and your rook joins the game."],
+  ["Nf3", "White develops the other knight."],
+  ["Nbd7", "Develop your other knight. It supports c5, the move that frees your position."],
 ]
 
 [[lines]]
@@ -42,6 +44,10 @@ moves = [
   ["c5", "Attack the pawn on d4 from the side."],
   ["c3", "White defends d4 with another pawn."],
   ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["Nd2", "White develops a knight."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["Ngf3", "White develops the other knight."],
+  ["Bd6", "Offer to trade bishops. White's bishop on f4 is a strong piece, so you are happy to be rid of it."],
 ]
 
 [[lines]]
@@ -57,4 +63,6 @@ moves = [
   ["c5", "Attack the pawn on d4 from the side."],
   ["c3", "White defends d4 with another pawn."],
   ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["O-O", "White castles."],
+  ["Bd6", "Develop your bishop and take control of e5. You are ready to castle."],
 ]

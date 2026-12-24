@@ -47,6 +47,8 @@ moves = [
   ["Bg4", "Pin the knight. If it moves, your bishop can take the queen."],
   ["Be2", "White shields the queen with the bishop. The knight still has to stay, because it guards g2 against your queen."],
   ["Nc6", "Develop a knight and get ready to castle on the queenside."],
+  ["O-O", "White castles."],
+  ["O-O-O", "Castle on the queenside. Your rook now stands behind the queen on the d-file."],
 ]
 
 [[lines]]
@@ -60,4 +62,6 @@ moves = [
   ["e6", "Build a solid center and open the way for your other bishop."],
   ["Nf3", "White develops a knight and defends the center."],
   ["c5", "Attack the pawn on d4, which holds White's center together."],
+  ["c3", "White defends d4 with a pawn."],
+  ["Nc6", "Develop a knight and attack d4 again."],
 ]

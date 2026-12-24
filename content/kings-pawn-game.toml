@@ -43,6 +43,8 @@ moves = [
   ["Be7", "Develop your bishop and get ready to castle."],
   ["Re1", "White defends e4. Now White really can take your knight and then win the pawn on e5."],
   ["b5", "Chase the bishop away, so your knight and your pawn on e5 are safe."],
+  ["Bb3", "White moves the bishop to safety. It now points at f7."],
+  ["O-O", "Castle. Your king is safe. Next you can play d6 to defend e5 once more."],
 ]
 
 [[lines]]
@@ -56,6 +58,8 @@ moves = [
   ["g6", "Stop the checkmate and chase the queen away."],
   ["Qf3", "White threatens checkmate on f7 again."],
   ["Nf6", "Block the queen's way to f7 and develop. White's queen now stands where a knight belongs."],
+  ["c3", "White takes control of d4, so your knight cannot go there."],
+  ["Bg7", "Develop your bishop to the square g6 made for it. White's early attack is over, and you can castle."],
 ]
 
 [[lines]]
@@ -69,4 +73,6 @@ moves = [
   ["d5", "Strike back in the center and open the way for your bishop on c8."],
   ["exd5", "White takes the pawn."],
   ["Nf6", "Develop a knight and attack the pawn on d5."],
+  ["Bc4", "White develops the bishop and defends the pawn on d5."],
+  ["Nxd5", "Take the pawn. Your knight stands well in the center and defends the pawn on f4."],
 ]

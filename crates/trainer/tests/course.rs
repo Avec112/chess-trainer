@@ -91,48 +91,6 @@ fn after_the_course_other_openings_are_suggested() {
     );
 }
 
-#[test]
-fn raising_the_amount_offers_the_rest_of_a_line() {
-    let mut trainer = trainer();
-    assert!(!suggestion(&trainer).unwrap().is_rest);
-    learn_suggestions(&mut trainer, 2);
-    trainer.set_amount(Amount::More).unwrap();
-
-    let rest = suggestion(&trainer).unwrap();
-    assert_eq!(
-        (rest.line.as_str(), rest.is_rest),
-        ("italian-fried-liver", true)
-    );
-    assert_eq!(
-        learn_suggestions(&mut trainer, 3),
-        [
-            "italian-fried-liver",
-            "scandinavian-main-line",
-            "queens-pawn-london"
-        ]
-    );
-    trainer.set_amount(Amount::ALittle).unwrap();
-    let next = suggestion(&trainer).unwrap();
-    assert_eq!(
-        (next.line.as_str(), next.is_rest),
-        ("e4-scandinavian-qe6", false)
-    );
-}
-
-#[test]
-fn the_rest_is_offered_for_the_equal_line_that_is_learned() {
-    let mut trainer = trainer();
-    learn(&mut trainer, "italian-polerio");
-    trainer.set_amount(Amount::More).unwrap();
-    learn(&mut trainer, "scandinavian-main-line");
-    learn(&mut trainer, "queens-pawn-london");
-    let rest = suggestion(&trainer).unwrap();
-    assert_eq!(
-        (rest.line.as_str(), rest.is_rest),
-        ("italian-polerio", true)
-    );
-}
-
 fn six_lines() -> String {
     opening(
         "white",
@@ -183,16 +141,16 @@ fn a_completed_line_is_followed_by_the_most_common_one_in_its_opening() {
         next(&mut trainer, "italian-philidor"),
         line("italian-fried-liver", false)
     );
-    trainer.set_amount(Amount::More).unwrap();
     assert_eq!(
         next(&mut trainer, "italian-fried-liver"),
         line("italian-giuoco-pianissimo", false)
     );
+    assert_eq!(next(&mut trainer, "italian-giuoco-pianissimo"), None);
+    trainer.set_amount(Amount::Everything).unwrap();
     assert_eq!(
         next(&mut trainer, "italian-giuoco-pianissimo"),
-        line("italian-philidor", true)
+        line("italian-polerio", false)
     );
-    assert_eq!(next(&mut trainer, "italian-philidor"), None);
 }
 
 #[test]
@@ -225,21 +183,6 @@ fn the_most_common_of_equal_lines_is_suggested() {
     );
     let trainer = trainer_with_frequencies(&[&file], &frequencies);
     assert_eq!(suggestion(&trainer).unwrap().line, "common");
-}
-
-#[test]
-fn the_rest_of_a_started_line_is_offered_outside_the_number_of_lines() {
-    let replies = [
-        "e5", "c5", "e6", "c6", "d6", "g6", "g5", "f6", "Nc6", "Nf6", "h5",
-    ];
-    let lines = replies.map(|reply| (reply, format!("e4 {reply} Nf3 a5 g3 a4 Bg2 a3 O-O")));
-    let lines: Vec<_> = lines.iter().map(|(id, moves)| (*id, &moves[..])).collect();
-    let mut trainer = trainer_with(&[&opening("white", &lines)]).unwrap();
-    learn(&mut trainer, "h5");
-    trainer.set_amount(Amount::More).unwrap();
-
-    assert_eq!(learn_suggestions(&mut trainer, 11), replies);
-    assert_eq!(suggestion(&trainer), None);
 }
 
 /// Two Openings for White that share a place in the course, and one for Black.

@@ -90,6 +90,7 @@ Four parts, each planned and released on its own, in this order.
 - An ordered list of Openings in `content`: Italian Game, Scandinavian Defense, Queen's Pawn Game (1...d5). The owner questioned the London as a first opening, and the numbers above agree. The London stays in the register as the simple alternative for players who want one setup against everything.
 - 1. e4 also meets 1...d5, 1...c5, 1...e6 and 1...c6, which the Italian Game does not cover. A companion Opening, "1. e4 against other replies", holds the most common Lines against them. In the course, the two count as one, and share its number of Lines.
 - Lines within an Opening are ordered by how common they are at the player's Level. The start screen suggests one Line at a time and takes turns: the most common unlearned Line for White, then in the Scandinavian, then in 1...d5, and round again. After three Lines, the player has an answer in every situation.
+- **Changed on 2026-12-24 (decided):** Lines are no longer cut. The owner tried the app, and Lines that stopped after four moves never reached the point of the opening. Every Line is now taught until its idea is complete, at every Level. Level only decides how many Lines the app suggests, so the "Longest Line" column below and what follows about cutting no longer apply.
 - Level sets how much the course contains:
 
   | Level | Lines per Opening | Longest Line |

@@ -60,13 +60,16 @@ fn the_italian_game_has_its_lines() {
             ),
             (
                 "Fried Liver Attack",
-                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7",
+                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3",
             ),
             (
                 "Polerio Defense",
-                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6",
+                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2",
             ),
-            ("Philidor Defense", "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3"),
+            (
+                "Philidor Defense",
+                "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O O-O",
+            ),
         ],
     );
 }
@@ -111,7 +114,7 @@ fn the_other_replies_to_e4_have_their_lines() {
                 "Sicilian Defense, with d6",
                 "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2",
             ),
-            ("Pirc Defense", "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2"),
+            ("Pirc Defense", "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O"),
         ],
     );
 }
@@ -124,12 +127,18 @@ fn the_ruy_lopez_has_its_lines() {
         "Ruy Lopez",
         "C60",
         &[
-            ("Morphy Defense", "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1"),
+            (
+                "Morphy Defense",
+                "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3",
+            ),
             (
                 "Berlin Defense",
                 "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1 Nd6 Nxe5",
             ),
-            ("Steinitz Defense", "e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 Nc3"),
+            (
+                "Steinitz Defense",
+                "e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 Nc3 exd4 Nxd4",
+            ),
         ],
     );
 }
@@ -148,13 +157,16 @@ fn the_queens_gambit_has_its_lines() {
             ),
             (
                 "Queen's Gambit Accepted",
-                "d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nf3",
+                "d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nf3 c5 O-O",
             ),
             (
                 "Queen's Gambit Accepted, with b5",
-                "d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3",
+                "d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3 Nc6 Qxc6+",
             ),
-            ("Slav Defense", "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3"),
+            (
+                "Slav Defense",
+                "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4",
+            ),
         ],
     );
 }
@@ -195,9 +207,18 @@ fn the_kings_pawn_game_has_its_lines() {
                 "Giuoco Pianissimo",
                 "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O",
             ),
-            ("Ruy Lopez", "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5"),
-            ("Scholar's Mate Defense", "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6"),
-            ("King's Gambit Accepted", "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6"),
+            (
+                "Ruy Lopez",
+                "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O",
+            ),
+            (
+                "Scholar's Mate Defense",
+                "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 c3 Bg7",
+            ),
+            (
+                "King's Gambit Accepted",
+                "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6 Bc4 Nxd5",
+            ),
         ],
     );
 }
@@ -216,9 +237,12 @@ fn the_scandinavian_defense_has_its_lines() {
             ),
             (
                 "Scandinavian Defense, with Nf3",
-                "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6",
+                "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 O-O O-O-O",
             ),
-            ("Scandinavian Defense, with e5", "e4 d5 e5 Bf5 d4 e6 Nf3 c5"),
+            (
+                "Scandinavian Defense, with e5",
+                "e4 d5 e5 Bf5 d4 e6 Nf3 c5 c3 Nc6",
+            ),
         ],
     );
 }
@@ -232,7 +256,10 @@ fn the_caro_kann_defense_has_its_lines() {
         "B10",
         &[
             ("Advance Variation", "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5"),
-            ("Exchange Variation", "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6"),
+            (
+                "Exchange Variation",
+                "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4",
+            ),
             (
                 "Classical Variation",
                 "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6",
@@ -251,10 +278,13 @@ fn the_queens_pawn_game_has_its_lines() {
         &[
             (
                 "Queen's Gambit Declined",
-                "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O",
+                "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 Nbd7",
             ),
-            ("London System", "d4 d5 Bf4 Nf6 e3 c5 c3 Nc6"),
-            ("Colle System", "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6"),
+            (
+                "London System",
+                "d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3 Bd6",
+            ),
+            ("Colle System", "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6 O-O Bd6"),
         ],
     );
 }
@@ -273,12 +303,15 @@ fn the_slav_defense_has_its_lines() {
                 "d4 d5 c4 c6 Nc3 Nf6 Bg5 dxc4 e4 b5 e5 Nd5",
             ),
             ("Geller Gambit", "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4 b5 e5 Nd5"),
-            ("Slav Defense, with e3", "d4 d5 c4 c6 e3 Nf6 Nf3 Bf5 Nc3 e6"),
+            (
+                "Slav Defense, with e3",
+                "d4 d5 c4 c6 e3 Nf6 Nf3 Bf5 Nc3 e6 Bd3 Bg6",
+            ),
             (
                 "Exchange Variation",
                 "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 Nc6 Bf4 Bf5",
             ),
-            ("Slav Defense, with c5", "d4 d5 c4 c6 c5 e5 e3 Nd7"),
+            ("Slav Defense, with c5", "d4 d5 c4 c6 c5 e5 e3 Nd7 Nf3 e4"),
         ],
     );
 }
@@ -297,23 +330,23 @@ fn the_sicilian_defense_has_its_lines() {
             ),
             (
                 "Accelerated Dragon, with a Knight Trade",
-                "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Nc3 Bg7",
+                "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Nc3 Bg7 Bc4 d6 O-O Nf6",
             ),
             (
                 "Sicilian Defense, with Nf3 and Bc4",
-                "e4 c5 Nf3 Nc6 Bc4 g6 O-O Bg7",
+                "e4 c5 Nf3 Nc6 Bc4 g6 O-O Bg7 c3 e6 d4 cxd4 cxd4 d5",
             ),
             (
                 "Sicilian Defense, with an Early Ng5",
-                "e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6",
+                "e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6 d3 Bg7 O-O Nge7",
             ),
             (
                 "Sicilian Defense, with Nf3 and Nc3",
-                "e4 c5 Nf3 Nc6 Nc3 g6 Bc4 Bg7 O-O e6",
+                "e4 c5 Nf3 Nc6 Nc3 g6 Bc4 Bg7 O-O e6 d3 Nge7",
             ),
             (
                 "Rossolimo Variation",
-                "e4 c5 Nf3 Nc6 Bb5 g6 Bxc6 dxc6 d3 Bg7",
+                "e4 c5 Nf3 Nc6 Bb5 g6 Bxc6 dxc6 d3 Bg7 O-O Nf6",
             ),
             (
                 "Sicilian Defense, with Nf3 and c3",
@@ -329,11 +362,14 @@ fn the_sicilian_defense_has_its_lines() {
             ),
             (
                 "Sicilian Defense, with an Early Queen",
-                "e4 c5 d4 cxd4 Qxd4 Nc6 Qd1 g6 Nf3 Bg7",
+                "e4 c5 d4 cxd4 Qxd4 Nc6 Qd1 g6 Nf3 Bg7 Nc3 Nf6",
             ),
-            ("Bowdler Attack", "e4 c5 Bc4 Nc6 Nf3 g6"),
-            ("Bowdler Attack, with Qf3", "e4 c5 Bc4 Nc6 Qf3 e6 Nc3 Nf6"),
-            ("Closed Sicilian", "e4 c5 Nc3 Nc6 Nf3 g6"),
+            ("Bowdler Attack", "e4 c5 Bc4 Nc6 Nf3 g6 O-O Bg7"),
+            (
+                "Bowdler Attack, with Qf3",
+                "e4 c5 Bc4 Nc6 Qf3 e6 Nc3 Nf6 d3 Nd4 Qd1 d5",
+            ),
+            ("Closed Sicilian", "e4 c5 Nc3 Nc6 Nf3 g6 d4 cxd4 Nxd4 Bg7"),
             (
                 "Grand Prix Attack",
                 "e4 c5 Nc3 Nc6 f4 g6 Nf3 Bg7 Bc4 e6 O-O Nge7",
@@ -356,11 +392,11 @@ fn the_french_defense_has_its_lines() {
             ),
             (
                 "Advance Variation, with Bb5",
-                "e4 e6 d4 d5 e5 c5 Nf3 Nc6 Bb5 Bd7 O-O Nxe5",
+                "e4 e6 d4 d5 e5 c5 Nf3 Nc6 Bb5 Bd7 O-O Nxe5 Bxd7+ Nxd7",
             ),
             (
                 "Advance Variation, with dxc5",
-                "e4 e6 d4 d5 e5 c5 dxc5 Bxc5 Nf3 Nc6",
+                "e4 e6 d4 d5 e5 c5 dxc5 Bxc5 Nf3 Nc6 Bd3 Nge7",
             ),
             (
                 "Exchange Variation",
@@ -384,16 +420,28 @@ fn the_french_defense_has_its_lines() {
             ),
             (
                 "French Defense, with Nf3 and exd5",
-                "e4 e6 Nf3 d5 exd5 exd5 d4 Nf6",
+                "e4 e6 Nf3 d5 exd5 exd5 d4 Nf6 Bd3 Bd6 O-O O-O",
             ),
             (
                 "French Defense, with Nf3 and e5",
-                "e4 e6 Nf3 d5 e5 c5 d4 Nc6",
+                "e4 e6 Nf3 d5 e5 c5 d4 Nc6 c3 Qb6",
             ),
-            ("French Defense, with Nc3", "e4 e6 Nc3 d5 exd5 exd5 d4 Nf6"),
-            ("French Defense, with Bc4", "e4 e6 Bc4 d5 exd5 exd5 Bb3 Nf6"),
-            ("French Defense, with an Early e5", "e4 e6 e5 d5 d4 c5"),
-            ("King's Indian Attack", "e4 e6 d3 d5 Nd2 Nf6 Ngf3 c5"),
+            (
+                "French Defense, with Nc3",
+                "e4 e6 Nc3 d5 exd5 exd5 d4 Nf6 Nf3 Bd6 Bd3 O-O",
+            ),
+            (
+                "French Defense, with Bc4",
+                "e4 e6 Bc4 d5 exd5 exd5 Bb3 Nf6 d4 Bd6 Nf3 O-O",
+            ),
+            (
+                "French Defense, with an Early e5",
+                "e4 e6 e5 d5 d4 c5 c3 Nc6 Nf3 Qb6",
+            ),
+            (
+                "King's Indian Attack",
+                "e4 e6 d3 d5 Nd2 Nf6 Ngf3 c5 g3 Nc6 Bg2 Be7",
+            ),
         ],
     );
 }
@@ -412,7 +460,7 @@ fn the_scotch_game_has_its_lines() {
             ),
             (
                 "Knight Trade, with Nf6",
-                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Nh5 g4",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Nh5 g4 c5 Qe4",
             ),
             (
                 "Classical Variation",
@@ -424,7 +472,7 @@ fn the_scotch_game_has_its_lines() {
             ),
             (
                 "Scotch Four Knights",
-                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4 Nxc6 bxc6 Bd3",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4 Nxc6 bxc6 Bd3 O-O O-O",
             ),
             (
                 "Scotch Game, with d6",
@@ -432,7 +480,7 @@ fn the_scotch_game_has_its_lines() {
             ),
             (
                 "Scotch Game, with Nf6",
-                "e4 e5 Nf3 Nc6 d4 Nf6 dxe5 Nxe4 Bc4",
+                "e4 e5 Nf3 Nc6 d4 Nf6 dxe5 Nxe4 Bc4 Bc5 Qd5",
             ),
         ],
     );
@@ -476,6 +524,7 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("scotch-game", "scotch-nf6", "Nf6", "mistake"),
         ("sicilian-defense", "sicilian-nc6-ng5", "Ng5", "mistake"),
         ("french-defense", "french-advance-bb5", "O-O", "mistake"),
+        ("scotch-game", "scotch-nf6", "Bc5", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
@@ -684,15 +733,18 @@ fn every_opening_has_numbers() {
     }
 }
 
-/// Taking the knight at once loses the queen after c5 or Qh4, and the Line
-/// ends before the player can see it.
+/// Taking the knight at once loses the queen after c5 or Qh4, and the Line only
+/// shows one of them.
 #[test]
 fn the_scotch_line_that_wins_a_knight_warns_about_the_queen() {
     let opening = opening("scotch-game");
     let mut lines = opening.lines.iter();
     let line = lines.find(|line| line.id == "scotch-trade-nf6").unwrap();
-    let end = &opening.tree[line.path[line.path.len() - 1]].position;
-    let explanation = &end.last_move.as_ref().unwrap().explanation;
+    let mut moves = line
+        .path
+        .iter()
+        .filter_map(|&node| opening.tree[node].position.last_move.as_ref());
+    let explanation = &moves.find(|played| played.san == "g4").unwrap().explanation;
     for word in ["c5", "Qh4", "queen"] {
         assert!(explanation.contains(word), "{explanation}");
     }

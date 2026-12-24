@@ -1,4 +1,4 @@
-//! How much of each Opening the player learns, and what comes next.
+//! How many Lines of each Opening the player learns, and what comes next.
 
 use std::collections::HashMap;
 
@@ -41,30 +41,19 @@ impl Amount {
     }
 }
 
-/// How much of an Opening the app asks the player to learn.
-#[derive(Clone, Copy)]
-struct Limits {
-    /// How many different Lines the app suggests in each Opening, or in each
-    /// place in the course.
-    lines: usize,
-    /// The longest Line, in moves by White and Black.
-    steps: usize,
-}
-
-impl Limits {
-    fn new(amount: Amount, level: Level) -> Self {
-        let level = match amount {
-            Amount::FollowLevel => level,
-            Amount::ALittle => Level::Beginner,
-            Amount::More => Level::Improving,
-            Amount::Everything => Level::Experienced,
-        };
-        let (lines, steps) = match level {
-            Level::Beginner => (5, 8),
-            Level::Improving => (10, 10),
-            Level::Experienced => (usize::MAX, usize::MAX),
-        };
-        Self { lines, steps }
+/// How many Lines the app suggests in each Opening, or in each place in the
+/// course. Every Line is learned to its end, where its idea is complete.
+fn most_lines(amount: Amount, level: Level) -> usize {
+    let level = match amount {
+        Amount::FollowLevel => level,
+        Amount::ALittle => Level::Beginner,
+        Amount::More => Level::Improving,
+        Amount::Everything => Level::Experienced,
+    };
+    match level {
+        Level::Beginner => 5,
+        Level::Improving => 10,
+        Level::Experienced => usize::MAX,
     }
 }
 
@@ -89,21 +78,18 @@ pub(crate) struct Plan<'a> {
     register: &'a [Opening],
     course: &'a Course,
     level: Level,
-    limits: Limits,
+    most_lines: usize,
     frequencies: &'a Frequencies,
     /// The ids of the Learned Lines, and how far they are learned. `None` means
     /// to the end.
     learned: HashMap<String, Option<usize>>,
 }
 
-/// Lines in an Opening that are equal as far as the player is asked to learn
-/// them. They count as one.
-pub(crate) struct DistinctLine<'a> {
+/// A Line with the Opening it is in.
+#[derive(Clone, Copy)]
+pub(crate) struct LineIn<'a> {
     opening: &'a Opening,
-    /// The most common one first.
-    pub(crate) lines: Vec<&'a Line>,
-    /// The part they share, up to where the player is asked to learn them.
-    path: &'a [usize],
+    pub(crate) line: &'a Line,
 }
 
 impl<'a> Plan<'a> {
@@ -119,15 +105,10 @@ impl<'a> Plan<'a> {
             register,
             course,
             level,
-            limits: Limits::new(amount, level),
+            most_lines: most_lines(amount, level),
             frequencies,
             learned,
         }
-    }
-
-    /// The longest a Line is asked to be learned, in moves by White and Black.
-    pub(crate) fn steps(&self) -> usize {
-        self.limits.steps
     }
 
     /// Whether the player has learned any Line in an Opening.
@@ -142,92 +123,42 @@ impl<'a> Plan<'a> {
         Some(step.map_or(line.end(), |step| step.min(line.end())))
     }
 
-    /// How far Learn goes. A Line that is already learned further than the
-    /// present limit is not cut, since Practice asks for all of it.
-    pub(crate) fn learn_end(&self, opening: &Opening, line: &Line) -> usize {
-        let end = self.path(opening, line).len() - 1;
-        end.max(self.learned_to(line).unwrap_or(0))
+    /// Whether a Learned Line has more to learn, since it has become longer.
+    pub(crate) fn has_rest(&self, line: &Line) -> bool {
+        self.learned_to(line).is_some_and(|step| step < line.end())
     }
 
-    /// Whether a Learned Line has more to learn within the present limit.
-    pub(crate) fn has_rest(&self, opening: &Opening, line: &Line) -> bool {
-        self.learned_to(line)
-            .is_some_and(|step| step < self.learn_end(opening, line))
+    /// Whether a Line is learned to its end.
+    fn is_finished(&self, line: &Line) -> bool {
+        self.learned_to(line).is_some_and(|step| step >= line.end())
     }
 
-    /// The Learned Line to practise when the player asks for `line`: usually
-    /// the Line itself. If only a Line that is equal to it is learned, there is
-    /// nothing new in this one, so it is that one instead.
-    pub(crate) fn learned_as(&self, opening: &'a Opening, line: &'a Line) -> Option<&'a Line> {
-        if self.learned_to(line).is_some() {
-            return Some(line);
-        }
-        let end = self.path(opening, line).len() - 1;
-        // Lines may part within what is learned, even if they do not part
-        // within the limit.
-        let is_equal = |other: &Line, learned_to: usize| {
-            let shared = line.path.get(..=learned_to.max(end));
-            shared.is_some_and(|shared| other.path.starts_with(shared))
-        };
-        let distinct = self.distinct_lines(opening).into_iter();
-        distinct.flat_map(|distinct| distinct.lines).find(|other| {
-            self.learned_to(other)
-                .is_some_and(|learned_to| is_equal(other, learned_to))
-        })
-    }
-
-    /// The different Lines in an Opening, in the order to learn them.
-    pub(crate) fn distinct_lines(&self, opening: &'a Opening) -> Vec<DistinctLine<'a>> {
-        self.distinct_lines_in(&[opening])
-    }
-
-    fn distinct_lines_in(&self, openings: &[&'a Opening]) -> Vec<DistinctLine<'a>> {
+    /// The Lines in Openings that are learned side by side, in the order to
+    /// learn them.
+    fn in_learning_order(&self, openings: &[&'a Opening]) -> Vec<LineIn<'a>> {
         let lines: Vec<_> = openings
             .iter()
-            .flat_map(|&opening| opening.lines.iter().map(move |line| (opening, line)))
+            .flat_map(|&opening| {
+                opening
+                    .lines
+                    .iter()
+                    .map(move |line| LineIn { opening, line })
+            })
             .collect();
-        let whole: Vec<_> = lines.iter().map(|(o, line)| (*o, &line.path[..])).collect();
-        let whole = Branches::new(&whole, self.frequencies, self.level);
-        let mut distinct: Vec<DistinctLine> = vec![];
-        for (opening, line) in whole.in_tree_order().into_iter().map(|index| lines[index]) {
-            let path = self.path(opening, line);
-            let mut known = distinct.iter_mut();
-            match known.find(|known| known.opening.id == opening.id && known.path == path) {
-                Some(equal) => equal.lines.push(line),
-                None => distinct.push(DistinctLine {
-                    opening,
-                    lines: vec![line],
-                    path,
-                }),
-            }
-        }
-        let cut: Vec<_> = distinct.iter().map(|d| (d.opening, d.path)).collect();
-        let order = Branches::new(&cut, self.frequencies, self.level).in_learning_order();
-        let mut distinct: Vec<_> = distinct.into_iter().map(Some).collect();
-        let in_order = order.into_iter().filter_map(|index| distinct[index].take());
-        in_order.collect()
-    }
-
-    /// Whether any of the equal Lines is learned, also if it now has a rest.
-    pub(crate) fn is_learned(&self, distinct: &DistinctLine) -> bool {
-        let mut lines = distinct.lines.iter();
-        lines.any(|line| self.learned_to(line).is_some())
-    }
-
-    /// Whether any of the equal Lines is learned as far as the limit.
-    fn is_finished(&self, distinct: &DistinctLine) -> bool {
-        distinct.lines.iter().any(|line| {
-            self.learned_to(line)
-                .is_some_and(|step| step >= distinct.path.len() - 1)
-        })
+        let paths: Vec<_> = lines
+            .iter()
+            .map(|l| (l.opening, &l.line.path[..]))
+            .collect();
+        let order = Branches::new(&paths, self.frequencies, self.level).in_learning_order();
+        order.into_iter().map(|index| lines[index]).collect()
     }
 
     /// The first Lines to learn in Openings that share a place in the course, as
     /// many as the app suggests, and any others the player has started on.
-    fn suggested_lines(&self, openings: &[&'a Opening]) -> impl Iterator<Item = DistinctLine<'a>> {
-        let lines = self.distinct_lines_in(openings).into_iter().enumerate();
+    fn suggested_lines(&self, openings: &[&'a Opening]) -> impl Iterator<Item = LineIn<'a>> {
+        let lines = self.in_learning_order(openings).into_iter().enumerate();
         lines
-            .filter(|(index, line)| *index < self.limits.lines || self.is_learned(line))
+            .filter(|(index, l)| *index < self.most_lines || self.learned_to(l.line).is_some())
             .map(|(_, line)| line)
     }
 
@@ -237,26 +168,23 @@ impl<'a> Plan<'a> {
         let place = places.find(|place| place.iter().any(|other| other.id == opening.id));
         let place = place.unwrap_or_else(|| vec![opening]);
         self.suggested_lines(&place)
-            .filter(|line| line.opening.id == opening.id)
-            .find(|line| !self.is_finished(line))
-            .map(|line| self.to_learn(&line))
+            .filter(|l| l.opening.id == opening.id)
+            .find(|l| !self.is_finished(l.line))
+            .map(|line| self.to_learn(line))
     }
 
     /// The first Line to learn in an Opening, whether or not the app suggests it.
     pub(crate) fn first_line(&self, opening: &'a Opening) -> &'a Line {
-        self.distinct_lines(opening)[0].lines[0]
+        self.in_learning_order(&[opening])[0].line
     }
 
-    fn to_learn(&self, distinct: &DistinctLine) -> LineToLearn {
-        let mut lines = distinct.lines.iter();
-        let started = lines.find(|line| self.learned_to(line).is_some());
-        let line = started.unwrap_or(&distinct.lines[0]);
+    fn to_learn(&self, LineIn { opening, line }: LineIn) -> LineToLearn {
         LineToLearn {
-            opening: distinct.opening.id.clone(),
-            opening_name: distinct.opening.name.clone(),
+            opening: opening.id.clone(),
+            opening_name: opening.name.clone(),
             line: line.id.clone(),
             name: line.name.clone(),
-            is_rest: started.is_some(),
+            is_rest: self.has_rest(line),
         }
     }
 
@@ -267,8 +195,8 @@ impl<'a> Plan<'a> {
         let in_place = |place: Vec<&'a Opening>| {
             let lines = self.suggested_lines(&place);
             let (finished, unfinished): (Vec<_>, Vec<_>) =
-                lines.partition(|line| self.is_finished(line));
-            Some((finished.len(), self.to_learn(unfinished.first()?)))
+                lines.partition(|l| self.is_finished(l.line));
+            Some((finished.len(), self.to_learn(*unfinished.first()?)))
         };
         self.course
             .places(self.register)
@@ -283,15 +211,5 @@ impl<'a> Plan<'a> {
                 let mut register = self.register.iter();
                 register.find_map(|opening| self.next_line(opening))
             })
-    }
-
-    /// The part of a Line within the limit. It ends on the player's move, as
-    /// every Line does.
-    fn path(&self, opening: &Opening, line: &'a Line) -> &'a [usize] {
-        let mut end = line.end().min(self.limits.steps);
-        if !opening.side.plays_after(end - 1) {
-            end -= 1;
-        }
-        &line.path[..=end]
     }
 }

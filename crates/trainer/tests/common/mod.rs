@@ -157,12 +157,15 @@ impl Calendar {
         *today += days.days();
     }
 
-    pub fn open(&self, database: &Path) -> Trainer {
+    pub fn environment(&self, database: &Path) -> Environment {
         let today = self.0.clone();
-        Trainer::open(Environment {
+        Environment {
             clock: Box::new(move || *today.lock().unwrap()),
             ..environment(database)
-        })
-        .unwrap()
+        }
+    }
+
+    pub fn open(&self, database: &Path) -> Trainer {
+        Trainer::open(self.environment(database)).unwrap()
     }
 }

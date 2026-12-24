@@ -76,6 +76,8 @@ moves = [
   ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
   ["Nc3", "White develops the other knight and attacks d5 once more."],
   ["e6", "Defend d5 again and open the way for your other bishop."],
+  ["Bd3", "White offers to trade bishops."],
+  ["Bg6", "Step back and let White decide. If White trades, your h-pawn takes back and opens the way for your rook."],
 ]
 
 [[lines]]
@@ -102,4 +104,6 @@ moves = [
   ["e5", "Strike in the center at once. If White takes the pawn, your bishop takes the one on c5."],
   ["e3", "White defends d4 with another pawn."],
   ["Nd7", "Defend e5, and attack the pawn on c5 together with your bishop."],
+  ["Nf3", "White develops a knight and attacks e5 again."],
+  ["e4", "Push past and attack the knight. You have more space in the center."],
 ]

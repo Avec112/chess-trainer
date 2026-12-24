@@ -145,4 +145,6 @@ moves = [
   ["Nf3", "Develop your other knight and support the center."],
   ["Bg7", "Black's bishop will press on your center once the knight on f6 moves away."],
   ["Be2", "Develop your bishop and get ready to castle."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle too. Your king is safe, and you have more space in the center."],
 ]

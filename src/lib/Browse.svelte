@@ -132,7 +132,6 @@
     </button>
   </div>
   <p class="muted keys">{text.keysHint}</p>
-  {#if guide.laterMoves.length > 0}<p class="muted later">{text.laterMovesHint}</p>{/if}
   <div class="tree" role="group" aria-label={text.moves}>
     <MoveTree {opening} {guide} {line} current={node} onselect={goToNode} />
   </div>
@@ -160,10 +159,6 @@
   }
 
   .details .keys,
-  .details .later {
-    font-size: 13px;
-  }
-
   .eco {
     font-size: 15px;
     font-weight: 400;

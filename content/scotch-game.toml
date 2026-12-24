@@ -44,6 +44,8 @@ moves = [
   ["e5", "Attack the knight. If it goes to d5, e4 or g4, your queen takes it."],
   ["Nh5", "Another mistake. The knight has no way back from the edge."],
   ["g4", "Attack the knight, which has no safe square. After c5 or Qh4, save your queen first: taking the knight at once would lose it."],
+  ["c5", "Black attacks your queen to gain time."],
+  ["Qe4", "Save the queen first. The knight still has no safe square, so you win it next."],
 ]
 
 [[lines]]
@@ -81,6 +83,8 @@ moves = [
   ["Nxc6", "Trade knights first. If your bishop goes to d3 at once, your queen no longer defends the knight on d4."],
   ["bxc6", "Black takes back toward the center."],
   ["Bd3", "Defend e4 with the bishop. You are ready to castle."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle too. Your king is safe, and your bishop on c1 is the next piece to bring out."],
 ]
 
 [[lines]]
@@ -105,4 +109,6 @@ moves = [
   ["dxe5", "Take the pawn and attack the knight."],
   ["Nxe4", "Black wins the pawn back, but the knight stands alone in the center."],
   ["Bc4", "Develop your bishop and point it at f7. Next you can play Qd5, which attacks the knight and threatens checkmate on f7."],
+  ["Bc5", "Black attacks f2, but this is a mistake. It does nothing about your threats."],
+  ["Qd5", "Attack the knight and threaten checkmate on f7. Black cannot stop both."],
 ]

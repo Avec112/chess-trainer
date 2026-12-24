@@ -47,6 +47,8 @@ moves = [
   ["Bd7", "Break the pin and develop your bishop."],
   ["O-O", "White castles, but this is a mistake. The pawn on e5 can be taken."],
   ["Nxe5", "Take the pawn. If White takes your knight, you take the bishop on b5."],
+  ["Bxd7+", "White trades bishops with check."],
+  ["Nxd7", "Take back with the knight. You are a pawn ahead."],
 ]
 
 [[lines]]
@@ -58,6 +60,8 @@ moves = [
   ["Bxc5", "Take back and develop your bishop, which points at f2."],
   ["Nf3", "White develops a knight and defends e5."],
   ["Nc6", "Develop a knight and attack e5."],
+  ["Bd3", "White develops the bishop and gets ready to castle."],
+  ["Nge7", "Develop your other knight and get ready to castle. From g6 it can attack e5 as well."],
 ]
 
 [[lines]]
@@ -142,6 +146,10 @@ moves = [
   ["exd5", "Take back. The way is now open for your bishop on c8."],
   ["d4", "White takes a share of the center too."],
   ["Nf6", "Develop a knight and get closer to castling."],
+  ["Bd3", "White develops the bishop and gets ready to castle."],
+  ["Bd6", "Do the same. Your bishop points at White's kingside."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. The position is about equal, and your pieces have easy squares."],
 ]
 
 [[lines]]
@@ -153,6 +161,8 @@ moves = [
   ["c5", "Take space and make it harder for White to keep a pawn on d4."],
   ["d4", "White defends e5 with a pawn."],
   ["Nc6", "Develop a knight and attack d4 again."],
+  ["c3", "White defends d4 with a pawn."],
+  ["Qb6", "Stand behind your c-pawn, ready to attack d4. The queen also attacks the pawn on b2."],
 ]
 
 [[lines]]
@@ -166,6 +176,10 @@ moves = [
   ["exd5", "Take back. The way is now open for your bishop on c8."],
   ["d4", "White takes a share of the center too."],
   ["Nf6", "Develop a knight and defend d5."],
+  ["Nf3", "White develops the other knight and takes control of e5."],
+  ["Bd6", "Develop your bishop and point it at White's kingside."],
+  ["Bd3", "White develops the bishop and gets ready to castle."],
+  ["O-O", "Castle. Next you can pin the knight on f3 with Bg4."],
 ]
 
 [[lines]]
@@ -179,6 +193,10 @@ moves = [
   ["exd5", "Take back and attack the bishop again."],
   ["Bb3", "White moves the bishop to safety."],
   ["Nf6", "Develop a knight and defend d5."],
+  ["d4", "White takes a share of the center too."],
+  ["Bd6", "Develop your bishop and point it at White's kingside."],
+  ["Nf3", "White develops a knight and gets ready to castle."],
+  ["O-O", "Castle. You are ready before White, who spent extra moves on the bishop."],
 ]
 
 [[lines]]
@@ -190,6 +208,10 @@ moves = [
   ["d5", "Claim your share of the center."],
   ["d4", "White defends e5 with a pawn."],
   ["c5", "Attack the pawn on d4, which holds White's center together."],
+  ["c3", "White defends d4 with a pawn."],
+  ["Nc6", "Develop a knight and attack d4 again."],
+  ["Nf3", "White develops a knight and defends d4 once more."],
+  ["Qb6", "Stand behind your c-pawn, ready to attack d4. The queen also attacks the pawn on b2."],
 ]
 
 [[lines]]
@@ -203,4 +225,8 @@ moves = [
   ["Nf6", "Develop a knight and attack e4 again."],
   ["Ngf3", "White develops the other knight."],
   ["c5", "Take more space in the center."],
+  ["g3", "White makes room for the bishop on g2."],
+  ["Nc6", "Develop your other knight and take control of d4 and e5."],
+  ["Bg2", "White develops the bishop and gets ready to castle."],
+  ["Be7", "Develop your bishop. You are ready to castle."],
 ]

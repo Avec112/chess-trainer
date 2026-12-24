@@ -54,7 +54,6 @@ export interface OpeningSummary extends OpeningInfo {
   learningCurve: LearningCurve | null;
   /** The Opening's place in the starter course, counted from 1. Openings may share a place. */
   courseNumber: number | null;
-  /** Lines that are equal as far as the player is asked to learn them count as one. */
   lines: number;
   learnedLines: number;
   dueLines: number;
@@ -157,11 +156,6 @@ export interface Guide {
   replies: Reply[];
   /** All Lines, in the order the tree shows them. */
   lines: LineGuide[];
-  /**
-   * The indexes in the tree of the moves that come after the end of every Line,
-   * as far as the player is asked to learn them.
-   */
-  laterMoves: number[];
 }
 
 /** What the player has done with a Line. */
@@ -169,7 +163,7 @@ export interface LineGuide {
   id: string;
   learned: boolean;
   due: boolean;
-  /** Whether the player has learned the first part, and may now learn more. */
+  /** Whether the player has learned the first part, and the Line has become longer. */
   hasRest: boolean;
 }
 

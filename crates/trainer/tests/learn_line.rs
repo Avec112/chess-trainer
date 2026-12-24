@@ -207,7 +207,7 @@ fn the_register_counts_learned_lines_per_opening() {
 
     let openings = trainer.openings().unwrap();
     let italian = openings.iter().find(|o| o.id == "italian-game").unwrap();
-    assert_eq!((italian.learned_lines, italian.lines), (1, 3));
+    assert_eq!((italian.learned_lines, italian.lines), (1, 4));
 }
 
 #[test]

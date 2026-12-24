@@ -11,7 +11,7 @@ A named way to start the game, studied from one **Side**, such as the Italian Ga
 _Avoid_: Defense (as a separate concept), system
 
 **Line**:
-One fixed sequence of moves from the starting position to the end of what is taught. **Lines** in the same **Opening** share moves until the opponent's reply differs.
+One fixed sequence of moves from the starting position until the idea of the **Line** is complete. It never stops just to be short. **Lines** in the same **Opening** share moves until the opponent's reply differs.
 _Avoid_: Variation, branch
 
 **Side**:
@@ -45,7 +45,7 @@ A legal move made in **Practice** that is not the move the **Line** calls for. I
 _Avoid_: Mistake, blunder, error
 
 **Learned Line**:
-A **Line** the player has completed in **Learn** at least once, as far as their **Amount** went at the time. **Practice** goes equally far. **Lines** that are equal that far count as one.
+A **Line** the player has completed in **Learn** at least once. If the **Line** becomes longer in a later version, **Practice** goes as far as the player has learned it, until they learn the rest.
 _Avoid_: Known line, unlocked line, mastered line
 
 **Due**:
@@ -61,7 +61,7 @@ A name the player uses on Lichess or Chess.com. The player can add several, also
 _Avoid_: User, profile, login
 
 **Amount**:
-How much the player wants to learn: how long **Lines** are, and how many of them the app suggests in each **Opening**. **Openings** that share a place in the **Course** share that number too. It follows the **Level** unless the player chooses otherwise.
+How much the player wants to learn: how many **Lines** the app suggests in each **Opening**. Every **Line** is taught to its end. **Openings** that share a place in the **Course** share that number too. It follows the **Level** unless the player chooses otherwise.
 _Avoid_: Depth, limit
 
 **Frequency**:
