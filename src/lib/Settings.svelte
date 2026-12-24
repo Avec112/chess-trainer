@@ -63,7 +63,8 @@
     {/each}
   </select>
 
-  <div class="rating">
+  <details class="rating">
+    <summary>{text.findLevel}</summary>
     <p>{text.ratingHint}</p>
     <table>
       <thead>
@@ -80,7 +81,7 @@
     </table>
     <p>{text.ratingTableHint}</p>
     <PageLink address={text.ratingLink.url} label={text.ratingLink.label} />
-  </div>
+  </details>
 
   <h2 id="amount">{text.amount}</h2>
   <p id="amount-hint">{text.amountHint}</p>
@@ -132,7 +133,11 @@
   }
 
   .rating p {
-    margin: 0;
+    margin: 4px 0 0;
+  }
+
+  summary {
+    cursor: pointer;
   }
 
   table {

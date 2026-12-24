@@ -123,6 +123,7 @@ export const text = {
   level: "Level",
   levelHint:
     "Shows how opponents at this level usually reply, and teaches and practices the most common replies first.",
+  findLevel: "Which level am I?",
   ratingHint: "Lichess is a free chess site. Find your level from a rating you know. New to chess? Choose Beginner.",
   /**
    * Rounded from the tables by ChessGoals, updated in July 2026, for a Lichess blitz rating of 1090 and 1490.
