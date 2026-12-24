@@ -39,7 +39,7 @@
   const isSearching = $derived(progress !== null);
   const report = $derived(yours?.report);
   const groups = $derived(
-    ([...Object.keys(text.groups), null] as (trainer.RegisterGroup | null)[])
+    (Object.keys(text.groups) as trainer.RegisterGroup[])
       .map((group) => ({
         group,
         openings: report?.openings.filter((opening) => opening.group === group) ?? [],
@@ -155,7 +155,7 @@
       <p>{text.leavingHint}</p>
       {#each groups as { group, openings } (group)}
         <table>
-          <caption>{group ? text.groups[group] : text.otherFirstMoves}</caption>
+          <caption>{text.groups[group]}</caption>
           <thead>
             <tr>
               <th scope="col">{text.opening}</th>

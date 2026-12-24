@@ -1,0 +1,231 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+# Black takes the whole center with e5 and d5, and chases pieces that come out too early.
+id = "e3-replies"
+name = "Replies to 1. e3"
+eco = "A00"
+article = "https://en.wikipedia.org/wiki/Van_%27t_Kruijs_Opening"
+side = "black"
+group = "black-vs-other"
+shows = 1
+description = "What to play when White starts with a small pawn move. You take the center with e5 and d5, and win time when White's pieces come out too early."
+
+[[lines]]
+id = "e3-d4"
+name = "Van 't Kruijs Opening, with d4"
+moves = [
+  ["e3", "White opens the way for the bishop and queen, but takes little space."],
+  ["e5", "Take the space in the center that White left to you."],
+  ["d4", "White attacks your pawn on e5."],
+  ["exd4", "Trade pawns and open the center."],
+  ["exd4", "White takes back with a pawn. The pawns now stand the same way on both sides."],
+  ["d5", "Take an equal share of the center and open the way for your bishop on c8."],
+  ["Nf3", "White develops a knight."],
+  ["Nf6", "Develop a knight in the same way and take control of e4."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["Bd6", "Develop your bishop to an active square and make room to castle."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your king is safe and your rook can go to the open e-file."],
+]
+
+[[lines]]
+id = "e3-d4-queen"
+name = "Van 't Kruijs Opening, with an Early Queen"
+moves = [
+  "e3", "e5", "d4", "exd4",
+  ["Qxd4", "White takes back, but the queen comes out early and can be attacked."],
+  ["Nc6", "Develop a knight and attack the queen, so White must move it again."],
+  ["Qd1", "White takes the queen home and has lost time."],
+  ["d5", "Take the center while White has no pieces out."],
+  ["Nf3", "White develops a knight."],
+  ["Nf6", "Develop your other knight and take control of e4."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["Bd6", "Develop your bishop to an active square and make room to castle."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. You have more space and more pieces out."],
+]
+
+[[lines]]
+id = "e3-b3"
+name = "Van 't Kruijs Opening, with b3"
+moves = [
+  "e3", "e5",
+  ["b3", "White makes room for the bishop on b2, where it will attack e5."],
+  ["d5", "Take the whole center while you can."],
+  ["Bb2", "White develops the bishop and attacks your pawn on e5."],
+  ["Bd6", "Develop your bishop and defend e5."],
+  ["Nf3", "White develops a knight and attacks e5 again."],
+  ["Qe7", "Defend e5 again and make sure you can keep both center pawns."],
+  ["Be2", "White develops the other bishop and gets ready to castle."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your king is safe, and your two center pawns give you more space."],
+]
+
+[[lines]]
+id = "e3-qh5-bc4"
+name = "Early Queen, with Bc4"
+moves = [
+  "e3", "e5",
+  ["Qh5", "White brings the queen out too early, but it attacks your pawn on e5."],
+  ["Nc6", "Defend e5 first. If you play g6 at once, the queen takes on e5 with check and attacks your rook too."],
+  ["Bc4", "White threatens checkmate with Qxf7, as in the Scholar's Mate."],
+  ["d5", "Block the bishop's way to f7 and attack it at the same time. Your queen protects the pawn."],
+  ["Bb5", "White saves the bishop and pins your knight, so e5 is in danger again."],
+  ["Bd6", "Develop your bishop and defend e5."],
+  ["Bxc6+", "White trades the bishop for your knight."],
+  ["bxc6", "Take back. The pawn on c6 also supports d5."],
+  ["Nf3", "White attacks e5 again, but this is a mistake. The queen has few squares left."],
+  ["Nf6", "Develop and attack the queen. White must run again, and you own the center."],
+]
+
+[[lines]]
+id = "e3-qh5-qf3"
+name = "Early Queen, with Bb5 and Qf3"
+moves = [
+  "e3", "e5", "Qh5", "Nc6",
+  ["Bb5", "White attacks the knight that defends e5."],
+  ["Nf6", "Develop and attack the queen, so White has no time to win the pawn."],
+  ["Qf3", "White moves the queen to a square where a knight belongs."],
+  ["d5", "Take the whole center and open the way for your bishop on c8."],
+  ["Bxc6+", "White trades the bishop for your knight."],
+  ["bxc6", "Take back. The pawn on c6 also supports d5."],
+  ["Ne2", "White develops, but this is a mistake. The queen has few squares left."],
+  ["Bd6", "Develop your bishop and defend e5. You threaten to push the pawn to e4 and chase the queen."],
+]
+
+[[lines]]
+id = "e3-qh5-qg5"
+name = "Early Queen, with Bb5 and Qg5"
+moves = [
+  "e3", "e5", "Qh5", "Nc6", "Bb5", "Nf6",
+  ["Qg5", "White keeps attacking e5 and also looks at g7."],
+  ["h6", "Attack the queen with a pawn, so White must move it again."],
+  ["Qg3", "White attacks e5 and g7 at the same time."],
+  ["e4", "Move the pawn to safety. If the queen takes on g7, your rook attacks it from g8."],
+  ["Nc3", "White develops a knight and attacks e4."],
+  ["d5", "Defend e4 and take the whole center."],
+  ["Nge2", "White develops the other knight."],
+  ["Bd6", "Develop and attack the queen once more. White has moved it three times already, while you built a center."],
+]
+
+[[lines]]
+id = "e3-nf3"
+name = "Van 't Kruijs Opening, with Nf3"
+moves = [
+  "e3", "e5",
+  ["Nf3", "White develops a knight and attacks your pawn on e5."],
+  ["e4", "Push the pawn and attack the knight, so White must move it again."],
+  ["Nd4", "White moves the knight to the center."],
+  ["c5", "Attack the knight with another pawn."],
+  ["Nb3", "White moves the knight for the third time."],
+  ["d5", "Take the whole center and defend e4."],
+  ["d3", "White attacks your pawn on e4."],
+  ["exd3", "Take the pawn and see how White takes back."],
+  ["Bxd3", "White takes back with the bishop, but this is a mistake."],
+  ["c4", "Your pawn attacks the bishop and the knight at the same time. White can only save one of them."],
+]
+
+[[lines]]
+id = "e3-d3"
+name = "Van 't Kruijs Opening, with d3"
+moves = [
+  "e3", "e5",
+  ["d3", "White makes another small pawn move and lets you have the center."],
+  ["d5", "Take the whole center while you can."],
+  ["Nf3", "White develops a knight and attacks your pawn on e5."],
+  ["Nc6", "Develop a knight and defend e5."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["Nf6", "Develop your other knight and defend d5."],
+  ["O-O", "White castles."],
+  ["Bd6", "Develop your bishop and defend e5 again. You are ready to castle, with more space than White."],
+]
+
+[[lines]]
+id = "e3-c3"
+name = "Van 't Kruijs Opening, with c3"
+moves = [
+  "e3", "e5",
+  ["c3", "White prepares to push a pawn to d4."],
+  ["d5", "Take the whole center while you can."],
+  ["d4", "White attacks your pawn on e5."],
+  ["Nc6", "Develop a knight and defend e5."],
+  ["Nf3", "White develops a knight and attacks e5 again."],
+  ["e4", "Push the pawn and attack the knight, so White must move it again."],
+  ["Nfd2", "White takes the knight back, where it blocks the bishop on c1."],
+  ["f5", "Support e4 with another pawn. White's pieces have little room, and you have plenty."],
+]
+
+[[lines]]
+id = "e3-bc4"
+name = "Van 't Kruijs Opening, with Bc4"
+moves = [
+  "e3", "e5",
+  ["Bc4", "White develops the bishop and points it at f7."],
+  ["d5", "Take the center and attack the bishop. Your queen protects the pawn."],
+  ["Bb3", "White moves the bishop to safety."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["Nf3", "White attacks your pawn on e5, but this is a mistake. The knight will be chased around."],
+  ["e4", "Push the pawn and attack the knight, so White must move it again."],
+  ["Nd4", "White moves the knight to the center."],
+  ["c5", "Attack the knight with another pawn."],
+  ["Ne2", "White moves the knight for the third time."],
+  ["b5", "You threaten to push the pawn to c4 and trap the bishop."],
+  ["c3", "White makes a square for the bishop on c2."],
+  ["c4", "Push anyway and win more space."],
+  ["Bc2", "White saves the bishop, but it has little room there."],
+  ["Bd6", "Develop your bishop to an active square. Your pawns leave White's pieces almost no room."],
+]
+
+[[lines]]
+id = "e3-bc4-bb5"
+name = "Van 't Kruijs Opening, with Bc4 and Bb5"
+moves = [
+  "e3", "e5", "Bc4", "d5",
+  ["Bb5+", "White gives check, but the bishop can soon be attacked again."],
+  ["c6", "Block the check and attack the bishop. The pawn also supports d5."],
+  ["Be2", "White moves the bishop for the third time."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["d3", "White opens the way for the other bishop."],
+  ["Bd6", "Develop your bishop and defend e5."],
+  ["Nf3", "White develops a knight and attacks e5."],
+  ["O-O", "Castle. Your king is safe, and your two center pawns give you more space."],
+]
+
+[[lines]]
+id = "e3-nc3"
+name = "Van 't Kruijs Opening, with Nc3"
+moves = [
+  "e3", "e5",
+  ["Nc3", "White develops a knight and takes control of d5."],
+  ["Nf6", "Develop a knight and prepare to push a pawn to d5."],
+  ["Nf3", "White develops the other knight and attacks your pawn on e5."],
+  ["e4", "Push the pawn and attack the knight, so White must move it again."],
+  ["Nd4", "White moves the knight to the center."],
+  ["d5", "Defend e4 and take the whole center."],
+  ["d3", "White attacks your pawn on e4."],
+  ["exd3", "Trade pawns and open the way for your pieces."],
+  ["Bxd3", "White takes back and develops the bishop."],
+  ["c5", "Attack the knight and take more space. White must move it once more."],
+]
+
+[[lines]]
+id = "e3-c4"
+name = "Van 't Kruijs Opening, with c4"
+moves = [
+  "e3", "e5",
+  ["c4", "White takes control of d5. It is now the same as the English Opening with e3."],
+  ["Nf6", "Develop a knight and prepare to push a pawn to d5."],
+  ["Nc3", "White develops a knight and guards d5 once more."],
+  ["d5", "Push in the center anyway. Your knight and queen support the pawn."],
+  ["cxd5", "White trades a side pawn for your center pawn."],
+  ["Nxd5", "Take back. Your knight stands well in the center."],
+  ["Nf3", "White develops the other knight and attacks your pawn on e5."],
+  ["Nc6", "Develop your other knight and defend e5."],
+  ["Bb5", "White pins your knight to the king, so it no longer defends e5."],
+  ["Nxc3", "Trade knights, so White cannot win time by attacking yours."],
+  ["bxc3", "White takes back toward the center."],
+  ["Bd6", "Develop your bishop and defend e5."],
+  ["d3", "White opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe, and the pin is gone."],
+]

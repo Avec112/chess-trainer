@@ -4,7 +4,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 export type Side = "white" | "black";
 /** Color and kind, such as `wK` or `bN`. */
 export type Piece = `${"w" | "b"}${"K" | "Q" | "R" | "B" | "N" | "P"}`;
-export type RegisterGroup = "white" | "black-vs-e4" | "black-vs-d4";
+export type RegisterGroup = "white" | "black-vs-e4" | "black-vs-d4" | "black-vs-other";
 
 /** The strength of the opponents the player expects. */
 export type Level = "beginner" | "improving" | "experienced";
@@ -97,8 +97,7 @@ export interface OpeningInGames {
   id: string | null;
   name: string;
   side: Side;
-  /** `null` for Black against other first moves than 1. e4 and 1. d4. */
-  group: RegisterGroup | null;
+  group: RegisterGroup;
   games: number;
   /** Games where the player left the Lines first. */
   leftByPlayer: number;

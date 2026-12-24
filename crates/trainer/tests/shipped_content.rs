@@ -495,6 +495,191 @@ fn the_scotch_game_has_its_lines() {
     );
 }
 
+#[test]
+fn the_replies_to_c4_have_their_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsOther,
+        "c4-replies",
+        "Replies to 1. c4",
+        "A10",
+        &[
+            (
+                "English Opening, with Nc3 and g3",
+                "c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Nb6 Nf3 Nc6 O-O Be7 d3 O-O",
+            ),
+            (
+                "Four Knights, with g3",
+                "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5 Bg2 Nb6 O-O Be7 d3 O-O",
+            ),
+            (
+                "Four Knights, with e3",
+                "c4 e5 Nc3 Nf6 Nf3 Nc6 e3 d5 cxd5 Nxd5 Bb5 Nxc3 bxc3 Bd6 d3 O-O",
+            ),
+            (
+                "Four Knights, with d4",
+                "c4 e5 Nc3 Nf6 Nf3 Nc6 d4 exd4 Nxd4 Bb4 Nxc6 bxc6 g3 O-O Bg2 Re8",
+            ),
+            (
+                "English Opening, with Nc3 and e3",
+                "c4 e5 Nc3 Nf6 e3 d5 cxd5 Nxd5 Nf3 Nc6 Bb5 Nxc3 bxc3 Bd6 d3 O-O",
+            ),
+            (
+                "English Opening, with Nc3 and e4",
+                "c4 e5 Nc3 Nf6 e4 Bc5 Nf3 d6 d4 exd4 Nxd4 O-O Be2 Re8",
+            ),
+            (
+                "English Opening, with Nc3 and d3",
+                "c4 e5 Nc3 Nf6 d3 d5 cxd5 Nxd5 Nf3 Nc6 g3 Nb6 Bg2 Be7 O-O O-O",
+            ),
+            (
+                "English Opening, with g3",
+                "c4 e5 g3 Nf6 Bg2 d5 cxd5 Nxd5 Nc3 Nb6 Nf3 Nc6 O-O Be7 d3 O-O",
+            ),
+            (
+                "English Opening, with e3 and d4",
+                "c4 e5 e3 Nf6 d4 exd4 exd4 d5 Nc3 Bb4 Nf3 O-O Be2 dxc4 Bxc4 Re8+",
+            ),
+            (
+                "English Opening, with e4",
+                "c4 e5 e4 Bc5 Nf3 d6 d3 Nf6 Be2 O-O O-O Nc6",
+            ),
+            (
+                "English Opening, with d4",
+                "c4 e5 d4 exd4 Qxd4 Nc6 Qd1 Nf6 Nc3 Bb4 Bd2 O-O e3 Re8 Nf3 d6",
+            ),
+            (
+                "English Opening, with Nf3",
+                "c4 e5 Nf3 e4 Nd4 Nc6 Nxc6 dxc6 Nc3 Nf6 e3 Bf5",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_replies_to_nf3_have_their_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsOther,
+        "nf3-replies",
+        "Replies to 1. Nf3",
+        "A04",
+        &[
+            (
+                "Queen's Gambit Declined",
+                "Nf3 d5 d4 Nf6 c4 e6 Nc3 Be7 Bg5 O-O e3 Nbd7",
+            ),
+            (
+                "London System",
+                "Nf3 d5 d4 Nf6 Bf4 c5 e3 Nc6 c3 e6 Nbd2 Bd6",
+            ),
+            ("Colle System", "Nf3 d5 d4 Nf6 e3 e6 Bd3 c5 c3 Nc6 O-O Bd6"),
+            (
+                "Queen's Pawn Game, with Nc3",
+                "Nf3 d5 d4 Nf6 Nc3 e6 Bg5 Be7 e3 O-O Bd3 c5",
+            ),
+            (
+                "King's Indian Attack",
+                "Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 d3 O-O Nbd2 c5",
+            ),
+            (
+                "Tennison Gambit",
+                "Nf3 d5 e4 dxe4 Ng5 Nf6 d3 exd3 Bxd3 Nc6 O-O e6 Nc3 Be7",
+            ),
+            (
+                "Tennison Gambit, with Ne5",
+                "Nf3 d5 e4 dxe4 Ne5 Nf6 Bc4 e6 O-O Qd4 Nxf7 Kxf7",
+            ),
+            (
+                "Réti Opening, with cxd5",
+                "Nf3 d5 c4 e6 cxd5 exd5 d4 Nf6 Nc3 c6 Bg5 Be7 e3 Bf5",
+            ),
+            (
+                "Réti Opening, with g3",
+                "Nf3 d5 c4 e6 g3 Nf6 Bg2 Be7 O-O O-O b3 c5",
+            ),
+            (
+                "Zukertort Opening, with e3",
+                "Nf3 d5 e3 Nf6 c4 e6 Nc3 Be7 d4 O-O Bd3 c5",
+            ),
+            (
+                "Zukertort Opening, with d3",
+                "Nf3 d5 d3 Nf6 g3 e6 Bg2 Be7 O-O O-O Nbd2 c5",
+            ),
+            (
+                "Zukertort Opening, with Nc3",
+                "Nf3 d5 Nc3 Nf6 d4 e6 Bf4 Bd6 Bxd6 Qxd6 e3 O-O Bd3 c5",
+            ),
+            (
+                "Zukertort Opening, with b3",
+                "Nf3 d5 b3 Nf6 Bb2 e6 e3 Be7 Be2 O-O O-O c5",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_replies_to_e3_have_their_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsOther,
+        "e3-replies",
+        "Replies to 1. e3",
+        "A00",
+        &[
+            (
+                "Van 't Kruijs Opening, with d4",
+                "e3 e5 d4 exd4 exd4 d5 Nf3 Nf6 Bd3 Bd6 O-O O-O",
+            ),
+            (
+                "Van 't Kruijs Opening, with an Early Queen",
+                "e3 e5 d4 exd4 Qxd4 Nc6 Qd1 d5 Nf3 Nf6 Be2 Bd6 O-O O-O",
+            ),
+            (
+                "Van 't Kruijs Opening, with b3",
+                "e3 e5 b3 d5 Bb2 Bd6 Nf3 Qe7 Be2 Nf6 O-O O-O",
+            ),
+            (
+                "Early Queen, with Bc4",
+                "e3 e5 Qh5 Nc6 Bc4 d5 Bb5 Bd6 Bxc6+ bxc6 Nf3 Nf6",
+            ),
+            (
+                "Early Queen, with Bb5 and Qf3",
+                "e3 e5 Qh5 Nc6 Bb5 Nf6 Qf3 d5 Bxc6+ bxc6 Ne2 Bd6",
+            ),
+            (
+                "Early Queen, with Bb5 and Qg5",
+                "e3 e5 Qh5 Nc6 Bb5 Nf6 Qg5 h6 Qg3 e4 Nc3 d5 Nge2 Bd6",
+            ),
+            (
+                "Van 't Kruijs Opening, with Nf3",
+                "e3 e5 Nf3 e4 Nd4 c5 Nb3 d5 d3 exd3 Bxd3 c4",
+            ),
+            (
+                "Van 't Kruijs Opening, with d3",
+                "e3 e5 d3 d5 Nf3 Nc6 Be2 Nf6 O-O Bd6",
+            ),
+            (
+                "Van 't Kruijs Opening, with c3",
+                "e3 e5 c3 d5 d4 Nc6 Nf3 e4 Nfd2 f5",
+            ),
+            (
+                "Van 't Kruijs Opening, with Bc4",
+                "e3 e5 Bc4 d5 Bb3 Nf6 Nf3 e4 Nd4 c5 Ne2 b5 c3 c4 Bc2 Bd6",
+            ),
+            (
+                "Van 't Kruijs Opening, with Bc4 and Bb5",
+                "e3 e5 Bc4 d5 Bb5+ c6 Be2 Nf6 d3 Bd6 Nf3 O-O",
+            ),
+            (
+                "Van 't Kruijs Opening, with Nc3",
+                "e3 e5 Nc3 Nf6 Nf3 e4 Nd4 d5 d3 exd3 Bxd3 c5",
+            ),
+            (
+                "Van 't Kruijs Opening, with c4",
+                "e3 e5 c4 Nf6 Nc3 d5 cxd5 Nxd5 Nf3 Nc6 Bb5 Nxc3 bxc3 Bd6 d3 O-O",
+            ),
+        ],
+    );
+}
+
 /// The clear errors by the opponent that Stockfish 19 found when the Openings
 /// were added. Extend the list when a new Line relies on one.
 /// Gambits and early queen moves get a description of what is wrong instead of
@@ -534,6 +719,13 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("sicilian-defense", "sicilian-nc6-ng5", "Ng5", "mistake"),
         ("french-defense", "french-advance-bb5", "O-O", "mistake"),
         ("scotch-game", "scotch-nf6", "Bc5", "mistake"),
+        ("nf3-replies", "nf3-tennison", "e4", "risky"),
+        ("nf3-replies", "nf3-e4-ne5", "O-O", "mistake"),
+        ("e3-replies", "e3-qh5-bc4", "Qh5", "too early"),
+        ("e3-replies", "e3-qh5-bc4", "Nf3", "mistake"),
+        ("e3-replies", "e3-qh5-qf3", "Ne2", "mistake"),
+        ("e3-replies", "e3-nf3", "Bxd3", "mistake"),
+        ("e3-replies", "e3-bc4", "Nf3", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
@@ -564,6 +756,9 @@ fn every_opening_has_an_article_to_read() {
         ("slav-defense", "Slav_Defense"),
         ("sicilian-defense", "Sicilian_Defence"),
         ("french-defense", "French_Defence"),
+        ("c4-replies", "English_Opening"),
+        ("nf3-replies", "Zukertort_Opening"),
+        ("e3-replies", "Van_%27t_Kruijs_Opening"),
     ] {
         let expected = format!("https://en.wikipedia.org/wiki/{article}");
         assert_eq!(opening(id).article, expected);
@@ -586,6 +781,9 @@ fn every_opening_shows_its_typical_position() {
         ("slav-defense", 4, "c6"),
         ("sicilian-defense", 2, "c5"),
         ("french-defense", 2, "e6"),
+        ("c4-replies", 1, "c4"),
+        ("nf3-replies", 1, "Nf3"),
+        ("e3-replies", 1, "e3"),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, shows, san) in expected {
@@ -645,6 +843,9 @@ fn every_opening_has_the_assessment_of_its_source() {
             "french-defense",
             Some((HOWELL, Moderate, [700, 2000], "french-defence")),
         ),
+        ("c4-replies", None),
+        ("nf3-replies", None),
+        ("e3-replies", None),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, expected) in expected {
@@ -717,6 +918,9 @@ fn every_opening_names_who_recommends_it() {
             Some("Accelerated Dragon"),
         ),
         ("french-defense", &[CHESSREPS], None),
+        ("c4-replies", &[], None),
+        ("nf3-replies", &[], None),
+        ("e3-replies", &[], None),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for &(id, sources, name) in expected {

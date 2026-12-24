@@ -101,13 +101,15 @@ pub enum RegisterGroup {
     White,
     BlackVsE4,
     BlackVsD4,
+    /// Black against every other first move.
+    BlackVsOther,
 }
 
 impl RegisterGroup {
     fn side(self) -> Side {
         match self {
             Self::White => Side::White,
-            Self::BlackVsE4 | Self::BlackVsD4 => Side::Black,
+            Self::BlackVsE4 | Self::BlackVsD4 | Self::BlackVsOther => Side::Black,
         }
     }
 }

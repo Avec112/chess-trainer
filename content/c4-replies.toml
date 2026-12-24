@@ -1,0 +1,238 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+# Black plays d5 as soon as it can be supported, whatever White chooses.
+id = "c4-replies"
+name = "Replies to 1. c4"
+eco = "A10"
+article = "https://en.wikipedia.org/wiki/English_Opening"
+side = "black"
+group = "black-vs-other"
+shows = 1
+description = "What to play against 1. c4, the English Opening. You take the center with e5, develop your knights and push d5 when you can."
+
+[[lines]]
+id = "c4-nc3-g3"
+name = "English Opening, with Nc3 and g3"
+moves = [
+  ["c4", "White takes control of d5 from the side. This is the English Opening."],
+  ["e5", "Take space in the center and open the way for your bishop and queen."],
+  ["Nc3", "White develops a knight and guards d5 once more."],
+  ["Nf6", "Develop a knight and prepare to push a pawn to d5."],
+  ["g3", "White makes room for the bishop on g2, where it will look at d5."],
+  ["d5", "Push in the center before White's bishop gets there."],
+  ["cxd5", "White trades a side pawn for your center pawn."],
+  ["Nxd5", "Take back. Your knight stands well in the center."],
+  ["Bg2", "White develops the bishop and attacks your knight."],
+  ["Nb6", "Move the knight to safety. You keep more space in the center."],
+  ["Nf3", "White develops the other knight and attacks your pawn on e5."],
+  ["Nc6", "Develop your other knight and defend e5."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["d3", "White opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe, and your pawn on e5 gives you more room."],
+]
+
+[[lines]]
+id = "c4-four-knights-g3"
+name = "Four Knights, with g3"
+moves = [
+  "c4", "e5", "Nc3", "Nf6",
+  ["Nf3", "White develops the other knight and attacks your pawn on e5."],
+  ["Nc6", "Develop your other knight and defend e5."],
+  ["g3", "White makes room for the bishop on g2, where it will look at d5."],
+  ["d5", "Push in the center before White's bishop gets there."],
+  ["cxd5", "White trades a side pawn for your center pawn."],
+  ["Nxd5", "Take back. Your knight stands well in the center."],
+  ["Bg2", "White develops the bishop and attacks your knight."],
+  ["Nb6", "Move the knight to safety. You keep more space in the center."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["d3", "White opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe, and your pawn on e5 gives you more room."],
+]
+
+[[lines]]
+id = "c4-four-knights-e3"
+name = "Four Knights, with e3"
+moves = [
+  "c4", "e5", "Nc3", "Nf6", "Nf3", "Nc6",
+  ["e3", "White opens the way for the bishop and prepares d4."],
+  ["d5", "Push in the center first."],
+  ["cxd5", "White trades a side pawn for your center pawn."],
+  ["Nxd5", "Take back. Your knight stands well in the center."],
+  ["Bb5", "White pins your knight to the king, so it no longer defends e5."],
+  ["Nxc3", "Trade knights, so White cannot win time by attacking yours."],
+  ["bxc3", "White takes back toward the center."],
+  ["Bd6", "Develop your bishop and defend e5."],
+  ["d3", "White opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe, and the pin is gone."],
+]
+
+[[lines]]
+id = "c4-four-knights-d4"
+name = "Four Knights, with d4"
+moves = [
+  "c4", "e5", "Nc3", "Nf6", "Nf3", "Nc6",
+  ["d4", "White opens the center at once."],
+  ["exd4", "Take the pawn. White has to use the knight to win it back."],
+  ["Nxd4", "White takes back with the knight."],
+  ["Bb4", "Develop your bishop and pin the knight on c3 to the king."],
+  ["Nxc6", "White trades knights."],
+  ["bxc6", "Take back toward the center. The pawn on c6 helps you play d5 later."],
+  ["g3", "White makes room for the bishop on g2."],
+  ["O-O", "Castle. Your king is safe and your rook joins the game."],
+  ["Bg2", "White develops the bishop and points it at c6."],
+  ["Re8", "Put your rook on the e-file, where your own pawn is gone. You are ready before White has castled."],
+]
+
+[[lines]]
+id = "c4-nc3-e3"
+name = "English Opening, with Nc3 and e3"
+moves = [
+  "c4", "e5", "Nc3", "Nf6",
+  ["e3", "White opens the way for the bishop and prepares d4."],
+  ["d5", "Push in the center first."],
+  ["cxd5", "White trades a side pawn for your center pawn."],
+  ["Nxd5", "Take back. Your knight stands well in the center."],
+  ["Nf3", "White develops the other knight and attacks your pawn on e5."],
+  ["Nc6", "Develop your other knight and defend e5."],
+  ["Bb5", "White pins your knight to the king, so it no longer defends e5."],
+  ["Nxc3", "Trade knights, so White cannot win time by attacking yours."],
+  ["bxc3", "White takes back toward the center."],
+  ["Bd6", "Develop your bishop and defend e5."],
+  ["d3", "White opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe, and the pin is gone."],
+]
+
+[[lines]]
+id = "c4-nc3-e4"
+name = "English Opening, with Nc3 and e4"
+moves = [
+  "c4", "e5", "Nc3", "Nf6",
+  ["e4", "White stops d5, but no pawn can guard d4 any more."],
+  ["Bc5", "Develop your bishop to the diagonal where it controls d4 and looks at f2."],
+  ["Nf3", "White develops the other knight and attacks your pawn on e5."],
+  ["d6", "Defend e5 and open the way for your other bishop."],
+  ["d4", "White pushes in the center and attacks your bishop."],
+  ["exd4", "Take the pawn. White has to use the knight to win it back."],
+  ["Nxd4", "White takes back with the knight."],
+  ["O-O", "Castle. Your king is safe and your rook joins the game."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["Re8", "Put your rook on the e-file, where it presses on the pawn on e4."],
+]
+
+[[lines]]
+id = "c4-nc3-d3"
+name = "English Opening, with Nc3 and d3"
+moves = [
+  "c4", "e5", "Nc3", "Nf6",
+  ["d3", "White makes a small pawn move and lets you have the center."],
+  ["d5", "Take more space in the center while you can."],
+  ["cxd5", "White trades a side pawn for your center pawn."],
+  ["Nxd5", "Take back. Your knight stands well in the center."],
+  ["Nf3", "White develops the other knight and attacks your pawn on e5."],
+  ["Nc6", "Develop your other knight and defend e5."],
+  ["g3", "White makes room for the bishop on g2, where it will attack your knight."],
+  ["Nb6", "Move the knight to safety in good time."],
+  ["Bg2", "White develops the bishop."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. Your king is safe, and your pawn on e5 gives you more room."],
+]
+
+[[lines]]
+id = "c4-g3"
+name = "English Opening, with g3"
+moves = [
+  "c4", "e5",
+  ["g3", "White makes room for the bishop on g2, where it will look at d5."],
+  ["Nf6", "Develop a knight and prepare to push a pawn to d5."],
+  ["Bg2", "White develops the bishop and guards d5 once more."],
+  ["d5", "Push in the center anyway. Your knight and queen support the pawn."],
+  ["cxd5", "White trades a side pawn for your center pawn."],
+  ["Nxd5", "Take back. Your knight stands well in the center."],
+  ["Nc3", "White develops a knight and attacks yours."],
+  ["Nb6", "Move the knight to safety. You keep more space in the center."],
+  ["Nf3", "White develops the other knight and attacks your pawn on e5."],
+  ["Nc6", "Develop your other knight and defend e5."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["d3", "White opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe, and your pawn on e5 gives you more room."],
+]
+
+[[lines]]
+id = "c4-e3"
+name = "English Opening, with e3 and d4"
+moves = [
+  "c4", "e5",
+  ["e3", "White opens the way for the bishop and prepares d4."],
+  ["Nf6", "Develop a knight and prepare to push a pawn to d5."],
+  ["d4", "White attacks your pawn on e5."],
+  ["exd4", "Trade pawns and open the center."],
+  ["exd4", "White takes back with a pawn."],
+  ["d5", "Take your share of the center."],
+  ["Nc3", "White develops a knight and attacks d5."],
+  ["Bb4", "Develop your bishop and pin the knight, so it puts less pressure on d5."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle. Your king is safe and your rook joins the game."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["dxc4", "Take now, when White has already moved the bishop once."],
+  ["Bxc4", "White takes back, but no pawn can defend d4 any more."],
+  ["Re8+", "Give check on the open e-file before White has castled. White's pawn on d4 stays weak."],
+]
+
+[[lines]]
+id = "c4-e4"
+name = "English Opening, with e4"
+moves = [
+  "c4", "e5",
+  ["e4", "White stops d5, but no pawn can guard d4 any more."],
+  ["Bc5", "Develop your bishop to the diagonal where it controls d4 and looks at f2."],
+  ["Nf3", "White develops a knight and attacks your pawn on e5."],
+  ["d6", "Defend e5 and open the way for your other bishop."],
+  ["d3", "White defends e4 and opens the way for a bishop."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["O-O", "Castle. Your king is safe and your rook joins the game."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop your other knight. It can jump to d4, where no pawn can chase it away."],
+]
+
+[[lines]]
+id = "c4-d4"
+name = "English Opening, with d4"
+moves = [
+  "c4", "e5",
+  ["d4", "White attacks your pawn on e5 at once."],
+  ["exd4", "Take the pawn. White has to use the queen to win it back."],
+  ["Qxd4", "White takes back, but the queen comes out early and can be attacked."],
+  ["Nc6", "Develop a knight and attack the queen, so White must move it again."],
+  ["Qd1", "White takes the queen home. No other white piece is out yet."],
+  ["Nf6", "Develop your other knight and take control of e4."],
+  ["Nc3", "White develops a knight."],
+  ["Bb4", "Develop your bishop and pin the knight on c3 to the king."],
+  ["Bd2", "White puts the bishop between them, so the knight can move again."],
+  ["O-O", "Castle. You have three pieces out and a safe king."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Re8", "Put your rook on the e-file, where your own pawn is gone."],
+  ["Nf3", "White develops the other knight."],
+  ["d6", "Open the way for your last bishop. All your pieces come out easily."],
+]
+
+[[lines]]
+id = "c4-nf3"
+name = "English Opening, with Nf3"
+moves = [
+  "c4", "e5",
+  ["Nf3", "White develops a knight and attacks your pawn on e5."],
+  ["e4", "Push the pawn and attack the knight, so White must move it again."],
+  ["Nd4", "White moves the knight to the center."],
+  ["Nc6", "Develop a knight and offer to trade."],
+  ["Nxc6", "White trades knights."],
+  ["dxc6", "Take back with the d-pawn. It opens the way for your bishop and queen."],
+  ["Nc3", "White develops the other knight and attacks your pawn on e4."],
+  ["Nf6", "Develop a knight and defend e4."],
+  ["e3", "White opens the way for the bishop, but shuts in the one on c1."],
+  ["Bf5", "Develop your bishop and defend e4 again. That pawn takes room from White's pieces."],
+]

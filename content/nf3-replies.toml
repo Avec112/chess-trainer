@@ -1,0 +1,229 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+# Black plays d5, Nf6 and e6 against nearly everything, as in queens-pawn-game.toml.
+id = "nf3-replies"
+name = "Replies to 1. Nf3"
+eco = "A04"
+article = "https://en.wikipedia.org/wiki/Zukertort_Opening"
+side = "black"
+group = "black-vs-other"
+shows = 1
+description = "What to play when White starts with a knight and keeps the pawns secret. You take the center with d5 and use the same solid setup against almost everything."
+
+[[lines]]
+id = "nf3-queens-gambit-declined"
+name = "Queen's Gambit Declined"
+moves = [
+  ["Nf3", "White develops a knight and stops you from pushing a pawn to e5."],
+  ["d5", "Take space in the center and open the way for your bishop on c8."],
+  ["d4", "White takes space too. You are now in the same kind of game as after 1. d4."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["c4", "White attacks d5 from the side and offers a pawn."],
+  ["e6", "Defend d5 with a pawn. If White takes, you can take back with this pawn."],
+  ["Nc3", "White develops the other knight and attacks d5 once more."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Bg5", "White brings the bishop out and attacks your knight."],
+  ["O-O", "Castle. Your king is safe and your rook joins the game."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["Nbd7", "Develop your other knight. It supports c5, the move that frees your position."],
+]
+
+[[lines]]
+id = "nf3-london"
+name = "London System"
+moves = [
+  "Nf3", "d5", "d4", "Nf6",
+  ["Bf4", "White brings the bishop out before a pawn on e3 can shut it in."],
+  ["c5", "Attack the pawn on d4 from the side."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["c3", "White defends d4 with another pawn."],
+  ["e6", "Defend d5 and c5, and open the way for your bishop on f8."],
+  ["Nbd2", "White develops the other knight."],
+  ["Bd6", "Offer to trade bishops. White's bishop on f4 is a strong piece, so you are happy to be rid of it."],
+]
+
+[[lines]]
+id = "nf3-colle"
+name = "Colle System"
+moves = [
+  "Nf3", "d5", "d4", "Nf6",
+  ["e3", "White supports d4, but shuts in the bishop on c1."],
+  ["e6", "Support d5 and open the way for your bishop on f8. Your other bishop has to wait."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["c5", "Attack the pawn on d4 from the side."],
+  ["c3", "White defends d4 with another pawn."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["O-O", "White castles."],
+  ["Bd6", "Develop your bishop and take control of e5. You are ready to castle."],
+]
+
+[[lines]]
+id = "nf3-d4-nc3"
+name = "Queen's Pawn Game, with Nc3"
+moves = [
+  "Nf3", "d5", "d4", "Nf6",
+  ["Nc3", "White develops the other knight, but it blocks the pawn on c2."],
+  ["e6", "Support d5 and open the way for your bishop on f8."],
+  ["Bg5", "White pins your knight. If it moves, the bishop can take your queen."],
+  ["Be7", "Put your bishop in between, so the knight can move again."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe and your rook joins the game."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["c5", "Attack the pawn on d4 from the side. White's own knight stops the c-pawn from helping."],
+]
+
+[[lines]]
+id = "nf3-g3"
+name = "King's Indian Attack"
+moves = [
+  "Nf3", "d5",
+  ["g3", "White makes room for the bishop on g2, where it will look at d5."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["Bg2", "White develops the bishop to the long diagonal."],
+  ["e6", "Support d5, so the bishop on g2 looks into a wall."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["d3", "White prepares to push a pawn to e4."],
+  ["O-O", "Castle. Your king is safe before the center opens."],
+  ["Nbd2", "White develops the other knight and prepares e4 once more."],
+  ["c5", "Take space on the side where you are strongest. You have two pawns forward in the center against none."],
+]
+
+[[lines]]
+id = "nf3-tennison"
+name = "Tennison Gambit"
+moves = [
+  "Nf3", "d5",
+  ["e4", "White offers a pawn to get pieces out fast. This is the Tennison Gambit, and it is risky."],
+  ["dxe4", "Take the pawn. It also attacks the knight, so White must move it again."],
+  ["Ng5", "White attacks your pawn on e4 and looks at f7."],
+  ["Nf6", "Develop a knight and defend the pawn."],
+  ["d3", "White offers another trade to open lines for the bishop."],
+  ["exd3", "Take again. You are now a pawn ahead."],
+  ["Bxd3", "White takes back and hopes for h6. Then Nxf7, Kxf7 and Bg6+ would win your queen."],
+  ["Nc6", "Develop a knight and leave the pawn on h7 alone."],
+  ["O-O", "White castles."],
+  ["e6", "Guard your light squares and open the way for your bishop on f8."],
+  ["Nc3", "White develops the other knight."],
+  ["Be7", "Develop your bishop. You are ready to castle, with an extra pawn and no weak points."],
+]
+
+[[lines]]
+id = "nf3-e4-ne5"
+name = "Tennison Gambit, with Ne5"
+moves = [
+  "Nf3", "d5", "e4", "dxe4",
+  ["Ne5", "White moves the knight to the center and looks at f7."],
+  ["Nf6", "Develop a knight and defend your extra pawn."],
+  ["Bc4", "White threatens f7 with both the bishop and the knight."],
+  ["e6", "Shut out the bishop, and f7 is safe."],
+  ["O-O", "White castles, but this is a mistake. Nothing defends the knight or the bishop."],
+  ["Qd4", "Attack the knight and the bishop at the same time. White cannot save both."],
+  ["Nxf7", "White takes a pawn for the knight before losing it."],
+  ["Kxf7", "Take the knight. You are a whole piece ahead, and your queen still attacks the bishop."],
+]
+
+[[lines]]
+id = "nf3-c4-exchange"
+name = "Réti Opening, with cxd5"
+moves = [
+  "Nf3", "d5",
+  ["c4", "White attacks d5 from the side. This is the Réti Opening."],
+  ["e6", "Defend d5 with a pawn. If White takes, you can take back with this pawn."],
+  ["cxd5", "White trades pawns."],
+  ["exd5", "Take back and open the way for your bishop on c8."],
+  ["d4", "White takes space in the center."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["Nc3", "White develops the other knight and attacks d5."],
+  ["c6", "Defend d5 with another pawn, so your pieces are free to do other things."],
+  ["Bg5", "White pins your knight to the queen."],
+  ["Be7", "Put your bishop in between, so the knight can move again."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["Bf5", "Bring your other bishop out to an active square. All your pieces have good places."],
+]
+
+[[lines]]
+id = "nf3-reti"
+name = "Réti Opening, with g3"
+moves = [
+  "Nf3", "d5", "c4", "e6",
+  ["g3", "White makes room for the bishop on g2, where it will look at d5."],
+  ["Nf6", "Develop a knight and defend d5 again."],
+  ["Bg2", "White develops the bishop to the long diagonal."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your king is safe and your rook joins the game."],
+  ["b3", "White defends c4 and makes room for the other bishop on b2."],
+  ["c5", "Take space in the center. Your pawns on c5 and d5 control d4."],
+]
+
+[[lines]]
+id = "nf3-e3"
+name = "Zukertort Opening, with e3"
+moves = [
+  "Nf3", "d5",
+  ["e3", "White opens the way for the bishop on f1, but shuts in the one on c1."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["c4", "White attacks d5 from the side."],
+  ["e6", "Defend d5 with a pawn and open the way for your bishop on f8."],
+  ["Nc3", "White develops the other knight and attacks d5 once more."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["d4", "White takes space in the center."],
+  ["O-O", "Castle. Your king is safe and your rook joins the game."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["c5", "Attack the pawn on d4 from the side. You have as much of the center as White."],
+]
+
+[[lines]]
+id = "nf3-d3"
+name = "Zukertort Opening, with d3"
+moves = [
+  "Nf3", "d5",
+  ["d3", "White makes a small pawn move and prepares e4."],
+  ["Nf6", "Develop a knight and guard e4."],
+  ["g3", "White makes room for the bishop on g2."],
+  ["e6", "Support d5 and open the way for your bishop on f8."],
+  ["Bg2", "White develops the bishop to the long diagonal."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your king is safe before the center opens."],
+  ["Nbd2", "White develops the other knight and prepares e4 once more."],
+  ["c5", "Take space on the side where you are strongest. You have two pawns forward in the center against none."],
+]
+
+[[lines]]
+id = "nf3-nc3"
+name = "Zukertort Opening, with Nc3"
+moves = [
+  "Nf3", "d5",
+  ["Nc3", "White develops the other knight, but it blocks the pawn on c2."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["d4", "White takes space in the center."],
+  ["e6", "Support d5 and open the way for your bishop on f8."],
+  ["Bf4", "White brings the bishop out before a pawn on e3 can shut it in."],
+  ["Bd6", "Develop your bishop and offer to trade it for White's active one."],
+  ["Bxd6", "White trades bishops."],
+  ["Qxd6", "Take back with the queen. It stands well here and controls e5."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe and your rook joins the game."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["c5", "Attack the pawn on d4 from the side. White's own knight stops the c-pawn from helping."],
+]
+
+[[lines]]
+id = "nf3-b3"
+name = "Zukertort Opening, with b3"
+moves = [
+  "Nf3", "d5",
+  ["b3", "White makes room for the bishop on b2."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["Bb2", "White develops the bishop to the long diagonal."],
+  ["e6", "Support d5 and open the way for your bishop on f8."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["O-O", "Castle. Your king is safe and your rook joins the game."],
+  ["O-O", "White castles."],
+  ["c5", "Take space in the center. Your pawns on c5 and d5 control d4."],
+]

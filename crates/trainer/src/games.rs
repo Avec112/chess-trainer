@@ -176,9 +176,9 @@ impl<'a> Book<'a> {
         let last = positions
             .iter()
             .rposition(|key| self.goes_on.contains_key(key))?;
-        // One move is not enough: every game with 1. e4 would be in an Opening
-        // about the replies to it, whatever Black replies.
-        if last < 2 {
+        // As White, one move is not enough: every game with 1. e4 would be in an
+        // Opening about the replies to it, whatever Black replies.
+        if last < 2 && self.opening.side == Side::White {
             return None;
         }
         let has_next = last + 1 < positions.len();
@@ -338,8 +338,7 @@ pub struct OpeningInGames {
     pub name: String,
     /// The Side the player had.
     pub side: Side,
-    /// `None` for Black against other first moves than 1. e4 and 1. d4.
-    pub group: Option<RegisterGroup>,
+    pub group: RegisterGroup,
     pub games: u32,
     /// Games where the player left the Lines first. Always 0 if the app lacks
     /// the opening.
@@ -384,7 +383,7 @@ impl GameReport {
                         Some(id.clone()),
                         opening.name.clone(),
                         opening.side,
-                        Some(opening.group),
+                        opening.group,
                     );
                     (Some(shown), *left_at)
                 }
@@ -394,10 +393,10 @@ impl GameReport {
                     first_move,
                 } => {
                     let (side, group) = match (is_white, first_move.as_str()) {
-                        (true, _) => (Side::White, Some(RegisterGroup::White)),
-                        (false, "e4") => (Side::Black, Some(RegisterGroup::BlackVsE4)),
-                        (false, "d4") => (Side::Black, Some(RegisterGroup::BlackVsD4)),
-                        (false, _) => (Side::Black, None),
+                        (true, _) => (Side::White, RegisterGroup::White),
+                        (false, "e4") => (Side::Black, RegisterGroup::BlackVsE4),
+                        (false, "d4") => (Side::Black, RegisterGroup::BlackVsD4),
+                        (false, _) => (Side::Black, RegisterGroup::BlackVsOther),
                     };
                     if name.is_none() && side == Side::White {
                         as_white += results.games();
@@ -474,7 +473,7 @@ impl GameReport {
 }
 
 impl OpeningInGames {
-    fn new(id: Option<String>, name: String, side: Side, group: Option<RegisterGroup>) -> Self {
+    fn new(id: Option<String>, name: String, side: Side, group: RegisterGroup) -> Self {
         Self {
             id,
             name,

@@ -56,6 +56,9 @@ const SHIPPED_CONTENT: &[&str] = &[
     include_str!("../../../content/sicilian-defense.toml"),
     include_str!("../../../content/queens-pawn-game.toml"),
     include_str!("../../../content/slav-defense.toml"),
+    include_str!("../../../content/c4-replies.toml"),
+    include_str!("../../../content/nf3-replies.toml"),
+    include_str!("../../../content/e3-replies.toml"),
 ];
 
 /// Written by `crates/count-moves`.

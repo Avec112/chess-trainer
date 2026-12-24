@@ -64,6 +64,12 @@ fn a_game_belongs_to_the_opening_it_reaches_last() {
         (black("e4 e6 d4 d5"), Some("french-defense")),
         (white("e4 c6 d4 d5 c4 Nf6"), Some("e4-other-replies")),
         (black("e4 e5 Nf3 Nc6 Bc4 Bc5"), Some("kings-pawn-game")),
+        (black("c4 e5 Nc3 Nf6"), Some("c4-replies")),
+        (black("c4 Nf6 Nc3 g6"), Some("c4-replies")),
+        (black("Nf3 d5 g3 Nf6"), Some("nf3-replies")),
+        (black("Nf3 d5 d4 Nf6 c4 e6"), Some("nf3-replies")),
+        (black("e3 e5 d4 exd4"), Some("e3-replies")),
+        (black("f4 d5 Nf3 g6"), None),
     ] {
         assert_eq!(id(&trainer, game).as_deref(), opening, "{}", game.moves);
     }
@@ -84,6 +90,15 @@ fn the_one_who_leaves_the_lines_first_is_counted() {
         "to the end"
     );
     assert_eq!(left(&trainer, white("e4 e5 Nf3")), (0, 0), "ended early");
+}
+
+/// The Opening is about White's first move, so any reply is a choice in it.
+#[test]
+fn a_player_who_answers_the_first_move_otherwise_has_left_the_lines() {
+    let file = opening("black", &[("a", "c4 e5 Nc3 Nf6")]);
+    let trainer = trainer_with(&[&file]).unwrap();
+    assert_eq!(left(&trainer, black("c4 c5 Nc3 Nc6")), (1, 0));
+    assert_eq!(left(&trainer, black("c4 e5 g3 Nf6")), (0, 1));
 }
 
 #[test]
@@ -131,7 +146,7 @@ fn openings_the_app_lacks_go_by_their_main_name() {
     let trainer = trainer();
     let modern = |name| game(Side::Black, "e4 g6 d4 Bg7", name);
     let gambit = |name| game(Side::White, "e4 e5 f4 exf4", name);
-    let english = game(Side::Black, "c4 e5 Nc3 Nf6", "English Opening");
+    let bird = game(Side::Black, "f4 d5 Nf3 g6", "Bird Opening");
     let report = report(
         &trainer,
         &[
@@ -139,7 +154,7 @@ fn openings_the_app_lacks_go_by_their_main_name() {
             (1, modern("Modern Defense")),
             (1, gambit("King's Gambit Accepted: Fischer Defense")),
             (1, gambit("King's Gambit Declined")),
-            (1, english),
+            (1, bird),
         ],
     );
     let openings: Vec<_> = report
@@ -150,14 +165,9 @@ fn openings_the_app_lacks_go_by_their_main_name() {
     assert_eq!(
         openings,
         [
-            (
-                "Modern Defense",
-                Side::Black,
-                Some(RegisterGroup::BlackVsE4),
-                3
-            ),
-            ("King's Gambit", Side::White, Some(RegisterGroup::White), 2),
-            ("English Opening", Side::Black, None, 1),
+            ("Modern Defense", Side::Black, RegisterGroup::BlackVsE4, 3),
+            ("King's Gambit", Side::White, RegisterGroup::White, 2),
+            ("Bird Opening", Side::Black, RegisterGroup::BlackVsOther, 1),
         ]
     );
 }

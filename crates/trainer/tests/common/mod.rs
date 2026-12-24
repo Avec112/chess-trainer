@@ -44,6 +44,9 @@ pub const SHIPPED_OPENINGS: &[&str] = &[
     include_str!("../../../../content/sicilian-defense.toml"),
     include_str!("../../../../content/queens-pawn-game.toml"),
     include_str!("../../../../content/slav-defense.toml"),
+    include_str!("../../../../content/c4-replies.toml"),
+    include_str!("../../../../content/nf3-replies.toml"),
+    include_str!("../../../../content/e3-replies.toml"),
 ];
 
 /// A Trainer with the given content files instead of the shipped ones.

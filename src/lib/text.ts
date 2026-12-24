@@ -46,6 +46,7 @@ export const text = {
     white: "White",
     "black-vs-e4": "Black vs 1. e4",
     "black-vs-d4": "Black vs 1. d4",
+    "black-vs-other": "Black vs other moves",
   } satisfies Record<RegisterGroup, string>,
   course: "Starter course",
   emptyGroup: "No openings yet",
@@ -156,7 +157,6 @@ export const text = {
   games: "Games",
   leftByYou: "You left first",
   score: "Score",
-  otherFirstMoves: "Black vs other first moves",
   fairPlay: "Fair play: use Chess Trainer between your games, never for help during one.",
   gamesPrivacy:
     "The games come from Lichess, and are fetched only when you choose Look up my games. Only counts are stored, on your computer, until you remove the account. Chess Trainer is not affiliated with Lichess.",
