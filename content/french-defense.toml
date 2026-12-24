@@ -150,7 +150,7 @@ name = "French Defense, with Nf3 and e5"
 moves = [
   "e4", "e6", "Nf3", "d5",
   ["e5", "White pushes past and takes space."],
-  ["c5", "Take space and make d4 harder to hold for White."],
+  ["c5", "Take space and make it harder for White to keep a pawn on d4."],
   ["d4", "White defends e5 with a pawn."],
   ["Nc6", "Develop a knight and attack d4 again."],
 ]
@@ -197,9 +197,9 @@ id = "french-d3"
 name = "King's Indian Attack"
 moves = [
   "e4", "e6",
-  ["d3", "White defends e4 and waits with d4."],
+  ["d3", "White defends e4 and holds back d4 for now."],
   ["d5", "Claim your share of the center and attack the pawn on e4."],
-  ["Nd2", "White defends e4 again and keeps the queens on the board."],
+  ["Nd2", "White defends e4 again. The knight also blocks the d-file, so queens cannot be traded there."],
   ["Nf6", "Develop a knight and attack e4 again."],
   ["Ngf3", "White develops the other knight."],
   ["c5", "Take more space in the center."],

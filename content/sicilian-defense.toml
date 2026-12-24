@@ -27,7 +27,7 @@ moves = [
   ["Nf3", "White develops a knight and prepares d4."],
   ["Nc6", "Develop a knight and take more control of d4."],
   ["d4", "White opens the center."],
-  ["cxd4", "Trade your c-pawn for a center pawn. You now have two pawns in the center, White only one."],
+  ["cxd4", "Trade your c-pawn for a center pawn. When White takes back, you have two center pawns against one."],
   ["Nxd4", "White takes back with the knight."],
   ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
   ["Nc3", "White develops the other knight and defends e4."],
@@ -65,7 +65,7 @@ id = "sicilian-nc6-ng5"
 name = "Sicilian Defense, with an Early Ng5"
 moves = [
   "e4", "c5", "Nf3", "Nc6", "Bc4", "g6",
-  ["Ng5", "White attacks f7 with two pieces, but this is a mistake. Nothing defends the knight."],
+  ["Ng5", "White attacks f7 with two pieces, but this is a mistake. You can stop it and attack the knight."],
   ["e6", "Block the bishop's way to f7. Your queen now attacks the knight on g5."],
 ]
 
@@ -101,7 +101,7 @@ name = "Sicilian Defense, with Nf3 and c3"
 moves = [
   "e4", "c5", "Nf3", "Nc6",
   ["c3", "White prepares d4, to take back with a pawn."],
-  ["Nf6", "Develop a knight and attack e4. White's own pawn on c3 keeps a knight from defending it there."],
+  ["Nf6", "Develop a knight and attack e4. White cannot defend it with a knight on c3, since a pawn is there."],
   ["e5", "White attacks your knight."],
   ["Nd5", "Move the knight to the center."],
   ["d4", "White takes space in the center."],
@@ -116,7 +116,7 @@ name = "Alapin Variation"
 moves = [
   "e4", "c5",
   ["c3", "White prepares d4, to take back with a pawn."],
-  ["Nf6", "Develop a knight and attack e4. White's own pawn on c3 keeps a knight from defending it there."],
+  ["Nf6", "Develop a knight and attack e4. White cannot defend it with a knight on c3, since a pawn is there."],
   ["e5", "White attacks your knight."],
   ["Nd5", "Move the knight to the center."],
   ["d4", "White takes space in the center."],
@@ -133,7 +133,7 @@ name = "Smith-Morra Gambit"
 moves = [
   "e4", "c5",
   ["d4", "White opens the center at once."],
-  ["cxd4", "Take the pawn. Your c-pawn is gone, but so is one of White's center pawns."],
+  ["cxd4", "Take the pawn. White has one center pawn left, and you still have both of yours."],
   ["c3", "White offers a pawn to develop faster."],
   ["Nf6", "Leave the pawn and attack e4. That is simpler than taking it, which gives White quick attacks."],
   ["e5", "White attacks your knight."],
@@ -184,7 +184,7 @@ id = "sicilian-nc3"
 name = "Closed Sicilian"
 moves = [
   "e4", "c5",
-  ["Nc3", "White develops a knight and waits with d4."],
+  ["Nc3", "White develops a knight and holds back d4 for now."],
   ["Nc6", "Develop a knight and take more control of d4."],
   ["Nf3", "White develops the other knight. You also get this position when that knight comes out first."],
   ["g6", "Make room for your bishop on g7, as you do in most lines."],
