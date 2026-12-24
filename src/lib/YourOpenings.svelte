@@ -134,7 +134,7 @@
                   <h3>{focus.name}</h3>
                   <p>{text.oftenMet(focus.games, focus.ofGames, focus.side)}</p>
                 </div>
-                <span class="missing">{text.notInApp}</span>
+                <span class="missing">{text.notInApp(focus.taughtFor)}</span>
               {/if}
             </li>
           {:else}
@@ -165,9 +165,9 @@
             </tr>
           </thead>
           <tbody>
-            {#each openings as { id, name, games, leftByPlayer, scorePercent } (`${id} ${name}`)}
+            {#each openings as { id, name, taughtFor, games, leftByPlayer, scorePercent } (`${id} ${name}`)}
               <tr>
-                <th scope="row">{name}{#if !id}<span class="missing">{text.notInApp}</span>{/if}</th>
+                <th scope="row">{name}{#if !id}<span class="missing">{text.notInApp(taughtFor)}</span>{/if}</th>
                 <td>{games}</td>
                 <td>{id ? leftByPlayer : "–"}</td>
                 <td>{scorePercent === null ? "–" : `${scorePercent}%`}</td>

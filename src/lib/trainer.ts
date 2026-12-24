@@ -89,15 +89,17 @@ export type Focus =
       moveNumber: number;
       lineToLearn: string | null;
     }
-  /** An opening the app lacks. `ofGames` are all games with that Side. */
-  | { kind: "missing"; name: string; side: Side; games: number; ofGames: number };
+  /** An opening the app lacks for that Side. `ofGames` are all games with it. */
+  | { kind: "missing"; name: string; side: Side; games: number; ofGames: number; taughtFor: Side | null };
 
 export interface OpeningInGames {
-  /** `null` if the app lacks the opening. */
+  /** `null` if the app lacks the opening for this Side. */
   id: string | null;
   name: string;
   side: Side;
   group: RegisterGroup;
+  /** The other Side, if the app has the opening for that one only. */
+  taughtFor: Side | null;
   games: number;
   /** Games where the player left the Lines first. */
   leftByPlayer: number;

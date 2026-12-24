@@ -172,6 +172,56 @@ fn openings_the_app_lacks_go_by_their_main_name() {
     );
 }
 
+/// The game does not reach the app's Lines, but the site knows the opening.
+#[test]
+fn an_opening_the_app_has_for_the_other_side_is_not_called_missing() {
+    let trainer = trainer();
+    let taught_for = |game| {
+        let opening = only(&trainer, game);
+        (opening.id, opening.taught_for)
+    };
+    let french = "French Defense: Normal Variation";
+    assert_eq!(
+        taught_for(game(Side::White, "d4 e6 e4 d5", french)),
+        (None, Some(Side::Black))
+    );
+    let gambit = "Queen's Gambit Declined";
+    assert_eq!(
+        taught_for(game(Side::Black, "d4 e6 c4 d5", gambit)),
+        (None, Some(Side::White))
+    );
+    let modern = game(Side::Black, "e4 g6 d4 Bg7", "Modern Defense");
+    assert_eq!(taught_for(modern), (None, None));
+
+    let focus = report(&trainer, &[(20, game(Side::White, "d4 e6 e4 d5", french))]).focus;
+    assert!(matches!(
+        focus[..],
+        [Focus::Missing {
+            taught_for: Some(Side::Black),
+            ..
+        }]
+    ));
+}
+
+#[test]
+fn an_opening_the_app_has_is_listed_once_also_when_its_lines_are_not_reached() {
+    let mut trainer = trainer();
+    learn(&mut trainer, "italian-philidor");
+    let early = game(Side::White, "e4 e5 Bc4 Nf6 Nf3 Nc6", "Italian Game");
+    let in_lines = white("e4 e5 Nf3 Nc6 Bc4 Bc5 b4");
+    let both = report(&trainer, &[(2, early), (1, in_lines)]).openings;
+    assert_eq!(both.len(), 1);
+    assert_eq!(both[0].id.as_deref(), Some("italian-game"));
+    assert_eq!((both[0].games, both[0].left_by_player), (3, 1));
+
+    let report = report(&trainer, &[(20, early)]);
+    assert!(report.less_important.is_empty(), "it does occur");
+    assert!(report.focus.is_empty(), "nobody has left its lines");
+
+    let french = game(Side::Black, "d4 e6 e4 d5", "French Defense");
+    assert_eq!(only(&trainer, french).group, RegisterGroup::BlackVsE4);
+}
+
 #[test]
 fn a_game_without_a_name_counts_but_is_not_listed() {
     let unnamed = Game {
@@ -280,6 +330,7 @@ fn an_opening_the_app_lacks_is_worth_focus_when_it_is_common() {
             side: Side::Black,
             games: 5,
             of_games: 50,
+            taught_for: None,
         }]
     );
     assert_eq!(focus(5, 46), [], "less than one in ten");

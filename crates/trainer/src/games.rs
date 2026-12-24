@@ -44,7 +44,8 @@ pub(crate) enum Topic {
     /// White and Black are counted from 1. `None` if the game followed a Line to
     /// its end, or ended first.
     Taught { id: String, left_at: Option<usize> },
-    /// An opening the app lacks. The name is unknown if the site gives none.
+    /// The game did not reach any Opening in the app through its Lines. The app
+    /// may still have one by that name. It is unknown if the site gives none.
     Missing {
         name: Option<String>,
         /// Whether the player had White.
@@ -305,13 +306,15 @@ pub enum Focus {
         /// The Line to start with. `None` if there is something to practise.
         line_to_learn: Option<String>,
     },
-    /// An opening the app lacks, but that is common in the games.
+    /// An opening the app lacks for that Side, but that is common in the games.
     Missing {
         name: String,
         side: Side,
         games: u32,
         /// All games the player had with this Side.
         of_games: u32,
+        /// The other Side, if the app has the opening for that one.
+        taught_for: Option<Side>,
     },
 }
 
@@ -333,12 +336,14 @@ pub struct UnusedOpening {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OpeningInGames {
-    /// `None` if the app lacks the opening.
+    /// `None` if the app lacks the opening for this Side.
     pub id: Option<String>,
     pub name: String,
     /// The Side the player had.
     pub side: Side,
     pub group: RegisterGroup,
+    /// The other Side, if the app has the opening for that one only.
+    pub taught_for: Option<Side>,
     pub games: u32,
     /// Games where the player left the Lines first. Always 0 if the app lacks
     /// the opening.
@@ -379,13 +384,7 @@ impl GameReport {
                     let Some(opening) = openings.iter().find(|opening| opening.id == *id) else {
                         continue;
                     };
-                    let shown = OpeningInGames::new(
-                        Some(id.clone()),
-                        opening.name.clone(),
-                        opening.side,
-                        opening.group,
-                    );
-                    (Some(shown), *left_at)
+                    (Some(OpeningInGames::taught(opening)), *left_at)
                 }
                 Topic::Missing {
                     name,
@@ -401,9 +400,16 @@ impl GameReport {
                     if name.is_none() && side == Side::White {
                         as_white += results.games();
                     }
-                    let shown = name
-                        .clone()
-                        .map(|name| OpeningInGames::new(None, name, side, group));
+                    let shown = name.as_ref().map(|name| {
+                        let mut same = openings.iter().filter(|opening| opening.name == *name);
+                        match same.clone().find(|opening| opening.side == side) {
+                            Some(opening) => OpeningInGames::taught(opening),
+                            None => OpeningInGames {
+                                taught_for: same.next().map(|opening| opening.side),
+                                ..OpeningInGames::new(None, name.clone(), side, group)
+                            },
+                        }
+                    });
                     (shown, None)
                 }
             };
@@ -473,12 +479,18 @@ impl GameReport {
 }
 
 impl OpeningInGames {
+    fn taught(opening: &Opening) -> Self {
+        let id = Some(opening.id.clone());
+        Self::new(id, opening.name.clone(), opening.side, opening.group)
+    }
+
     fn new(id: Option<String>, name: String, side: Side, group: RegisterGroup) -> Self {
         Self {
             id,
             name,
             side,
             group,
+            taught_for: None,
             games: 0,
             left_by_player: 0,
             left_by_opponent: 0,
@@ -534,6 +546,7 @@ impl Total {
             side: self.shown.side,
             games,
             of_games,
+            taught_for: self.shown.taught_for,
         })
     }
 }

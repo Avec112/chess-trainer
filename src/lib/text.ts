@@ -142,7 +142,8 @@ export const text = {
     `You left the lines first in ${left} of ${countOfGames(games)}, most often at move ${move}.`,
   oftenMet: (games: number, ofGames: number, side: Side) =>
     `In ${games} of your ${countOfGames(ofGames)} as ${side === "white" ? "White" : "Black"}.`,
-  notInApp: "Not in the app yet",
+  notInApp: (taughtFor: Side | null) =>
+    taughtFor ? `In the app for ${taughtFor === "white" ? "White" : "Black"}` : "Not in the app yet",
   practiceShort: "Practice",
   practiceNamed: (opening: string) => `Practice ${opening}`,
   learnShort: "Learn",
