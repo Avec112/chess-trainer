@@ -1,20 +1,6 @@
 <script lang="ts">
+  import PageLink from "./PageLink.svelte";
   import { text } from "./text";
-  import { openCreditPage } from "./trainer";
-
-  /** The address that could not be opened. */
-  let failedAddress = $state<string | null>(null);
-
-  async function open(address: string) {
-    failedAddress = null;
-    try {
-      await openCreditPage(address);
-    } catch (error) {
-      // Training does not depend on the browser, so only say it here.
-      console.error(error);
-      failedAddress = address;
-    }
-  }
 </script>
 
 <section class="page">
@@ -24,16 +10,14 @@
       <dt>{what}</dt>
       <dd>
         {credit}
-        <button class="link" onclick={() => open(url)}>{url}</button>
-        {#if failedAddress === url}<p role="alert">{text.browserFailed(url)}</p>{/if}
+        <PageLink address={url} />
       </dd>
     {/each}
   </dl>
 </section>
 
 <style>
-  dl,
-  p {
+  dl {
     margin: 0;
   }
 
@@ -45,9 +29,5 @@
   dd {
     margin: 0;
     color: var(--muted);
-  }
-
-  .link {
-    display: block;
   }
 </style>

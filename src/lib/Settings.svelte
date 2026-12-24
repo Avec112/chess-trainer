@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getVersion } from "@tauri-apps/api/app";
+  import PageLink from "./PageLink.svelte";
   import { text } from "./text";
   import type { Amount, Level } from "./trainer";
 
@@ -62,6 +63,11 @@
     {/each}
   </select>
 
+  <div class="rating">
+    {text.ratingHint}
+    <PageLink address={text.ratingLink.url} label={text.ratingLink.label} />
+  </div>
+
   <h2 id="amount">{text.amount}</h2>
   <p id="amount-hint">{text.amountHint}</p>
   <select aria-labelledby="amount" aria-describedby="amount-hint" bind:value={() => amount, onamountchange}>
@@ -102,6 +108,12 @@
 
   section > p {
     margin: 0 0 12px;
+    color: var(--muted);
+  }
+
+  .rating {
+    margin-top: 8px;
+    font-size: 14px;
     color: var(--muted);
   }
 

@@ -211,8 +211,8 @@ export const guide = (openingId: string) => invoke<Guide>("guide", { openingId }
 /** Opens a page the Opening links to in the browser. */
 export const openPage = (openingId: string, address: string) =>
   invoke<void>("open_page", { openingId, address });
-/** Opens a page from the credits in the browser. */
-export const openCreditPage = (address: string) => invoke<void>("open_credit_page", { address });
+/** Opens a page that one of our texts links to in the browser. */
+export const openTextPage = (address: string) => invoke<void>("open_text_page", { address });
 export const soundOn = () => invoke<boolean>("sound_on");
 export const setSoundOn = (on: boolean) => invoke<void>("set_sound_on", { on });
 /** Whether the app may look for newer versions of itself. */

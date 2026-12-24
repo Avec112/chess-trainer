@@ -21,9 +21,10 @@ use trainer::{
 /// The Trainer, or the reason it could not be opened.
 type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
 
-/// The pages of those the app gives credit to. The UI shows the same addresses
-/// and cannot open any others.
-const CREDIT_PAGES: [&str; 4] = [
+/// The pages that the texts in the UI link to. It cannot open any others, except
+/// those of an Opening.
+const PAGES: [&str; 5] = [
+    "https://lichess.org/faq#high-ratings",
     "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "https://github.com/lichess-org/chess-openings",
     "https://database.lichess.org/",
@@ -118,11 +119,13 @@ fn open_page(
     open_in_browser(&app, address)
 }
 
-/// Opens one of the credit pages in the player's browser.
+/// Opens a page that a text in the UI links to in the player's browser.
 #[tauri::command]
-fn open_credit_page(app: AppHandle, address: &str) -> Result<(), Failure> {
-    if !CREDIT_PAGES.contains(&address) {
-        return Err(logged_failure(format!("not a credit page: {address}")));
+fn open_text_page(app: AppHandle, address: &str) -> Result<(), Failure> {
+    if !PAGES.contains(&address) {
+        return Err(logged_failure(format!(
+            "not a page in the texts: {address}"
+        )));
     }
     open_in_browser(&app, address)
 }
@@ -249,7 +252,7 @@ fn main() {
             opening,
             guide,
             open_page,
-            open_credit_page,
+            open_text_page,
             start_screen,
             sound_on,
             set_sound_on,
@@ -278,6 +281,19 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_page_in_the_texts_can_be_opened() {
+        let texts = include_str!("../../src/lib/text.ts");
+        let pages: Vec<_> = texts
+            .split('"')
+            .filter(|text| text.starts_with("https://"))
+            .collect();
+        assert_eq!(pages.len(), 5);
+        for page in pages {
+            assert!(PAGES.contains(&page), "{page}");
+        }
+    }
 
     #[test]
     fn development_leaves_the_progress_of_the_installed_app_alone() {

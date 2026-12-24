@@ -123,6 +123,8 @@ export const text = {
   level: "Level",
   levelHint:
     "Shows how opponents at this level usually reply, and teaches and practices the most common replies first.",
+  ratingHint: "Lichess is a free chess site. Its ratings are often higher than those of FIDE and other sites.",
+  ratingLink: { label: "Why Lichess ratings differ from others", url: "https://lichess.org/faq#high-ratings" },
   levels: {
     beginner: "Beginner (Lichess rating below 1100)",
     improving: "Improving (1100 to 1499)",
