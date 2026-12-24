@@ -9,6 +9,12 @@ group = "white"
 shows = 3
 description = "Offer a side pawn to draw Black's pawn away from the center. You can usually win it back, and get more room for your pieces."
 
+[assessment]
+author = "GM David Howell"
+learning_curve = "easy"
+ratings = [700, 2200]
+page = "https://taketaketake.com/openings/queens-gambit"
+
 [[lines]]
 id = "queens-gambit-declined"
 name = "Queen's Gambit Declined"

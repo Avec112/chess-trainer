@@ -8,6 +8,17 @@ side = "black"
 group = "black-vs-e4"
 shows = 2
 description = "Prepare to push a pawn to d5 by playing c6 first. You get a solid center, and your bishop on c8 can often come out early."
+recommended_by = [
+  "https://www.chess.com/article/view/black-chess-openings-for-beginners",
+  "https://www.chessreps.com/openings/best-for-beginners",
+  "https://theoriachess.app/articles/best-chess-openings-for-beginners",
+]
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "moderate"
+ratings = [600, 1800]
+page = "https://taketaketake.com/openings/caro-kann"
 
 [[lines]]
 id = "caro-kann-advance"

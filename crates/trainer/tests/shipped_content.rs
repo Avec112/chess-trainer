@@ -1,7 +1,7 @@
 mod common;
 
 use common::trainer;
-use trainer::{Level, Opening, RegisterGroup};
+use trainer::{LearningCurve, Level, Opening, RegisterGroup};
 
 fn opening(id: &str) -> Opening {
     trainer()
@@ -343,6 +343,111 @@ fn every_opening_shows_its_typical_position() {
             (opening.shows, last_move.unwrap().san.as_str()),
             (shows, san)
         );
+    }
+}
+
+/// Read on 2026-12-24.
+#[test]
+fn every_opening_has_the_assessment_of_its_source() {
+    const HOWELL: &str = "GM David Howell";
+    use LearningCurve::*;
+    let expected = [
+        (
+            "italian-game",
+            Some((HOWELL, EasyToMedium, [400, 2000], "italian-game")),
+        ),
+        ("e4-other-replies", None),
+        ("ruy-lopez", Some((HOWELL, High, [900, 2400], "ruy-lopez"))),
+        (
+            "queens-gambit",
+            Some((HOWELL, Easy, [700, 2200], "queens-gambit")),
+        ),
+        (
+            "london-system",
+            Some((HOWELL, Easy, [500, 1800], "london-system")),
+        ),
+        ("kings-pawn-game", None),
+        (
+            "scandinavian-defense",
+            Some((HOWELL, Moderate, [500, 2200], "scandinavian-defence")),
+        ),
+        (
+            "caro-kann-defense",
+            Some((HOWELL, Moderate, [600, 1800], "caro-kann")),
+        ),
+        ("queens-pawn-game", None),
+    ];
+    assert_eq!(trainer().openings().unwrap().len(), expected.len());
+    for (id, expected) in expected {
+        let assessment = opening(id).assessment.map(|assessment| {
+            let page = assessment.page.rsplit('/').next().unwrap().to_owned();
+            let ratings = assessment.ratings;
+            (assessment.author, assessment.learning_curve, ratings, page)
+        });
+        let expected = expected.map(|(author, curve, ratings, page)| {
+            (author.to_owned(), curve, ratings, page.to_owned())
+        });
+        assert_eq!(assessment, expected, "{id}");
+    }
+}
+
+/// Read on 2026-12-24.
+#[test]
+fn every_opening_names_who_recommends_it() {
+    const CHESS_COM: (&str, &str) = (
+        "Chess.com",
+        "https://www.chess.com/article/view/the-best-chess-openings-for-beginners",
+    );
+    const CHESS_COM_BLACK: (&str, &str) = (
+        "Chess.com",
+        "https://www.chess.com/article/view/black-chess-openings-for-beginners",
+    );
+    const CHESSREPS: (&str, &str) = (
+        "Chessreps",
+        "https://www.chessreps.com/openings/best-for-beginners",
+    );
+    const THEORIA: (&str, &str) = (
+        "Theoria",
+        "https://theoriachess.app/articles/best-chess-openings-for-beginners",
+    );
+    const CHESS_365: (&str, &str) = ("365Chess", "https://www.365chess.com/view/?p=17534");
+    let expected: &[(&str, &[(&str, &str)], Option<&str>)] = &[
+        (
+            "italian-game",
+            &[CHESS_COM, CHESSREPS, THEORIA, CHESS_365],
+            None,
+        ),
+        ("e4-other-replies", &[], None),
+        ("ruy-lopez", &[CHESS_COM], None),
+        ("queens-gambit", &[], None),
+        ("london-system", &[CHESSREPS, THEORIA, CHESS_365], None),
+        ("kings-pawn-game", &[THEORIA], None),
+        (
+            "scandinavian-defense",
+            &[CHESS_COM_BLACK, CHESSREPS, CHESS_365],
+            None,
+        ),
+        (
+            "caro-kann-defense",
+            &[CHESS_COM_BLACK, CHESSREPS, THEORIA],
+            None,
+        ),
+        (
+            "queens-pawn-game",
+            &[CHESS_COM_BLACK, CHESSREPS, THEORIA],
+            Some("Queen's Gambit Declined"),
+        ),
+    ];
+    assert_eq!(trainer().openings().unwrap().len(), expected.len());
+    for &(id, sources, name) in expected {
+        let opening = opening(id);
+        let recommendations: Vec<_> = opening
+            .recommendations
+            .iter()
+            .map(|by| (by.source.as_str(), by.page.as_str()))
+            .collect();
+        assert_eq!(recommendations, sources, "{id}");
+        assert_eq!(opening.recommended_as.as_deref(), name, "{id}");
     }
 }
 

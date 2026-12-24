@@ -8,6 +8,15 @@ side = "white"
 group = "white"
 shows = 5
 description = "Put pressure on the knight that defends e5, then castle early. The fight for the center often lasts far into the game."
+recommended_by = [
+  "https://www.chess.com/article/view/the-best-chess-openings-for-beginners",
+]
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "high"
+ratings = [900, 2400]
+page = "https://taketaketake.com/openings/ruy-lopez"
 
 [[lines]]
 id = "ruy-lopez-morphy"

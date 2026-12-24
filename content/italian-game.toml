@@ -1,6 +1,9 @@
 # Each move is [notation, explanation]. White and Black alternate, starting with White.
 # A move that an earlier line has already explained is written as notation only.
 # `shows` is how many moves by White and Black into the first line the typical position is.
+# `description` is in our own words. `recommended_by` lists pages that recommend the opening for
+# beginners, and `recommended_as` the name they use if it says something else than ours.
+# `[assessment]` is what the named author says. Leave out what no source says, and never copy text.
 # Progress is stored under each line's id. Never change an id after a release.
 id = "italian-game"
 name = "Italian Game"
@@ -10,6 +13,18 @@ side = "white"
 group = "white"
 shows = 5
 description = "Develop quickly and aim your bishop at f7, the weakest square near Black's king. The games are open, and your pieces get natural squares."
+recommended_by = [
+  "https://www.chess.com/article/view/the-best-chess-openings-for-beginners",
+  "https://www.chessreps.com/openings/best-for-beginners",
+  "https://theoriachess.app/articles/best-chess-openings-for-beginners",
+  "https://www.365chess.com/view/?p=17534",
+]
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "easy-to-medium"
+ratings = [400, 2000]
+page = "https://taketaketake.com/openings/italian-game"
 
 [[lines]]
 id = "italian-giuoco-pianissimo"

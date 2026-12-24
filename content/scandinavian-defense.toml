@@ -8,6 +8,17 @@ side = "black"
 group = "black-vs-e4"
 shows = 2
 description = "Attack White's pawn on the very first move. Your queen comes out early, and the rest of your setup is much the same in most games."
+recommended_by = [
+  "https://www.chess.com/article/view/black-chess-openings-for-beginners",
+  "https://www.chessreps.com/openings/best-for-beginners",
+  "https://www.365chess.com/view/?p=17534",
+]
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "moderate"
+ratings = [500, 2200]
+page = "https://taketaketake.com/openings/scandinavian-defence"
 
 [[lines]]
 id = "scandinavian-main-line"

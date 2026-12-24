@@ -8,6 +8,12 @@ side = "black"
 group = "black-vs-d4"
 shows = 2
 description = "Answer 1. d4 with an equal share of the center. You build a solid position and develop your pieces to natural squares."
+recommended_by = [
+  "https://www.chess.com/article/view/black-chess-openings-for-beginners",
+  "https://www.chessreps.com/openings/best-for-beginners",
+  "https://theoriachess.app/articles/best-chess-openings-for-beginners",
+]
+recommended_as = "Queen's Gambit Declined"
 
 [[lines]]
 id = "queens-pawn-queens-gambit-declined"

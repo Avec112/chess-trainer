@@ -8,6 +8,17 @@ side = "white"
 group = "white"
 shows = 3
 description = "Build the same solid setup against almost anything Black plays. Your bishop comes out early, and the center stays calm at first."
+recommended_by = [
+  "https://www.chessreps.com/openings/best-for-beginners",
+  "https://theoriachess.app/articles/best-chess-openings-for-beginners",
+  "https://www.365chess.com/view/?p=17534",
+]
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "easy"
+ratings = [500, 1800]
+page = "https://taketaketake.com/openings/london-system"
 
 [[lines]]
 id = "london-c5"
