@@ -56,6 +56,10 @@ _Avoid_: Overdue, pending
 The strength of the opponents the player expects, as a range of Lichess ratings: Beginner, Improving or Experienced.
 _Avoid_: Rating, difficulty
 
+**Account**:
+A name the player uses on Lichess or Chess.com. The player can add several, also on the same site, to find their **Level**.
+_Avoid_: User, profile, login
+
 **Amount**:
 How much the player wants to learn: how long **Lines** are, and how many of them the app suggests in each **Opening**. **Openings** that share a place in the **Course** share that number too. It follows the **Level** unless the player chooses otherwise.
 _Avoid_: Depth, limit
