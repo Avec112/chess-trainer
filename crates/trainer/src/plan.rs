@@ -125,6 +125,17 @@ impl<'a> Plan<'a> {
         }
     }
 
+    /// The longest a Line is asked to be learned, in moves by White and Black.
+    pub(crate) fn steps(&self) -> usize {
+        self.limits.steps
+    }
+
+    /// Whether the player has learned any Line in an Opening.
+    pub(crate) fn is_started(&self, opening: &Opening) -> bool {
+        let mut lines = opening.lines.iter();
+        lines.any(|line| self.learned_to(line).is_some())
+    }
+
     /// How far a Learned Line is learned, and so how far it is practised.
     pub(crate) fn learned_to(&self, line: &Line) -> Option<usize> {
         let step = *self.learned.get(&line.id)?;
@@ -259,17 +270,13 @@ impl<'a> Plan<'a> {
                 lines.partition(|line| self.is_finished(line));
             Some((finished.len(), self.to_learn(unfinished.first()?)))
         };
-        let is_started = |opening: &&Opening| {
-            let mut lines = opening.lines.iter();
-            lines.any(|line| self.learned_to(line).is_some())
-        };
         self.course
             .places(self.register)
             .filter_map(in_place)
             .min_by_key(|&(finished, _)| finished)
             .map(|(_, line)| line)
             .or_else(|| {
-                let mut started = self.register.iter().filter(is_started);
+                let mut started = self.register.iter().filter(|o| self.is_started(o));
                 started.find_map(|opening| self.next_line(opening))
             })
             .or_else(|| {

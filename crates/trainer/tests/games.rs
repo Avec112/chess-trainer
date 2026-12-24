@@ -1,0 +1,344 @@
+mod common;
+
+use common::{learn, opening, trainer, trainer_with, trainer_with_whole_lines};
+use trainer::{
+    Amount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, RegisterGroup, Side,
+    Trainer,
+};
+
+fn game<'a>(side: Side, moves: &'a str, opening: &'a str) -> Game<'a> {
+    Game {
+        side,
+        moves,
+        opening: Some(opening),
+        result: GameResult::Won,
+    }
+}
+
+fn white(moves: &str) -> Game<'_> {
+    game(Side::White, moves, "Some Opening: Some Variation")
+}
+
+fn black(moves: &str) -> Game<'_> {
+    game(Side::Black, moves, "Some Opening: Some Variation")
+}
+
+fn report(trainer: &Trainer, games: &[(usize, Game)]) -> GameReport {
+    let games = games
+        .iter()
+        .flat_map(|&(times, game)| std::iter::repeat_n(game, times));
+    trainer.game_report(&trainer.count_games(games)).unwrap()
+}
+
+/// The only opening in the games.
+fn only(trainer: &Trainer, game: Game) -> OpeningInGames {
+    let mut openings = report(trainer, &[(1, game)]).openings;
+    assert_eq!(openings.len(), 1);
+    openings.remove(0)
+}
+
+fn id(trainer: &Trainer, game: Game) -> Option<String> {
+    only(trainer, game).id
+}
+
+/// How many games the player and the opponent left first.
+fn left(trainer: &Trainer, game: Game) -> (u32, u32) {
+    let opening = only(trainer, game);
+    (opening.left_by_player, opening.left_by_opponent)
+}
+
+#[test]
+fn a_game_belongs_to_the_opening_it_reaches_last() {
+    let trainer = trainer_with_whole_lines();
+    for (game, opening) in [
+        (white("e4 e5 Nf3 Nc6 Bc4 Bc5"), Some("italian-game")),
+        (white("e4 e5 Nf3 Nc6 Bb5 a6"), Some("ruy-lopez")),
+        (white("e4 e5 Nf3 Nc6 d4 exd4"), Some("scotch-game")),
+        (white("e4 c5 Nf3 d6"), Some("e4-other-replies")),
+        (black("e4 c6 d4 d5"), Some("caro-kann-defense")),
+        (black("d4 d5 c4 e6"), Some("queens-pawn-game")),
+        (black("d4 d5 c4 c6"), Some("slav-defense")),
+        (white("e4 e5 f4 exf4"), None),
+        (black("e4 c5 Nf3 d6"), None),
+        (white("e4 c6 d4 d5 c4 Nf6"), Some("e4-other-replies")),
+        (black("e4 e5 Nf3 Nc6 Bc4 Bc5"), Some("kings-pawn-game")),
+    ] {
+        assert_eq!(id(&trainer, game).as_deref(), opening, "{}", game.moves);
+    }
+}
+
+#[test]
+fn the_one_who_leaves_the_lines_first_is_counted() {
+    let file = opening(
+        "white",
+        &[("a", "e4 e5 Nf3 Nc6 Bc4"), ("b", "e4 e5 Nf3 d6 d4")],
+    );
+    let trainer = trainer_with(&[&file]).unwrap();
+    assert_eq!(left(&trainer, white("e4 e5 d4 Nc6 Nf3 h6")), (1, 0));
+    assert_eq!(left(&trainer, white("e4 e5 Nf3 Nf6 a3")), (0, 1));
+    assert_eq!(
+        left(&trainer, white("e4 e5 Nf3 d6 d4 exd4")),
+        (0, 0),
+        "to the end"
+    );
+    assert_eq!(left(&trainer, white("e4 e5 Nf3")), (0, 0), "ended early");
+}
+
+#[test]
+fn another_order_of_moves_to_the_same_position_is_no_deviation() {
+    let file = opening("white", &[("a", "d4 d5 Nf3 Nf6 Bf4 e6 e3")]);
+    let trainer = trainer_with(&[&file]).unwrap();
+    assert_eq!(left(&trainer, white("d4 d5 Bf4 Nf6 Nf3 e6 e3")), (0, 0));
+    assert_eq!(left(&trainer, white("d4 d5 Bf4 Nf6 Nf3 e6 c4")), (1, 0));
+    assert_eq!(left(&trainer, white("d4 d5 Nf3 e6 Bf4 Nf6 e3")), (0, 0));
+}
+
+#[test]
+fn moves_after_the_part_to_learn_do_not_count_as_leaving() {
+    let file = opening("white", &[("a", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3")]);
+    let mut trainer = trainer_with(&[&file]).unwrap();
+    let left_at_the_fifth_move = white("e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4");
+    assert_eq!(left(&trainer, left_at_the_fifth_move), (0, 0));
+    trainer.set_amount(Amount::More).unwrap();
+    assert_eq!(left(&trainer, left_at_the_fifth_move), (1, 0));
+}
+
+#[test]
+fn castling_and_check_signs_are_read() {
+    let file = opening("white", &[("a", "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1")]);
+    let mut trainer = trainer_with(&[&file]).unwrap();
+    trainer.set_amount(Amount::Everything).unwrap();
+    assert_eq!(
+        left(&trainer, white("e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1")),
+        (0, 0)
+    );
+    let checks = opening("white", &[("a", "e4 f5 Qh5+")]);
+    let trainer = trainer_with(&[&checks]).unwrap();
+    assert_eq!(left(&trainer, white("e4 f5 Qh5+ g6")), (0, 0));
+    assert_eq!(left(&trainer, white("e4 f5 Qh5 g6")), (0, 0));
+}
+
+#[test]
+fn a_game_that_cannot_be_read_does_not_stop_the_others() {
+    let trainer = trainer();
+    let report = report(
+        &trainer,
+        &[
+            (1, white("e4 e5 Ke3")),
+            (1, white("e4 nonsense")),
+            (1, white("")),
+            (1, white("e4")),
+            (1, white("e4 c5 Nf3 d6")),
+        ],
+    );
+    assert_eq!(report.games, 1);
+}
+
+#[test]
+fn openings_the_app_lacks_go_by_their_main_name() {
+    let trainer = trainer();
+    let sicilian = |name| game(Side::Black, "e4 c5 Nf3 d6", name);
+    let gambit = |name| game(Side::White, "e4 e5 f4 exf4", name);
+    let english = game(Side::Black, "c4 e5 Nc3 Nf6", "English Opening");
+    let report = report(
+        &trainer,
+        &[
+            (2, sicilian("Sicilian Defense: Najdorf Variation")),
+            (1, sicilian("Sicilian Defense")),
+            (1, gambit("King's Gambit Accepted: Fischer Defense")),
+            (1, gambit("King's Gambit Declined")),
+            (1, english),
+        ],
+    );
+    let openings: Vec<_> = report
+        .openings
+        .iter()
+        .map(|o| (o.name.as_str(), o.side, o.group, o.games))
+        .collect();
+    assert_eq!(
+        openings,
+        [
+            (
+                "Sicilian Defense",
+                Side::Black,
+                Some(RegisterGroup::BlackVsE4),
+                3
+            ),
+            ("King's Gambit", Side::White, Some(RegisterGroup::White), 2),
+            ("English Opening", Side::Black, None, 1),
+        ]
+    );
+}
+
+#[test]
+fn a_game_without_a_name_counts_but_is_not_listed() {
+    let unnamed = Game {
+        opening: None,
+        ..black("a3 a6")
+    };
+    let report = report(&trainer(), &[(1, unnamed)]);
+    assert_eq!(report.games, 1);
+    assert!(report.openings.is_empty());
+}
+
+#[test]
+fn results_are_shown_from_20_games() {
+    let trainer = trainer();
+    let sicilian = |result| Game {
+        result,
+        ..black("e4 c5 Nf3 d6")
+    };
+    let report_of = |lost| {
+        let games = [
+            (9, sicilian(GameResult::Won)),
+            (4, sicilian(GameResult::Drawn)),
+            (lost, sicilian(GameResult::Lost)),
+        ];
+        report(&trainer, &games).openings[0].score_percent
+    };
+    assert_eq!(report_of(6), None);
+    assert_eq!(report_of(7), Some(55), "a draw is half a win");
+}
+
+/// Games in an Opening, some of which the player leaves at move 3.
+fn italian(followed: usize, left: usize) -> [(usize, Game<'static>); 2] {
+    [
+        (followed, white("e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3")),
+        (left, white("e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3")),
+    ]
+}
+
+/// Games that give no advice of their own.
+fn others(times: usize) -> (usize, Game<'static>) {
+    let unnamed = Game {
+        opening: None,
+        ..black("a3 a6")
+    };
+    (times, unnamed)
+}
+
+#[test]
+fn an_opening_the_player_often_leaves_is_worth_focus() {
+    let trainer = trainer();
+    let focus = |followed, left| {
+        let [a, b] = italian(followed, left);
+        report(&trainer, &[a, b, others(30)]).focus
+    };
+    assert_eq!(
+        focus(4, 2),
+        [Focus::Taught {
+            id: "italian-game".into(),
+            name: "Italian Game".into(),
+            games: 6,
+            left: 2,
+            move_number: 4,
+            line_to_learn: focus_line(&trainer),
+        }]
+    );
+    assert_eq!(focus(5, 2), [], "less than a third");
+    assert_eq!(focus(2, 2), [], "too few games");
+    assert_eq!(focus(3, 2).len(), 1, "five are enough");
+}
+
+fn focus_line(trainer: &Trainer) -> Option<String> {
+    let screen = trainer.start_screen().unwrap();
+    Some(screen.line_to_learn.unwrap().line)
+}
+
+#[test]
+fn an_opening_with_a_learned_line_can_be_practised() {
+    let mut trainer = trainer();
+    learn(&mut trainer, "italian-philidor");
+    let [a, b] = italian(4, 2);
+    let report = report(&trainer, &[a, b, others(30)]);
+    assert!(matches!(
+        &report.focus[..],
+        [Focus::Taught {
+            line_to_learn: None,
+            ..
+        }]
+    ));
+}
+
+#[test]
+fn an_opening_the_app_lacks_is_worth_focus_when_it_is_common() {
+    let trainer = trainer();
+    let focus = |times, others: usize| {
+        let other = Game {
+            opening: None,
+            ..black("a3 a6")
+        };
+        let sicilian = game(Side::Black, "e4 c5 Nf3 d6", "Sicilian Defense");
+        report(&trainer, &[(times, sicilian), (others, other)]).focus
+    };
+    assert_eq!(
+        focus(5, 45),
+        [Focus::Missing {
+            name: "Sicilian Defense".into(),
+            side: Side::Black,
+            games: 5,
+            of_games: 50,
+        }]
+    );
+    assert_eq!(focus(5, 46), [], "less than one in ten");
+    assert_eq!(focus(4, 16), [], "too few games");
+}
+
+#[test]
+fn there_is_no_advice_from_fewer_than_20_games() {
+    let trainer = trainer();
+    let [a, b] = italian(4, 2);
+    assert!(report(&trainer, &[a, b, others(13)]).focus.is_empty());
+    assert_eq!(report(&trainer, &[a, b, others(14)]).focus.len(), 1);
+    assert!(report(&trainer, &[]).openings.is_empty());
+}
+
+#[test]
+fn only_the_three_most_frequent_are_worth_focus() {
+    let names = ["A", "B", "C", "D"];
+    let games: Vec<_> = names
+        .iter()
+        .enumerate()
+        .map(|(index, name)| (10 + index, game(Side::Black, "e4 c5 Nf3 d6", name)))
+        .collect();
+    let focus = report(&trainer(), &games).focus;
+    let names: Vec<_> = focus
+        .iter()
+        .map(|focus| match focus {
+            Focus::Missing { name, .. } | Focus::Taught { name, .. } => name.as_str(),
+        })
+        .collect();
+    assert_eq!(names, ["D", "C", "B"]);
+}
+
+#[test]
+fn a_started_opening_that_never_occurs_is_less_important() {
+    let mut trainer = trainer();
+    learn(&mut trainer, "italian-philidor");
+    learn(&mut trainer, "caro-kann-advance");
+    let sicilian = |times| (times, white("e4 c5 Nf3 d6"));
+    let names = |report: GameReport| -> Vec<_> {
+        let less = report.less_important.into_iter();
+        less.map(|opening| opening.name).collect()
+    };
+    assert_eq!(
+        names(report(&trainer, &[sicilian(20)])),
+        ["Italian Game"],
+        "nothing is known about the games as Black"
+    );
+    assert!(names(report(&trainer, &[sicilian(19), others(19)])).is_empty());
+    let played = [sicilian(20), (1, white("e4 e5 Nf3 Nc6 Bc4 Nf6"))];
+    assert!(names(report(&trainer, &played)).is_empty());
+}
+
+#[test]
+fn counts_from_several_accounts_are_added_together() {
+    let trainer = trainer();
+    let mut counts = GameCounts::default();
+    for _ in 0..2 {
+        counts.add(&trainer.count_games([white("e4 c5 Nf3 d6"), black("e4 c6 d4 d5")]));
+    }
+    let report = trainer.game_report(&counts).unwrap();
+    assert_eq!(report.games, 4);
+    assert!(report.openings.iter().all(|opening| opening.games == 2));
+}

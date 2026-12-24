@@ -206,7 +206,7 @@ type CorrectMoves = HashMap<u64, String>;
 /// Identifies a position. The library's own hash notes en passant after every
 /// double pawn push, which would hide transpositions, so it only counts here
 /// when the capture is legal.
-fn position_key(board: &Board) -> u64 {
+pub(crate) fn position_key(board: &Board) -> u64 {
     let mut can_capture = false;
     if let Some(file) = board.en_passant() {
         let target = Square::new(file, Rank::Sixth.relative_to(board.side_to_move()));

@@ -1,0 +1,501 @@
+//! How the player's own games relate to the Openings.
+
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+use cozy_chess::{Board, util};
+use serde::Serialize;
+
+use crate::{Opening, RegisterGroup, Side, content::position_key};
+
+/// The fewest games to give advice from, and to show results from.
+const FEWEST_FOR_ADVICE: u32 = 20;
+
+/// The fewest games in an opening to say that it is worth focus.
+const FEWEST_FOR_FOCUS: u32 = 5;
+
+/// The most pieces of advice of each kind.
+const MOST_ADVICE: usize = 3;
+
+/// A finished game, as a site gives it.
+#[derive(Debug, Clone, Copy)]
+pub struct Game<'a> {
+    /// The Side the player had.
+    pub side: Side,
+    /// The moves in standard notation, separated by spaces.
+    pub moves: &'a str,
+    /// What the site calls the opening.
+    pub opening: Option<&'a str>,
+    pub result: GameResult,
+}
+
+/// How the game ended for the player.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GameResult {
+    Won,
+    Drawn,
+    Lost,
+}
+
+/// What games are counted as.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+enum Topic {
+    /// An Opening in the app, by its id, and which move left its Lines. Moves by
+    /// White and Black are counted from 1. `None` if the game followed a Line to
+    /// its end, or ended first.
+    Taught { id: String, left_at: Option<usize> },
+    /// An opening the app lacks. The name is unknown if the site gives none.
+    Missing {
+        name: Option<String>,
+        /// Whether the player had White.
+        is_white: bool,
+        first_move: String,
+    },
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct Results {
+    won: u32,
+    drawn: u32,
+    lost: u32,
+}
+
+impl Results {
+    fn games(self) -> u32 {
+        self.won + self.drawn + self.lost
+    }
+
+    fn add(&mut self, other: Self) {
+        self.won += other.won;
+        self.drawn += other.drawn;
+        self.lost += other.lost;
+    }
+
+    /// A draw is half a win. `None` when there are too few games to tell.
+    fn score_percent(self) -> Option<u32> {
+        let games = self.games();
+        (games >= FEWEST_FOR_ADVICE)
+            .then(|| (100 * (2 * self.won + self.drawn) + games) / (2 * games))
+    }
+}
+
+impl From<GameResult> for Results {
+    fn from(result: GameResult) -> Self {
+        let mut results = Self::default();
+        match result {
+            GameResult::Won => results.won = 1,
+            GameResult::Drawn => results.drawn = 1,
+            GameResult::Lost => results.lost = 1,
+        }
+        results
+    }
+}
+
+/// How many games there are of each kind. Nothing here tells one game from
+/// another. It does not depend on the player's Level or Amount.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct GameCounts(BTreeMap<Topic, Results>);
+
+impl GameCounts {
+    /// Adds the games of another Account.
+    pub fn add(&mut self, other: &Self) {
+        for (topic, &results) in &other.0 {
+            self.0.entry(topic.clone()).or_default().add(results);
+        }
+    }
+
+    pub(crate) fn count<'a>(
+        openings: &[Opening],
+        games: impl IntoIterator<Item = Game<'a>>,
+    ) -> Self {
+        let books: Vec<_> = openings.iter().map(Book::new).collect();
+        let mut counts = Self::default();
+        for game in games {
+            if let Some(topic) = topic(&books, &game) {
+                counts.0.entry(topic).or_default().add(game.result.into());
+            }
+        }
+        counts
+    }
+}
+
+/// The positions in an Opening, so that games are recognised also when they
+/// reach them through another order of moves.
+struct Book<'a> {
+    opening: &'a Opening,
+    /// Whether a Line goes on after each position.
+    goes_on: HashMap<u64, bool>,
+    /// The Opening's typical position.
+    typical: u64,
+    /// The length of the longest Line, in moves by White and Black.
+    longest: usize,
+}
+
+impl<'a> Book<'a> {
+    fn new(opening: &'a Opening) -> Self {
+        let mut goes_on = HashMap::new();
+        let mut typical = 0;
+        for (index, line) in opening.lines.iter().enumerate() {
+            let mut board = Board::default();
+            for (step, &node) in line.path.iter().enumerate() {
+                if step > 0 {
+                    let played = util::parse_san_move(&board, opening.san(node))
+                        .expect("moves are checked when content is loaded");
+                    board.play(played);
+                }
+                let key = position_key(&board);
+                *goes_on.entry(key).or_insert(false) |= step < line.end();
+                if index == 0 && step == opening.shows {
+                    typical = key;
+                }
+            }
+        }
+        Self {
+            opening,
+            goes_on,
+            typical,
+            longest: opening
+                .lines
+                .iter()
+                .map(|line| line.end())
+                .max()
+                .unwrap_or(0),
+        }
+    }
+
+    /// When the game reaches the Opening, and which move leaves its Lines.
+    /// `None` if the game is not in the Opening. `positions` are those after
+    /// each move, with the starting position first.
+    fn follow(&self, positions: &[u64]) -> Option<(usize, Option<usize>)> {
+        let positions = &positions[..positions.len().min(self.longest + 1)];
+        let reached = positions.iter().position(|&key| key == self.typical)?;
+        let last = positions
+            .iter()
+            .rposition(|key| self.goes_on.contains_key(key))?;
+        // One move is not enough: every game with 1. e4 would be in an Opening
+        // about the replies to it, whatever Black replies.
+        if last < 2 {
+            return None;
+        }
+        let has_next = last + 1 < positions.len();
+        let left_at = (has_next && self.goes_on[&positions[last]]).then_some(last + 1);
+        Some((reached, left_at))
+    }
+}
+
+/// `None` if the game cannot be read, or ended before both had moved.
+fn topic(books: &[Book], game: &Game) -> Option<Topic> {
+    let longest = books.iter().map(|book| book.longest).max().unwrap_or(0);
+    let mut board = Board::default();
+    let mut positions = vec![position_key(&board)];
+    // The rest of the game has nothing to say about the opening.
+    for san in game.moves.split_whitespace().take(longest.max(2)) {
+        board.play(util::parse_san_move(&board, san).ok()?);
+        positions.push(position_key(&board));
+    }
+    if positions.len() < 3 {
+        return None;
+    }
+    let mut found: Option<(usize, Topic)> = None;
+    for book in books.iter().filter(|book| book.opening.side == game.side) {
+        if let Some((reached, left_at)) = book.follow(&positions)
+            && found.as_ref().is_none_or(|(latest, _)| reached > *latest)
+        {
+            let id = book.opening.id.clone();
+            found = Some((reached, Topic::Taught { id, left_at }));
+        }
+    }
+    let missing = || Topic::Missing {
+        name: game.opening.map(main_name),
+        is_white: game.side == Side::White,
+        first_move: game
+            .moves
+            .split_whitespace()
+            .next()
+            .unwrap_or("")
+            .to_owned(),
+    };
+    Some(found.map_or_else(missing, |(_, topic)| topic))
+}
+
+/// The name without variations, and without whether a gambit was accepted.
+fn main_name(name: &str) -> String {
+    let main = name.split(':').next().unwrap_or(name).trim();
+    let main = main
+        .strip_suffix(" Accepted")
+        .or_else(|| main.strip_suffix(" Declined"))
+        .unwrap_or(main);
+    main.to_owned()
+}
+
+/// What the player's games tell them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GameReport {
+    /// All games that could be read.
+    pub games: u32,
+    /// Whether there are enough games to give advice.
+    pub has_advice: bool,
+    /// What to train, the most frequent first.
+    pub focus: Vec<Focus>,
+    /// Openings the player has started to learn, but that never occur.
+    pub less_important: Vec<UnusedOpening>,
+    /// Every opening in the games, the most frequent first.
+    pub openings: Vec<OpeningInGames>,
+}
+
+/// Something that is worth training.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum Focus {
+    /// An Opening in the app whose Lines the player often leaves.
+    Taught {
+        id: String,
+        name: String,
+        games: u32,
+        /// How many times the player left the Lines before the opponent.
+        left: u32,
+        /// The move where that happens most often, as players number moves.
+        move_number: usize,
+        /// The Line to start with. `None` if there is something to practise.
+        line_to_learn: Option<String>,
+    },
+    /// An opening the app lacks, but that is common in the games.
+    Missing {
+        name: String,
+        side: Side,
+        games: u32,
+        /// All games the player had with this Side.
+        of_games: u32,
+    },
+}
+
+impl Focus {
+    fn games(&self) -> u32 {
+        match self {
+            Self::Taught { games, .. } | Self::Missing { games, .. } => *games,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnusedOpening {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpeningInGames {
+    /// `None` if the app lacks the opening.
+    pub id: Option<String>,
+    pub name: String,
+    /// The Side the player had.
+    pub side: Side,
+    /// `None` for Black against other first moves than 1. e4 and 1. d4.
+    pub group: Option<RegisterGroup>,
+    pub games: u32,
+    /// Games where the player left the Lines first, within what they are asked
+    /// to learn. Always 0 if the app lacks the opening.
+    pub left_by_player: u32,
+    pub left_by_opponent: u32,
+    /// `None` when there are too few games to tell.
+    pub score_percent: Option<u32>,
+}
+
+/// What the Trainer knows about the player's training in an Opening.
+pub(crate) struct Training {
+    pub is_started: bool,
+    /// The first Line to learn in the Opening.
+    pub first_line: String,
+}
+
+/// The games of one opening, added up.
+struct Total {
+    shown: OpeningInGames,
+    results: Results,
+    /// How often the player left the Lines at each move.
+    left_at: BTreeMap<usize, u32>,
+}
+
+impl GameReport {
+    /// `steps` is how far the player is asked to learn, in moves by White and
+    /// Black.
+    pub(crate) fn new(
+        openings: &[Opening],
+        counts: &GameCounts,
+        steps: usize,
+        training: impl Fn(&Opening) -> Training,
+    ) -> Self {
+        let mut totals: Vec<Total> = vec![];
+        let mut games = 0;
+        let mut as_white = 0;
+        for (topic, &results) in &counts.0 {
+            let (shown, left_at) = match topic {
+                Topic::Taught { id, left_at } => {
+                    // The Opening may be gone in a later version of the app.
+                    let Some(opening) = openings.iter().find(|opening| opening.id == *id) else {
+                        continue;
+                    };
+                    let shown = OpeningInGames::new(
+                        Some(id.clone()),
+                        opening.name.clone(),
+                        opening.side,
+                        Some(opening.group),
+                    );
+                    (Some(shown), left_at.filter(|&step| step <= steps))
+                }
+                Topic::Missing {
+                    name,
+                    is_white,
+                    first_move,
+                } => {
+                    let (side, group) = match (is_white, first_move.as_str()) {
+                        (true, _) => (Side::White, Some(RegisterGroup::White)),
+                        (false, "e4") => (Side::Black, Some(RegisterGroup::BlackVsE4)),
+                        (false, "d4") => (Side::Black, Some(RegisterGroup::BlackVsD4)),
+                        (false, _) => (Side::Black, None),
+                    };
+                    if name.is_none() && side == Side::White {
+                        as_white += results.games();
+                    }
+                    let shown = name
+                        .clone()
+                        .map(|name| OpeningInGames::new(None, name, side, group));
+                    (shown, None)
+                }
+            };
+            games += results.games();
+            let Some(shown) = shown else { continue };
+            if shown.side == Side::White {
+                as_white += results.games();
+            }
+            let known = totals.iter().position(|total| {
+                let other = &total.shown;
+                (&other.id, &other.name, other.side, other.group)
+                    == (&shown.id, &shown.name, shown.side, shown.group)
+            });
+            let index = known.unwrap_or_else(|| {
+                totals.push(Total {
+                    shown,
+                    results: Results::default(),
+                    left_at: BTreeMap::new(),
+                });
+                totals.len() - 1
+            });
+            totals[index].add(results, left_at);
+        }
+        // The sort is stable, so equal ones keep the same order every time.
+        totals.sort_by_key(|total| std::cmp::Reverse(total.shown.games));
+        let of_games = |side| match side {
+            Side::White => as_white,
+            Side::Black => games - as_white,
+        };
+
+        let has_advice = games >= FEWEST_FOR_ADVICE;
+        let mut focus = vec![];
+        let mut less_important = vec![];
+        if has_advice {
+            let advice = totals.iter().filter_map(|total| {
+                let opening = openings
+                    .iter()
+                    .find(|opening| Some(&opening.id) == total.shown.id.as_ref());
+                match opening {
+                    Some(opening) => total.taught_focus(&training(opening)),
+                    None => total.missing_focus(of_games(total.shown.side)),
+                }
+            });
+            focus = advice.take(MOST_ADVICE).collect();
+            debug_assert!(focus.is_sorted_by_key(|focus| std::cmp::Reverse(focus.games())));
+            let played: HashSet<_> = totals.iter().filter_map(|t| t.shown.id.as_ref()).collect();
+            less_important = openings
+                .iter()
+                // Without games with that Side, nothing is known about it.
+                .filter(|opening| of_games(opening.side) >= FEWEST_FOR_ADVICE)
+                .filter(|opening| !played.contains(&opening.id) && training(opening).is_started)
+                .map(|opening| UnusedOpening {
+                    id: opening.id.clone(),
+                    name: opening.name.clone(),
+                })
+                .take(MOST_ADVICE)
+                .collect();
+        }
+        Self {
+            games,
+            has_advice,
+            focus,
+            less_important,
+            openings: totals.into_iter().map(|total| total.shown).collect(),
+        }
+    }
+}
+
+impl OpeningInGames {
+    fn new(id: Option<String>, name: String, side: Side, group: Option<RegisterGroup>) -> Self {
+        Self {
+            id,
+            name,
+            side,
+            group,
+            games: 0,
+            left_by_player: 0,
+            left_by_opponent: 0,
+            score_percent: None,
+        }
+    }
+}
+
+impl Total {
+    fn add(&mut self, results: Results, left_at: Option<usize>) {
+        self.results.add(results);
+        self.shown.games = self.results.games();
+        self.shown.score_percent = self.results.score_percent();
+        let Some(step) = left_at else { return };
+        if self.shown.side.plays_after(step - 1) {
+            self.shown.left_by_player += results.games();
+            *self.left_at.entry(step).or_default() += results.games();
+        } else {
+            self.shown.left_by_opponent += results.games();
+        }
+    }
+
+    fn taught_focus(&self, training: &Training) -> Option<Focus> {
+        let OpeningInGames {
+            id,
+            name,
+            games,
+            left_by_player: left,
+            ..
+        } = &self.shown;
+        if *games < FEWEST_FOR_FOCUS || left * 3 < *games {
+            return None;
+        }
+        // The earliest of those that are equally common.
+        let (&step, _) = self
+            .left_at
+            .iter()
+            .max_by_key(|&(&step, &times)| (times, std::cmp::Reverse(step)))?;
+        Some(Focus::Taught {
+            id: id.clone()?,
+            name: name.clone(),
+            games: *games,
+            left: *left,
+            move_number: step.div_ceil(2),
+            line_to_learn: (!training.is_started).then(|| training.first_line.clone()),
+        })
+    }
+
+    fn missing_focus(&self, of_games: u32) -> Option<Focus> {
+        let games = self.shown.games;
+        (games >= FEWEST_FOR_FOCUS && games * 10 >= of_games).then(|| Focus::Missing {
+            name: self.shown.name.clone(),
+            side: self.shown.side,
+            games,
+            of_games,
+        })
+    }
+}

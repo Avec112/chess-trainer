@@ -5,6 +5,7 @@ mod account;
 mod content;
 mod course;
 mod frequencies;
+mod games;
 mod guidance;
 mod guide;
 mod order;
@@ -24,6 +25,8 @@ pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 use course::Course;
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
+use games::Training;
+pub use games::{Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, UnusedOpening};
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 use plan::Plan;
@@ -313,6 +316,27 @@ impl Trainer {
 
     pub fn remove_account(&mut self, account: &Account) -> Result<(), TrainerError> {
         self.storage.remove_account(account)
+    }
+
+    /// Counts how games relate to the Openings. Games that cannot be read are
+    /// left out.
+    pub fn count_games<'a>(&self, games: impl IntoIterator<Item = Game<'a>>) -> GameCounts {
+        GameCounts::count(&self.openings, games)
+    }
+
+    /// What the player's games tell them, as far as they are asked to learn now.
+    pub fn game_report(&self, counts: &GameCounts) -> Result<GameReport, TrainerError> {
+        let plan = self.plan()?;
+        let training = |opening: &Opening| Training {
+            is_started: plan.is_started(opening),
+            first_line: plan.first_line(opening).id.clone(),
+        };
+        Ok(GameReport::new(
+            &self.openings,
+            counts,
+            plan.steps(),
+            training,
+        ))
     }
 
     /// Forgets every Learned Line with its schedule and Wrong Moves, and
