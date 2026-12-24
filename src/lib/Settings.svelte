@@ -64,7 +64,21 @@
   </select>
 
   <div class="rating">
-    {text.ratingHint}
+    <p>{text.ratingHint}</p>
+    <table>
+      <thead>
+        <tr>{#each text.ratingTable.columns as column (column)}<th scope="col">{column}</th>{/each}</tr>
+      </thead>
+      <tbody>
+        {#each text.ratingTable.rows as [name, ...ratings] (name)}
+          <tr>
+            <th scope="row">{name}</th>
+            {#each ratings as rating, index (index)}<td>{rating}</td>{/each}
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+    <p>{text.ratingTableHint}</p>
     <PageLink address={text.ratingLink.url} label={text.ratingLink.label} />
   </div>
 
@@ -115,6 +129,27 @@
     margin-top: 8px;
     font-size: 14px;
     color: var(--muted);
+  }
+
+  .rating p {
+    margin: 0;
+  }
+
+  table {
+    margin: 8px 0;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 4px 20px 4px 0;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--surface);
+  }
+
+  tbody {
+    color: var(--text);
   }
 
   label {

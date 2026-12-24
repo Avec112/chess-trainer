@@ -123,8 +123,21 @@ export const text = {
   level: "Level",
   levelHint:
     "Shows how opponents at this level usually reply, and teaches and practices the most common replies first.",
-  ratingHint: "Lichess is a free chess site. Its ratings are often higher than those of FIDE and other sites.",
-  ratingLink: { label: "Why Lichess ratings differ from others", url: "https://lichess.org/faq#high-ratings" },
+  ratingHint: "Lichess is a free chess site. Find your level from a rating you know. New to chess? Choose Beginner.",
+  /**
+   * Rounded from the tables by ChessGoals, updated in July 2026, for a Lichess blitz rating of 1090 and 1490.
+   * They have no numbers for lower FIDE ratings.
+   */
+  ratingTable: {
+    columns: ["Level", "Lichess", "Chess.com blitz", "Chess.com rapid", "FIDE"],
+    rows: [
+      ["Beginner", "Below 1100", "Below 500", "Below 800", "–"],
+      ["Improving", "1100 to 1499", "500 to 1099", "800 to 1349", "–"],
+      ["Experienced", "1500 and up", "1100 and up", "1350 and up", "1650 and up"],
+    ],
+  },
+  ratingTableHint: "The numbers are approximate. There are none for lower FIDE ratings.",
+  ratingLink: { label: "Compare more ratings at ChessGoals", url: "https://chessgoals.com/rating-comparison/" },
   levels: {
     beginner: "Beginner (Lichess rating below 1100)",
     improving: "Improving (1100 to 1499)",

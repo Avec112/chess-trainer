@@ -24,7 +24,7 @@ type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
 /// The pages that the texts in the UI link to. It cannot open any others, except
 /// those of an Opening.
 const PAGES: [&str; 5] = [
-    "https://lichess.org/faq#high-ratings",
+    "https://chessgoals.com/rating-comparison/",
     "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "https://github.com/lichess-org/chess-openings",
     "https://database.lichess.org/",
