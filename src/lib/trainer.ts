@@ -60,6 +60,14 @@ export interface OpeningSummary extends OpeningInfo {
   dueLines: number;
 }
 
+/** An Opening that matches a search. */
+export interface SearchResult {
+  /** The id of the Opening. */
+  opening: string;
+  /** The index of the Line that matches. `null` if the Opening itself does. */
+  line: number | null;
+}
+
 /** What the player can do today. */
 export interface StartScreen {
   dueLines: number;
@@ -229,6 +237,8 @@ export interface MoveResult {
 }
 
 export const openings = () => invoke<OpeningSummary[]>("openings");
+/** Finds Openings by name, ECO code, the name of a Line or the first moves. */
+export const search = (query: string) => invoke<SearchResult[]>("search", { query });
 export const opening = (id: string) => invoke<Opening | null>("opening", { id });
 /** Follows the player's Level, Amount and progress. */
 export const guide = (openingId: string) => invoke<Guide>("guide", { openingId });

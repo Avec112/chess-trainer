@@ -19,6 +19,10 @@ function inDays(days: number) {
 /** Every text the player sees, except opening content. Translate the app here. */
 export const text = {
   register: "Openings",
+  search: "Search openings",
+  searchHint: "Name, ECO code or moves",
+  searchCount: (openings: number) => (openings === 1 ? "1 opening found" : `${openings} openings found`),
+  nothingFound: "No openings found",
   startScreen: "Today",
   dueCount: (lines: number) => (lines === 1 ? "1 line is due today" : `${lines} lines are due today`),
   dueHint: "Practice them from memory. A line with a wrong move comes back later in the session.",

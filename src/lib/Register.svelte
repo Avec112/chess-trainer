@@ -1,6 +1,6 @@
 <script lang="ts">
   import { text } from "./text";
-  import type { OpeningSummary, RegisterGroup, Side } from "./trainer";
+  import { search, type OpeningSummary, type RegisterGroup, type SearchResult, type Side } from "./trainer";
 
   interface Props {
     openings: OpeningSummary[];
@@ -10,7 +10,9 @@
     selected: { opening: string } | "start" | "settings" | "credits";
     /** The Side whose Openings are listed. The others are folded away. */
     openSide: Side | null;
-    onselect: (id: string) => void;
+    /** The Line is the index of the one the player searched for. */
+    onselect: (id: string, line?: number) => void;
+    onfail: (error: unknown) => void;
     onstartscreen: () => void;
     onsettings: () => void;
     oncredits: () => void;
@@ -22,6 +24,7 @@
     selected,
     openSide = $bindable(),
     onselect,
+    onfail,
     onstartscreen,
     onsettings,
     oncredits,
@@ -37,6 +40,38 @@
         return { opening, number: isShared ? null : opening.courseNumber };
       }),
   );
+  let query = $state("");
+  /** What the search finds. `null` when the player is not searching. */
+  let results = $state.raw<SearchResult[] | null>(null);
+  const found = $derived(
+    results?.flatMap(({ opening: id, line }) => {
+      const opening = openings.find((opening) => opening.id === id);
+      return opening ? [{ opening, line: line ?? undefined }] : [];
+    }),
+  );
+
+  async function find() {
+    const asked = query;
+    try {
+      const answer = asked.trim() ? await search(asked) : null;
+      // The player may have typed more in the meantime.
+      if (asked === query) results = answer;
+    } catch (error) {
+      onfail(error);
+    }
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    // The arrow keys move the cursor here, not the pieces on the board.
+    event.stopPropagation();
+    if (event.key === "Escape") {
+      query = "";
+      find();
+    } else if (event.key === "Enter" && found?.length) {
+      onselect(found[0].opening.id, found[0].line);
+    }
+  }
+
   const selectedOpening = $derived(typeof selected === "object" ? selected.opening : null);
   const groups = $derived(
     (Object.keys(text.groups) as RegisterGroup[]).map((group) => {
@@ -51,8 +86,12 @@
   );
 </script>
 
-{#snippet entry({ id, name, eco, learningCurve, lines, learnedLines, dueLines }: OpeningSummary, number?: number | null)}
-  <button aria-current={id === selectedOpening} onclick={() => onselect(id)}>
+{#snippet entry(
+  { id, name, eco, learningCurve, lines, learnedLines, dueLines }: OpeningSummary,
+  number?: number | null,
+  line?: number,
+)}
+  <button aria-current={id === selectedOpening} onclick={() => onselect(id, line)}>
     <span class="row">{number ? `${number}. ${name}` : name}<span class="muted">{eco}</span></span>
     <span class="row">
       <span class="muted">{text.learnedCount(learnedLines, lines)}</span>
@@ -75,29 +114,49 @@
     </span>
   </button>
   <button aria-current={selected === "settings"} onclick={onsettings}>{text.settings}</button>
-  {#if course.length > 0}
-    <h2 class="course">{text.course}</h2>
-    {#each course as { opening, number } (opening.id)}
-      <div class={{ shared: number === null }}>{@render entry(opening, number)}</div>
+  <input
+    type="search"
+    aria-label={text.search}
+    placeholder={text.search}
+    title={text.searchHint}
+    autocomplete="off"
+    spellcheck="false"
+    bind:value={query}
+    oninput={find}
+    {onkeydown}
+  />
+  <p class="visually-hidden" role="status">{found?.length ? text.searchCount(found.length) : ""}</p>
+  {#if found}
+    {#each found as { opening, line } (opening.id)}
+      {@render entry(opening, null, line)}
+    {:else}
+      <p role="status">{text.nothingFound}</p>
     {/each}
-  {/if}
-  {#each groups as { group, side, members, due } (group)}
-    <h2>
-      <button aria-expanded={side === openSide} onclick={() => (openSide = side === openSide ? null : side)}>
-        <span class="row">
-          {text.groups[group]}
-          {#if side !== openSide && due > 0}<span class="due">{text.dueShort(due)}</span>{/if}
-        </span>
-      </button>
-    </h2>
-    {#if side === openSide}
-      {#each members as opening (opening.id)}
-        {@render entry(opening)}
-      {:else}
-        <p>{text.emptyGroup}</p>
+  {:else}
+    {#if course.length > 0}
+      <h2 class="course">{text.course}</h2>
+      {#each course as { opening, number } (opening.id)}
+        <div class={{ shared: number === null }}>{@render entry(opening, number)}</div>
       {/each}
     {/if}
-  {/each}
+    {#each groups as { group, side, members, due } (group)}
+      <h2>
+        <button aria-expanded={side === openSide} onclick={() => (openSide = side === openSide ? null : side)}>
+          <span class="row">
+            {text.groups[group]}
+            {#if side !== openSide && due > 0}<span class="due">{text.dueShort(due)}</span>{/if}
+          </span>
+        </button>
+      </h2>
+      {#if side === openSide}
+        {#each members as opening (opening.id)}
+          {@render entry(opening)}
+        {:else}
+          <p>{text.emptyGroup}</p>
+        {/each}
+      {/if}
+    {/each}
+  {/if}
   <button class="credits" aria-current={selected === "credits"} onclick={oncredits}>{text.credits}</button>
 </nav>
 
@@ -107,6 +166,19 @@
     font-size: 14px;
     font-weight: 600;
     color: var(--muted);
+  }
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 8px 0;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid transparent;
+    border-radius: 8px;
   }
 
   .shared {

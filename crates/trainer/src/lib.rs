@@ -12,6 +12,7 @@ mod order;
 mod plan;
 mod position;
 mod schedule;
+mod search;
 mod session;
 mod storage;
 
@@ -33,6 +34,7 @@ use plan::Plan;
 pub use plan::{Amount, LineToLearn};
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
 use schedule::{Schedule, is_due};
+pub use search::SearchResult;
 use session::Session;
 pub use session::{Mode, MoveOutcome, MoveResult, SessionView, Turn};
 use storage::Storage;
@@ -206,6 +208,11 @@ impl Trainer {
             }
         };
         Ok(self.openings.iter().map(summary).collect())
+    }
+
+    /// Finds Openings by name, ECO code, the name of a Line or the first moves.
+    pub fn search(&self, query: &str) -> Vec<SearchResult> {
+        search::search(&self.openings, query)
     }
 
     pub fn opening(&self, id: &str) -> Option<&Opening> {

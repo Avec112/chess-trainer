@@ -51,7 +51,8 @@
     }
   }
 
-  async function openOpening(id: string) {
+  /** Shows an Opening, at one of its Lines if the player searched for it. */
+  async function openOpening(id: string, line = 0) {
     requestedOpening = id;
     try {
       const [chosen, chosenGuide] = await Promise.all([trainer.opening(id), trainer.guide(id)]);
@@ -60,7 +61,7 @@
       place = chosen;
       guide = chosenGuide;
       openSide = chosen.side;
-      lineIndex = 0;
+      lineIndex = line;
       leaveSession();
     } catch (error) {
       fail(error);
@@ -181,6 +182,7 @@
         selected={typeof place === "object" ? { opening: place.id } : place}
         bind:openSide
         onselect={openOpening}
+        onfail={fail}
         onstartscreen={() => open("start")}
         onsettings={() => open("settings")}
         oncredits={() => open("credits")}

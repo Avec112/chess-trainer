@@ -15,8 +15,8 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
-    Amount, Environment, Guide, Level, MoveResult, Opening, OpeningSummary, SessionView,
-    StartScreen, Trainer, TrainerError,
+    Amount, Environment, Guide, Level, MoveResult, Opening, OpeningSummary, SearchResult,
+    SessionView, StartScreen, Trainer, TrainerError,
 };
 
 /// The Trainer, or the reason it could not be opened.
@@ -87,6 +87,11 @@ fn with_trainer<T>(
 #[tauri::command]
 fn openings(trainer: SharedTrainer) -> Result<Vec<OpeningSummary>, Failure> {
     with_trainer(&trainer, |trainer| trainer.openings())
+}
+
+#[tauri::command]
+fn search(trainer: SharedTrainer, query: &str) -> Result<Vec<SearchResult>, Failure> {
+    with_trainer(&trainer, |trainer| Ok(trainer.search(query)))
 }
 
 #[tauri::command]
@@ -250,6 +255,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             openings,
+            search,
             opening,
             guide,
             open_page,
