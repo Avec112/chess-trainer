@@ -340,7 +340,7 @@ fn nothing_is_suggested_when_every_line_is_learned() {
         let (_, mut trainer) = start();
         trainer.set_amount(amount).unwrap();
         // More rounds than there are Lines, so a Line that comes back is noticed.
-        for _ in 0..60 {
+        for _ in 0..120 {
             let Some(suggestion) = trainer.start_screen().unwrap().line_to_learn else {
                 break;
             };
@@ -351,7 +351,7 @@ fn nothing_is_suggested_when_every_line_is_learned() {
             // The app suggests only some of the Lines when asked for a little.
             let suggested = match (amount, opening.id.as_str()) {
                 (Amount::ALittle, "e4-other-replies") => 2,
-                (Amount::ALittle, "slav-defense") => 5,
+                (Amount::ALittle, "french-defense" | "sicilian-defense" | "slav-defense") => 5,
                 _ => opening.lines,
             };
             assert_eq!(opening.learned_lines, suggested, "{}", opening.id);

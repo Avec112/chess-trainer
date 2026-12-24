@@ -40,6 +40,8 @@ pub const SHIPPED_OPENINGS: &[&str] = &[
     include_str!("../../../../content/kings-pawn-game.toml"),
     include_str!("../../../../content/scandinavian-defense.toml"),
     include_str!("../../../../content/caro-kann-defense.toml"),
+    include_str!("../../../../content/french-defense.toml"),
+    include_str!("../../../../content/sicilian-defense.toml"),
     include_str!("../../../../content/queens-pawn-game.toml"),
     include_str!("../../../../content/slav-defense.toml"),
 ];

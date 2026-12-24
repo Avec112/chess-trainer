@@ -59,7 +59,9 @@ fn a_game_belongs_to_the_opening_it_reaches_last() {
         (black("d4 d5 c4 e6"), Some("queens-pawn-game")),
         (black("d4 d5 c4 c6"), Some("slav-defense")),
         (white("e4 e5 f4 exf4"), None),
-        (black("e4 c5 Nf3 d6"), None),
+        (black("e4 g6 d4 Bg7"), None),
+        (black("e4 c5 Nf3 d6"), Some("sicilian-defense")),
+        (black("e4 e6 d4 d5"), Some("french-defense")),
         (white("e4 c6 d4 d5 c4 Nf6"), Some("e4-other-replies")),
         (black("e4 e5 Nf3 Nc6 Bc4 Bc5"), Some("kings-pawn-game")),
     ] {
@@ -137,14 +139,14 @@ fn a_game_that_cannot_be_read_does_not_stop_the_others() {
 #[test]
 fn openings_the_app_lacks_go_by_their_main_name() {
     let trainer = trainer();
-    let sicilian = |name| game(Side::Black, "e4 c5 Nf3 d6", name);
+    let modern = |name| game(Side::Black, "e4 g6 d4 Bg7", name);
     let gambit = |name| game(Side::White, "e4 e5 f4 exf4", name);
     let english = game(Side::Black, "c4 e5 Nc3 Nf6", "English Opening");
     let report = report(
         &trainer,
         &[
-            (2, sicilian("Sicilian Defense: Najdorf Variation")),
-            (1, sicilian("Sicilian Defense")),
+            (2, modern("Modern Defense: Standard Line")),
+            (1, modern("Modern Defense")),
             (1, gambit("King's Gambit Accepted: Fischer Defense")),
             (1, gambit("King's Gambit Declined")),
             (1, english),
@@ -159,7 +161,7 @@ fn openings_the_app_lacks_go_by_their_main_name() {
         openings,
         [
             (
-                "Sicilian Defense",
+                "Modern Defense",
                 Side::Black,
                 Some(RegisterGroup::BlackVsE4),
                 3
@@ -184,15 +186,15 @@ fn a_game_without_a_name_counts_but_is_not_listed() {
 #[test]
 fn results_are_shown_from_20_games() {
     let trainer = trainer();
-    let sicilian = |result| Game {
+    let modern = |result| Game {
         result,
-        ..black("e4 c5 Nf3 d6")
+        ..black("e4 g6 d4 Bg7")
     };
     let report_of = |lost| {
         let games = [
-            (9, sicilian(GameResult::Won)),
-            (4, sicilian(GameResult::Drawn)),
-            (lost, sicilian(GameResult::Lost)),
+            (9, modern(GameResult::Won)),
+            (4, modern(GameResult::Drawn)),
+            (lost, modern(GameResult::Lost)),
         ];
         report(&trainer, &games).openings[0].score_percent
     };
@@ -268,13 +270,13 @@ fn an_opening_the_app_lacks_is_worth_focus_when_it_is_common() {
             opening: None,
             ..black("a3 a6")
         };
-        let sicilian = game(Side::Black, "e4 c5 Nf3 d6", "Sicilian Defense");
-        report(&trainer, &[(times, sicilian), (others, other)]).focus
+        let modern = game(Side::Black, "e4 g6 d4 Bg7", "Modern Defense");
+        report(&trainer, &[(times, modern), (others, other)]).focus
     };
     assert_eq!(
         focus(5, 45),
         [Focus::Missing {
-            name: "Sicilian Defense".into(),
+            name: "Modern Defense".into(),
             side: Side::Black,
             games: 5,
             of_games: 50,
@@ -299,7 +301,7 @@ fn only_the_three_most_frequent_are_worth_focus() {
     let games: Vec<_> = names
         .iter()
         .enumerate()
-        .map(|(index, name)| (10 + index, game(Side::Black, "e4 c5 Nf3 d6", name)))
+        .map(|(index, name)| (10 + index, game(Side::Black, "e4 g6 d4 Bg7", name)))
         .collect();
     let focus = report(&trainer(), &games).focus;
     let names: Vec<_> = focus

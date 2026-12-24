@@ -284,6 +284,121 @@ fn the_slav_defense_has_its_lines() {
 }
 
 #[test]
+fn the_sicilian_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsE4,
+        "sicilian-defense",
+        "Sicilian Defense",
+        "B20",
+        &[
+            (
+                "Accelerated Dragon",
+                "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6 Bc4 O-O",
+            ),
+            (
+                "Accelerated Dragon, with a Knight Trade",
+                "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Nc3 Bg7",
+            ),
+            (
+                "Sicilian Defense, with Nf3 and Bc4",
+                "e4 c5 Nf3 Nc6 Bc4 g6 O-O Bg7",
+            ),
+            (
+                "Sicilian Defense, with an Early Ng5",
+                "e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6",
+            ),
+            (
+                "Sicilian Defense, with Nf3 and Nc3",
+                "e4 c5 Nf3 Nc6 Nc3 g6 Bc4 Bg7 O-O e6",
+            ),
+            (
+                "Rossolimo Variation",
+                "e4 c5 Nf3 Nc6 Bb5 g6 Bxc6 dxc6 d3 Bg7",
+            ),
+            (
+                "Sicilian Defense, with Nf3 and c3",
+                "e4 c5 Nf3 Nc6 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6",
+            ),
+            (
+                "Alapin Variation",
+                "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 Nc6 cxd4 d6",
+            ),
+            (
+                "Smith-Morra Gambit",
+                "e4 c5 d4 cxd4 c3 Nf6 e5 Nd5 Nf3 Nc6 cxd4 d6",
+            ),
+            (
+                "Sicilian Defense, with an Early Queen",
+                "e4 c5 d4 cxd4 Qxd4 Nc6 Qd1 g6 Nf3 Bg7",
+            ),
+            ("Bowdler Attack", "e4 c5 Bc4 Nc6 Nf3 g6"),
+            ("Bowdler Attack, with Qf3", "e4 c5 Bc4 Nc6 Qf3 e6 Nc3 Nf6"),
+            ("Closed Sicilian", "e4 c5 Nc3 Nc6 Nf3 g6"),
+            (
+                "Grand Prix Attack",
+                "e4 c5 Nc3 Nc6 f4 g6 Nf3 Bg7 Bc4 e6 O-O Nge7",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_french_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsE4,
+        "french-defense",
+        "French Defense",
+        "C00",
+        &[
+            (
+                "Advance Variation",
+                "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Be2 cxd4 cxd4 Nge7",
+            ),
+            (
+                "Advance Variation, with Bb5",
+                "e4 e6 d4 d5 e5 c5 Nf3 Nc6 Bb5 Bd7 O-O Nxe5",
+            ),
+            (
+                "Advance Variation, with dxc5",
+                "e4 e6 d4 d5 e5 c5 dxc5 Bxc5 Nf3 Nc6",
+            ),
+            (
+                "Exchange Variation",
+                "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O",
+            ),
+            (
+                "Exchange Variation, with Nc3",
+                "e4 e6 d4 d5 exd5 exd5 Nc3 Nf6 Nf3 Bd6 Bd3 O-O",
+            ),
+            (
+                "Steinitz Variation",
+                "e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 f4 c5 Nf3 Nc6",
+            ),
+            (
+                "Classical Variation",
+                "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7",
+            ),
+            (
+                "Tarrasch Variation",
+                "e4 e6 d4 d5 Nd2 Nf6 e5 Nfd7 Bd3 c5 c3 Nc6",
+            ),
+            (
+                "French Defense, with Nf3 and exd5",
+                "e4 e6 Nf3 d5 exd5 exd5 d4 Nf6",
+            ),
+            (
+                "French Defense, with Nf3 and e5",
+                "e4 e6 Nf3 d5 e5 c5 d4 Nc6",
+            ),
+            ("French Defense, with Nc3", "e4 e6 Nc3 d5 exd5 exd5 d4 Nf6"),
+            ("French Defense, with Bc4", "e4 e6 Bc4 d5 exd5 exd5 Bb3 Nf6"),
+            ("French Defense, with an Early e5", "e4 e6 e5 d5 d4 c5"),
+            ("King's Indian Attack", "e4 e6 d3 d5 Nd2 Nf6 Ngf3 c5"),
+        ],
+    );
+}
+
+#[test]
 fn the_scotch_game_has_its_lines() {
     assert_opening(
         RegisterGroup::White,
@@ -359,6 +474,8 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("scotch-game", "scotch-classical-nf6", "Nf6", "mistake"),
         ("scotch-game", "scotch-d6", "Nxd8", "mistake"),
         ("scotch-game", "scotch-nf6", "Nf6", "mistake"),
+        ("sicilian-defense", "sicilian-nc6-ng5", "Ng5", "mistake"),
+        ("french-defense", "french-advance-bb5", "O-O", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
@@ -387,6 +504,8 @@ fn every_opening_has_an_article_to_read() {
         ("queens-pawn-game", "Closed_Game"),
         ("scotch-game", "Scotch_Game"),
         ("slav-defense", "Slav_Defense"),
+        ("sicilian-defense", "Sicilian_Defence"),
+        ("french-defense", "French_Defence"),
     ] {
         let expected = format!("https://en.wikipedia.org/wiki/{article}");
         assert_eq!(opening(id).article, expected);
@@ -407,6 +526,8 @@ fn every_opening_shows_its_typical_position() {
         ("queens-pawn-game", 2, "d5"),
         ("scotch-game", 5, "d4"),
         ("slav-defense", 4, "c6"),
+        ("sicilian-defense", 2, "c5"),
+        ("french-defense", 2, "e6"),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, shows, san) in expected {
@@ -457,6 +578,14 @@ fn every_opening_has_the_assessment_of_its_source() {
         (
             "slav-defense",
             Some(("Eirik Aarnes", ModerateToHigh, [1000, 2800], "slav-defence")),
+        ),
+        (
+            "sicilian-defense",
+            Some((HOWELL, High, [800, 1800], "sicilian-defence")),
+        ),
+        (
+            "french-defense",
+            Some((HOWELL, Moderate, [700, 2000], "french-defence")),
         ),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
@@ -524,6 +653,12 @@ fn every_opening_names_who_recommends_it() {
         ),
         ("scotch-game", &[CHESSREPS], None),
         ("slav-defense", &[CHESS_COM_BLACK, CHESS_365], None),
+        (
+            "sicilian-defense",
+            &[CHESS_COM_BLACK],
+            Some("Accelerated Dragon"),
+        ),
+        ("french-defense", &[CHESSREPS], None),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for &(id, sources, name) in expected {

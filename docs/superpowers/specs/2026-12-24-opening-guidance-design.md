@@ -32,9 +32,11 @@ Read on 2026-12-24.
 | King's Pawn Game (1...e5) | | | | Theoria |
 | Slav Defense | Moderate to high (Eirik Aarnes) | 1000-2800 (Eirik Aarnes) | | Chess.com, 365Chess |
 | Scotch Game | Moderate | 500-2200 | Yes | Chessreps |
+| Sicilian Defense (Accelerated Dragon) | High | 800-1800 | Yes, with a warning: a lot of theory | Chess.com. Chessreps and Theoria save it for later |
+| French Defense | Moderate | 700-2000 | That depends: the bishop on c8 can become a problem | Chessreps, as an alternative to the Caro-Kann |
 | Other Replies to 1. e4 | | | | our own collection, so none |
 
-- Howell: `https://taketaketake.com/openings/` + `italian-game`, `london-system`, `queens-gambit`, `ruy-lopez`, `scandinavian-defence`, `caro-kann`, `scotch-game`
+- Howell: `https://taketaketake.com/openings/` + `italian-game`, `london-system`, `queens-gambit`, `ruy-lopez`, `scandinavian-defence`, `caro-kann`, `scotch-game`, `sicilian-defence`, `french-defence`
 - Eirik Aarnes: `https://taketaketake.com/openings/slav-defence`, the only one of these pages that Howell did not write. The app names the author of each page.
 - Chess.com: `https://www.chess.com/article/view/the-best-chess-openings-for-beginners` and, for Black, `https://www.chess.com/article/view/black-chess-openings-for-beginners`
 - Chessreps: `https://www.chessreps.com/openings/best-for-beginners`

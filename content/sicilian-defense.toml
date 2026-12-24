@@ -1,0 +1,206 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+# The Accelerated Dragon, since g6 and Bg7 work against most of what White plays.
+id = "sicilian-defense"
+name = "Sicilian Defense"
+eco = "B20"
+article = "https://en.wikipedia.org/wiki/Sicilian_Defence"
+side = "black"
+group = "black-vs-e4"
+shows = 2
+description = "Fight for the center from the side and get a game that is not symmetrical. There is much to know, but here you play g6 and Bg7 in most lines."
+recommended_by = ["https://www.chess.com/article/view/black-chess-openings-for-beginners"]
+recommended_as = "Accelerated Dragon"
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "high"
+ratings = [800, 1800]
+page = "https://taketaketake.com/openings/sicilian-defence"
+
+[[lines]]
+id = "sicilian-accelerated-dragon"
+name = "Accelerated Dragon"
+moves = [
+  ["e4", "White takes space in the center and opens the way for the bishop and queen."],
+  ["c5", "Fight for d4 from the side. If White pushes a pawn there, you can trade your c-pawn for it."],
+  ["Nf3", "White develops a knight and prepares d4."],
+  ["Nc6", "Develop a knight and take more control of d4."],
+  ["d4", "White opens the center."],
+  ["cxd4", "Trade your c-pawn for a center pawn. You now have two pawns in the center, White only one."],
+  ["Nxd4", "White takes back with the knight."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["Nc3", "White develops the other knight and defends e4."],
+  ["Bg7", "Develop your bishop. Together with your knight, it attacks the knight on d4."],
+  ["Be3", "White defends the knight on d4."],
+  ["Nf6", "Develop your other knight and attack the pawn on e4."],
+  ["Bc4", "White develops the bishop and points it at f7."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+]
+
+[[lines]]
+id = "sicilian-knight-trade"
+name = "Accelerated Dragon, with a Knight Trade"
+moves = [
+  "e4", "c5", "Nf3", "Nc6", "d4", "cxd4", "Nxd4", "g6",
+  ["Nxc6", "White trades knights."],
+  ["bxc6", "Take back toward the center. The pawn on c6 helps you play d5 later."],
+  ["Nc3", "White develops a knight and defends e4."],
+  ["Bg7", "Develop your bishop. Nothing in the center blocks its long diagonal."],
+]
+
+[[lines]]
+id = "sicilian-nc6-bc4"
+name = "Sicilian Defense, with Nf3 and Bc4"
+moves = [
+  "e4", "c5", "Nf3", "Nc6",
+  ["Bc4", "White develops the bishop and points it at f7."],
+  ["g6", "Make room for your bishop on g7, as you do in most lines."],
+  ["O-O", "White castles."],
+  ["Bg7", "Develop your bishop and take control of d4."],
+]
+
+[[lines]]
+id = "sicilian-nc6-ng5"
+name = "Sicilian Defense, with an Early Ng5"
+moves = [
+  "e4", "c5", "Nf3", "Nc6", "Bc4", "g6",
+  ["Ng5", "White attacks f7 with two pieces, but this is a mistake. Nothing defends the knight."],
+  ["e6", "Block the bishop's way to f7. Your queen now attacks the knight on g5."],
+]
+
+[[lines]]
+id = "sicilian-nc6-nc3"
+name = "Sicilian Defense, with Nf3 and Nc3"
+moves = [
+  "e4", "c5", "Nf3", "Nc6",
+  ["Nc3", "White develops the other knight before opening the center."],
+  ["g6", "Make room for your bishop on g7, as you do in most lines."],
+  ["Bc4", "White develops the bishop and points it at f7."],
+  ["Bg7", "Develop your bishop and take control of d4."],
+  ["O-O", "White castles."],
+  ["e6", "Block the bishop's way to f7 and prepare d5."],
+]
+
+[[lines]]
+id = "sicilian-rossolimo"
+name = "Rossolimo Variation"
+moves = [
+  "e4", "c5", "Nf3", "Nc6",
+  ["Bb5", "White gets ready to trade the bishop for your knight."],
+  ["g6", "Make room for your bishop on g7. You need not fear the trade."],
+  ["Bxc6", "White trades the bishop for your knight."],
+  ["dxc6", "Take back and open the way for your bishop on c8."],
+  ["d3", "White defends e4 and opens the way for the bishop on c1."],
+  ["Bg7", "Develop your bishop to the long diagonal. You have both bishops, White only one."],
+]
+
+[[lines]]
+id = "sicilian-nc6-c3"
+name = "Sicilian Defense, with Nf3 and c3"
+moves = [
+  "e4", "c5", "Nf3", "Nc6",
+  ["c3", "White prepares d4, to take back with a pawn."],
+  ["Nf6", "Develop a knight and attack e4. White's own pawn on c3 keeps a knight from defending it there."],
+  ["e5", "White attacks your knight."],
+  ["Nd5", "Move the knight to the center."],
+  ["d4", "White takes space in the center."],
+  ["cxd4", "Trade your c-pawn for a center pawn."],
+  ["cxd4", "White takes back with a pawn."],
+  ["d6", "Attack the pawn on e5 before White's center gets too strong."],
+]
+
+[[lines]]
+id = "sicilian-alapin"
+name = "Alapin Variation"
+moves = [
+  "e4", "c5",
+  ["c3", "White prepares d4, to take back with a pawn."],
+  ["Nf6", "Develop a knight and attack e4. White's own pawn on c3 keeps a knight from defending it there."],
+  ["e5", "White attacks your knight."],
+  ["Nd5", "Move the knight to the center."],
+  ["d4", "White takes space in the center."],
+  ["cxd4", "Trade your c-pawn for a center pawn."],
+  ["Nf3", "White develops a knight before taking back."],
+  ["Nc6", "Develop your other knight. It defends the pawn on d4 and attacks e5."],
+  ["cxd4", "White takes back with a pawn."],
+  ["d6", "Attack the pawn on e5 before White's center gets too strong."],
+]
+
+[[lines]]
+id = "sicilian-smith-morra"
+name = "Smith-Morra Gambit"
+moves = [
+  "e4", "c5",
+  ["d4", "White opens the center at once."],
+  ["cxd4", "Take the pawn. Your c-pawn is gone, but so is one of White's center pawns."],
+  ["c3", "White offers a pawn to develop faster."],
+  ["Nf6", "Leave the pawn and attack e4. That is simpler than taking it, which gives White quick attacks."],
+  ["e5", "White attacks your knight."],
+  ["Nd5", "Move the knight to the center."],
+  ["Nf3", "White develops a knight before taking back."],
+  ["Nc6", "Develop your other knight. It defends the pawn on d4 and attacks e5."],
+  ["cxd4", "White takes back with a pawn."],
+  ["d6", "Attack the pawn on e5 before White's center gets too strong."],
+]
+
+[[lines]]
+id = "sicilian-early-queen"
+name = "Sicilian Defense, with an Early Queen"
+moves = [
+  "e4", "c5", "d4", "cxd4",
+  ["Qxd4", "White takes back with the queen, where you can attack it."],
+  ["Nc6", "Develop a knight and attack the queen. White must spend a move on saving it."],
+  ["Qd1", "White moves the queen home."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["Nf3", "White develops a knight."],
+  ["Bg7", "Develop your bishop. You have more pieces out than White."],
+]
+
+[[lines]]
+id = "sicilian-bc4"
+name = "Bowdler Attack"
+moves = [
+  "e4", "c5",
+  ["Bc4", "White develops the bishop and points it at f7."],
+  ["Nc6", "Develop a knight and take more control of d4."],
+  ["Nf3", "White develops a knight. You also get this position when the knight comes out first."],
+  ["g6", "Make room for your bishop on g7, as you do in most lines."],
+]
+
+[[lines]]
+id = "sicilian-bc4-qf3"
+name = "Bowdler Attack, with Qf3"
+moves = [
+  "e4", "c5", "Bc4", "Nc6",
+  ["Qf3", "White threatens checkmate on f7."],
+  ["e6", "Block the bishop's way to f7."],
+  ["Nc3", "White develops a knight and takes control of d5."],
+  ["Nf6", "Develop a knight. It also blocks the queen's way to f7."],
+]
+
+[[lines]]
+id = "sicilian-nc3"
+name = "Closed Sicilian"
+moves = [
+  "e4", "c5",
+  ["Nc3", "White develops a knight and waits with d4."],
+  ["Nc6", "Develop a knight and take more control of d4."],
+  ["Nf3", "White develops the other knight. You also get this position when that knight comes out first."],
+  ["g6", "Make room for your bishop on g7, as you do in most lines."],
+]
+
+[[lines]]
+id = "sicilian-grand-prix"
+name = "Grand Prix Attack"
+moves = [
+  "e4", "c5", "Nc3", "Nc6",
+  ["f4", "White takes space and prepares an attack on the kingside."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["Nf3", "White develops the other knight."],
+  ["Bg7", "Develop your bishop and take control of d4."],
+  ["Bc4", "White develops the bishop and points it at f7."],
+  ["e6", "Block the bishop's way to f7 and prepare d5."],
+  ["O-O", "White castles."],
+  ["Nge7", "Develop your knight here, so it does not block your bishop on g7. It also helps you play d5."],
+]

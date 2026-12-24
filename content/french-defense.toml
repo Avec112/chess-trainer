@@ -1,0 +1,206 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "french-defense"
+name = "French Defense"
+eco = "C00"
+article = "https://en.wikipedia.org/wiki/French_Defence"
+side = "black"
+group = "black-vs-e4"
+shows = 2
+description = "Build a solid center with e6 and d5, then attack White's center with c5. Your bishop on c8 often takes time to get out."
+recommended_by = ["https://www.chessreps.com/openings/best-for-beginners"]
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "moderate"
+ratings = [700, 2000]
+page = "https://taketaketake.com/openings/french-defence"
+
+[[lines]]
+id = "french-advance"
+name = "Advance Variation"
+moves = [
+  ["e4", "White takes space in the center and opens the way for the bishop and queen."],
+  ["e6", "Prepare to push a pawn to d5. If White takes it, you can take back with this pawn."],
+  ["d4", "White takes the whole center."],
+  ["d5", "Claim your share of the center and attack the pawn on e4."],
+  ["e5", "White pushes past and takes space."],
+  ["c5", "Attack the pawn on d4, which holds White's center together."],
+  ["c3", "White defends d4 with a pawn."],
+  ["Nc6", "Develop a knight and attack d4 again."],
+  ["Nf3", "White develops a knight and defends d4 once more."],
+  ["Qb6", "Stand behind your c-pawn, ready to attack d4. The queen also attacks the pawn on b2."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["cxd4", "Trade pawns, so your queen attacks d4 too."],
+  ["cxd4", "White takes back and keeps a pawn in the center."],
+  ["Nge7", "Develop your other knight. From f5 it can attack d4 as well."],
+]
+
+[[lines]]
+id = "french-advance-bb5"
+name = "Advance Variation, with Bb5"
+moves = [
+  "e4", "e6", "d4", "d5", "e5", "c5",
+  ["Nf3", "White develops a knight and defends d4."],
+  ["Nc6", "Develop a knight and attack d4 again."],
+  ["Bb5", "White pins your knight to the king."],
+  ["Bd7", "Break the pin and develop your bishop."],
+  ["O-O", "White castles, but this is a mistake. The pawn on e5 can be taken."],
+  ["Nxe5", "Take the pawn. If White takes your knight, you take the bishop on b5."],
+]
+
+[[lines]]
+id = "french-advance-dxc5"
+name = "Advance Variation, with dxc5"
+moves = [
+  "e4", "e6", "d4", "d5", "e5", "c5",
+  ["dxc5", "White takes a pawn, but no longer holds the center together."],
+  ["Bxc5", "Take back and develop your bishop, which points at f2."],
+  ["Nf3", "White develops a knight and defends e5."],
+  ["Nc6", "Develop a knight and attack e5."],
+]
+
+[[lines]]
+id = "french-exchange"
+name = "Exchange Variation"
+moves = [
+  "e4", "e6", "d4", "d5",
+  ["exd5", "White trades pawns in the center."],
+  ["exd5", "Take back. The way is now open for your bishop on c8."],
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["Nf6", "Develop a knight and get closer to castling."],
+  ["Bd3", "White develops the bishop and gets ready to castle."],
+  ["Bd6", "Do the same. Your bishop points at White's kingside."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. The position is about equal."],
+]
+
+[[lines]]
+id = "french-exchange-nc3"
+name = "Exchange Variation, with Nc3"
+moves = [
+  "e4", "e6", "d4", "d5", "exd5", "exd5",
+  ["Nc3", "White develops a knight and attacks d5."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["Nf3", "White develops the other knight and takes control of e5."],
+  ["Bd6", "Develop your bishop and point it at White's kingside."],
+  ["Bd3", "White develops the bishop and gets ready to castle."],
+  ["O-O", "Castle. Next you can pin the knight on f3 with Bg4."],
+]
+
+[[lines]]
+id = "french-steinitz"
+name = "Steinitz Variation"
+moves = [
+  "e4", "e6", "d4", "d5",
+  ["Nc3", "White develops a knight and defends e4."],
+  ["Nf6", "Develop a knight and attack e4 again."],
+  ["e5", "White attacks your knight."],
+  ["Nfd7", "Move the knight back. From here it attacks e5 and helps you play c5."],
+  ["f4", "White defends e5 with a pawn."],
+  ["c5", "Attack the pawn on d4, which holds White's center together."],
+  ["Nf3", "White develops the other knight and defends d4."],
+  ["Nc6", "Develop a knight and attack d4 again."],
+]
+
+[[lines]]
+id = "french-classical"
+name = "Classical Variation"
+moves = [
+  "e4", "e6", "d4", "d5", "Nc3", "Nf6",
+  ["Bg5", "White pins your knight to the queen."],
+  ["Be7", "Break the pin and develop your bishop."],
+  ["e5", "White attacks your knight."],
+  ["Nfd7", "Move the knight back and offer to trade bishops."],
+  ["Bxe7", "White trades bishops."],
+  ["Qxe7", "Take back with the queen. You are ready to castle."],
+]
+
+[[lines]]
+id = "french-tarrasch"
+name = "Tarrasch Variation"
+moves = [
+  "e4", "e6", "d4", "d5",
+  ["Nd2", "White defends e4 and keeps the way open for the c-pawn."],
+  ["Nf6", "Develop a knight and attack e4 again."],
+  ["e5", "White attacks your knight."],
+  ["Nfd7", "Move the knight back. From here it attacks e5 and helps you play c5."],
+  ["Bd3", "White develops the bishop."],
+  ["c5", "Attack the pawn on d4, which holds White's center together."],
+  ["c3", "White defends d4 with a pawn."],
+  ["Nc6", "Develop a knight and attack d4 again."],
+]
+
+[[lines]]
+id = "french-nf3-exd5"
+name = "French Defense, with Nf3 and exd5"
+moves = [
+  "e4", "e6",
+  ["Nf3", "White develops a knight before taking more of the center."],
+  ["d5", "Claim your share of the center and attack the pawn on e4."],
+  ["exd5", "White trades pawns in the center."],
+  ["exd5", "Take back. The way is now open for your bishop on c8."],
+  ["d4", "White takes a share of the center too."],
+  ["Nf6", "Develop a knight and get closer to castling."],
+]
+
+[[lines]]
+id = "french-nf3-e5"
+name = "French Defense, with Nf3 and e5"
+moves = [
+  "e4", "e6", "Nf3", "d5",
+  ["e5", "White pushes past and takes space."],
+  ["c5", "Take space and make d4 harder to hold for White."],
+  ["d4", "White defends e5 with a pawn."],
+  ["Nc6", "Develop a knight and attack d4 again."],
+]
+
+[[lines]]
+id = "french-nc3"
+name = "French Defense, with Nc3"
+moves = [
+  "e4", "e6",
+  ["Nc3", "White develops a knight and defends e4."],
+  ["d5", "Claim your share of the center and attack the pawn on e4."],
+  ["exd5", "White trades pawns in the center."],
+  ["exd5", "Take back. The way is now open for your bishop on c8."],
+  ["d4", "White takes a share of the center too."],
+  ["Nf6", "Develop a knight and defend d5."],
+]
+
+[[lines]]
+id = "french-bc4"
+name = "French Defense, with Bc4"
+moves = [
+  "e4", "e6",
+  ["Bc4", "White develops the bishop, but you can attack it right away."],
+  ["d5", "Attack the bishop and claim your share of the center."],
+  ["exd5", "White trades pawns in the center."],
+  ["exd5", "Take back and attack the bishop again."],
+  ["Bb3", "White moves the bishop to safety."],
+  ["Nf6", "Develop a knight and defend d5."],
+]
+
+[[lines]]
+id = "french-e5"
+name = "French Defense, with an Early e5"
+moves = [
+  "e4", "e6",
+  ["e5", "White takes space at once."],
+  ["d5", "Claim your share of the center."],
+  ["d4", "White defends e5 with a pawn."],
+  ["c5", "Attack the pawn on d4, which holds White's center together."],
+]
+
+[[lines]]
+id = "french-d3"
+name = "King's Indian Attack"
+moves = [
+  "e4", "e6",
+  ["d3", "White defends e4 and waits with d4."],
+  ["d5", "Claim your share of the center and attack the pawn on e4."],
+  ["Nd2", "White defends e4 again and keeps the queens on the board."],
+  ["Nf6", "Develop a knight and attack e4 again."],
+  ["Ngf3", "White develops the other knight."],
+  ["c5", "Take more space in the center."],
+]
