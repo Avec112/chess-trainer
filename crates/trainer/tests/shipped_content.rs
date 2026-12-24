@@ -259,6 +259,70 @@ fn the_queens_pawn_game_has_its_lines() {
     );
 }
 
+#[test]
+fn the_slav_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsD4,
+        "slav-defense",
+        "Slav Defense",
+        "D10",
+        &[
+            ("Main Line", "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 a4 Bf5 e3 e6"),
+            (
+                "Slav Defense, with Bg5",
+                "d4 d5 c4 c6 Nc3 Nf6 Bg5 dxc4 e4 b5 e5 Nd5",
+            ),
+            ("Geller Gambit", "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4 b5 e5 Nd5"),
+            ("Slav Defense, with e3", "d4 d5 c4 c6 e3 Nf6 Nf3 Bf5 Nc3 e6"),
+            (
+                "Exchange Variation",
+                "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 Nc6 Bf4 Bf5",
+            ),
+            ("Slav Defense, with c5", "d4 d5 c4 c6 c5 e5 e3 Nd7"),
+        ],
+    );
+}
+
+#[test]
+fn the_scotch_game_has_its_lines() {
+    assert_opening(
+        RegisterGroup::White,
+        "scotch-game",
+        "Scotch Game",
+        "C44",
+        &[
+            (
+                "Knight Trade, with d6",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 d6 Nc3 Nf6 Bf4",
+            ),
+            (
+                "Knight Trade, with Nf6",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Nh5 g4",
+            ),
+            (
+                "Classical Variation",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bc4",
+            ),
+            (
+                "Classical Variation, with Nf6",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Nf6 Nxc6 bxc6 Bxc5",
+            ),
+            (
+                "Scotch Four Knights",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4 Nxc6 bxc6 Bd3",
+            ),
+            (
+                "Scotch Game, with d6",
+                "e4 e5 Nf3 Nc6 d4 d6 dxe5 dxe5 Qxd8+ Nxd8 Nxe5",
+            ),
+            (
+                "Scotch Game, with Nf6",
+                "e4 e5 Nf3 Nc6 d4 Nf6 dxe5 Nxe4 Bc4",
+            ),
+        ],
+    );
+}
+
 /// The clear errors by the opponent that Stockfish 19 found when the Openings
 /// were added. Extend the list when a new Line relies on one.
 /// Gambits and early queen moves get a description of what is wrong instead of
@@ -289,6 +353,12 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ),
         ("kings-pawn-game", "kings-pawn-kings-gambit", "f4", "risky"),
         ("scandinavian-defense", "scandinavian-e5", "e5", "mistake"),
+        ("slav-defense", "slav-c5", "c5", "mistake"),
+        ("scotch-game", "scotch-trade-nf6", "Nf6", "mistake"),
+        ("scotch-game", "scotch-trade-nf6", "Nh5", "mistake"),
+        ("scotch-game", "scotch-classical-nf6", "Nf6", "mistake"),
+        ("scotch-game", "scotch-d6", "Nxd8", "mistake"),
+        ("scotch-game", "scotch-nf6", "Nf6", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
@@ -315,6 +385,8 @@ fn every_opening_has_an_article_to_read() {
         ("scandinavian-defense", "Scandinavian_Defense"),
         ("caro-kann-defense", "Caro%E2%80%93Kann_Defence"),
         ("queens-pawn-game", "Closed_Game"),
+        ("scotch-game", "Scotch_Game"),
+        ("slav-defense", "Slav_Defense"),
     ] {
         let expected = format!("https://en.wikipedia.org/wiki/{article}");
         assert_eq!(opening(id).article, expected);
@@ -333,6 +405,8 @@ fn every_opening_shows_its_typical_position() {
         ("scandinavian-defense", 2, "d5"),
         ("caro-kann-defense", 2, "c6"),
         ("queens-pawn-game", 2, "d5"),
+        ("scotch-game", 5, "d4"),
+        ("slav-defense", 4, "c6"),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, shows, san) in expected {
@@ -376,6 +450,14 @@ fn every_opening_has_the_assessment_of_its_source() {
             Some((HOWELL, Moderate, [600, 1800], "caro-kann")),
         ),
         ("queens-pawn-game", None),
+        (
+            "scotch-game",
+            Some((HOWELL, Moderate, [500, 2200], "scotch-game")),
+        ),
+        (
+            "slav-defense",
+            Some(("Eirik Aarnes", ModerateToHigh, [1000, 2800], "slav-defence")),
+        ),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, expected) in expected {
@@ -440,6 +522,8 @@ fn every_opening_names_who_recommends_it() {
             &[CHESS_COM_BLACK, CHESSREPS, THEORIA],
             Some("Queen's Gambit Declined"),
         ),
+        ("scotch-game", &[CHESSREPS], None),
+        ("slav-defense", &[CHESS_COM_BLACK, CHESS_365], None),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for &(id, sources, name) in expected {

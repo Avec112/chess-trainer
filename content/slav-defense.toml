@@ -1,0 +1,105 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "slav-defense"
+name = "Slav Defense"
+eco = "D10"
+article = "https://en.wikipedia.org/wiki/Slav_Defense"
+side = "black"
+group = "black-vs-d4"
+shows = 4
+description = "Answer the Queen's Gambit, 1. d4 and 2. c4, by defending your pawn on d5 with another pawn. The way stays open for your bishop on c8."
+recommended_by = [
+  "https://www.chess.com/article/view/black-chess-openings-for-beginners",
+  "https://www.365chess.com/view/?p=17534",
+]
+
+[assessment]
+author = "Eirik Aarnes"
+learning_curve = "moderate-to-high"
+ratings = [1000, 2800]
+page = "https://taketaketake.com/openings/slav-defence"
+
+[[lines]]
+id = "slav-main-line"
+name = "Main Line"
+moves = [
+  ["d4", "White takes space in the center and opens the way for the bishop on c1."],
+  ["d5", "Claim an equal share of the center and make it hard for White to push a pawn to e4."],
+  ["c4", "White attacks d5 from the side and offers a pawn."],
+  ["c6", "Defend d5 with a pawn. Your bishop on c8 can still come out, unlike after e6."],
+  ["Nc3", "White develops a knight and attacks d5 once more."],
+  ["Nf6", "Develop a knight and defend d5 again."],
+  ["Nf3", "White develops the other knight and takes control of e5."],
+  ["dxc4", "Take the pawn. White's e-pawn still blocks the bishop that could take it back."],
+  ["a4", "White stops b5, which would defend your extra pawn."],
+  ["Bf5", "Bring your bishop out before you play e6, which would shut it in. It also takes control of e4."],
+  ["e3", "White opens the way for the bishop, which will win the pawn on c4 back."],
+  ["e6", "Open the way for your other bishop. Next you can play Bb4 and castle."],
+]
+
+[[lines]]
+id = "slav-bg5"
+name = "Slav Defense, with Bg5"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6",
+  ["Bg5", "White develops the bishop and attacks your knight."],
+  ["dxc4", "Take the pawn. White's e-pawn still blocks the bishop that could take it back."],
+  ["e4", "White takes the whole center and attacks the pawn on c4 with the bishop."],
+  ["b5", "Defend your extra pawn. Your pawn on c6 protects this one."],
+  ["e5", "White attacks your knight."],
+  ["Nd5", "Move the knight to the center, where your pawn on c6 protects it. You are still a pawn ahead."],
+]
+
+[[lines]]
+id = "slav-geller-gambit"
+name = "Geller Gambit"
+moves = [
+  "d4", "d5", "c4", "c6",
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["Nf6", "Develop a knight and defend d5 again."],
+  ["Nc3", "White develops the other knight and attacks d5 once more."],
+  ["dxc4", "Take the pawn. White's e-pawn still blocks the bishop that could take it back."],
+  ["e4", "White takes the whole center and lets you try to keep the pawn."],
+  ["b5", "Defend your extra pawn. Your pawn on c6 protects this one."],
+  ["e5", "White attacks your knight."],
+  ["Nd5", "Move the knight to the center, where your pawn on c6 protects it. You are still a pawn ahead."],
+]
+
+[[lines]]
+id = "slav-e3"
+name = "Slav Defense, with e3"
+moves = [
+  "d4", "d5", "c4", "c6",
+  ["e3", "White defends c4 with the bishop, but shuts in the one on c1."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
+  ["Nc3", "White develops the other knight and attacks d5 once more."],
+  ["e6", "Defend d5 again and open the way for your other bishop."],
+]
+
+[[lines]]
+id = "slav-exchange"
+name = "Exchange Variation"
+moves = [
+  "d4", "d5", "c4", "c6",
+  ["cxd5", "White trades pawns in the center."],
+  ["cxd5", "Take back with the c-pawn and keep a pawn in the center."],
+  ["Nc3", "White develops a knight and attacks d5."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["Nf3", "White develops the other knight and takes control of e5."],
+  ["Nc6", "Develop your other knight. Your c-pawn is gone, so this square is free."],
+  ["Bf4", "White brings the bishop out before moving the e-pawn."],
+  ["Bf5", "Do the same. Your bishop comes out before you play e6."],
+]
+
+[[lines]]
+id = "slav-c5"
+name = "Slav Defense, with c5"
+moves = [
+  "d4", "d5", "c4", "c6",
+  ["c5", "White pushes past instead of keeping up the attack on d5. This is a small mistake, because your center is now free."],
+  ["e5", "Strike in the center at once. If White takes the pawn, your bishop takes the one on c5."],
+  ["e3", "White defends d4 with another pawn."],
+  ["Nd7", "Defend e5, and attack the pawn on c5 together with your bishop."],
+]
