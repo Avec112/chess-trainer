@@ -147,7 +147,7 @@ export const text = {
   lookupFailures: {
     unknownAccount: "No such account",
     noRating: "No blitz or rapid rating found",
-    tooManyRequests: "Too many requests. Try again later.",
+    tooManyRequests: "Too many requests. Wait a minute, then try again.",
     noConnection: "Could not connect. Try again later.",
     site: "The site did not give a rating. Try again later.",
   } satisfies Record<LookupFailure, string>,

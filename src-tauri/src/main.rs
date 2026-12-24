@@ -3,6 +3,7 @@
 
 mod accounts;
 mod check_times;
+mod lichess;
 mod updates;
 
 use std::{
@@ -230,6 +231,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(lichess::Pause::default())
         .manage(updates::Updates::default())
         .setup(|app| {
             let package = app.package_info();

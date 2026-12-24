@@ -1,13 +1,13 @@
 //! Looks up the ratings of the player's Accounts when they ask for it.
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use reqwest::{Client, StatusCode};
 use serde::{Deserialize, Serialize};
-use tauri::AppHandle;
+use tauri::{AppHandle, State};
 use trainer::{Account, Level, Rating, Site, Speed, Suggestion};
 
-use crate::{Failure, SharedTrainer, logged_failure, with_trainer};
+use crate::{Failure, SharedTrainer, lichess::Pause, logged_failure, with_trainer};
 
 /// How long one lookup may take.
 const TIME_LIMIT: Duration = Duration::from_secs(15);
@@ -106,19 +106,40 @@ pub fn remove_account(trainer: SharedTrainer, site: Site, username: &str) -> Res
 pub async fn find_level(
     app: AppHandle,
     trainer: SharedTrainer<'_>,
+    lichess: State<'_, Pause>,
 ) -> Result<LevelSearch, Failure> {
     let accounts = with_trainer(&trainer, |trainer| trainer.accounts())?;
     let client = client(&app.package_info().version.to_string()).map_err(logged_failure)?;
+    let fetch = |address: String| fetch(&client, address);
+    Ok(search(accounts, &lichess, Instant::now, fetch).await)
+}
+
+/// What a site answers.
+type Answer = (StatusCode, Vec<u8>);
+
+/// Asks about one Account at a time. A site that gets too many requests is not
+/// asked again in the same search, and Lichess not before its pause is over.
+async fn search<F: Future<Output = reqwest::Result<Answer>>>(
+    accounts: Vec<Account>,
+    lichess: &Pause,
+    now: impl Fn() -> Instant,
+    fetch: impl Fn(String) -> F,
+) -> LevelSearch {
     let mut results: Vec<(Account, Result<Rating, LookupFailure>)> = vec![];
     for account in accounts {
-        let result = if is_refused_by(account.site(), &results) {
+        let site = account.site();
+        let is_paused = site == Site::Lichess && lichess.is_on(now());
+        let result = if is_paused || is_refused_by(site, &results) {
             Err(LookupFailure::TooManyRequests)
         } else {
-            look_up(&client, &account).await
+            read_answer(site, fetch(address(&account)).await)
         };
+        if site == Site::Lichess && !is_paused && result == Err(LookupFailure::TooManyRequests) {
+            lichess.start(now());
+        }
         results.push((account, result));
     }
-    Ok(LevelSearch::new(results))
+    LevelSearch::new(results)
 }
 
 /// Whether a site has said that it gets too many requests.
@@ -128,6 +149,11 @@ fn is_refused_by(site: Site, results: &[(Account, Result<Rating, LookupFailure>)
     })
 }
 
+/// Tells the sites who asks, and where to reach us.
+fn user_agent(version: &str) -> String {
+    format!("chess-trainer/{version} (+https://github.com/Avec112/chess-trainer)")
+}
+
 fn client(version: &str) -> reqwest::Result<Client> {
     // The updater does the same, but may not have run yet. It only fails if
     // there is a provider already.
@@ -135,18 +161,18 @@ fn client(version: &str) -> reqwest::Result<Client> {
     let provider = rustls::crypto::ring::default_provider();
     let _ = provider.install_default();
     Client::builder()
-        .user_agent(format!("chess-trainer/{version}"))
+        .user_agent(user_agent(version))
         .https_only(true)
         .timeout(TIME_LIMIT)
         .build()
 }
 
-async fn look_up(client: &Client, account: &Account) -> Result<Rating, LookupFailure> {
-    let (status, body) = fetch(client, &address(account)).await.map_err(|error| {
+fn read_answer(site: Site, answer: reqwest::Result<Answer>) -> Result<Rating, LookupFailure> {
+    let (status, body) = answer.map_err(|error| {
         eprintln!("could not look up an account: {error}");
         LookupFailure::NoConnection
     })?;
-    read_rating(account.site(), status, &body)
+    read_rating(site, status, &body)
 }
 
 /// A username only has characters that are safe in an address.
@@ -154,14 +180,18 @@ fn address(account: &Account) -> String {
     // Chess.com redirects names with upper case letters.
     let username = account.username().to_ascii_lowercase();
     match account.site() {
-        Site::Lichess => format!("https://lichess.org/api/user/{username}"),
+        Site::Lichess => format!("https://lichess.org/api/user/{username}?profile=false"),
         Site::ChessCom => format!("https://api.chess.com/pub/player/{username}/stats"),
     }
 }
 
-/// An answer that is too long is cut off, and then cannot be read.
-async fn fetch(client: &Client, address: &str) -> reqwest::Result<(StatusCode, Vec<u8>)> {
+/// An answer that is too long is cut off, and then cannot be read. Of a refusal
+/// only the status matters, so it counts even if the rest never arrives.
+async fn fetch(client: &Client, address: String) -> reqwest::Result<Answer> {
     let mut response = client.get(address).send().await?;
+    if response.status() != StatusCode::OK {
+        return Ok((response.status(), vec![]));
+    }
     let mut body = vec![];
     while let Some(chunk) = response.chunk().await? {
         body.extend_from_slice(&chunk);
@@ -279,6 +309,8 @@ impl ChessComStats {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
+
     use super::*;
 
     /// Shortened answers from the sites, as they were in December 2026.
@@ -366,7 +398,7 @@ mod tests {
     fn the_address_has_the_name_in_lower_case() {
         assert_eq!(
             address(&account(Site::Lichess, "Some_One")),
-            "https://lichess.org/api/user/some_one"
+            "https://lichess.org/api/user/some_one?profile=false"
         );
         assert_eq!(
             address(&account(Site::ChessCom, "Some-One")),
@@ -428,6 +460,80 @@ mod tests {
         assert!(!is_refused_by(Site::ChessCom, &results));
     }
 
+    /// Searches with one Account on each site and returns the failures. Every
+    /// request is written to `asked`, and Lichess answers `status`.
+    fn search_at(
+        now: Instant,
+        lichess: &Pause,
+        status: StatusCode,
+        asked: &RefCell<Vec<String>>,
+    ) -> Vec<Option<LookupFailure>> {
+        let accounts = vec![
+            account(Site::Lichess, "someone"),
+            account(Site::ChessCom, "someone"),
+        ];
+        let search = search(
+            accounts,
+            lichess,
+            || now,
+            |address: String| {
+                let answer = if address.starts_with("https://lichess.org/") {
+                    (status, LICHESS.into())
+                } else {
+                    (StatusCode::OK, CHESS_COM.into())
+                };
+                asked.borrow_mut().push(address);
+                std::future::ready(Ok(answer))
+            },
+        );
+        let search = tauri::async_runtime::block_on(search);
+        search.lookups.iter().map(|lookup| lookup.failure).collect()
+    }
+
+    #[test]
+    fn lichess_is_left_alone_for_a_minute_after_a_refusal() {
+        let refused = [Some(LookupFailure::TooManyRequests), None];
+        let lichess = Pause::default();
+        let start = Instant::now();
+        let asked = RefCell::new(vec![]);
+        let search = |seconds, status| {
+            asked.borrow_mut().clear();
+            let now = start + Duration::from_secs(seconds);
+            let failures = search_at(now, &lichess, status, &asked);
+            (failures, asked.borrow().len())
+        };
+        let (failures, requests) = search(0, StatusCode::TOO_MANY_REQUESTS);
+        assert_eq!((failures.as_slice(), requests), (refused.as_slice(), 2));
+        let (failures, requests) = search(59, StatusCode::OK);
+        assert_eq!(
+            (failures.as_slice(), requests),
+            (refused.as_slice(), 1),
+            "only Chess.com is asked"
+        );
+        let (failures, requests) = search(60, StatusCode::OK);
+        assert_eq!((failures, requests), (vec![None, None], 2));
+    }
+
+    #[test]
+    fn other_failures_do_not_stop_the_next_search() {
+        let lichess = Pause::default();
+        let now = Instant::now();
+        for status in [StatusCode::NOT_FOUND, StatusCode::BAD_GATEWAY] {
+            let asked = RefCell::default();
+            search_at(now, &lichess, status, &asked);
+            search_at(now, &lichess, StatusCode::OK, &asked);
+            assert_eq!(asked.borrow().len(), 4, "{status}");
+        }
+    }
+
+    #[test]
+    fn the_sites_can_see_where_the_app_comes_from() {
+        assert_eq!(
+            user_agent("1.2.3"),
+            "chess-trainer/1.2.3 (+https://github.com/Avec112/chess-trainer)"
+        );
+    }
+
     /// Run it by hand: `cargo test -p chess-trainer -- --ignored`. The names
     /// belong to the founders of the two sites.
     #[test]
@@ -436,9 +542,13 @@ mod tests {
         tauri::async_runtime::block_on(async {
             let client = client("test").unwrap();
             for (site, username) in [(Site::Lichess, "thibault"), (Site::ChessCom, "erik")] {
-                let rating = look_up(&client, &account(site, username)).await;
+                let look_up = async |username| {
+                    let address = address(&account(site, username));
+                    read_answer(site, fetch(&client, address).await)
+                };
+                let rating = look_up(username).await;
                 assert!(rating.is_ok(), "{site:?}: {rating:?}");
-                let unknown = look_up(&client, &account(site, "zzqqxxnotauser99")).await;
+                let unknown = look_up("zzqqxxnotauser99").await;
                 assert_eq!(unknown, Err(LookupFailure::UnknownAccount));
             }
         });
