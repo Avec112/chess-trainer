@@ -57,8 +57,12 @@ The strength of the opponents the player expects, as a range of Lichess ratings:
 _Avoid_: Rating, difficulty
 
 **Account**:
-A name the player uses on Lichess or Chess.com. The player can add several, also on the same site, to find their **Level**.
+A name the player uses on Lichess or Chess.com. The player can add several, also on the same site, to find their **Level** and see **Your Openings**.
 _Avoid_: User, profile, login
+
+**Your Openings**:
+The report on which openings the player plays and meets, made from counts of the games of their **Accounts**. Also openings the app lacks are in it.
+_Avoid_: Statistics, analysis, game review
 
 **Amount**:
 How much the player wants to learn: how many **Lines** the app suggests in each **Opening**. Every **Line** is taught to its end. **Openings** that share a place in the **Course** share that number too. It follows the **Level** unless the player chooses otherwise.

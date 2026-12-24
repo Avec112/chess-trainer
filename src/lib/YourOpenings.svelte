@@ -36,6 +36,7 @@
   let yours = $state.raw<trainer.YourOpenings | null>(null);
   let lookUpButton = $state<HTMLButtonElement>();
 
+  const isSearching = $derived(progress !== null);
   const report = $derived(yours?.report);
   const groups = $derived(
     ([...Object.keys(text.groups), null] as (trainer.RegisterGroup | null)[])
@@ -46,9 +47,10 @@
       .filter(({ openings }) => openings.length > 0),
   );
 
-  // Also when a search ends, whoever started it.
+  // Again when a search ends, also one that was started before the player left and returned.
   $effect(() => {
-    if (!progress) trainer.yourOpenings().then((current) => (yours = current), onfail);
+    void isSearching;
+    trainer.yourOpenings().then((current) => (yours = current), onfail);
   });
 
   function stateOf({ account, games, countedDaysAgo }: trainer.CountedAccount) {
@@ -94,10 +96,10 @@
       </ul>
       <div class="controls">
         <!-- Not disabled, so it keeps the focus. -->
-        <button aria-disabled={progress !== null} bind:this={lookUpButton} onclick={() => lookUp(onfail)}>
-          {progress ? text.lookingUpGames : text.lookUpGames}
+        <button aria-disabled={isSearching} bind:this={lookUpButton} onclick={() => lookUp(onfail)}>
+          {isSearching ? text.lookingUpGames : text.lookUpGames}
         </button>
-        {#if progress}<button onclick={cancel}>{text.cancel}</button>{/if}
+        {#if isSearching}<button onclick={cancel}>{text.cancel}</button>{/if}
       </div>
       <p class="visually-hidden" role="status">
         {progress && progress !== "starting" ? text.fetchingGames(progress.username) : ""}
