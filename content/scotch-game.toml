@@ -43,7 +43,7 @@ moves = [
   ["Nf6", "A natural move, but a mistake. Your pawn can now chase the knight."],
   ["e5", "Attack the knight. If it goes to d5, e4 or g4, your queen takes it."],
   ["Nh5", "Another mistake. The knight has no way back from the edge."],
-  ["g4", "Attack the knight, which has no safe square. Don't take it at once if Black plays c5, which attacks your queen, or Qh4. After Qh4, taking the knight opens the way to your queen."],
+  ["g4", "Attack the knight, which has no safe square. After c5 or Qh4, save your queen first: taking the knight at once would lose it."],
 ]
 
 [[lines]]
