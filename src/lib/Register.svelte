@@ -93,7 +93,7 @@
   number?: number | null,
   line?: number,
 )}
-  <button aria-current={id === selectedOpening} onclick={() => onselect(id, line)}>
+  <button class="opening" aria-current={id === selectedOpening} onclick={() => onselect(id, line)}>
     <span class="row">{number ? `${number}. ${name}` : name}<span class="muted">{eco}</span></span>
     <span class="row">
       <span class="muted">{text.learnedCount(learnedLines, lines)}</span>
@@ -166,9 +166,6 @@
 <style>
   h2 {
     margin: 16px 0 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--muted);
   }
 
   input {
@@ -179,8 +176,8 @@
     font: inherit;
     font-size: 14px;
     color: var(--text);
-    background: var(--surface);
-    border: 1px solid transparent;
+    background: none;
+    border: 1px solid var(--faded);
     border-radius: 8px;
   }
 
@@ -189,6 +186,7 @@
   }
 
   .course {
+    margin-bottom: 4px;
     padding: 8px 12px;
   }
 
@@ -202,6 +200,9 @@
 
   h2 .row::before {
     content: "▸";
+    width: 14px;
+    font-size: 20px;
+    line-height: 1;
   }
 
   h2 [aria-expanded="true"] .row::before {
@@ -226,6 +227,28 @@
     box-shadow: inset 3px 0 var(--accent);
   }
 
+  /* Each kind has its own shape: buttons are filled, headings are underlined, the search
+     field is outlined, and the openings are plain. */
+  .course,
+  button:not(.opening) {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  nav > button:not(.opening) {
+    background: var(--surface);
+  }
+
+  nav > button:not(.opening):is(:hover, [aria-current="true"]) {
+    background: color-mix(in srgb, var(--surface), var(--text) 10%);
+  }
+
+  .course,
+  h2 button {
+    border-bottom: 1px solid var(--faded);
+    border-radius: 0;
+  }
+
   .credits {
     margin-top: 16px;
   }
@@ -248,6 +271,7 @@
 
   .due {
     font-size: 13px;
+    font-weight: 400;
     color: var(--accent);
   }
 
