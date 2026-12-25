@@ -322,6 +322,16 @@ export const text = {
       credit: "Rated games from Lichess, in the public domain (CC0)",
       url: "https://database.lichess.org/",
     },
+    {
+      what: "Sound of a move",
+      credit: "Recording by simone_ds on Freesound, in the public domain (CC0)",
+      url: "https://freesound.org/people/simone_ds/sounds/366065/",
+    },
+    {
+      what: "Sound of a capture",
+      credit: "Recording by el_boss on Freesound, in the public domain (CC0)",
+      url: "https://freesound.org/people/el_boss/sounds/546120/",
+    },
   ],
   board: (side: Side) => `Chess board seen from ${side === "white" ? "White" : "Black"}'s side`,
   takenBy: (side: Side) => `Taken by ${side === "white" ? "White" : "Black"}`,
