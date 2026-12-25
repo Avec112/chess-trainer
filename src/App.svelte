@@ -215,7 +215,13 @@
         <Browse {opening} {guide} bind:lineIndex onstart={startSession} />
       {/key}
     {:else if place === "yourOpenings"}
-      <YourOpenings onstart={startSession} onopen={(id) => openOpening(id)} onaccounts={() => open("accounts")} onfail={fail} />
+      <YourOpenings
+        onstart={startSession}
+        onopen={(id) => openOpening(id)}
+        onaccounts={() => open("accounts")}
+        onlookedup={refreshProgress}
+        onfail={fail}
+      />
     {:else if place === "settings" || place === "accounts"}
       <Settings
         {soundOn}

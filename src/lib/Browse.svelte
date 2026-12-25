@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import Board from "./Board.svelte";
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
@@ -20,7 +20,10 @@
   let step = $state(untrack(() => Math.min(opening.shows, opening.lines[lineIndex].path.length - 1)));
   /** The address that could not be opened. */
   let failedAddress = $state<string | null>(null);
+  /** The least height of the window, in pixels, where the rows and the buttons both fit. */
+  const ROOM_FOR_GAMES = 800;
   let games = $state.raw<FromGames | null>(null);
+  let controls = $state<HTMLElement>();
 
   // A new guide comes when the progress may have changed, and regularly after that.
   $effect(() => {
@@ -53,9 +56,17 @@
     step = opening.lines[lineIndex].path.indexOf(target);
   }
 
-  function show({ line: lineId, step: target }: LeftPosition) {
+  async function show({ line: lineId, step: target }: LeftPosition) {
     lineIndex = indexOf(lineId);
     step = target;
+    // The rows may have pushed the buttons below the window.
+    await tick();
+    controls?.scrollIntoView({ block: "nearest" });
+  }
+
+  /** The opponent's move that led to the position. */
+  function moveBefore({ line: lineId, step: target }: LeftPosition) {
+    return opening.tree[opening.lines[indexOf(lineId)].path[target]].position.lastMove?.san;
   }
 
   /** Moves to another Line in the order of the tree, at least as far as the first move that sets it apart. */
@@ -102,16 +113,16 @@
   <h1>{opening.name} <span class="eco">{opening.eco}</span></h1>
   <p class="description">{opening.description}</p>
   {#if games && games.positions.length > 0}
-    <div class="games" role="group" aria-labelledby="from-games">
-      <h2 id="from-games">
-        {text.fromGames}
+    <details class="games" open={window.innerHeight >= ROOM_FOR_GAMES}>
+      <summary>
+        {text.fromGames(games.positions.length)}
         {#if games.lookedUpDaysAgo !== null}<span>· {text.lookedUp(games.lookedUpDaysAgo)}</span>{/if}
-      </h2>
+      </summary>
       <ul>
         {#each games.positions as left (left.position)}
           <li>
             <button aria-current={left.line === line.id && left.step === step} onclick={() => show(left)}>
-              <strong>{text.atMove(left.moveNumber)}</strong>
+              <strong>{text.atMove(left.moveNumber, moveBefore(left))}</strong>
               {text.playedInstead(left.played)} · {text.linePlays(left.lineMove)}
               {#if !left.learned}<span>· {text.notLearnedYet}</span>{/if}
             </button>
@@ -123,9 +134,9 @@
           {text.practicePositions}
         </button>
       {/if}
-    </div>
+    </details>
   {/if}
-  <details>
+  <details class="about">
     <summary>{text.moreAbout}</summary>
     {#if assessment}
       <p>
@@ -146,7 +157,7 @@
     <h2>{position.lastMove ? numbered(position.lastMove.san, step) : text.start}</h2>
     <p>{position.lastMove?.explanation ?? text.startHint}</p>
   </div>
-  <div class="controls">
+  <div class="controls" bind:this={controls}>
     <button onclick={() => goToStep(step - 1)} disabled={step === 0}>{text.back}</button>
     <button onclick={() => goToStep(step + 1)} disabled={step === lastStep}>{text.forward}</button>
     {#if progress?.learned}
@@ -209,11 +220,11 @@
     font-size: 14px;
   }
 
-  details {
+  .about {
     color: var(--muted);
   }
 
-  details p {
+  .about p {
     margin-top: 4px;
     overflow-wrap: anywhere;
   }
@@ -226,13 +237,8 @@
     margin-right: 0.6em;
   }
 
-  .games {
-    margin-top: 12px;
-    font-size: 14px;
-  }
-
-  .details .games h2 {
-    font-size: 15px;
+  .games summary {
+    font-weight: 600;
   }
 
   .games span {
@@ -241,7 +247,7 @@
   }
 
   .games ul {
-    margin: 0;
+    margin: 4px 0 0;
     padding: 0;
     list-style: none;
   }

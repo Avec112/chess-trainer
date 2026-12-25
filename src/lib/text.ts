@@ -142,9 +142,9 @@ export const text = {
   yourOpenings: "Your openings",
   yourOpeningsHint:
     "See which openings you play and meet, from your last rated blitz and rapid games: up to 200 of each account on Lichess, and 1000 on Chess.com.",
-  fromGames: "From your games",
+  fromGames: (positions: number) => `From your games: ${positions} ${positions === 1 ? "position" : "positions"}`,
   lookedUp: (days: number) => `looked up ${daysAgo(days)}`,
-  atMove: (move: number) => `Move ${move}`,
+  atMove: (move: number, before?: string) => (before ? `Move ${move}, after ${before}:` : `Move ${move}:`),
   playedInstead: (played: { san: string; games: number }[]) =>
     `you played ${new Intl.ListFormat("en").format(played.map(({ san, games }) => `${san} (${games})`))}`,
   linePlays: (move: string) => `the line plays ${move}`,

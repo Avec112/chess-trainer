@@ -24,9 +24,9 @@ The first two were read only as abstracts, the third only as a search summary. W
 On the page of an Opening, under its description:
 
 ```
-From your games · looked up today
-Move 3   you played Nc3 (4) and d3 (2)     the Line plays Nxe5
-Move 4   you played h3 (3)                 the Line plays Nf3
+▾ From your games: 2 positions · looked up today
+Move 3, after d6: you played Nc3 (4) and d3 (2) · the line plays Nxe5
+Move 4, after Nxe4: you played h3 (3) · the line plays Nf3
 [Practice these positions]
 ```
 
@@ -34,6 +34,7 @@ Move 4   you played h3 (3)                 the Line plays Nf3
 2. If a Line through the position is Learned, **Practice these positions** asks for it as a Snapshot.
 3. If none is, the row says "not learned yet", and the page's own **Learn** button teaches the Line that was selected.
 4. At most 3 rows, the most frequent first. Without any, nothing is shown.
+5. The rows can be folded away, and are folded at first in a low window, so the buttons below stay visible.
 
 **No blame:** the app does not know whether the player's move was bad, and never says so. "You played" and "the Line plays" are facts.
 

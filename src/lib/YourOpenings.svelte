@@ -6,7 +6,7 @@
   /** What went wrong in the last search. */
   let lookups = $state.raw<trainer.GameLookup[]>([]);
 
-  async function lookUp(onfail: (error: unknown) => void) {
+  async function lookUp(onfail: (error: unknown) => void, onlookedup: () => void) {
     if (progress) return;
     progress = "starting";
     lookups = [];
@@ -16,6 +16,7 @@
       onfail(error);
     }
     progress = null;
+    onlookedup();
   }
 </script>
 
@@ -30,10 +31,12 @@
     onopen: (id: string) => void;
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
+    /** Called when a search ends, also after the player left the page. */
+    onlookedup: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { onstart, onopen, onaccounts, onfail }: Props = $props();
+  let { onstart, onopen, onaccounts, onlookedup, onfail }: Props = $props();
 
   let yours = $state.raw<trainer.YourOpenings | null>(null);
   let lookUpButton = $state<HTMLButtonElement>();
@@ -98,7 +101,7 @@
       </ul>
       <div class="controls">
         <!-- Not disabled, so it keeps the focus. -->
-        <button aria-disabled={isSearching} bind:this={lookUpButton} onclick={() => lookUp(onfail)}>
+        <button aria-disabled={isSearching} bind:this={lookUpButton} onclick={() => lookUp(onfail, onlookedup)}>
           {isSearching ? text.lookingUpGames : text.lookUpGames}
         </button>
         {#if isSearching}<button onclick={cancel}>{text.cancel}</button>{/if}
