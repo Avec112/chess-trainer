@@ -219,6 +219,31 @@ fn next_due_line(trainer: SharedTrainer) -> Result<Option<SessionView>, Failure>
 }
 
 #[tauri::command]
+fn start_snapshots(
+    trainer: SharedTrainer,
+    opening_id: Option<&str>,
+) -> Result<Option<SessionView>, Failure> {
+    with_trainer(&trainer, |trainer| trainer.start_snapshots(opening_id))
+}
+
+#[tauri::command]
+fn next_snapshot(trainer: SharedTrainer) -> Result<Option<SessionView>, Failure> {
+    with_trainer(&trainer, |trainer| trainer.next_snapshot())
+}
+
+#[tauri::command]
+fn play_snapshot_move(
+    trainer: SharedTrainer,
+    from: &str,
+    to: &str,
+    millis: u32,
+) -> Result<MoveResult, Failure> {
+    with_trainer(&trainer, |trainer| {
+        trainer.play_snapshot_move(from, to, millis)
+    })
+}
+
+#[tauri::command]
 fn play_move(trainer: SharedTrainer, from: &str, to: &str) -> Result<MoveResult, Failure> {
     with_trainer(&trainer, |trainer| trainer.play_move(from, to))
 }
@@ -286,6 +311,9 @@ fn main() {
             start_opening_practice,
             start_due_practice,
             next_due_line,
+            start_snapshots,
+            next_snapshot,
+            play_snapshot_move,
             play_move,
             play_opponent_move,
             updates::check_for_update,

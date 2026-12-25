@@ -211,6 +211,23 @@ type CorrectMoves = HashMap<u64, String>;
 /// double pawn push, which would hide transpositions, so it only counts here
 /// when the capture is legal.
 pub(crate) fn position_key(board: &Board) -> u64 {
+    if can_capture_en_passant(board) {
+        board.hash()
+    } else {
+        board.hash_without_ep()
+    }
+}
+
+/// The position as text, to store. The same for the positions that
+/// `position_key` sees as the same, and in every version of the library.
+pub(crate) fn position_text(board: &Board) -> String {
+    let fen = board.to_string();
+    // The fields are pieces, side to move, castling, en passant and two counters.
+    let fields = if can_capture_en_passant(board) { 4 } else { 3 };
+    fen.split(' ').take(fields).collect::<Vec<_>>().join(" ")
+}
+
+fn can_capture_en_passant(board: &Board) -> bool {
     let mut can_capture = false;
     if let Some(file) = board.en_passant() {
         let target = Square::new(file, Rank::Sixth.relative_to(board.side_to_move()));
@@ -219,11 +236,7 @@ pub(crate) fn position_key(board: &Board) -> u64 {
             can_capture
         });
     }
-    if can_capture {
-        board.hash()
-    } else {
-        board.hash_without_ep()
-    }
+    can_capture
 }
 
 /// Merges the Lines of one Opening into a tree while checking them.

@@ -39,6 +39,9 @@
         {text.learnNext(suggestion)}
       </button>
     {/if}
+    {#if screen.mixedSnapshots}
+      <button onclick={() => onstart({ kind: "snapshots", openingId: null })}>{text.mixedSnapshots}</button>
+    {/if}
   </div>
   {#if suggestion}<p class="from">{text.suggestedFrom(suggestion.openingName)}</p>{/if}
 </section>

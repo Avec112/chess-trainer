@@ -144,6 +144,8 @@ export interface StartScreen {
   nextDueInDays: number | null;
   /** `null` when everything the app suggests at the present Amount is learned. */
   lineToLearn: LineToLearn | null;
+  /** Whether Lines are Learned in several Openings, so that Snapshots from them can be mixed. */
+  mixedSnapshots: boolean;
 }
 
 /** A Line the app suggests to learn. */
@@ -250,7 +252,20 @@ export interface SquareMove {
   to: string;
 }
 
-export type Mode = "learn" | "practice";
+export type Mode = "learn" | "practice" | "snapshot";
+
+/** How far the player is in a session with Snapshots. */
+export interface SnapshotProgress {
+  /** Counted from 1. `null` when the Snapshot has returned after a Wrong Move. */
+  number: number | null;
+  /** How many different Snapshots the session has. */
+  total: number;
+  /** How many follow after this one, including those that return. */
+  left: number;
+  rightFirstTry: number;
+  /** Whether the player should not be told which Opening this is yet. */
+  openingIsSecret: boolean;
+}
 
 export interface SessionView {
   mode: Mode;
@@ -258,7 +273,7 @@ export interface SessionView {
   opening: string;
   /**
    * The id of the Line. `null` while it is a secret, in Practice of an Opening
-   * or of all Due Lines, until the Line is complete.
+   * or of all Due Lines, until the Line is complete. Always `null` for a Snapshot.
    */
   line: string | null;
   /** The index of `position` in the Line. The starting position is 0. */
@@ -276,6 +291,8 @@ export interface SessionView {
   legalMoves: SquareMove[];
   /** When the Line is complete in Learn: what to learn next in the Opening, if anything is left. */
   nextLine: LineToLearn | null;
+  /** Only in a session with Snapshots. */
+  snapshot: SnapshotProgress | null;
   /** Wrong Moves so far in this round of the Line. Always 0 in Learn. */
   wrongMoves: number;
   /** When the Line is complete: the days until it is Due. 0 or less if it is Due already. */
@@ -344,5 +361,13 @@ export const startOpeningPractice = (openingId: string) =>
 export const startDuePractice = () => invoke<SessionView | null>("start_due_practice");
 /** Goes on to the next Due Line. `null` after the last one. */
 export const nextDueLine = () => invoke<SessionView | null>("next_due_line");
+/** Asks for single moves from the Learned Lines in an Opening, or from all of them mixed. `null` if there are none. */
+export const startSnapshots = (openingId: string | null) =>
+  invoke<SessionView | null>("start_snapshots", { openingId });
+/** Goes on to the next Snapshot. `null` after the last one. */
+export const nextSnapshot = () => invoke<SessionView | null>("next_snapshot");
+/** `millis` is the time since the player saw the position. */
+export const playSnapshotMove = ({ from, to }: SquareMove, millis: number) =>
+  invoke<MoveResult>("play_snapshot_move", { from, to, millis });
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");

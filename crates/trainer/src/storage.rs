@@ -9,6 +9,7 @@ use crate::{
     Account, Amount, GameCounts, Level, Site, TrainerError,
     games::{Results, StoredCounts, Topic},
     schedule::Schedule,
+    snapshot::{LastTry, Snapshot},
 };
 
 /// Each entry upgrades the database by one schema version.
@@ -83,6 +84,15 @@ const MIGRATIONS: &[&str] = &[
         won INTEGER NOT NULL,
         drawn INTEGER NOT NULL,
         lost INTEGER NOT NULL
+     ) STRICT",
+    // The player's first try at a Snapshot in each session, in order.
+    "CREATE TABLE snapshot_try (
+        id INTEGER PRIMARY KEY,
+        opening_id TEXT NOT NULL,
+        position TEXT NOT NULL,
+        tried_on TEXT NOT NULL,
+        is_right INTEGER NOT NULL,
+        millis INTEGER NOT NULL
      ) STRICT",
 ];
 
@@ -223,8 +233,51 @@ impl Storage {
     }
 
     pub(crate) fn remove_progress(&self) -> Result<(), TrainerError> {
-        self.connection.execute("DELETE FROM learned_line", ())?;
+        self.connection
+            .execute_batch("BEGIN; DELETE FROM learned_line; DELETE FROM snapshot_try; COMMIT")?;
         Ok(())
+    }
+
+    pub(crate) fn add_snapshot_try(
+        &self,
+        snapshot: &Snapshot,
+        today: Date,
+        is_right: bool,
+        millis: u32,
+    ) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "INSERT INTO snapshot_try (opening_id, position, tried_on, is_right, millis)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
+            (
+                &snapshot.opening_id,
+                &snapshot.position,
+                today.to_string(),
+                is_right,
+                millis,
+            ),
+        )?;
+        Ok(())
+    }
+
+    /// The last try at each Snapshot, by Opening and position.
+    pub(crate) fn last_snapshot_tries(
+        &self,
+    ) -> Result<HashMap<(String, String), LastTry>, TrainerError> {
+        let mut query = self.connection.prepare(
+            "SELECT opening_id, position, tried_on, is_right FROM snapshot_try
+             WHERE id IN (SELECT max(id) FROM snapshot_try GROUP BY opening_id, position)",
+        )?;
+        let tries = query
+            .query_map((), |row| {
+                let tried_on: String = row.get(2)?;
+                let last = LastTry {
+                    is_right: row.get(3)?,
+                    tried_on: read_date(2, &tried_on)?,
+                };
+                Ok(((row.get(0)?, row.get(1)?), last))
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(tries)
     }
 
     pub(crate) fn sound_on(&self) -> Result<bool, TrainerError> {

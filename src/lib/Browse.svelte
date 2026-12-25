@@ -130,6 +130,9 @@
     <button onclick={() => onstart({ kind: "practiceOpening", openingId: opening.id })}>
       {text.practiceOpening}
     </button>
+    {#if guide.lines.some(({ learned }) => learned)}
+      <button onclick={() => onstart({ kind: "snapshots", openingId: opening.id })}>{text.snapshots}</button>
+    {/if}
   </div>
   <p class="muted keys">{text.keysHint}</p>
   <div class="tree" role="group" aria-label={text.moves}>

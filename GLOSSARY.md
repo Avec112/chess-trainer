@@ -40,8 +40,12 @@ _Avoid_: Study, tutorial, demo
 Playing the player's own moves in a **Line** from memory, without arrows. Only **Learned Lines** are practised.
 _Avoid_: Drill, quiz, test
 
+**Snapshot**:
+A position in the middle of a **Learned Line**, shown without the moves before it. The player plays the one move the **Line** calls for. It does not change when the **Line** is **Due**.
+_Avoid_: Puzzle, flashcard
+
 **Wrong Move**:
-A legal move made in **Practice** that is not the move the **Line** calls for. It is announced and taken back so the player can try again.
+A legal move made in **Practice** or in a **Snapshot** that is not the move the **Line** calls for. It is announced and taken back so the player can try again.
 _Avoid_: Mistake, blunder, error
 
 **Learned Line**:

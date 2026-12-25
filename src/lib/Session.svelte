@@ -4,7 +4,10 @@
     | { kind: "learn" | "practice"; openingId: string; lineId: string }
     | { kind: "practiceOpening"; openingId: string }
     /** A session with all Due Lines, and the Lines that follow in it. */
-    | { kind: "due" | "nextDue" };
+    | { kind: "due" | "nextDue" }
+    /** Single moves from the Learned Lines in an Opening, or from all of them mixed. */
+    | { kind: "snapshots"; openingId: string | null }
+    | { kind: "nextSnapshot" };
 </script>
 
 <script lang="ts">
@@ -54,6 +57,8 @@
   let objection = $state<string | null>(null);
   let waiting = $state(false);
   let left = false;
+  /** When the player saw the position. */
+  let shownAt = 0;
 
   /** The Line, unless it is a secret for now. */
   const line = $derived(opening?.lines.find(({ id }) => id === session?.line));
@@ -64,6 +69,7 @@
   const canMove = $derived(session?.turn === "player" && !waiting);
 
   const nextLine = $derived(session?.nextLine);
+  const snapshot = $derived(session?.snapshot);
 
   /** Asks the Trainer, and ignores the answer if the player has left in the meantime. */
   async function ask<T>(call: Promise<T>, use: (answer: T) => void) {
@@ -93,6 +99,10 @@
         return trainer.startDuePractice();
       case "nextDue":
         return trainer.nextDueLine();
+      case "snapshots":
+        return trainer.startSnapshots(request.openingId);
+      case "nextSnapshot":
+        return trainer.nextSnapshot();
     }
   }
 
@@ -103,7 +113,10 @@
 
   async function play(move: trainer.SquareMove) {
     waiting = true;
-    const played = trainer.playMove(move).then((result) => {
+    const answer = snapshot
+      ? trainer.playSnapshotMove(move, Math.round(performance.now() - shownAt))
+      : trainer.playMove(move);
+    const played = answer.then((result) => {
       // The Line is saved even if the player leaves before the answer arrives.
       if (result.session.turn === "complete") oncompleted();
       return result;
@@ -165,16 +178,26 @@
 
   onMount(() => {
     ask(begin(), (begun) => {
-      // Nothing is Due any more.
+      // Nothing is Due any more, or there are no Snapshots.
       if (!begun) return onleave();
       session = begun.started;
       opening = begun.opening;
+      shownAt = performance.now();
       if (opening) onbegun(opening.side);
     });
   });
 </script>
 
 <svelte:window {onkeydown} />
+
+{#snippet help()}
+  {#if objection}<p class="objection">{objection}</p>{/if}
+  {#if next}
+    <p>{text.hintArrow}</p>
+  {:else if session?.highlight}
+    <p>{text.hintPiece}</p>
+  {/if}
+{/snippet}
 
 <div>
   {#if session && opening}
@@ -185,7 +208,7 @@
         ? { move: next, by: session.turn === "player" ? "player" : "opponent" }
         : undefined}
       highlight={attempted ? undefined : (session.highlight ?? undefined)}
-      wrong={attempted !== null && session.mode === "practice"}
+      wrong={attempted !== null && session.mode !== "learn"}
       legalMoves={session.legalMoves}
       onmove={canMove ? play : undefined}
     />
@@ -193,13 +216,31 @@
 </div>
 <section class="details">
   {#if session && opening}
-    <h1>{line?.name ?? opening.name}</h1>
-    <p class="muted">{line ? opening.name : text.practiceOpeningHint}</p>
+    {#if snapshot}
+      <h1>{snapshot.openingIsSecret ? text.mixedSnapshots : opening.name}</h1>
+      <p class="muted">{text.snapshotNumber(snapshot.number, snapshot.total)}</p>
+    {:else}
+      <h1>{line?.name ?? opening.name}</h1>
+      <p class="muted">{line ? opening.name : text.practiceOpeningHint}</p>
+    {/if}
     {#if request.kind === "practiceOpening" && session.mode === "learn" && session.turn !== "complete"}
       <p class="learn-first">{text.learnFirst}</p>
     {/if}
     <div class="moves" aria-live="polite">
-      {#if session.mode === "practice"}
+      {#if snapshot}
+        {#if session.turn === "complete"}
+          <h2 class="success">{text.snapshotRight(lastLabel)}</h2>
+          <p>{last?.explanation}</p>
+          {#if session.wrongMoves > 0}<p>{text.snapshotReturns}</p>{/if}
+          {#if snapshot.left === 0}
+            <p class="all-done">{text.snapshotsDone(snapshot.rightFirstTry, snapshot.total)}</p>
+          {/if}
+        {:else}
+          <h2>{text.snapshotQuestion}</h2>
+          <p>{text.snapshotHint}</p>
+          {@render help()}
+        {/if}
+      {:else if session.mode === "practice"}
         {#if session.turn === "complete"}
           {#if session.wrongMoves === 0}
             <h2 class="success">{text.flawless}</h2>
@@ -231,12 +272,7 @@
           {#if session.turn === "player"}
             <h2>{text.fromMemory}</h2>
             <p>{text.fromMemoryHint}</p>
-            {#if objection}<p class="objection">{objection}</p>{/if}
-            {#if next}
-              <p>{text.hintArrow}</p>
-            {:else if session.highlight}
-              <p>{text.hintPiece}</p>
-            {/if}
+            {@render help()}
           {/if}
         {/if}
       {:else if session.turn === "complete"}
@@ -261,7 +297,9 @@
     </div>
     <div class="controls">
       {#if session.turn === "complete"}
-        {#if session.dueLinesLeft}
+        {#if snapshot?.left}
+          <button class="primary" onclick={() => onstart({ kind: "nextSnapshot" })}>{text.nextSnapshot}</button>
+        {:else if session.dueLinesLeft}
           <button class="primary" onclick={() => onstart({ kind: "nextDue" })}>
             {text.nextDueLine(session.dueLinesLeft)}
           </button>
@@ -281,7 +319,10 @@
           {text.learnNext(nextLine)}
         </button>
       {/if}
-      <button class={{ primary: session.dueLinesLeft === 0 && session.turn === "complete" }} onclick={onleave}>
+      <button
+        class={{ primary: (session.dueLinesLeft === 0 || snapshot?.left === 0) && session.turn === "complete" }}
+        onclick={onleave}
+      >
         {leaveLabel}
       </button>
       <button onclick={() => onsoundchange(!soundOn)}>{soundOn ? text.mute : text.unmute}</button>

@@ -17,7 +17,8 @@ pub struct SessionView {
     /// The id of the Opening.
     pub opening: String,
     /// The id of the Line. `None` while it is a secret, in Practice of an
-    /// Opening or of all Due Lines, until the Line is complete.
+    /// Opening or of all Due Lines, until the Line is complete. Always `None`
+    /// for a Snapshot.
     pub line: Option<String>,
     /// The index of `position` in the Line. The starting position is 0.
     pub step: usize,
@@ -33,6 +34,8 @@ pub struct SessionView {
     /// When the Line is complete in Learn: what to learn next in the Opening,
     /// if anything is left.
     pub next_line: Option<LineToLearn>,
+    /// Only in a session with Snapshots.
+    pub snapshot: Option<SnapshotProgress>,
     /// Wrong Moves so far in this round of the Line. Always 0 in Learn.
     pub wrong_moves: u32,
     /// When the Line is complete: the days until it is Due. 0 or less if it is
@@ -51,6 +54,24 @@ pub struct SessionView {
 pub enum Mode {
     Learn,
     Practice,
+    /// One move from memory, in a position in the middle of a Line.
+    Snapshot,
+}
+
+/// How far the player is in a session with Snapshots.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SnapshotProgress {
+    /// Counted from 1. `None` when the Snapshot has returned after a Wrong Move.
+    pub number: Option<usize>,
+    /// How many different Snapshots the session has.
+    pub total: usize,
+    /// How many follow after this one, including those that return.
+    pub left: usize,
+    pub right_first_try: usize,
+    /// Whether the player should not be told which Opening this is, since
+    /// Openings are mixed and the move is not found yet.
+    pub opening_is_secret: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -130,6 +151,16 @@ impl Session {
         }
     }
 
+    /// A session with only the move after the first `step` moves of a Line. The
+    /// player is to move there.
+    pub(crate) fn snapshot(opening: &Opening, line: &Line, step: usize) -> Self {
+        let mut session = Self::new(Mode::Snapshot, opening, line, step + 1);
+        while session.step < step {
+            session.advance();
+        }
+        session
+    }
+
     /// Keeps the Line from the player until it is complete.
     pub(crate) fn with_secret_line(self) -> Self {
         Self {
@@ -144,7 +175,9 @@ impl Session {
         SessionView {
             mode: self.mode,
             opening: self.opening_id.clone(),
-            line: (!self.line_is_secret || turn == Turn::Complete).then(|| self.line_id.clone()),
+            // Several Lines may share a Snapshot, so it does not name one.
+            line: (self.mode != Mode::Snapshot && (!self.line_is_secret || turn == Turn::Complete))
+                .then(|| self.line_id.clone()),
             step: self.step,
             position: self.positions[self.step].clone(),
             turn,
@@ -164,6 +197,7 @@ impl Session {
                 Turn::Opponent | Turn::Complete => vec![],
             },
             next_line: None,
+            snapshot: None,
             wrong_moves: self.wrong_moves,
             returns_in_days: None,
             due_lines_left: None,
@@ -212,7 +246,7 @@ impl Session {
         let attempted = Position::new(&board, Some(last_move));
         match self.mode {
             Mode::Learn => MoveOutcome::TakenBack { attempted },
-            Mode::Practice => {
+            Mode::Practice | Mode::Snapshot => {
                 self.wrong_moves += 1;
                 self.wrong_moves_here += 1;
                 MoveOutcome::WrongMove {

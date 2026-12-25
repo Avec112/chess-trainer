@@ -142,7 +142,8 @@ fn accounts_from_before_there_were_counts_are_kept() {
     rusqlite::Connection::open(&database)
         .unwrap()
         .execute_batch(
-            "DROP TABLE game_count;
+            "DROP TABLE snapshot_try;
+             DROP TABLE game_count;
              ALTER TABLE account DROP COLUMN counted_on;
              PRAGMA user_version = 9;",
         )
