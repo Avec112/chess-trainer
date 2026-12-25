@@ -113,7 +113,6 @@ export const text = {
   whyMove: (move: string) => `Why ${move}?`,
   fromMemory: "Your move",
   fromMemoryHint: "Play the next move of the line from memory.",
-  youPlayed: (move: string) => `You played ${move}`,
   wrongMove: "Not the move here. Try again.",
   otherOpening: (names: string[]) =>
     `Good move, but that's ${names.map((name) => `the ${name}`).join(" or ")}. Try again.`,

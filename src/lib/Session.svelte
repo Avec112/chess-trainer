@@ -247,6 +247,8 @@
       <p class="learn-first">{text.learnFirst}</p>
     {/if}
     <div class="moves" aria-live="polite">
+      <!-- First, so it stays in place when the opponent moves. -->
+      {#if !snapshot}{@render reason()}{/if}
       {#if snapshot}
         {#if session.turn === "complete"}
           <h2 class="success">{text.snapshotRight(lastLabel)}</h2>
@@ -277,24 +279,13 @@
             </p>
           {/if}
           {#if session.dueLinesLeft === 0}<p class="all-done">{text.allDueDone}</p>{/if}
-          {@render reason()}
         {:else}
-          {#if last}
-            <div class="muted">
-              <h3>
-                {session.turn === "player"
-                  ? text.opponentPlayed(opening.side, lastLabel)
-                  : text.youPlayed(lastLabel)}
-              </h3>
-              <!-- Explaining the opponent's move could give the player's answer away. -->
-              {#if session.turn === "opponent"}<p>{last.explanation}</p>{/if}
-            </div>
-          {/if}
           {#if session.turn === "player"}
+            <!-- Explaining the opponent's move could give the player's answer away. -->
+            {#if last}<h3 class="muted">{text.opponentPlayed(opening.side, lastLabel)}</h3>{/if}
             <h2>{text.fromMemory}</h2>
             <p>{text.fromMemoryHint}</p>
             {@render help()}
-            {@render reason()}
           {/if}
         {/if}
       {:else if session.turn === "complete"}
@@ -315,7 +306,6 @@
         {/if}
         <p>{next.explanation}</p>
         {#if objection}<p class="objection">{objection}</p>{/if}
-        {#if session.turn === "player"}{@render reason()}{/if}
       {/if}
     </div>
     <div class="controls">
@@ -357,14 +347,12 @@
   .moves {
     min-height: 17em;
     margin-top: 24px;
+    padding-bottom: 16px;
+    box-sizing: border-box;
   }
 
   .moves .muted {
     margin-bottom: 20px;
-  }
-
-  details {
-    margin-top: 16px;
   }
 
   summary {
