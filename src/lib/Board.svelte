@@ -152,9 +152,13 @@
 
 {#snippet takenBy(taker: Side, { taken, lead }: ReturnType<typeof material>)}
   <div class="taken" role="group" aria-label={text.takenBy(taker)}>
-    {#each taken as piece, index (index)}
-      <img src="/pieces/{piece}.svg" alt={text.pieceKind(piece)} class={{ same: piece === taken[index - 1] }} />
-    {/each}
+    {#if taken.length > 0}
+      <div class="pieces">
+        {#each taken as piece, index (index)}
+          <img src="/pieces/{piece}.svg" alt={text.pieceKind(piece)} class={{ same: piece === taken[index - 1] }} />
+        {/each}
+      </div>
+    {/if}
     {#if lead > 0}<span>+{lead}</span>{/if}
   </div>
 {/snippet}
@@ -210,6 +214,8 @@
 <style>
   /* As high when it is empty, so the board stays in place. App.svelte leaves room for two. */
   .taken {
+    /* Above the shadow of the board. */
+    position: relative;
     display: flex;
     align-items: center;
     height: 28px;
@@ -217,11 +223,17 @@
     color: var(--muted);
   }
 
+  /* The color of a dark square, since the black pieces are nearly as dark as the page. */
+  .pieces {
+    display: flex;
+    padding: 0 3px;
+    border-radius: 4px;
+    background: #6f9152;
+  }
+
   .taken img {
     width: 22px;
     height: 22px;
-    /* A light edge, since the black pieces are nearly as dark as the page. */
-    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
   }
 
   .taken .same {
