@@ -139,6 +139,90 @@ fn the_ruy_lopez_has_its_lines() {
                 "Steinitz Defense",
                 "e4 e5 Nf3 Nc6 Bb5 d6 d4 Bd7 Nc3 exd4 Nxd4",
             ),
+            (
+                "Classical Defense, with Nf6",
+                "e4 e5 Nf3 Nc6 Bb5 Bc5 c3 Nf6 d4 exd4 e5 Ne4 O-O d5 cxd4 Bb6 Nc3 O-O Be3",
+            ),
+            (
+                "Classical Defense, with d6",
+                "e4 e5 Nf3 Nc6 Bb5 Bc5 c3 d6 d4 exd4 cxd4 Bb4+ Kf1 Bd7 Qa4 a5 a3 Bc5 dxc5",
+            ),
+            (
+                "Classical Defense, with a6",
+                "e4 e5 Nf3 Nc6 Bb5 Bc5 c3 a6 Bxc6 dxc6 Nxe5 Qg5 O-O Qxe5 d4 Qd6 dxc5 Qxc5 Be3",
+            ),
+            (
+                "Morphy Defense, with b5 and Bc5",
+                "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 b5 Bb3 Nf6 O-O Bc5 a4 Bb7 d3 d6 Nc3 b4 Nd5",
+            ),
+            (
+                "Morphy Defense, with b5 and Nxe4",
+                "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 b5 Bb3 Nf6 O-O Nxe4 Re1 d5 Nc3 Be6 Nxe4 dxe4 Bxe6 fxe6 Rxe4",
+            ),
+            (
+                "Morphy Defense, with b5 and an Early Bc5",
+                "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 b5 Bb3 Bc5 c3 Nf6 d4 exd4 e5 Ng4 cxd4 Bb4+ Nc3 O-O h3 Nh6 O-O",
+            ),
+            (
+                "Morphy Defense, with b5 and d6",
+                "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 b5 Bb3 d6 c3 Nf6 O-O Be7 Re1 O-O h3",
+            ),
+            (
+                "Steinitz Defense, with exd4 and Nxd4",
+                "e4 e5 Nf3 Nc6 Bb5 d6 d4 exd4 Nxd4 Bd7 Nc3 Nxd4 Bxd7+ Qxd7 Qxd4 Nf6 Bg5 Be7 O-O-O",
+            ),
+            (
+                "Steinitz Defense, with a6",
+                "e4 e5 Nf3 Nc6 Bb5 d6 d4 a6 Bxc6+ bxc6 dxe5 Bg4 O-O Bxf3 Qxf3 dxe5 Qc3",
+            ),
+            (
+                "Berlin Defense, with Bc5",
+                "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Bc5 Nxe5 Nxe5 d4 Bxd4 Qxd4 Nc6 Bxc6 dxc6 Qxd8+ Kxd8 Nc3",
+            ),
+            (
+                "Berlin Defense, with d6",
+                "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O d6 d4 Bd7 Nc3 exd4 Nxd4 Be7 Nxc6 Bxc6 Bxc6+ bxc6 Be3",
+            ),
+            (
+                "Berlin Defense, with a6",
+                "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O a6 Bxc6 dxc6 Nxe5 Bd6 Nf3 O-O e5 Bg4 exd6 Qxd6 d3",
+            ),
+            (
+                "Berlin Defense, with Nf6 and Nxe5",
+                "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1 Nf6 Nxe5 Nxe5 d4 Be7 dxe5 Nd5 Qxd5 c6 Qf3 cxb5 Qg3 O-O Bh6 g6 Bxf8 Kxf8 Nc3",
+            ),
+            (
+                "Berlin Defense, with Nxe4 and d5",
+                "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1 d5 d3 Nf6 Nxe5 Bd7 Nxc6+ Be7 Nxd8 Rxd8 Bxd7+ Kxd7 Bg5",
+            ),
+            (
+                "Bird's Defense",
+                "e4 e5 Nf3 Nc6 Bb5 Nd4 Nxd4 exd4 O-O c6 Bc4 Nf6 Re1 d6 h3",
+            ),
+            (
+                "Cozio Defense",
+                "e4 e5 Nf3 Nc6 Bb5 Nge7 Nc3 a6 Bc4 h6 d4 exd4 Nxd4 Nxd4 Qxd4 d6 O-O",
+            ),
+            (
+                "Ruy Lopez, with Qf6",
+                "e4 e5 Nf3 Nc6 Bb5 Qf6 c3 Bc5 d4 exd4 e5 Qd8 cxd4 Bb4+ Nc3",
+            ),
+            (
+                "Ruy Lopez, with f6",
+                "e4 e5 Nf3 Nc6 Bb5 f6 d4 a6 Bc4 exd4 Nxd4 Nxd4 Qxd4 Ne7 Nc3",
+            ),
+            (
+                "Ruy Lopez, with Bd6",
+                "e4 e5 Nf3 Nc6 Bb5 Bd6 O-O Nf6 d4 Qe7 Re1 O-O c3",
+            ),
+            (
+                "Schliemann Defense",
+                "e4 e5 Nf3 Nc6 Bb5 f5 Nc3 fxe4 Nxe4 d5 Nxe5 dxe4 Nxc6 bxc6 Bxc6+ Bd7 Qh5+ Ke7 Qe5+ Be6 Bxa8 Qxa8 Qxc7+ Ke8 O-O",
+            ),
+            (
+                "Morphy Defense, with b5 and Bb7",
+                "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O b5 Bb3 Bb7 Re1 Bc5 c3 d6 d4 Bb6 Be3",
+            ),
         ],
     );
 }
@@ -190,6 +274,118 @@ fn the_london_system_has_its_lines() {
             (
                 "London System, with g6",
                 "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 O-O",
+            ),
+            (
+                "London System, with Nc6 and Bg4",
+                "d4 d5 Bf4 Nc6 e3 Nf6 Nf3 Bg4 h3 Bh5 Nbd2 e6 c3 Bd6 Bxd6 Qxd6 Be2 O-O O-O",
+            ),
+            (
+                "London System, with Nf6 and Nc6",
+                "d4 d5 Bf4 Nf6 e3 Nc6 Nf3 e6 Nbd2 Bd6 Bg3 O-O Bd3 Re8 Ne5 Nd7 f4",
+            ),
+            (
+                "London System, with Nc6 and Bf5",
+                "d4 d5 Bf4 Nc6 e3 Bf5 Bd3 Bxd3 Qxd3 e6 Nf3 Bd6 Bg3 Nf6 Nbd2 O-O O-O",
+            ),
+            (
+                "London System, with Nc6 and e6",
+                "d4 d5 Bf4 Nc6 e3 e6 Nf3 Bd6 Bg3 Bxg3 hxg3 Nf6 Nbd2 O-O Ne5 Nxe5 dxe5 Nd7 f4",
+            ),
+            (
+                "London System, with e6 and Bd6",
+                "d4 d5 Bf4 e6 e3 Bd6 Bg3 Bxg3 hxg3 Nf6 Nf3 O-O Bd3 h6 Nbd2 Nbd7 Ne5 c5 c3",
+            ),
+            (
+                "London System, with e6 and Qb6",
+                "d4 e6 Bf4 d5 e3 c5 c3 Nc6 Nd2 Qb6 Qb3 Qxb3 axb3 cxd4 exd4 Nf6 b4",
+            ),
+            (
+                "London System, with Bf5 and Qb6",
+                "d4 d5 Bf4 Bf5 e3 e6 c4 c6 Qb3 Qb6 c5 Qxb3 axb3 Bxb1 Rxb1 Nd7 b4",
+            ),
+            (
+                "London System, with Bf5 and Bg6",
+                "d4 d5 Bf4 Bf5 e3 Nf6 Bd3 Bg6 Nf3 e6 O-O Bd6 Bxd6 Qxd6 Nbd2",
+            ),
+            (
+                "London System, with Nf6 and Bf5",
+                "d4 d5 Bf4 Nf6 e3 Bf5 Bd3 Bxd3 cxd3 e6 Nc3 c5 Nf3 Nc6 O-O",
+            ),
+            (
+                "London System, with g6 and e5",
+                "d4 g6 Bf4 Bg7 e3 d6 Nf3 Nd7 h3 e5 Bh2 exd4 exd4 Ngf6 Be2 O-O O-O",
+            ),
+            (
+                "London System, with d6 and Qb6",
+                "d4 d6 Bf4 Nf6 Nf3 g6 h3 Bg7 e3 O-O Be2 c5 O-O Qb6 Qc1 Nc6 c3",
+            ),
+            (
+                "London System, with d6 and Nbd7",
+                "d4 Nf6 Bf4 d6 Nf3 g6 h3 Bg7 e3 O-O Be2 Nbd7 O-O Re8 c3 e5 dxe5 dxe5 Nxe5 Nxe5 Qxd8 Rxd8 Bxe5",
+            ),
+            (
+                "London System, with c6 and Bf5",
+                "d4 c6 Bf4 d5 e3 Bf5 c4 e6 Qb3 b6 cxd5 exd5 Nf3 Nf6 Nc3 Bd6 Bxd6 Qxd6 Be2 O-O O-O",
+            ),
+            (
+                "London System, with c6 and Bg4",
+                "d4 d5 Bf4 c6 e3 Nf6 Nf3 Bg4 h3 Bxf3 Qxf3 e6 Nd2 Bd6 Bxd6 Qxd6 O-O-O",
+            ),
+            (
+                "London System, with early c5",
+                "d4 d5 Bf4 c5 e3 Nc6 c3 Bf5 Nf3 e6 Nbd2 Bd6 Bxd6 Qxd6 Be2 Nf6 O-O",
+            ),
+            (
+                "London System, with c5 and Qb6",
+                "d4 Nf6 Bf4 d5 e3 c5 c3 Nc6 Nd2 Qb6 Qb3 c4 Qc2 g6 e4 dxe4 Nxc4 Qd8 Rd1",
+            ),
+            (
+                "London System, with e6 and c5",
+                "d4 Nf6 Bf4 e6 e3 d5 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3",
+            ),
+            (
+                "London System, against the Dutch",
+                "d4 f5 Bf4 Nf6 e3 e6 Nf3 b6 Be2 Bb7 h3 Be7 O-O",
+            ),
+            (
+                "London System, with e6 and Be7",
+                "d4 d5 Bf4 e6 e3 Nf6 Nf3 Be7 Bd3 O-O O-O Nbd7 Nbd2 c5 c3 c4 Bc2 b5 Ne5",
+            ),
+            (
+                "London System, with b6",
+                "d4 b6 Bf4 Bb7 e3 e6 Nf3 Nf6 Bd3 Be7 h3 O-O O-O c5 c3",
+            ),
+            (
+                "London System, with Bf5 and exf5",
+                "d4 d5 Bf4 Bf5 e3 Nc6 Bd3 e6 Bxf5 exf5 Nf3 Nf6 O-O Bd6 Bxd6 Qxd6 c3",
+            ),
+            (
+                "London System, with Nc6 and f6",
+                "d4 d5 Bf4 Nc6 e3 f6 Nf3 e5 dxe5 fxe5 Nxe5 Nxe5 Bxe5",
+            ),
+            (
+                "London System, with Nc6 and Bb5",
+                "d4 d5 Bf4 Nc6 e3 Nf6 Nf3 Bf5 Bb5 e6 Ne5 Bd6 Nxc6 bxc6 Bxc6+ Ke7 Bxa8 Qxa8 Bxd6+ cxd6 O-O",
+            ),
+            (
+                "London System, with early f6",
+                "d4 d5 Bf4 f6 e3 e5 dxe5 fxe5 Qh5+ g6 Qxe5+ Qe7 Qxh8",
+            ),
+            (
+                "London System, with Nc6 and a6",
+                "d4 d5 Bf4 Nc6 e3 a6 Nf3 Nf6 Nbd2 Bf5 c3 e6 Be2 Bd6 Bg3 O-O O-O",
+            ),
+            (
+                "London System, with Bd6 and c4",
+                "d4 d5 Bf4 e6 e3 Bd6 Bg3 Nf6 Nf3 O-O Bd3 c5 c3 c4 Bc2 b5 Nbd2 Nc6 e4 dxe4 Nxe4 Nxe4 Bxe4 Bb7 O-O",
+            ),
+            (
+                "London System, with Bf5 and c6",
+                "d4 d5 Bf4 Bf5 e3 e6 c4 Nf6 Nc3 c6 Qb3 Qb6 c5 Qxb3 axb3 Nbd7 b4 Be7 b5",
+            ),
+            (
+                "London System, with Bf5 and dxc4",
+                "d4 d5 Bf4 Bf5 e3 e6 c4 dxc4 Bxc4 Bd6 Bxd6 Qxd6 Nf3 Nf6 O-O O-O Qb3",
             ),
         ],
     );
@@ -263,6 +459,91 @@ fn the_caro_kann_defense_has_its_lines() {
             (
                 "Classical Variation",
                 "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 h5 Bh7",
+            ),
+            (
+                "Nf3, with exd5",
+                "e4 c6 Nf3 d5 exd5 cxd5 d4 Nc6 Bb5 a6 Ba4 b5 Bb3 Bg4 O-O e6",
+            ),
+            (
+                "Nf3, with e5",
+                "e4 c6 Nf3 d5 e5 Bg4 d4 e6 Be2 c5 c3 Nc6 O-O cxd4 cxd4 Nge7 Nc3 Nf5",
+            ),
+            (
+                "Bc4, with Bb3",
+                "e4 c6 Bc4 d5 exd5 cxd5 Bb3 Nf6 d4 Bg4 f3 Bf5 Nc3 e6",
+            ),
+            (
+                "Bc4, with Bb5+",
+                "e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Bd7 Bxd7+ Nxd7 Nf3 Ngf6 O-O e6 d4 Bd6",
+            ),
+            (
+                "Nc3, with exd5",
+                "e4 c6 Nc3 d5 exd5 cxd5 d4 Nc6 Nf3 Bg4 Be2 e6 O-O Nf6 h3 Bf5",
+            ),
+            (
+                "Classical Variation, with Nc3 First",
+                "e4 c6 Nc3 d5 d4 dxe4 Nxe4 Bf5 Ng3 Bg6 Nf3 Nd7 Bd3 e6 Bxg6 hxg6 O-O Ngf6",
+            ),
+            (
+                "Two Knights, with exd5",
+                "e4 c6 Nf3 d5 Nc3 Bg4 h3 Bxf3 Qxf3 e6 exd5 cxd5 Bb5+ Nc6 d4 Nf6",
+            ),
+            (
+                "Advance Variation, with Bd3",
+                "e4 c6 d4 d5 e5 Bf5 Bd3 Bxd3 Qxd3 e6 Nf3 c5 c3 Nc6 O-O cxd4 cxd4 Nge7 Nc3 Nf5",
+            ),
+            ("f4 Variation", "e4 c6 f4 d5 e5 Bf5 Nf3 e6 d4 c5 c3 Nc6"),
+            (
+                "Exchange Variation, with Nc3 and Bb5",
+                "e4 c6 d4 d5 exd5 cxd5 Nc3 Nc6 Bb5 Nf6 Nf3 Bg4 h3 Bxf3 Qxf3 e6",
+            ),
+            (
+                "Exchange Variation, with Nf3 and Bd3",
+                "e4 c6 d4 d5 exd5 cxd5 Nf3 Nc6 Bd3 Bg4 c3 Qc7 h3 Bh5 O-O e6",
+            ),
+            (
+                "d3 Variation",
+                "e4 c6 d3 d5 exd5 cxd5 Nf3 Nc6 Be2 e5 O-O Bd6",
+            ),
+            (
+                "Two Knights, with d3",
+                "e4 c6 Nc3 d5 Nf3 Bg4 h3 Bxf3 Qxf3 e6 d3 Nf6 Bg5 Be7",
+            ),
+            (
+                "Early Qf3",
+                "e4 c6 Qf3 d5 exd5 cxd5 Bb5+ Nc6 Bxc6+ bxc6 Ne2 e5",
+            ),
+            (
+                "Early e5",
+                "e4 c6 e5 d5 exd6 exd6 d4 d5 Nf3 Bd6 Bd3 Ne7 O-O O-O",
+            ),
+            (
+                "Accelerated Panov Attack",
+                "e4 c6 c4 d5 cxd5 cxd5 exd5 Nf6 Nc3 Nxd5 Bc4 Nb6 Bb3 Nc6 Nf3 Bf5 d4 e6 O-O Be7",
+            ),
+            (
+                "Panov Attack",
+                "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Bb4 cxd5 Nxd5 Bd2 Nc6 Bd3 O-O",
+            ),
+            (
+                "Advance Variation, with Nc3",
+                "e4 c6 d4 d5 e5 Bf5 Nc3 e6 Nf3 c5 dxc5 Bxc5 Bd3 Ne7 O-O Nbc6",
+            ),
+            (
+                "Classical Variation, with Nd2 and Ng5",
+                "e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5 Ng5 e6 N1f3 h6 Nxf7 Kxf7 Ne5+ Ke8 Qh5+ g6 Nxg6 Nf6 Qe2 Bxg6",
+            ),
+            (
+                "Nf3, with exd5 and Nc3",
+                "e4 c6 Nf3 d5 exd5 cxd5 Nc3 Nc6 d4 Bg4 h3 Bxf3 Qxf3 e6",
+            ),
+            (
+                "Nf3, with exd5 and Bb5+",
+                "e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Bd7 Bxd7+ Nxd7 O-O Ngf6 d4 e6 Bg5 Be7",
+            ),
+            (
+                "Nf3, with d3",
+                "e4 c6 Nf3 d5 d3 dxe4 Ng5 exd3 Bxd3 Nd7 O-O e6 Ne4 Ngf6 Nbc3 Be7 Re1 O-O",
             ),
         ],
     );
@@ -1706,6 +1987,39 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("modern-defense", "modern-f4", "f4", "mistake"),
         ("kings-indian-defense", "kings-indian-f3", "f3", "mistake"),
         ("kings-indian-defense", "kings-indian-e4", "e4", "mistake"),
+        ("london-system", "london-nc6-e6", "Nxe5", "mistake"),
+        ("london-system", "london-nf6-d6", "e5", "mistake"),
+        ("london-system", "london-nc6-f6", "e5", "mistake"),
+        ("london-system", "london-nc6-bb5", "Bd6", "mistake"),
+        ("london-system", "london-nc6-bb5", "bxc6", "mistake"),
+        ("london-system", "london-f6", "e5", "mistake"),
+        ("london-system", "london-f6", "fxe5", "mistake"),
+        ("london-system", "london-f6", "g6", "mistake"),
+        ("ruy-lopez", "ruy-lopez-classical-d6", "d6", "mistake"),
+        ("ruy-lopez", "ruy-lopez-classical-d6", "Bb4+", "mistake"),
+        ("ruy-lopez", "ruy-lopez-classical-d6", "Bd7", "mistake"),
+        ("ruy-lopez", "ruy-lopez-classical-d6", "Bc5", "mistake"),
+        ("ruy-lopez", "ruy-lopez-morphy-nxe4", "Be6", "mistake"),
+        ("ruy-lopez", "ruy-lopez-morphy-early-bc5", "Nf6", "mistake"),
+        ("ruy-lopez", "ruy-lopez-morphy-early-bc5", "Bb4+", "mistake"),
+        ("ruy-lopez", "ruy-lopez-steinitz-a6", "a6", "mistake"),
+        ("ruy-lopez", "ruy-lopez-berlin-bc5", "Bxd4", "mistake"),
+        ("ruy-lopez", "ruy-lopez-berlin-a6", "a6", "mistake"),
+        ("ruy-lopez", "ruy-lopez-berlin-a6", "O-O", "mistake"),
+        ("ruy-lopez", "ruy-lopez-berlin-nf6-nxe5", "Nxe5", "mistake"),
+        ("ruy-lopez", "ruy-lopez-berlin-nf6-nxe5", "Be7", "mistake"),
+        ("ruy-lopez", "ruy-lopez-berlin-nf6-nxe5", "O-O", "mistake"),
+        ("ruy-lopez", "ruy-lopez-berlin-nxe4-d5", "d5", "mistake"),
+        ("ruy-lopez", "ruy-lopez-berlin-nxe4-d5", "Nf6", "mistake"),
+        ("ruy-lopez", "ruy-lopez-berlin-nxe4-d5", "Bd7", "mistake"),
+        ("ruy-lopez", "ruy-lopez-qf6", "Bc5", "mistake"),
+        ("ruy-lopez", "ruy-lopez-f6", "f6", "mistake"),
+        ("ruy-lopez", "ruy-lopez-bd6", "Nf6", "mistake"),
+        ("ruy-lopez", "ruy-lopez-schliemann", "bxc6", "mistake"),
+        ("caro-kann-defense", "caro-kann-bc4-bb3", "Bc4", "mistake"),
+        ("caro-kann-defense", "caro-kann-nd2", "Nxf7", "mistake"),
+        ("caro-kann-defense", "caro-kann-nd2", "Qh5+", "mistake"),
+        ("caro-kann-defense", "caro-kann-nd2", "Nxg6", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();

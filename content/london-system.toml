@@ -70,3 +70,583 @@ moves = [
   ["d6", "Black takes control of e5 and may push a pawn there later."],
   ["O-O", "Castle. Your king is safe. Next, develop your last knight."],
 ]
+
+[[lines]]
+id = "london-nc6-bg4"
+name = "London System, with Nc6 and Bg4"
+moves = [
+  "d4", "d5", "Bf4",
+  ["Nc6", "Black develops a knight and attacks d4."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["Nf6", "Black develops the other knight."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["Bg4", "Black pins your knight to your queen."],
+  ["h3", "Ask the bishop to trade or move away."],
+  ["Bh5", "Black steps back and keeps the pin."],
+  ["Nbd2", "Develop your other knight. If Black takes on f3, this knight can take back."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["c3", "Defend d4, so your center stays solid."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bxd6", "Trade bishops."],
+  ["Qxd6", "Black takes back with the queen."],
+  ["Be2", "Develop your last bishop. It ends the pin, so your knight is free to move."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. Your king is safe and your setup is complete."],
+]
+
+[[lines]]
+id = "london-nf6-nc6"
+name = "London System, with Nf6 and Nc6"
+moves = [
+  "d4", "d5", "Bf4", "Nf6", "e3",
+  ["Nc6", "Black develops the other knight and attacks d4."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["e6", "Black opens the way for the bishop on f8, but shuts in the bishop on c8."],
+  ["Nbd2", "Develop your other knight. It helps you control e4."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bg3", "Step back and let Black decide. If Black trades, your h-pawn takes back."],
+  ["O-O", "Black castles."],
+  ["Bd3", "Point your bishop at h7."],
+  ["Re8", "Black gets ready to push the e-pawn."],
+  ["Ne5", "Jump to the strong square e5 and block that push. Your pawn on d4 supports the knight."],
+  ["Nd7", "Black attacks your knight once more."],
+  ["f4", "Support your knight with a second pawn. If a knight takes it, your f-pawn takes back and attacks the bishop on d6."],
+]
+
+[[lines]]
+id = "london-nc6-bf5"
+name = "London System, with Nc6 and Bf5"
+moves = [
+  "d4", "d5", "Bf4", "Nc6", "e3",
+  ["Bf5", "Black brings the bishop out early, as you did."],
+  ["Bd3", "Offer a trade, so Black's active bishop leaves the board."],
+  ["Bxd3", "Black trades bishops."],
+  ["Qxd3", "Take back with the queen. Your pawns stay as they are."],
+  ["e6", "Black defends d5 and opens the way for the other bishop."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bg3", "Step back and let Black decide. If Black trades, your h-pawn takes back."],
+  ["Nf6", "Black develops a knight."],
+  ["Nbd2", "Develop your other knight. It can help you push a pawn to e4 later."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. Your king is safe and your setup is complete."],
+]
+
+[[lines]]
+id = "london-nc6-e6"
+name = "London System, with Nc6 and e6"
+moves = [
+  "d4", "d5", "Bf4", "Nc6", "e3",
+  ["e6", "Black defends d5 and opens the way for the bishop on f8."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bg3", "Step back and let Black decide. If Black trades, your h-pawn takes back."],
+  ["Bxg3", "Black trades bishops."],
+  ["hxg3", "Take back with the h-pawn, towards the center. Your rook on h1 now has a half-open line."],
+  ["Nf6", "Black develops a knight."],
+  ["Nbd2", "Develop your other knight."],
+  ["O-O", "Black castles, on the side where your rook is waiting."],
+  ["Ne5", "Jump to the strong square e5. Your pawn on d4 supports the knight."],
+  ["Nxe5", "Black trades knights, but this is a mistake. Your pawn comes to e5 and chases the other knight."],
+  ["dxe5", "Take back and attack the knight on f6."],
+  ["Nd7", "Black moves the knight out of danger."],
+  ["f4", "Support your pawn on e5. Black's king has lost a defender, and your queen can come to g4 or h5."],
+]
+
+[[lines]]
+id = "london-e6-bd6"
+name = "London System, with e6 and Bd6"
+moves = [
+  "d4", "d5", "Bf4",
+  ["e6", "Black supports d5 and opens the way for the bishop on f8."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["Bd6", "Black offers to trade your strong bishop at once."],
+  ["Bg3", "Step back and let Black decide. If Black trades, your h-pawn takes back."],
+  ["Bxg3", "Black trades bishops."],
+  ["hxg3", "Take back with the h-pawn, towards the center. Your rook on h1 now has a half-open line."],
+  ["Nf6", "Black develops a knight."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["O-O", "Black castles, on the side where your rook is waiting."],
+  ["Bd3", "Develop your bishop and aim at h7, the same pawn your rook looks at."],
+  ["h6", "Black keeps your knight away from g5."],
+  ["Nbd2", "Develop your other knight."],
+  ["Nbd7", "Black develops the other knight and guards e5."],
+  ["Ne5", "Jump to the strong square e5. Your pawn on d4 supports the knight."],
+  ["c5", "Black attacks that pawn on d4."],
+  ["c3", "Defend it, so your knight stays strong. Your knight, bishop and rook are all ready to attack Black's king."],
+]
+
+[[lines]]
+id = "london-e6-c5"
+name = "London System, with e6 and Qb6"
+moves = [
+  "d4",
+  ["e6", "Black opens the way for the bishop on f8 and prepares d5."],
+  ["Bf4", "Bring the bishop out before you move the e-pawn."],
+  ["d5", "Black takes a share of the center."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["c5", "Black attacks your pawn on d4 from the side."],
+  ["c3", "Defend d4. If Black takes, you can take back with a pawn."],
+  ["Nc6", "Black develops and attacks d4 once more."],
+  ["Nd2", "Develop a knight behind your pawns. It can help you push a pawn to e4 later."],
+  ["Qb6", "Black's queen attacks your pawn on b2. Your bishop has left, so look after this pawn."],
+  ["Qb3", "Defend b2 with your queen and offer a trade."],
+  ["Qxb3", "Black trades queens."],
+  ["axb3", "Take back. Your rook on a1 now has a half-open line."],
+  ["cxd4", "Black trades pawns in the center."],
+  ["exd4", "Take back with the e-pawn. Your c-pawn stays on c3 and keeps Black's knight out of b4."],
+  ["Nf6", "Black develops a knight."],
+  ["b4", "Take space on the queenside. Next, you can push b5 and chase the knight on c6."],
+]
+
+[[lines]]
+id = "london-bf5-qb6"
+name = "London System, with Bf5 and Qb6"
+moves = [
+  "d4", "d5", "Bf4",
+  ["Bf5", "Black brings the bishop out early, as you did."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["e6", "Black supports d5."],
+  ["c4", "Attack d5. Black's bishop no longer guards b7, so your queen can look there next."],
+  ["c6", "Black supports d5 again."],
+  ["Qb3", "Attack the pawn on b7."],
+  ["Qb6", "Black defends b7 with the queen and offers a trade."],
+  ["c5", "Attack the queen. If Black trades on b3, your a-pawn takes back."],
+  ["Qxb3", "Black trades queens."],
+  ["axb3", "Take back. Your rook on a1 now has a half-open line."],
+  ["Bxb1", "Black takes your knight with the bishop."],
+  ["Rxb1", "Take the bishop with your rook."],
+  ["Nd7", "Black develops a knight."],
+  ["b4", "Support your pawn on c5. You have more space on the queenside."],
+]
+
+[[lines]]
+id = "london-bf5-nf6"
+name = "London System, with Bf5 and Bg6"
+moves = [
+  "d4", "d5", "Bf4", "Bf5", "e3",
+  ["Nf6", "Black develops a knight."],
+  ["Bd3", "Offer to trade Black's active bishop."],
+  ["Bg6", "Black steps back and keeps the bishop."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bxd6", "Trade bishops."],
+  ["Qxd6", "Black takes back with the queen."],
+  ["Nbd2", "Develop your other knight. Next, you can push c4 and attack d5."],
+]
+
+[[lines]]
+id = "london-nf6-bf5"
+name = "London System, with Nf6 and Bf5"
+moves = [
+  "d4", "d5", "Bf4", "Nf6", "e3",
+  ["Bf5", "Black brings the bishop out early, as you did."],
+  ["Bd3", "Offer to trade Black's active bishop."],
+  ["Bxd3", "Black trades bishops."],
+  ["cxd3", "Take back with the c-pawn, towards the center. Your new pawn helps control e4."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Nc3", "Develop a knight. It can help you push a pawn to e4 later."],
+  ["c5", "Black attacks your pawn on d4 from the side."],
+  ["Nf3", "Develop your other knight and defend d4."],
+  ["Nc6", "Black develops and attacks d4 once more."],
+  ["O-O", "Castle. Your king is safe, and your knights are both out."],
+]
+
+[[lines]]
+id = "london-g6-d6"
+name = "London System, with g6 and e5"
+moves = [
+  "d4",
+  ["g6", "Black makes room for the bishop on g7."],
+  ["Bf4", "Bring the bishop out before you move the e-pawn."],
+  ["Bg7", "The bishop looks down the long diagonal at d4."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["d6", "Black takes control of e5 and gets ready to push a pawn there."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["Nd7", "Black supports a push to e5."],
+  ["h3", "Make a square on h2, so your bishop can step back there if Black attacks it."],
+  ["e5", "Black strikes in the center and attacks your bishop."],
+  ["Bh2", "Step back to the square you made. The bishop still looks at e5."],
+  ["exd4", "Black trades pawns in the center."],
+  ["exd4", "Take back. The e-file is now open."],
+  ["Ngf6", "Black develops the other knight."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. Your king is safe, and your bishop on h2 attacks the pawn on d6."],
+]
+
+[[lines]]
+id = "london-d6-g6"
+name = "London System, with d6 and Qb6"
+moves = [
+  "d4",
+  ["d6", "Black waits and takes control of e5."],
+  ["Bf4", "Bring the bishop out before you move the e-pawn."],
+  ["Nf6", "Black develops a knight."],
+  ["Nf3", "Develop your knight and take control of e5."],
+  ["g6", "Black makes room for the bishop on g7."],
+  ["h3", "Make a square on h2, so your bishop can step back there if Black attacks it."],
+  ["Bg7", "The bishop will look across the center when the knight on f6 moves."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["O-O", "Black brings the king to safety."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["c5", "Black attacks your pawn on d4 from the side."],
+  ["O-O", "Castle. If Black takes on d4, you can take back with the e-pawn."],
+  ["Qb6", "Black's queen attacks your pawn on b2."],
+  ["Qc1", "Defend b2 with your queen."],
+  ["Nc6", "Black develops and attacks d4 once more."],
+  ["c3", "Defend d4 with a pawn. Your center is solid and b2 is safe."],
+]
+
+[[lines]]
+id = "london-nf6-d6"
+name = "London System, with d6 and Nbd7"
+moves = [
+  "d4", "Nf6", "Bf4",
+  ["d6", "Black takes control of e5 and waits."],
+  ["Nf3", "Develop your knight and take control of e5."],
+  ["g6", "Black makes room for the bishop on g7."],
+  ["h3", "Make a square on h2, so your bishop can step back there if Black attacks it."],
+  ["Bg7", "The bishop will look across the center when the knight on f6 moves."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["O-O", "Black brings the king to safety."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["Nbd7", "Black supports a push of the e-pawn."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Re8", "Black gets ready to push the e-pawn."],
+  ["c3", "Defend d4 once more before Black strikes in the center."],
+  ["e5", "Black attacks your bishop, but this is a mistake that loses a pawn."],
+  ["dxe5", "Take the pawn."],
+  ["dxe5", "Black takes back and attacks your bishop again."],
+  ["Nxe5", "Take the second pawn. Your bishop defends the knight."],
+  ["Nxe5", "Black trades knights."],
+  ["Qxd8", "Trade queens before you take back. If you take the knight first, Black trades queens and then wins your bishop on e5."],
+  ["Rxd8", "Black takes back with the rook."],
+  ["Bxe5", "Now take the knight. You are a pawn ahead, and your bishop attacks the pawn on c7."],
+]
+
+[[lines]]
+id = "london-c6-bf5"
+name = "London System, with c6 and Bf5"
+moves = [
+  "d4",
+  ["c6", "Black prepares to push d5."],
+  ["Bf4", "Bring the bishop out before you move the e-pawn."],
+  ["d5", "Black takes a share of the center, with support from c6."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["Bf5", "Black brings the bishop out before e6 can shut it in."],
+  ["c4", "Attack d5."],
+  ["e6", "Black defends d5 again."],
+  ["Qb3", "Attack the pawn on b7, which the bishop no longer guards."],
+  ["b6", "Black moves the pawn forward and keeps it defended."],
+  ["cxd5", "Trade pawns. You get a half-open c-file, and you can press on c6 later."],
+  ["exd5", "Black takes back with the e-pawn."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["Nf6", "Black develops a knight."],
+  ["Nc3", "Develop your other knight. Your knight and queen both press on d5."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bxd6", "Trade bishops."],
+  ["Qxd6", "Black takes back with the queen."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. Your king is safe, and d5 stays a target."],
+]
+
+[[lines]]
+id = "london-c6-nf6"
+name = "London System, with c6 and Bg4"
+moves = [
+  "d4", "d5", "Bf4",
+  ["c6", "Black supports d5."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["Nf6", "Black develops a knight."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["Bg4", "Black pins your knight to your queen."],
+  ["h3", "Ask the bishop to trade or move away."],
+  ["Bxf3", "Black trades bishop for knight."],
+  ["Qxf3", "Take back with the queen. You have two bishops against Black's one."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Nd2", "Develop your other knight."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bxd6", "Trade bishops."],
+  ["Qxd6", "Black takes back with the queen."],
+  ["O-O-O", "Castle long. Your rook comes straight to the middle, and your king is safe behind its pawns."],
+]
+
+[[lines]]
+id = "london-c5-bf5"
+name = "London System, with early c5"
+moves = [
+  "d4", "d5", "Bf4",
+  ["c5", "Black attacks your pawn on d4 from the side at once."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["Nc6", "Black develops and attacks d4 once more."],
+  ["c3", "Defend d4. If Black takes, you can take back with a pawn."],
+  ["Bf5", "Black brings the bishop out."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Nbd2", "Develop your other knight."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bxd6", "Trade bishops."],
+  ["Qxd6", "Black takes back with the queen."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["Nf6", "Black develops a knight."],
+  ["O-O", "Castle. Your king is safe and your center is solid."],
+]
+
+[[lines]]
+id = "london-nf6-c5"
+name = "London System, with c5 and Qb6"
+moves = [
+  "d4", "Nf6", "Bf4",
+  ["d5", "Black takes a share of the center."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["c5", "Black attacks your pawn on d4 from the side."],
+  ["c3", "Defend d4. If Black takes, you can take back with a pawn."],
+  ["Nc6", "Black develops and attacks d4 once more."],
+  ["Nd2", "Develop a knight behind your pawns. It can help you push a pawn to e4 later."],
+  ["Qb6", "Black's queen attacks your pawn on b2. Your bishop has left, so look after this pawn."],
+  ["Qb3", "Defend b2 with your queen and offer a trade."],
+  ["c4", "Black pushes past and attacks your queen."],
+  ["Qc2", "Step back. Your queen still guards b2."],
+  ["g6", "Black wants to play Bf5 and attack your queen again."],
+  ["e4", "Strike in the center. If Black takes, the pawn on c4 loses its defender."],
+  ["dxe4", "Black takes the pawn."],
+  ["Nxc4", "Win the pawn back and attack Black's queen."],
+  ["Qd8", "Black's queen goes home."],
+  ["Rd1", "Put your rook behind the d-pawn. Next, you may push d5 and chase the knight on c6."],
+]
+
+[[lines]]
+id = "london-nf6-e6"
+name = "London System, with e6 and c5"
+moves = [
+  "d4", "Nf6", "Bf4",
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["d5", "Black takes a share of the center."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["c5", "Black attacks your pawn on d4 from the side."],
+  ["c3", "Defend d4 with a pawn."],
+  ["Nc6", "Black develops and attacks d4 once more."],
+  ["Nbd2", "Develop your other knight."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bg3", "Step back and let Black decide. If Black trades, your h-pawn takes back."],
+  ["O-O", "Black castles."],
+  ["Bd3", "Point your bishop at h7. You are ready to castle."],
+]
+
+[[lines]]
+id = "london-f5"
+name = "London System, against the Dutch"
+moves = [
+  "d4",
+  ["f5", "This is the Dutch Defense. Black takes control of e4, but moving this pawn leaves the king with less cover."],
+  ["Bf4", "Bring the bishop out. The same setup works against this too."],
+  ["Nf6", "Black develops a knight."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Nf3", "Develop your knight and take control of e5."],
+  ["b6", "Black makes room for the bishop on b7."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["Bb7", "Black's bishop looks down the long diagonal."],
+  ["h3", "Make a square on h2, so your bishop can step back there if Black attacks it."],
+  ["Be7", "Black gets ready to castle."],
+  ["O-O", "Castle. Your king is safe, and your bishop keeps an eye on c7."],
+]
+
+[[lines]]
+id = "london-e6-nf6"
+name = "London System, with e6 and Be7"
+moves = [
+  "d4", "d5", "Bf4", "e6", "e3",
+  ["Nf6", "Black develops a knight."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["Be7", "Black develops calmly and gets ready to castle."],
+  ["Bd3", "Develop your bishop and aim at h7."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nbd7", "Black develops the other knight."],
+  ["Nbd2", "Develop your other knight."],
+  ["c5", "Black attacks your pawn on d4 from the side."],
+  ["c3", "Defend d4 with a pawn."],
+  ["c4", "Black pushes past and attacks your bishop."],
+  ["Bc2", "Step back. Your bishop still aims at h7."],
+  ["b5", "Black takes space on the queenside."],
+  ["Ne5", "Jump to the strong square e5. Your pawn on d4 supports the knight, and your bishop aims at Black's king."],
+]
+
+[[lines]]
+id = "london-b6"
+name = "London System, with b6"
+moves = [
+  "d4",
+  ["b6", "Black makes room for the bishop on b7."],
+  ["Bf4", "Bring the bishop out. Your usual setup works here too."],
+  ["Bb7", "The bishop looks down the long diagonal."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Nf3", "Develop your knight and take control of e5."],
+  ["Nf6", "Black develops a knight."],
+  ["Bd3", "Develop your bishop and take control of e4."],
+  ["Be7", "Black gets ready to castle."],
+  ["h3", "Make a square on h2, so your bishop can step back there if Black attacks it."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. Your king is safe."],
+  ["c5", "Black attacks your pawn on d4 from the side."],
+  ["c3", "Defend d4 with a pawn. Your center is solid, and your last knight can go to d2."],
+]
+
+[[lines]]
+id = "london-bf5-nc6"
+name = "London System, with Bf5 and exf5"
+moves = [
+  "d4", "d5", "Bf4", "Bf5", "e3",
+  ["Nc6", "Black develops a knight."],
+  ["Bd3", "Offer to trade Black's active bishop."],
+  ["e6", "Black defends the bishop with a pawn."],
+  ["Bxf5", "Take the bishop, so Black has to take back with a pawn."],
+  ["exf5", "Black takes back and now has two pawns on the f-file."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["Nf6", "Black develops a knight."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bxd6", "Trade bishops."],
+  ["Qxd6", "Black takes back with the queen."],
+  ["c3", "Support d4. Black's doubled f-pawns can become a weakness."],
+]
+
+[[lines]]
+id = "london-nc6-f6"
+name = "London System, with Nc6 and f6"
+moves = [
+  "d4", "d5", "Bf4", "Nc6", "e3",
+  ["f6", "Black prepares to push a pawn to e5."],
+  ["Nf3", "Develop your knight and watch e5."],
+  ["e5", "Black strikes too early. This is a mistake that gives away a pawn."],
+  ["dxe5", "Take the pawn."],
+  ["fxe5", "Black takes back."],
+  ["Nxe5", "Take again with the knight. Your bishop backs it up."],
+  ["Nxe5", "Black trades knights."],
+  ["Bxe5", "Take back with the bishop. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "london-nc6-bb5"
+name = "London System, with Nc6 and Bb5"
+moves = [
+  "d4", "d5", "Bf4", "Nc6", "e3", "Nf6", "Nf3",
+  ["Bf5", "Black brings the bishop out, so it no longer helps the knight on c6."],
+  ["Bb5", "Pin the knight on c6 to Black's king."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Ne5", "Attack the pinned knight once more. Now you threaten to take it."],
+  ["Bd6", "Black attacks your knight, but this is a mistake. It leaves c6 too weak."],
+  ["Nxc6", "Take the knight. Your own knight now attacks Black's queen."],
+  ["bxc6", "Black takes back, but this is a mistake. Moving the queen to d7 was better."],
+  ["Bxc6+", "Take the pawn with check. Your bishop attacks the king and the rook on a8 at once."],
+  ["Ke7", "Black moves the king out of check."],
+  ["Bxa8", "Take the rook."],
+  ["Qxa8", "Black takes your bishop."],
+  ["Bxd6+", "Trade the other bishops, before Black can take yours on f4."],
+  ["cxd6", "Black takes back."],
+  ["O-O", "Castle. You have won a rook and a pawn for a bishop, and your king is safer than Black's."],
+]
+
+[[lines]]
+id = "london-f6"
+name = "London System, with early f6"
+moves = [
+  "d4", "d5", "Bf4",
+  ["f6", "Black prepares to push a pawn to e5, but opens the way to the king."],
+  ["e3", "Support d4 and open the way for your queen to h5."],
+  ["e5", "Black strikes too early. This is a mistake that gives away a pawn."],
+  ["dxe5", "Take the pawn."],
+  ["fxe5", "Black takes back, but this is a bigger mistake. It leaves the king open to a double attack."],
+  ["Qh5+", "Attack the king and the pawn on e5 at once."],
+  ["g6", "Black blocks the check, but this is a mistake too. It opens the way to the rook on h8."],
+  ["Qxe5+", "Take the pawn with check. Your queen attacks the king and the rook on h8 at once."],
+  ["Qe7", "Black blocks the check with the queen."],
+  ["Qxh8", "Take the rook. You are a rook and a pawn ahead."],
+]
+
+[[lines]]
+id = "london-nc6-a6"
+name = "London System, with Nc6 and a6"
+moves = [
+  "d4", "d5", "Bf4", "Nc6", "e3",
+  ["a6", "Black keeps your bishop away from b5."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["Nf6", "Black develops the other knight."],
+  ["Nbd2", "Develop your other knight. It helps you control e4."],
+  ["Bf5", "Black brings the bishop out before e6 can shut it in."],
+  ["c3", "Defend d4, so your center stays solid."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bg3", "Step back and let Black decide. If Black trades, your h-pawn takes back."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. Your king is safe and your setup is complete."],
+]
+
+[[lines]]
+id = "london-e6-bd6-nf6"
+name = "London System, with Bd6 and c4"
+moves = [
+  "d4", "d5", "Bf4", "e6", "e3", "Bd6", "Bg3",
+  ["Nf6", "Black develops a knight and leaves the bishops where they are."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["O-O", "Black brings the king to safety."],
+  ["Bd3", "Point the bishop at h7, next to Black's king. You are ready to castle."],
+  ["c5", "Black attacks your pawn on d4 from the side."],
+  ["c3", "Defend d4 with a pawn."],
+  ["c4", "Black pushes past and attacks your bishop."],
+  ["Bc2", "Step back. Your bishop still aims at h7."],
+  ["b5", "Black takes space on the queenside."],
+  ["Nbd2", "Develop your other knight and get ready to push a pawn to e4."],
+  ["Nc6", "Black develops a knight."],
+  ["e4", "Strike in the center. Your knight and bishop both support the pawn."],
+  ["dxe4", "Black takes the pawn."],
+  ["Nxe4", "Take back with the knight."],
+  ["Nxe4", "Black trades knights."],
+  ["Bxe4", "Take back. Your bishop attacks the knight on c6 and also aims at h7."],
+  ["Bb7", "Black defends the knight."],
+  ["O-O", "Castle. Your king is safe, and your pieces have open lines."],
+]
+
+[[lines]]
+id = "london-bf5-c6"
+name = "London System, with Bf5 and c6"
+moves = [
+  "d4", "d5", "Bf4", "Bf5", "e3", "e6", "c4",
+  ["Nf6", "Black develops a knight and defends d5 again."],
+  ["Nc3", "Develop a knight and attack d5 once more."],
+  ["c6", "Black supports d5 with another pawn."],
+  ["Qb3", "Attack the pawn on b7, which the bishop no longer guards."],
+  ["Qb6", "Black defends b7 with the queen and offers a trade."],
+  ["c5", "Attack the queen. If Black trades on b3, your a-pawn takes back."],
+  ["Qxb3", "Black trades queens."],
+  ["axb3", "Take back. Your rook on a1 now has a half-open line."],
+  ["Nbd7", "Black develops the other knight."],
+  ["b4", "Support your pawn on c5. Next, you can push b5."],
+  ["Be7", "Black gets ready to castle."],
+  ["b5", "Attack c6. If Black takes on b5, your knight takes back and looks at c7."],
+]
+
+[[lines]]
+id = "london-bf5-dxc4"
+name = "London System, with Bf5 and dxc4"
+moves = [
+  "d4", "d5", "Bf4", "Bf5", "e3", "e6", "c4",
+  ["dxc4", "Black takes your pawn and gives up the center."],
+  ["Bxc4", "Take the pawn back and develop your bishop."],
+  ["Bd6", "Black offers to trade your strong bishop."],
+  ["Bxd6", "Trade bishops."],
+  ["Qxd6", "Black takes back with the queen."],
+  ["Nf3", "Develop your knight, defend d4 and take control of e5."],
+  ["Nf6", "Black develops a knight."],
+  ["O-O", "Castle. Your king is safe."],
+  ["O-O", "Black castles."],
+  ["Qb3", "Defend b2 and your bishop, and attack the pawn on b7. Your last knight can go to c3 or d2."],
+]

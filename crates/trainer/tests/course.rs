@@ -82,9 +82,12 @@ fn after_the_course_other_openings_are_suggested() {
 
     // First the Opening the player has started, then the register's order.
     assert_eq!(
-        learn_suggestions(&mut trainer, 3),
+        learn_suggestions(&mut trainer, 6),
         [
+            "caro-kann-nf3-exchange",
             "caro-kann-advance",
+            "caro-kann-bc4-bb3",
+            "caro-kann-nc3-exchange",
             "caro-kann-classical",
             "ruy-lopez-berlin"
         ]
