@@ -155,8 +155,8 @@ export const text = {
     "last-12-months": "last 12 months",
     all: "all",
   } satisfies Record<Period, string>,
-  longerPeriod: "Too few games in the last 3 months, so these are from the last 12 months.",
-  noGamesInPeriod: (period: Period): string => `No games in the ${text.periods[period]}.`,
+  longerPeriod: (chosen: Period, used: Period): string =>
+    `Too few games in the ${text.periods[chosen]}, so these are from ${used === "all" ? "all your games. They may be old." : `the ${text.periods[used]}.`}`,
   withoutMonth: (games: number) =>
     `${countOfGames(games)} counted earlier ${games === 1 ? "has no month, and is" : "have no month, and are"} only shown under "all" until you look up the games again.`,
   atMove: (move: number, before?: string) => (before ? `Move ${move}, after ${before}:` : `Move ${move}:`),

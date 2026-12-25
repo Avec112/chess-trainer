@@ -44,7 +44,6 @@
   const isSearching = $derived(progress !== null);
   const report = $derived(yours?.report);
   const isCounted = $derived(yours?.accounts.some(({ countedDaysAgo }) => countedDaysAgo !== null) ?? false);
-  const hasGames = $derived(yours?.accounts.some(({ games }) => games > 0) ?? false);
   const groups = $derived(
     (Object.keys(text.groups) as trainer.RegisterGroup[])
       .map((group) => ({
@@ -138,10 +137,8 @@
           {/each}
         </select>
       </label>
-      {#if hasGames && report?.games === 0 && yours.gamesWithoutMonth === 0}
-        <p>{text.noGamesInPeriod(yours.usedPeriod)}</p>
-      {:else if yours.usedPeriod !== yours.period && report?.games}
-        <p>{text.longerPeriod}</p>
+      {#if yours.usedPeriod !== yours.period && report?.games}
+        <p>{text.longerPeriod(yours.period, yours.usedPeriod)}</p>
       {/if}
       {#if yours.gamesWithoutMonth > 0 && yours.usedPeriod !== "all"}
         <p>{text.withoutMonth(yours.gamesWithoutMonth)}</p>

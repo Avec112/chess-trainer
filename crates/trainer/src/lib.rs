@@ -452,9 +452,11 @@ impl Trainer {
         let period = self.games_period()?;
         let mut used_period = period;
         let mut games = all.since(period.since(today).as_deref());
-        if period == Period::LastThreeMonths && games.games() < FEWEST_FOR_ADVICE {
-            used_period = Period::LastTwelveMonths;
-            games = all.since(used_period.since(today).as_deref());
+        while let Some(longer) = used_period.longer()
+            && games.games() < FEWEST_FOR_ADVICE
+        {
+            used_period = longer;
+            games = all.since(longer.since(today).as_deref());
         }
         Ok(YourOpenings {
             accounts,

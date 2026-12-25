@@ -72,6 +72,15 @@ impl Period {
             .find(|period| period.name() == name)
     }
 
+    /// The one to use when this has too few games.
+    pub(crate) fn longer(self) -> Option<Self> {
+        match self {
+            Self::LastThreeMonths => Some(Self::LastTwelveMonths),
+            Self::LastTwelveMonths => Some(Self::All),
+            Self::All => None,
+        }
+    }
+
     /// The first month in the period, so that it covers at least so many whole
     /// months. `None` for all games, also those without a month.
     pub(crate) fn since(self, today: Date) -> Option<String> {

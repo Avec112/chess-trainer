@@ -312,7 +312,7 @@ fn only_games_of_the_used_period_give_rows() {
         &mut trainer,
         "zoe",
         &[
-            (2, AT_2, Some(date(2025, 6, 1))),
+            (18, AT_2, Some(date(2025, 6, 1))),
             (3, AT_3, Some(date(2026, 1, 1))),
             (4, AT_3, None),
         ],
@@ -323,8 +323,8 @@ fn only_games_of_the_used_period_give_rows() {
     assert_eq!(
         seen(&trainer),
         [
+            row(2, &[("Bc4", 18)], "Nf3", false),
             row(3, &[("Bb5", 3)], "Bc4", false),
-            row(2, &[("Bc4", 2)], "Nf3", false),
         ]
     );
 

@@ -243,6 +243,27 @@ fn too_few_games_in_3_months_of_all_accounts_give_12_months() {
 }
 
 #[test]
+fn a_player_who_returns_after_years_gets_all_their_games() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let mut trainer = Calendar::starting_in_january().open(&database);
+    let account = lichess("zoe");
+    trainer.add_account(&account).unwrap();
+    let old = games_on(200, Some(date(2020, 5, 1)));
+    let games = |new| [games_on(new, Some(date(2026, 1, 1))), old.clone()].concat();
+
+    save(&mut trainer, &account, &games(19));
+    assert!(trainer.your_openings().unwrap().report.has_advice);
+    for period in [Period::LastThreeMonths, Period::LastTwelveMonths] {
+        trainer.set_games_period(period).unwrap();
+        assert_eq!(shown(&trainer), (219, Period::All, 0));
+        save(&mut trainer, &account, &games(20));
+        assert_eq!(shown(&trainer), (20, period, 0));
+        save(&mut trainer, &account, &games(19));
+    }
+}
+
+#[test]
 fn the_period_is_remembered_and_only_months_are_stored() {
     let folder = tempfile::tempdir().unwrap();
     let database = folder.path().join("progress.sqlite");
@@ -287,7 +308,9 @@ fn counts_from_before_there_were_months_are_kept_under_all() {
         .unwrap();
 
     let mut trainer = Trainer::open(environment(&database)).unwrap();
-    assert_eq!(shown(&trainer), (0, Period::LastTwelveMonths, 5));
-    trainer.set_games_period(Period::All).unwrap();
     assert_eq!(shown(&trainer), (5, Period::All, 5));
+    let mut recent = games_on(20, Some(date(2026, 1, 1)));
+    recent.extend(games());
+    save(&mut trainer, &account, &recent);
+    assert_eq!(shown(&trainer), (20, Period::LastThreeMonths, 5));
 }
