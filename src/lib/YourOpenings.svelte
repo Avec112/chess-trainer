@@ -26,12 +26,14 @@
 
   interface Props {
     onstart: (request: SessionRequest) => void;
+    /** Called when the player chooses an Opening in the app. */
+    onopen: (id: string) => void;
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { onstart, onaccounts, onfail }: Props = $props();
+  let { onstart, onopen, onaccounts, onfail }: Props = $props();
 
   let yours = $state.raw<trainer.YourOpenings | null>(null);
   let lookUpButton = $state<HTMLButtonElement>();
@@ -168,7 +170,13 @@
           <tbody>
             {#each openings as { id, name, taughtFor, games, leftByPlayer, results, scorePercent } (`${id} ${name}`)}
               <tr>
-                <th scope="row">{name}{#if !id}<span class="missing">{text.notInApp(taughtFor)}</span>{/if}</th>
+                <th scope="row">
+                  {#if id}
+                    <button class="link" onclick={() => onopen(id)}>{name}</button>
+                  {:else}
+                    {name}<span class="missing">{text.notInApp(taughtFor)}</span>
+                  {/if}
+                </th>
                 <td>{games}</td>
                 <td>{id ? leftByPlayer : "–"}</td>
                 <td class="results">{results.won}–{results.drawn}–{results.lost}</td>
@@ -284,6 +292,15 @@
     font-size: 13px;
     color: var(--muted);
     white-space: nowrap;
+  }
+
+  th .link {
+    font-size: inherit;
+    color: var(--text);
+  }
+
+  th .link:hover {
+    color: var(--accent);
   }
 
   .results {
