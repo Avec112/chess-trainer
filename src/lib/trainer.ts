@@ -364,6 +364,9 @@ export const setSoundOn = (on: boolean) => invoke<void>("set_sound_on", { on });
 /** Whether the app may look for newer versions of itself. */
 export const updateChecksOn = () => invoke<boolean>("update_checks_on");
 export const setUpdateChecksOn = (on: boolean) => invoke<void>("set_update_checks_on", { on });
+/** The version whose news the player read last. Empty if they have read none. */
+export const newsRead = () => invoke<string>("news_read");
+export const setNewsRead = (version: string) => invoke<void>("set_news_read", { version });
 export const level = () => invoke<Level>("level");
 export const setLevel = (level: Level) => invoke<void>("set_level", { level });
 export const amount = () => invoke<Amount>("amount");

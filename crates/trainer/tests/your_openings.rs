@@ -158,6 +158,7 @@ fn accounts_from_before_there_were_counts_are_kept() {
             "DROP TABLE game_departure;
              DROP TABLE snapshot_try;
              ALTER TABLE settings DROP COLUMN games_period;
+             ALTER TABLE settings DROP COLUMN news_read;
              ALTER TABLE learned_line DROP COLUMN seen_on;
              DROP TABLE game_count;
              ALTER TABLE account DROP COLUMN counted_on;
@@ -301,6 +302,7 @@ fn counts_from_before_there_were_months_are_kept_under_all() {
         .unwrap()
         .execute_batch(
             "ALTER TABLE settings DROP COLUMN games_period;
+             ALTER TABLE settings DROP COLUMN news_read;
              ALTER TABLE game_count DROP COLUMN month;
              ALTER TABLE game_departure DROP COLUMN month;
              PRAGMA user_version = 13;",

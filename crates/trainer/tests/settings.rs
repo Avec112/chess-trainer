@@ -77,6 +77,19 @@ fn update_checks_are_on_until_the_player_turns_them_off() {
 }
 
 #[test]
+fn the_news_stay_read_until_there_is_a_newer_version() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let open = || Trainer::open(environment(&database)).unwrap();
+    let mut first = open();
+    assert_eq!(first.news_read().unwrap(), "");
+    first.set_news_read("0.3.0").unwrap();
+    first.reset_progress().unwrap();
+    drop(first);
+    assert_eq!(open().news_read().unwrap(), "0.3.0");
+}
+
+#[test]
 fn a_reset_and_the_sound_setting_survive_a_restart() {
     let folder = tempfile::tempdir().unwrap();
     let database = folder.path().join("progress.sqlite");

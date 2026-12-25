@@ -293,6 +293,16 @@ export const text = {
   resetConfirm: "Reset progress",
   resetDone: "Your progress has been reset.",
   cancel: "Cancel",
+  about: "About",
+  aboutTitle: "About Chess Trainer",
+  madeBy: "Made by Avec112. Copyright 2026 Avec112.",
+  homePage: "https://github.com/Avec112/chess-trainer",
+  license: {
+    terms: "Free for noncommercial use under the PolyForm Noncommercial License 1.0.0.",
+    url: "https://polyformproject.org/licenses/noncommercial/1.0.0",
+  },
+  whatIsNew: "What is new",
+  newIn: (version: string) => `New in ${version}`,
   credits: "Credits",
   creditList: [
     {
@@ -309,11 +319,6 @@ export const text = {
       what: "How often moves are played",
       credit: "Rated games from Lichess, in the public domain (CC0)",
       url: "https://database.lichess.org/",
-    },
-    {
-      what: "Chess Trainer",
-      credit: "Free for noncommercial use under the PolyForm Noncommercial License 1.0.0",
-      url: "https://polyformproject.org/licenses/noncommercial/1.0.0",
     },
   ],
   board: (side: Side) => `Chess board seen from ${side === "white" ? "White" : "Black"}'s side`,

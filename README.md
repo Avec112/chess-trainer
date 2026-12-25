@@ -143,10 +143,11 @@ Installed apps only accept updates signed with one private key. It is free, and 
 
 You need the signing key above.
 
-1. Set the new version in `Cargo.toml` under `[workspace.package]`, run `cargo check` to update `Cargo.lock`, and commit both.
-2. Tag the commit with the same version and push the tag, such as `git tag v0.1.0 && git push origin v0.1.0`.
-3. The [Packages workflow](.github/workflows/packages.yml) builds and signs every package and attaches them to a draft release, with a `latest.json` that tells installed apps about it.
-4. Try the packages, then publish the draft on GitHub as the latest release. Installed apps offer it as an update from then on, but not if it is marked as a pre-release. The release is hidden until then, but anyone signed in to GitHub can download the same packages from the workflow run for 7 days.
+1. Write what is new at the top of `CHANGELOG.md`. The app, the update dialog and the release show it.
+2. Set the new version in `Cargo.toml` under `[workspace.package]`, run `cargo check` to update `Cargo.lock`, and commit all three files.
+3. Tag the commit with the same version and push the tag, such as `git tag v0.1.0 && git push origin v0.1.0`.
+4. The [Packages workflow](.github/workflows/packages.yml) builds and signs every package and attaches them to a draft release, with a `latest.json` that tells installed apps about it.
+5. Try the packages, then publish the draft on GitHub as the latest release. Installed apps offer it as an update from then on, but not if it is marked as a pre-release. The release is hidden until then, but anyone signed in to GitHub can download the same packages from the workflow run for 7 days.
 
 To build the packages without a release, run the workflow by hand from the Actions tab. Without the signing key, those packages cannot be used as updates. Packages built before the public key is in `tauri.conf.json` never look for updates either.
 

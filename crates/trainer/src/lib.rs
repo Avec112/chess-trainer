@@ -312,6 +312,15 @@ impl Trainer {
         self.storage.set_sound_on(on)
     }
 
+    /// The version whose news the player read last. Empty if they have read none.
+    pub fn news_read(&self) -> Result<String, TrainerError> {
+        self.storage.news_read()
+    }
+
+    pub fn set_news_read(&mut self, version: &str) -> Result<(), TrainerError> {
+        self.storage.set_news_read(version)
+    }
+
     /// Whether the app may look for newer versions of itself. On until the
     /// player turns it off.
     pub fn update_checks_on(&self) -> Result<bool, TrainerError> {

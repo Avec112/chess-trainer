@@ -1,15 +1,18 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { points } from "./news";
   import { text } from "./text";
   import { installUpdate, openDownloadPage } from "./updates";
 
   interface Props {
     version: string;
+    /** What is new, as a Markdown list. */
+    notes: string | null;
     /** Called when the player does not want the update now, or it failed. */
     onclose: () => void;
   }
 
-  let { version, onclose }: Props = $props();
+  let { version, notes, onclose }: Props = $props();
 
   let dialog: HTMLDialogElement;
   let step = $state<"offer" | "installing" | "failed">("offer");
@@ -57,6 +60,11 @@
 <dialog bind:this={dialog} {onclose} aria-labelledby="update-title">
   {#if step === "offer"}
     <h2 id="update-title">{text.updateFound(version)}</h2>
+    {#if notes}
+      <ul>
+        {#each points(notes) as point (point)}<li>{point}</li>{/each}
+      </ul>
+    {/if}
     <p>{text.updateHint}</p>
     <div class="controls">
       <!-- The first button gets the focus, so Enter does not update by accident. -->
@@ -83,6 +91,11 @@
   dialog {
     box-sizing: border-box;
     width: 26em;
+  }
+
+  ul {
+    margin: 8px 0 16px;
+    padding-left: 20px;
   }
 
   progress {

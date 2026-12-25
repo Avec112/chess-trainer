@@ -1,6 +1,8 @@
 <script lang="ts">
+  import About from "./lib/About.svelte";
   import Browse from "./lib/Browse.svelte";
   import Credits from "./lib/Credits.svelte";
+  import { news } from "./lib/news";
   import Register from "./lib/Register.svelte";
   import Session, { type SessionRequest } from "./lib/Session.svelte";
   import Settings from "./lib/Settings.svelte";
@@ -8,7 +10,7 @@
   import Start from "./lib/Start.svelte";
   import { text } from "./lib/text";
   import * as trainer from "./lib/trainer";
-  import { checkForUpdate } from "./lib/updates";
+  import { checkForUpdate, type NewVersion } from "./lib/updates";
   import UpdateDialog from "./lib/UpdateDialog.svelte";
   import YourOpenings from "./lib/YourOpenings.svelte";
 
@@ -21,9 +23,11 @@
   let amount = $state<trainer.Amount>("follow-level");
   let updateChecksOn = $state(true);
   /** A newer version to tell the player about, when there is no session to interrupt. */
-  let newVersion = $state<string | null>(null);
+  let newVersion = $state.raw<NewVersion | null>(null);
+  /** The version with news the player has not read, if any. */
+  let unreadNews = $state<string | null>(null);
   /** A page in the list on the left. `accounts` is the place in Settings where they are added. */
-  type Page = "start" | "yourOpenings" | "settings" | "accounts" | "credits";
+  type Page = "start" | "yourOpenings" | "settings" | "accounts" | "about" | "credits";
   /** What is shown when there is no session. An Opening is being browsed. */
   let place = $state.raw<Page | trainer.Opening>("start");
   const opening = $derived(typeof place === "object" ? place : null);
@@ -78,6 +82,17 @@
     requestedOpening = null;
     place = screen;
     leaveSession();
+    if (screen === "about") markNewsRead();
+  }
+
+  async function markNewsRead() {
+    if (!unreadNews) return;
+    try {
+      await trainer.setNewsRead(unreadNews);
+      unreadNews = null;
+    } catch (error) {
+      fail(error);
+    }
   }
 
   async function changeSound(on: boolean) {
@@ -163,6 +178,7 @@
   trainer.soundOn().then((on) => (soundOn = on), fail);
   trainer.level().then((current) => (level = current), fail);
   trainer.amount().then((current) => (amount = current), fail);
+  trainer.newsRead().then((read) => (unreadNews = read === news[0].version ? null : news[0].version), fail);
   trainer.updateChecksOn().then((on) => (updateChecksOn = on), fail);
 
   // A new day may begin while the app is open, or while the computer sleeps.
@@ -186,12 +202,14 @@
         {openings}
         totalDue={screen.dueLines}
         selected={typeof place === "object" ? { opening: place.id } : place === "accounts" ? "settings" : place}
+        {unreadNews}
         bind:openSide
         onselect={openOpening}
         onfail={fail}
         onstartscreen={() => open("start")}
         onyouropenings={() => open("yourOpenings")}
         onsettings={() => open("settings")}
+        onabout={() => open("about")}
         oncredits={() => open("credits")}
       />
     </div>
@@ -236,6 +254,8 @@
         onreset={resetProgress}
         onfail={fail}
       />
+    {:else if place === "about"}
+      <About />
     {:else if place === "credits"}
       <Credits />
     {:else}
@@ -243,7 +263,7 @@
     {/if}
   </main>
   {#if newVersion && !requestedSession}
-    <UpdateDialog version={newVersion} onclose={() => (newVersion = null)} />
+    <UpdateDialog {...newVersion} onclose={() => (newVersion = null)} />
   {/if}
 {/if}
 

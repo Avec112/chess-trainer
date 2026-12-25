@@ -27,7 +27,8 @@ type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
 
 /// The pages that the texts in the UI link to. It cannot open any others, except
 /// those of an Opening.
-const PAGES: [&str; 5] = [
+const PAGES: [&str; 6] = [
+    "https://github.com/Avec112/chess-trainer",
     "https://chessgoals.com/rating-comparison/",
     "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "https://github.com/lichess-org/chess-openings",
@@ -152,6 +153,16 @@ fn sound_on(trainer: SharedTrainer) -> Result<bool, Failure> {
 #[tauri::command]
 fn set_sound_on(trainer: SharedTrainer, on: bool) -> Result<(), Failure> {
     with_trainer(&trainer, |trainer| trainer.set_sound_on(on))
+}
+
+#[tauri::command]
+fn news_read(trainer: SharedTrainer) -> Result<String, Failure> {
+    with_trainer(&trainer, |trainer| trainer.news_read())
+}
+
+#[tauri::command]
+fn set_news_read(trainer: SharedTrainer, version: &str) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_news_read(version))
 }
 
 #[tauri::command]
@@ -313,6 +324,8 @@ fn main() {
             start_screen,
             sound_on,
             set_sound_on,
+            news_read,
+            set_news_read,
             update_checks_on,
             set_update_checks_on,
             level,
@@ -359,7 +372,7 @@ mod tests {
             .split('"')
             .filter(|text| text.starts_with("https://"))
             .collect();
-        assert_eq!(pages.len(), 5);
+        assert_eq!(pages.len(), 6);
         for page in pages {
             assert!(PAGES.contains(&page), "{page}");
         }

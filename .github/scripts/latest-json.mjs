@@ -27,6 +27,12 @@ function keyId(encoded) {
 const config = new URL("../../src-tauri/tauri.conf.json", import.meta.url);
 const { pubkey } = JSON.parse(readFileSync(config, "utf8")).plugins.updater;
 
+/** What is new in this version, which the update dialog and the release show. */
+const changelog = readFileSync(new URL("../../CHANGELOG.md", import.meta.url), "utf8");
+const [heading, ...lines] = changelog.split(/^## /m)[1].split("\n");
+if (heading !== version) throw new Error(`The first version in CHANGELOG.md is ${heading}, not ${version}`);
+const notes = lines.join("\n").trim();
+
 const platforms = {};
 for (const [platform, file] of Object.entries(PACKAGES)) {
   const signature = readFileSync(join(signatures, `${file}.sig`), "utf8").trim();
@@ -36,4 +42,4 @@ for (const [platform, file] of Object.entries(PACKAGES)) {
   const url = `https://github.com/Avec112/chess-trainer/releases/download/v${version}/${file}`;
   platforms[platform] = { url, signature };
 }
-console.log(JSON.stringify({ version, pub_date: new Date().toISOString(), platforms }, null, 2));
+console.log(JSON.stringify({ version, notes, pub_date: new Date().toISOString(), platforms }, null, 2));

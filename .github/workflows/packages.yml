@@ -28,6 +28,10 @@ jobs:
             echo "::error::The tag is $GITHUB_REF_NAME, but Cargo.toml has version $version"
             exit 1
           fi
+          if [[ "$GITHUB_REF_TYPE" == tag && "$(grep -m1 '^## ' CHANGELOG.md)" != "## $version" ]]; then
+            echo "::error::CHANGELOG.md does not start with what is new in $version"
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Check that updates can be signed
         if: github.ref_type == 'tag'
@@ -156,10 +160,11 @@ jobs:
           mv artifacts/*/signatures/* signatures
           node .github/scripts/latest-json.mjs "${GITHUB_REF_NAME#v}" signatures > packages/latest.json
           cat packages/latest.json
+          jq -r .notes packages/latest.json > notes.md
       - name: Create a draft release with the packages
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh release create "$GITHUB_REF_NAME" packages/* --draft --verify-tag \
-            --title "Chess Trainer ${GITHUB_REF_NAME#v}" --generate-notes
+            --title "Chess Trainer ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes

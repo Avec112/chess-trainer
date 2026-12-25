@@ -114,6 +114,8 @@ const MIGRATIONS: &[&str] = &[
     "ALTER TABLE settings ADD COLUMN games_period TEXT NOT NULL DEFAULT 'last-3-months';
      ALTER TABLE game_count ADD COLUMN month TEXT;
      ALTER TABLE game_departure ADD COLUMN month TEXT",
+    // The version whose news the player read last. Empty if they have read none.
+    "ALTER TABLE settings ADD COLUMN news_read TEXT NOT NULL DEFAULT ''",
 ];
 
 pub(crate) struct Storage {
@@ -336,6 +338,19 @@ impl Storage {
     pub(crate) fn set_sound_on(&self, on: bool) -> Result<(), TrainerError> {
         self.connection
             .execute("UPDATE settings SET sound_on = ?1", [on])?;
+        Ok(())
+    }
+
+    pub(crate) fn news_read(&self) -> Result<String, TrainerError> {
+        let version = self
+            .connection
+            .query_row("SELECT news_read FROM settings", (), |row| row.get(0))?;
+        Ok(version)
+    }
+
+    pub(crate) fn set_news_read(&self, version: &str) -> Result<(), TrainerError> {
+        self.connection
+            .execute("UPDATE settings SET news_read = ?1", [version])?;
         Ok(())
     }
 

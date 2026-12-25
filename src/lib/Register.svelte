@@ -7,7 +7,9 @@
     /** How many Lines are Due today in all Openings. */
     totalDue: number;
     /** The id of an Opening, or the other screen that is shown. */
-    selected: { opening: string } | "start" | "yourOpenings" | "settings" | "credits";
+    selected: { opening: string } | "start" | "yourOpenings" | "settings" | "about" | "credits";
+    /** The version with news the player has not read, if any. */
+    unreadNews: string | null;
     /** The Side whose Openings are listed. The others are folded away. */
     openSide: Side | null;
     /** The Line is the index of the one the player searched for. */
@@ -16,6 +18,7 @@
     onstartscreen: () => void;
     onyouropenings: () => void;
     onsettings: () => void;
+    onabout: () => void;
     oncredits: () => void;
   }
 
@@ -23,12 +26,14 @@
     openings,
     totalDue,
     selected,
+    unreadNews,
     openSide = $bindable(),
     onselect,
     onfail,
     onstartscreen,
     onyouropenings,
     onsettings,
+    onabout,
     oncredits,
   }: Props = $props();
 
@@ -117,6 +122,7 @@
   </button>
   <button aria-current={selected === "yourOpenings"} onclick={onyouropenings}>{text.yourOpenings}</button>
   <button aria-current={selected === "settings"} onclick={onsettings}>{text.settings}</button>
+  {#if unreadNews}<button class="news" onclick={onabout}>{text.newIn(unreadNews)}</button>{/if}
   <input
     type="search"
     aria-label={text.search}
@@ -160,7 +166,8 @@
       {/if}
     {/each}
   {/if}
-  <button class="credits" aria-current={selected === "credits"} onclick={oncredits}>{text.credits}</button>
+  <button class="about" aria-current={selected === "about"} onclick={onabout}>{text.about}</button>
+  <button aria-current={selected === "credits"} onclick={oncredits}>{text.credits}</button>
 </nav>
 
 <style>
@@ -249,8 +256,12 @@
     border-radius: 0;
   }
 
-  .credits {
+  .about {
     margin-top: 16px;
+  }
+
+  .news {
+    color: var(--accent);
   }
 
   .row {

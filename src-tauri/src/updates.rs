@@ -4,6 +4,7 @@
 use std::{sync::Mutex, time::Duration};
 
 use jiff::Zoned;
+use serde::Serialize;
 use tauri::{AppHandle, State, async_runtime::spawn_blocking, ipc::Channel};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
@@ -23,7 +24,15 @@ pub struct Updates {
     found: Mutex<Option<Update>>,
 }
 
-/// Looks for a newer version if it is time to, and returns its number. The UI
+/// A newer version to offer the player.
+#[derive(Serialize)]
+pub struct NewVersion {
+    version: String,
+    /// What is new, as a Markdown list. Taken from `latest.json`.
+    notes: Option<String>,
+}
+
+/// Looks for a newer version if it is time to, and returns it. The UI
 /// asks every minute. A check that fails is only logged, since the app works
 /// just as well offline.
 #[tauri::command]
@@ -31,7 +40,7 @@ pub async fn check_for_update(
     app: AppHandle,
     trainer: SharedTrainer<'_>,
     updates: State<'_, Updates>,
-) -> Result<Option<String>, Failure> {
+) -> Result<Option<NewVersion>, Failure> {
     // Without the player's settings, assume they do not want the check.
     let allowed = with_trainer(&trainer, |trainer| trainer.update_checks_on()).unwrap_or(false);
     if !allowed || !can_verify_updates(&app) || !is_due(&updates)? {
@@ -39,7 +48,10 @@ pub async fn check_for_update(
     }
     match find_update(&app).await {
         Ok(update) => {
-            let version = update.as_ref().map(|update| update.version.clone());
+            let version = update.as_ref().map(|update| NewVersion {
+                version: update.version.clone(),
+                notes: update.body.clone(),
+            });
             // The player may still be looking at an earlier offer, so keep that one.
             if update.is_some() {
                 *updates.found.lock().map_err(|_| Failure::Other)? = update;
