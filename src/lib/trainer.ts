@@ -104,6 +104,7 @@ export interface OpeningInGames {
   /** Games where the player left the Lines first. */
   leftByPlayer: number;
   leftByOpponent: number;
+  results: { won: number; drawn: number; lost: number };
   /** `null` when there are too few games to tell. */
   scorePercent: number | null;
 }

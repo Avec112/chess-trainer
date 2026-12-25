@@ -54,11 +54,11 @@ pub(crate) enum Topic {
     },
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub(crate) struct Results {
-    pub(crate) won: u32,
-    pub(crate) drawn: u32,
-    pub(crate) lost: u32,
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+pub struct Results {
+    pub won: u32,
+    pub drawn: u32,
+    pub lost: u32,
 }
 
 impl Results {
@@ -348,6 +348,7 @@ pub struct OpeningInGames {
     /// the opening.
     pub left_by_player: u32,
     pub left_by_opponent: u32,
+    pub results: Results,
     /// `None` when there are too few games to tell.
     pub score_percent: Option<u32>,
 }
@@ -362,7 +363,6 @@ pub(crate) struct Training {
 /// The games of one opening, added up.
 struct Total {
     shown: OpeningInGames,
-    results: Results,
     /// How often the player left the Lines at each move.
     left_at: BTreeMap<usize, u32>,
 }
@@ -425,7 +425,6 @@ impl GameReport {
             let index = known.unwrap_or_else(|| {
                 totals.push(Total {
                     shown,
-                    results: Results::default(),
                     left_at: BTreeMap::new(),
                 });
                 totals.len() - 1
@@ -493,6 +492,7 @@ impl OpeningInGames {
             games: 0,
             left_by_player: 0,
             left_by_opponent: 0,
+            results: Results::default(),
             score_percent: None,
         }
     }
@@ -500,9 +500,9 @@ impl OpeningInGames {
 
 impl Total {
     fn add(&mut self, results: Results, left_at: Option<usize>) {
-        self.results.add(results);
-        self.shown.games = self.results.games();
-        self.shown.score_percent = self.results.score_percent();
+        self.shown.results.add(results);
+        self.shown.games = self.shown.results.games();
+        self.shown.score_percent = self.shown.results.score_percent();
         let Some(step) = left_at else { return };
         if self.shown.side.plays_after(step - 1) {
             self.shown.left_by_player += results.games();

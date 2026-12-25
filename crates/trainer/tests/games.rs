@@ -2,8 +2,8 @@ mod common;
 
 use common::{learn, opening, trainer, trainer_with, trainer_with_whole_lines};
 use trainer::{
-    Amount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, RegisterGroup, Side,
-    Trainer, opening_name,
+    Amount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, RegisterGroup,
+    Results, Side, Trainer, opening_name,
 };
 
 fn game<'a>(side: Side, moves: &'a str, opening: &'a str) -> Game<'a> {
@@ -242,7 +242,7 @@ fn a_game_without_a_name_counts_but_is_not_listed() {
 }
 
 #[test]
-fn results_are_shown_from_20_games() {
+fn results_are_always_shown_but_the_score_only_from_20_games() {
     let trainer = trainer();
     let alekhine = |result| Game {
         result,
@@ -254,10 +254,12 @@ fn results_are_shown_from_20_games() {
             (4, alekhine(GameResult::Drawn)),
             (lost, alekhine(GameResult::Lost)),
         ];
-        report(&trainer, &games).openings[0].score_percent
+        let opening = report(&trainer, &games).openings.remove(0);
+        let Results { won, drawn, lost } = opening.results;
+        ((won, drawn, lost), opening.score_percent)
     };
-    assert_eq!(report_of(6), None);
-    assert_eq!(report_of(7), Some(55), "a draw is half a win");
+    assert_eq!(report_of(6), ((9, 4, 6), None));
+    assert_eq!(report_of(7), ((9, 4, 7), Some(55)), "a draw is half a win");
 }
 
 /// Games in an Opening, some of which the player leaves at move 3.

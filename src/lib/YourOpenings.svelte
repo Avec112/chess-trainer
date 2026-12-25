@@ -161,15 +161,17 @@
               <th scope="col">{text.opening}</th>
               <th scope="col">{text.games}</th>
               <th scope="col">{text.leftByYou}</th>
+              <th scope="col">{text.results}</th>
               <th scope="col">{text.score}</th>
             </tr>
           </thead>
           <tbody>
-            {#each openings as { id, name, taughtFor, games, leftByPlayer, scorePercent } (`${id} ${name}`)}
+            {#each openings as { id, name, taughtFor, games, leftByPlayer, results, scorePercent } (`${id} ${name}`)}
               <tr>
                 <th scope="row">{name}{#if !id}<span class="missing">{text.notInApp(taughtFor)}</span>{/if}</th>
                 <td>{games}</td>
                 <td>{id ? leftByPlayer : "–"}</td>
+                <td class="results">{results.won}–{results.drawn}–{results.lost}</td>
                 <td>{scorePercent === null ? "–" : `${scorePercent}%`}</td>
               </tr>
             {/each}
@@ -281,6 +283,10 @@
   thead th {
     font-size: 13px;
     color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .results {
     white-space: nowrap;
   }
 

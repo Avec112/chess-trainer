@@ -170,6 +170,7 @@ export const text = {
   opening: "Opening",
   games: "Games",
   leftByYou: "You left first",
+  results: "Won–drawn–lost",
   score: "Score",
   fairPlay: "Fair play: use Chess Trainer between your games, never for help during one.",
   gamesPrivacy:

@@ -30,8 +30,8 @@ use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 use games::Training;
 pub use games::{
-    CountedAccount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, UnusedOpening,
-    YourOpenings,
+    CountedAccount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, Results,
+    UnusedOpening, YourOpenings,
 };
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
