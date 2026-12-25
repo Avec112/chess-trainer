@@ -152,13 +152,13 @@
 
 {#snippet takenBy(taker: Side, { taken, lead }: ReturnType<typeof material>)}
   <div class="taken" role="group" aria-label={text.takenBy(taker)}>
-    {#if taken.length > 0}
-      <div class="pieces">
-        {#each taken as piece, index (index)}
-          <img src="/pieces/{piece}.svg" alt={text.pieceKind(piece)} class={{ same: piece === taken[index - 1] }} />
-        {/each}
-      </div>
-    {/if}
+    {#each taken as piece, index (index)}
+      <img
+        src="/pieces/{piece}.svg"
+        alt={text.pieceKind(piece)}
+        class={{ same: piece === taken[index - 1], black: piece[0] === "b" }}
+      />
+    {/each}
     {#if lead > 0}<span>+{lead}</span>{/if}
   </div>
 {/snippet}
@@ -223,17 +223,15 @@
     color: var(--muted);
   }
 
-  /* The color of a dark square, since the black pieces are nearly as dark as the page. */
-  .pieces {
-    display: flex;
-    padding: 0 3px;
-    border-radius: 4px;
-    background: #6f9152;
+  .taken img {
+    width: 20px;
+    height: 20px;
   }
 
-  .taken img {
-    width: 22px;
-    height: 22px;
+  /* A thin, sharp edge, since the black pieces are nearly as dark as the page. */
+  .taken .black {
+    filter: drop-shadow(0.6px 0 0 var(--faded)) drop-shadow(-0.6px 0 0 var(--faded))
+      drop-shadow(0 0.6px 0 var(--faded)) drop-shadow(0 -0.6px 0 var(--faded));
   }
 
   .taken .same {
