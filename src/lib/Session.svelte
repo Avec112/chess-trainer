@@ -7,6 +7,8 @@
     | { kind: "due" | "nextDue" }
     /** Single moves from the Learned Lines in an Opening, or from all of them mixed. */
     | { kind: "snapshots"; openingId: string | null }
+    /** Snapshots of the positions where the player's games leave the Lines. */
+    | { kind: "snapshotsFromGames"; openingId: string }
     | { kind: "nextSnapshot" };
 </script>
 
@@ -101,6 +103,8 @@
         return trainer.nextDueLine();
       case "snapshots":
         return trainer.startSnapshots(request.openingId);
+      case "snapshotsFromGames":
+        return trainer.startSnapshotsFromGames(request.openingId);
       case "nextSnapshot":
         return trainer.nextSnapshot();
     }

@@ -12,6 +12,7 @@ fn game<'a>(side: Side, moves: &'a str, opening: &'a str) -> Game<'a> {
         moves,
         opening: Some(opening),
         result: GameResult::Won,
+        played_on: None,
     }
 }
 

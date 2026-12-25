@@ -18,8 +18,8 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
-    Amount, Environment, Guide, Level, MoveResult, Opening, OpeningSummary, SearchResult,
-    SessionView, StartScreen, Trainer, TrainerError,
+    Amount, Environment, FromGames, Guide, Level, MoveResult, Opening, OpeningSummary,
+    SearchResult, SessionView, StartScreen, Trainer, TrainerError,
 };
 
 /// The Trainer, or the reason it could not be opened.
@@ -233,6 +233,21 @@ fn next_snapshot(trainer: SharedTrainer) -> Result<Option<SessionView>, Failure>
 }
 
 #[tauri::command]
+fn from_games(trainer: SharedTrainer, opening_id: &str) -> Result<FromGames, Failure> {
+    with_trainer(&trainer, |trainer| trainer.from_games(opening_id))
+}
+
+#[tauri::command]
+fn start_snapshots_from_games(
+    trainer: SharedTrainer,
+    opening_id: &str,
+) -> Result<Option<SessionView>, Failure> {
+    with_trainer(&trainer, |trainer| {
+        trainer.start_snapshots_from_games(opening_id)
+    })
+}
+
+#[tauri::command]
 fn play_snapshot_move(
     trainer: SharedTrainer,
     from: &str,
@@ -313,6 +328,8 @@ fn main() {
             start_due_practice,
             next_due_line,
             start_snapshots,
+            from_games,
+            start_snapshots_from_games,
             next_snapshot,
             play_snapshot_move,
             play_move,

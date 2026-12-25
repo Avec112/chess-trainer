@@ -15,6 +15,7 @@ fn game<'a>(side: Side, moves: &'a str, opening: Option<&'a str>, result: GameRe
         moves,
         opening,
         result,
+        played_on: None,
     }
 }
 
@@ -150,7 +151,8 @@ fn accounts_from_before_there_were_counts_are_kept() {
     rusqlite::Connection::open(&database)
         .unwrap()
         .execute_batch(
-            "DROP TABLE snapshot_try;
+            "DROP TABLE game_departure;
+             DROP TABLE snapshot_try;
              ALTER TABLE learned_line DROP COLUMN seen_on;
              DROP TABLE game_count;
              ALTER TABLE account DROP COLUMN counted_on;

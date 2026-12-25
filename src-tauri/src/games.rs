@@ -6,6 +6,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+use jiff::{Timestamp, civil::Date, tz::TimeZone};
 use reqwest::{Client, header::ACCEPT};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State, ipc::Channel};
@@ -20,8 +21,9 @@ use crate::{
     with_trainer,
 };
 
-/// The most games to fetch for each Account.
-pub const MOST_GAMES: usize = 200;
+/// The most games to fetch for each Account on Lichess. For Chess.com, see
+/// `chess_com`.
+const MOST_GAMES: usize = 200;
 
 /// How long a site may be silent. All the games may take longer.
 const SILENCE_LIMIT: Duration = Duration::from_secs(30);
@@ -163,12 +165,16 @@ async fn fetch(
     account: Account,
     on_progress: &Channel<Progress>,
 ) -> Result<Vec<PlayedGame>, LookupFailure> {
+    let most_games = match account.site() {
+        Site::Lichess => MOST_GAMES,
+        Site::ChessCom => chess_com::MOST_GAMES,
+    };
     let report = |games| {
         // The search goes on even if its progress cannot be shown.
         let _ = on_progress.send(Progress {
             account: account.clone(),
             games,
-            most_games: MOST_GAMES,
+            most_games,
         });
     };
     report(0);
@@ -216,6 +222,12 @@ pub struct PlayedGame {
     pub moves: String,
     pub opening: Option<String>,
     pub result: GameResult,
+    pub played_on: Option<Date>,
+}
+
+/// The player's date then, as the app's clock gives today.
+pub fn local_day(at: Result<Timestamp, jiff::Error>) -> Option<Date> {
+    Some(at.ok()?.to_zoned(TimeZone::system()).date())
 }
 
 impl PlayedGame {
@@ -225,6 +237,7 @@ impl PlayedGame {
             moves: &self.moves,
             opening: self.opening.as_deref(),
             result: self.result,
+            played_on: self.played_on,
         }
     }
 }
@@ -305,6 +318,9 @@ struct LichessGame {
     /// Missing when nobody won.
     winner: Option<Side>,
     opening: Option<LichessOpening>,
+    /// Milliseconds since 1970.
+    #[serde(rename = "lastMoveAt")]
+    last_move_at: Option<i64>,
     /// Missing when nobody moved.
     #[serde(default)]
     moves: String,
@@ -359,6 +375,9 @@ impl LichessGame {
                 Some(_) => GameResult::Lost,
                 None => GameResult::Drawn,
             },
+            played_on: self
+                .last_move_at
+                .and_then(|at| local_day(Timestamp::from_millisecond(at))),
         })
     }
 }
@@ -397,7 +416,17 @@ mod tests {
             moves: moves.into(),
             opening: opening.map(Into::into),
             result,
+            played_on: None,
         }
+    }
+
+    #[test]
+    fn a_game_is_from_the_day_of_its_last_move() {
+        // 11 o'clock UTC is the same date almost everywhere.
+        let dated = WON.replacen('{', r#"{"lastMoveAt":1767351600000,"#, 1);
+        let games = read(&dated, 100).unwrap();
+        assert_eq!(games[0].played_on, Some(jiff::civil::date(2026, 1, 2)));
+        assert_eq!(read(WON, 100).unwrap()[0].played_on, None);
     }
 
     #[test]

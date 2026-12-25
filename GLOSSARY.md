@@ -65,7 +65,7 @@ A name the player uses on Lichess or Chess.com. The player can add several, also
 _Avoid_: User, profile, login
 
 **Your Openings**:
-The report on which openings the player plays and meets, made from counts of the games of their **Accounts**. Also openings the app lacks are in it.
+The report on which openings the player plays and meets, made from counts of the games of their **Accounts**. They include the positions where the player leaves the **Lines**, shown with each **Opening**. Also openings the app lacks are in it.
 _Avoid_: Statistics, analysis, game review
 
 **Amount**:

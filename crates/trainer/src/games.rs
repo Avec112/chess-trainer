@@ -6,7 +6,10 @@ use cozy_chess::{Board, util};
 use jiff::civil::Date;
 use serde::Serialize;
 
-use crate::{Account, Opening, RegisterGroup, Side, content::position_key};
+use crate::{
+    Account, Opening, RegisterGroup, Side,
+    content::{position_key, position_text},
+};
 
 /// The fewest games to give advice from, and to show results from.
 const FEWEST_FOR_ADVICE: u32 = 20;
@@ -27,6 +30,8 @@ pub struct Game<'a> {
     /// What Lichess calls the opening. See `opening_name`.
     pub opening: Option<&'a str>,
     pub result: GameResult,
+    /// The day it ended where the player is, if the site says.
+    pub played_on: Option<Date>,
 }
 
 /// How the game ended for the player.
@@ -92,20 +97,46 @@ impl From<GameResult> for Results {
     }
 }
 
-/// How many games there are of each kind. Nothing here tells one game from
-/// another. It does not depend on the player's Level or Amount.
+/// A move by the player that left the Lines of an Opening.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct Departure {
+    pub(crate) opening_id: String,
+    /// The last position in the Lines, as `position_text`.
+    pub(crate) position: String,
+    /// What the player played there, in standard notation.
+    pub(crate) san: String,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct GameCounts(pub(crate) BTreeMap<Topic, Results>);
+pub(crate) struct Departures {
+    /// The day of each game. Only the number after learning is stored.
+    pub(crate) days: Vec<Option<Date>>,
+    /// The games with the same Side that had the position, whatever they played.
+    pub(crate) reached: u32,
+}
+
+/// How many games there are of each kind. Nothing that is stored tells one game
+/// from another. It does not depend on the player's Level or Amount.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct GameCounts {
+    pub(crate) topics: BTreeMap<Topic, Results>,
+    pub(crate) departures: BTreeMap<Departure, Departures>,
+}
 
 impl GameCounts {
     fn games(&self) -> u32 {
-        self.0.values().map(|results| results.games()).sum()
+        self.topics.values().map(|results| results.games()).sum()
     }
 
     /// Adds the games of another Account.
     pub fn add(&mut self, other: &Self) {
-        for (topic, &results) in &other.0 {
-            self.0.entry(topic.clone()).or_default().add(results);
+        for (topic, &results) in &other.topics {
+            self.topics.entry(topic.clone()).or_default().add(results);
+        }
+        for (departure, more) in &other.departures {
+            let known = self.departures.entry(departure.clone()).or_default();
+            known.days.extend(&more.days);
+            known.reached += more.reached;
         }
     }
 
@@ -115,10 +146,43 @@ impl GameCounts {
     ) -> Self {
         let books: Vec<_> = openings.iter().map(Book::new).collect();
         let mut counts = Self::default();
+        let mut reached: HashMap<(bool, u64), u32> = HashMap::new();
+        let mut keys = BTreeMap::new();
         for game in games {
-            if let Some(topic) = topic(&books, &game) {
-                counts.0.entry(topic).or_default().add(game.result.into());
+            let Some((topic, boards)) = topic(&books, &game) else {
+                continue;
+            };
+            let is_white = game.side == Side::White;
+            for board in &boards[..boards.len() - 1] {
+                if game.side.is_to_move(board) {
+                    *reached.entry((is_white, position_key(board))).or_default() += 1;
+                }
             }
+            if let Topic::Taught {
+                id,
+                left_at: Some(step),
+            } = &topic
+                && game.side.plays_after(step - 1)
+                && let Some(san) = game.moves.split_whitespace().nth(step - 1)
+            {
+                let board = &boards[step - 1];
+                let departure = Departure {
+                    opening_id: id.clone(),
+                    position: position_text(board),
+                    san: san.to_owned(),
+                };
+                keys.insert(departure.clone(), (is_white, position_key(board)));
+                let departures = counts.departures.entry(departure).or_default();
+                departures.days.push(game.played_on);
+            }
+            counts
+                .topics
+                .entry(topic)
+                .or_default()
+                .add(game.result.into());
+        }
+        for (departure, departures) in &mut counts.departures {
+            departures.reached = reached[&keys[departure]];
         }
         counts
     }
@@ -188,16 +252,18 @@ impl<'a> Book<'a> {
     }
 }
 
-/// `None` if the game cannot be read, or ended before both had moved.
-fn topic(books: &[Book], game: &Game) -> Option<Topic> {
+/// Also the positions of the game, as far as an opening can go. `None` if the
+/// game cannot be read, or ended before both had moved.
+fn topic(books: &[Book], game: &Game) -> Option<(Topic, Vec<Board>)> {
     let longest = books.iter().map(|book| book.longest).max().unwrap_or(0);
     let mut board = Board::default();
-    let mut positions = vec![position_key(&board)];
+    let mut boards = vec![board.clone()];
     // The rest of the game has nothing to say about the opening.
     for san in game.moves.split_whitespace().take(longest.max(2)) {
         board.play(util::parse_san_move(&board, san).ok()?);
-        positions.push(position_key(&board));
+        boards.push(board.clone());
     }
+    let positions: Vec<_> = boards.iter().map(position_key).collect();
     if positions.len() < 3 {
         return None;
     }
@@ -220,7 +286,7 @@ fn topic(books: &[Book], game: &Game) -> Option<Topic> {
             .unwrap_or("")
             .to_owned(),
     };
-    Some(found.map_or_else(missing, |(_, topic)| topic))
+    Some((found.map_or_else(missing, |(_, topic)| topic), boards))
 }
 
 /// The name without variations, and without whether a gambit was accepted.
@@ -376,7 +442,7 @@ impl GameReport {
         let mut totals: Vec<Total> = vec![];
         let mut games = 0;
         let mut as_white = 0;
-        for (topic, &results) in &counts.0 {
+        for (topic, &results) in &counts.topics {
             let (shown, left_at) = match topic {
                 Topic::Taught { id, left_at } => {
                     // The Opening may be gone in a later version of the app.

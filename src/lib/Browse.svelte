@@ -5,7 +5,7 @@
   import { numbered } from "./notation";
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
-  import { openPage, type Guide, type Opening } from "./trainer";
+  import { fromGames, openPage, type FromGames, type Guide, type LeftPosition, type Opening } from "./trainer";
 
   interface Props {
     opening: Opening;
@@ -20,6 +20,17 @@
   let step = $state(untrack(() => Math.min(opening.shows, opening.lines[lineIndex].path.length - 1)));
   /** The address that could not be opened. */
   let failedAddress = $state<string | null>(null);
+  let games = $state.raw<FromGames | null>(null);
+
+  // A new guide comes when the progress may have changed, and regularly after that.
+  $effect(() => {
+    void guide;
+    fromGames(opening.id).then(
+      (current) => (games = current),
+      // The page works without it.
+      (error) => console.error(error),
+    );
+  });
 
   const assessment = $derived(opening.assessment);
   const line = $derived(opening.lines[lineIndex]);
@@ -40,6 +51,11 @@
       lineIndex = guide.lines.map(({ id }) => indexOf(id)).find((index) => opening.lines[index].path.includes(target))!;
     }
     step = opening.lines[lineIndex].path.indexOf(target);
+  }
+
+  function show({ line: lineId, step: target }: LeftPosition) {
+    lineIndex = indexOf(lineId);
+    step = target;
   }
 
   /** Moves to another Line in the order of the tree, at least as far as the first move that sets it apart. */
@@ -85,6 +101,30 @@
 <section class="details browse scrolls">
   <h1>{opening.name} <span class="eco">{opening.eco}</span></h1>
   <p class="description">{opening.description}</p>
+  {#if games && games.positions.length > 0}
+    <div class="games" role="group" aria-labelledby="from-games">
+      <h2 id="from-games">
+        {text.fromGames}
+        {#if games.lookedUpDaysAgo !== null}<span>· {text.lookedUp(games.lookedUpDaysAgo)}</span>{/if}
+      </h2>
+      <ul>
+        {#each games.positions as left (left.position)}
+          <li>
+            <button aria-current={left.line === line.id && left.step === step} onclick={() => show(left)}>
+              <strong>{text.atMove(left.moveNumber)}</strong>
+              {text.playedInstead(left.played)} · {text.linePlays(left.lineMove)}
+              {#if !left.learned}<span>· {text.notLearnedYet}</span>{/if}
+            </button>
+          </li>
+        {/each}
+      </ul>
+      {#if games.positions.some(({ learned }) => learned)}
+        <button class="practice" onclick={() => onstart({ kind: "snapshotsFromGames", openingId: opening.id })}>
+          {text.practicePositions}
+        </button>
+      {/if}
+    </div>
+  {/if}
   <details>
     <summary>{text.moreAbout}</summary>
     {#if assessment}
@@ -184,6 +224,45 @@
 
   .sources .link {
     margin-right: 0.6em;
+  }
+
+  .games {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+
+  .details .games h2 {
+    font-size: 15px;
+  }
+
+  .games span {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .games ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .games li {
+    margin-bottom: 4px;
+  }
+
+  .games li button {
+    width: 100%;
+    padding: 4px 8px;
+    line-height: 1.35;
+    text-align: left;
+  }
+
+  .games button[aria-current="true"] {
+    box-shadow: inset 3px 0 var(--accent);
+  }
+
+  .games .practice {
+    padding: 6px 12px;
   }
 
   .explanation {

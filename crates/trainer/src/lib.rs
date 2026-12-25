@@ -5,6 +5,7 @@ mod account;
 mod content;
 mod course;
 mod frequencies;
+mod from_games;
 mod games;
 mod guidance;
 mod guide;
@@ -28,6 +29,7 @@ pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 use course::Course;
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
+pub use from_games::{FromGames, LeftPosition, PlayedInstead};
 use games::Training;
 pub use games::{
     CountedAccount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, Results,
@@ -378,7 +380,45 @@ impl Trainer {
         counts: &GameCounts,
     ) -> Result<(), TrainerError> {
         let today = self.today();
-        self.storage.save_game_counts(account, counts, today)
+        let learned_on =
+            from_games::learned_on(&self.openings, &self.plan()?, &self.storage.learned_on()?);
+        self.storage
+            .save_game_counts(account, counts, &learned_on, today)
+    }
+
+    /// Where the player's games leave the Lines of an Opening.
+    pub fn from_games(&self, opening_id: &str) -> Result<FromGames, TrainerError> {
+        let opening = self
+            .opening(opening_id)
+            .ok_or_else(|| TrainerError::UnknownOpening(opening_id.to_owned()))?;
+        let departures = self.storage.departures(opening_id)?;
+        let accounts = self.your_openings()?.accounts;
+        Ok(FromGames {
+            // Those not looked up for longest, if they differ.
+            looked_up_days_ago: accounts.iter().filter_map(|it| it.counted_days_ago).max(),
+            positions: from_games::positions(opening, &self.plan()?, departures),
+        })
+    }
+
+    /// Starts a session with Snapshots of the Learned positions that
+    /// `from_games` shows. `None` if there are none.
+    pub fn start_snapshots_from_games(
+        &mut self,
+        opening_id: &str,
+    ) -> Result<Option<SessionView>, TrainerError> {
+        let positions = self.from_games(opening_id)?.positions;
+        let mut snapshots: Vec<_> = positions
+            .into_iter()
+            .filter(|position| position.learned)
+            .map(|position| Snapshot {
+                opening_id: opening_id.to_owned(),
+                line_id: position.line,
+                step: position.step,
+                position: position.position,
+            })
+            .collect();
+        self.random.shuffle(&mut snapshots);
+        self.start_snapshot(SnapshotRound::new(snapshots, false))
     }
 
     /// What the stored counts of all Accounts tell the player.

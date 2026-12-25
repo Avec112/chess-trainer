@@ -140,7 +140,16 @@ export const text = {
   lineLearned: "Line learned",
   lineLearnedHint: "You have played it to the end. It is one of your learned lines.",
   yourOpenings: "Your openings",
-  yourOpeningsHint: "See which openings you play and meet, from up to 200 of the last rated blitz and rapid games of each account.",
+  yourOpeningsHint:
+    "See which openings you play and meet, from your last rated blitz and rapid games: up to 200 of each account on Lichess, and 1000 on Chess.com.",
+  fromGames: "From your games",
+  lookedUp: (days: number) => `looked up ${daysAgo(days)}`,
+  atMove: (move: number) => `Move ${move}`,
+  playedInstead: (played: { san: string; games: number }[]) =>
+    `you played ${new Intl.ListFormat("en").format(played.map(({ san, games }) => `${san} (${games})`))}`,
+  linePlays: (move: string) => `the line plays ${move}`,
+  notLearnedYet: "not learned yet",
+  practicePositions: "Practice these positions",
   accountNeeded: "Your games show which openings you play and meet, and where training helps most. Add your accounts on Lichess and Chess.com to see it.",
   addAnAccount: "Add an account",
   lookUpGames: "Look up my games",
@@ -174,7 +183,7 @@ export const text = {
   score: "Score",
   fairPlay: "Fair play: use Chess Trainer between your games, never for help during one.",
   gamesPrivacy:
-    "The games come from Lichess and Chess.com, and are fetched only when you choose Look up my games. Only counts are stored, on your computer, until you remove the account. Chess Trainer is not affiliated with Lichess or Chess.com.",
+    "The games come from Lichess and Chess.com, and are fetched only when you choose Look up my games. Only counts are stored, also of positions and the moves you played there, on your computer until you remove the account. Chess Trainer is not affiliated with Lichess or Chess.com.",
   settings: "Settings",
   sound: "Play a sound for each move",
   mute: "Mute",

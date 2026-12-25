@@ -1,14 +1,24 @@
 //! Reads a player's last games from Chess.com. It gives them by month, with the
 //! oldest first.
 
+use jiff::Timestamp;
 use reqwest::Client;
 use serde::Deserialize;
 use trainer::{Account, GameResult, Side, opening_name};
 
 use crate::{
     accounts::LookupFailure,
-    games::{MOST_GAMES, PlayedGame, no_connection},
+    games::{PlayedGame, local_day, no_connection},
 };
+
+/// The most games to count.
+pub const MOST_GAMES: usize = 1000;
+
+/// Enough games to stop at after `USUAL_MONTHS`.
+const ENOUGH_GAMES: usize = 200;
+
+/// Months with games that are looked through also when there are enough games.
+const USUAL_MONTHS: usize = 12;
 
 /// The most months to look through, so that a player with few blitz and rapid
 /// games does not have to wait for all their years. Months without any games are
@@ -20,8 +30,8 @@ const SIZE_LIMIT: usize = 64 * 1024 * 1024;
 
 const START: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
-/// Asks for one month at a time, the last one first, until there are enough games.
-/// `report` is told how many there are.
+/// Asks for one month at a time, the last one first. `report` is told how many
+/// games there are.
 pub async fn fetch(
     client: &Client,
     account: &Account,
@@ -32,13 +42,27 @@ pub async fn fetch(
     let player = account.username().to_ascii_lowercase();
     let address = format!("https://api.chess.com/pub/player/{player}/games");
     let archives = get(client, &format!("{address}/archives")).await?;
+    let month = |month| {
+        let address = format!("{address}/{month}");
+        async move { get(client, &address).await }
+    };
+    collect(months(&archives)?, &player, month, report).await
+}
+
+/// Stops at `MOST_GAMES`, or with `ENOUGH_GAMES` after `USUAL_MONTHS`.
+async fn collect<F: Future<Output = Result<Vec<u8>, LookupFailure>>>(
+    months: Vec<String>,
+    player: &str,
+    get_month: impl Fn(String) -> F,
+    report: impl Fn(usize),
+) -> Result<Vec<PlayedGame>, LookupFailure> {
     let mut games = vec![];
-    for month in months(&archives)? {
-        let answer = get(client, &format!("{address}/{month}")).await?;
-        games.extend(read_month(&answer, &player)?);
+    for (index, month) in months.into_iter().enumerate() {
+        games.extend(read_month(&get_month(month).await?, player)?);
         games.truncate(MOST_GAMES);
         report(games.len());
-        if games.len() == MOST_GAMES {
+        let has_enough = index + 1 >= USUAL_MONTHS && games.len() >= ENOUGH_GAMES;
+        if has_enough || games.len() == MOST_GAMES {
             break;
         }
     }
@@ -106,6 +130,8 @@ struct ChessComGame {
     initial_setup: Option<String>,
     white: ChessComPlayer,
     black: ChessComPlayer,
+    /// Seconds since 1970.
+    end_time: Option<i64>,
     /// Missing in some games without moves.
     #[serde(default)]
     pgn: String,
@@ -171,6 +197,9 @@ impl ChessComGame {
             } else {
                 GameResult::Drawn
             },
+            played_on: self
+                .end_time
+                .and_then(|at| local_day(Timestamp::from_second(at))),
         })
     }
 }
@@ -225,9 +254,41 @@ mod tests {
             moves: "e4 Nf6 e5".into(),
             opening: Some("Alekhine Defense".into()),
             result: GameResult::Won,
+            played_on: None,
         };
         assert_eq!(games, [expected]);
         assert_eq!(moves("1. d4 d5 2. c4 *"), "d4 d5 c4");
+    }
+
+    #[test]
+    fn a_game_is_from_the_day_it_ended() {
+        // 11 o'clock UTC is the same date almost everywhere.
+        let dated = game(|game| game["end_time"] = 1_767_351_600.into());
+        let games = read(vec![dated]).unwrap();
+        assert_eq!(games[0].played_on, Some(jiff::civil::date(2026, 1, 2)));
+    }
+
+    /// The games and months asked for, when every month has `per_month` games.
+    fn collected(per_month: usize, months: usize) -> (usize, usize) {
+        let body = serde_json::json!({ "games": vec![game(|_| {}); per_month] }).to_string();
+        let asked = std::cell::Cell::new(0);
+        let get_month = async |_| {
+            asked.set(asked.get() + 1);
+            Ok(body.clone().into_bytes())
+        };
+        let months = vec![String::new(); months];
+        let games =
+            tauri::async_runtime::block_on(collect(months, "some-one", get_month, |_| {})).unwrap();
+        (games.len(), asked.get())
+    }
+
+    #[test]
+    fn a_thousand_games_or_a_year_with_two_hundred_are_enough() {
+        assert_eq!(collected(300, 24), (1000, 4), "the most games");
+        assert_eq!(collected(30, 24), (360, 12), "a year with enough");
+        assert_eq!(collected(17, 24), (204, 12), "just enough");
+        assert_eq!(collected(10, 24), (200, 20), "more months until enough");
+        assert_eq!(collected(5, 24), (120, 24), "all months asked for");
     }
 
     #[test]
@@ -317,7 +378,7 @@ mod tests {
             let games = fetch(&client, &account("Hikaru"), |_| {}).await.unwrap();
             assert_eq!(games.len(), MOST_GAMES);
             let named = games.iter().filter(|game| game.opening.is_some()).count();
-            assert!(named > 190, "{named}");
+            assert!(named > 950, "{named}");
             let unknown = fetch(&client, &account("zzqqxxnotauser99"), |_| {}).await;
             assert_eq!(unknown, Err(LookupFailure::UnknownAccount));
         });

@@ -109,6 +109,27 @@ export interface OpeningInGames {
   scorePercent: number | null;
 }
 
+/** A position where the player's games leave the Lines. */
+export interface LeftPosition {
+  /** Identifies the position. */
+  position: string;
+  moveNumber: number;
+  /** The most frequent first. */
+  played: { san: string; games: number }[];
+  lineMove: string;
+  /** The id of a Line through the position. */
+  line: string;
+  /** The index of the position in that Line. */
+  step: number;
+  learned: boolean;
+}
+
+export interface FromGames {
+  /** `null` if no games are counted. */
+  lookedUpDaysAgo: number | null;
+  positions: LeftPosition[];
+}
+
 /** Why a call to the Trainer failed. */
 export type Failure = "newerProgress" | "progress" | "other";
 
@@ -365,6 +386,11 @@ export const nextDueLine = () => invoke<SessionView | null>("next_due_line");
 /** Asks for single moves from the Learned Lines in an Opening, or from all of them mixed. `null` if there are none. */
 export const startSnapshots = (openingId: string | null) =>
   invoke<SessionView | null>("start_snapshots", { openingId });
+/** Where the player's counted games leave the Lines of an Opening. Asks no site. */
+export const fromGames = (openingId: string) => invoke<FromGames>("from_games", { openingId });
+/** Asks for the Learned positions that `fromGames` shows. `null` if there are none. */
+export const startSnapshotsFromGames = (openingId: string) =>
+  invoke<SessionView | null>("start_snapshots_from_games", { openingId });
 /** Goes on to the next Snapshot. `null` after the last one. */
 export const nextSnapshot = () => invoke<SessionView | null>("next_snapshot");
 /** `millis` is the time since the player saw the position. */

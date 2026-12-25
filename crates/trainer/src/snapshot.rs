@@ -46,7 +46,8 @@ pub(crate) fn find<'a>(
     let mut found = HashSet::new();
     for opening in openings {
         for line in &opening.lines {
-            for (step, board, san) in learned_positions(opening, line, plan) {
+            let end = plan.learned_to(line).unwrap_or(0);
+            for (step, board, san) in positions(opening, line, end) {
                 let key = position_key(&board);
                 if *moves.entry(key).or_insert(san) != san {
                     ambiguous.insert(key);
@@ -81,23 +82,24 @@ pub(crate) fn lines_through<'a>(
         .flat_map(|opening| opening.lines.iter().map(move |line| (opening, line)));
     lines
         .filter(|(opening, line)| {
-            let mut positions = learned_positions(opening, line, plan).into_iter();
+            let end = plan.learned_to(line).unwrap_or(0);
+            let mut positions = positions(opening, line, end).into_iter();
             positions.any(|(_, board, _)| position_text(&board) == snapshot.position)
         })
         .map(|(_, line)| line.id.as_str())
         .collect()
 }
 
-/// Every position where the player is to move in the learned part of a Line, with
-/// the number of moves before it and the right move.
-fn learned_positions<'a>(
+/// Every position where the player is to move in the first `end` moves of a Line,
+/// with the number of moves before it and the right move.
+pub(crate) fn positions<'a>(
     opening: &'a Opening,
     line: &Line,
-    plan: &Plan,
+    end: usize,
 ) -> Vec<(usize, Board, &'a str)> {
     let mut board = Board::default();
     let mut positions = vec![];
-    for step in 0..plan.learned_to(line).unwrap_or(0) {
+    for step in 0..end {
         let san = opening.san(line.path[step + 1]);
         if opening.side.is_to_move(&board) {
             positions.push((step, board.clone(), san));
