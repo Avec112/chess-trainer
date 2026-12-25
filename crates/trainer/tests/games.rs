@@ -58,7 +58,12 @@ fn a_game_belongs_to_the_opening_it_reaches_last() {
         (black("e4 c6 d4 d5"), Some("caro-kann-defense")),
         (black("d4 d5 c4 e6"), Some("queens-pawn-game")),
         (black("d4 d5 c4 c6"), Some("slav-defense")),
-        (white("e4 e5 f4 exf4"), None),
+        (white("e4 e5 f4 exf4"), Some("kings-gambit")),
+        (white("e4 e5 Nc3 Nf6"), Some("vienna-game")),
+        (white("e4 e5 Bc4 Nf6"), Some("bishops-opening")),
+        (white("e4 e5 Bc4 Nc6 Nf3 Nf6"), Some("italian-game")),
+        (white("c4 e5 Nc3 Nf6"), Some("english-opening")),
+        (white("e4 e5 d4 exd4"), None),
         (black("e4 g6 d4 Bg7"), None),
         (black("e4 c5 Nf3 d6"), Some("sicilian-defense")),
         (black("e4 e6 d4 d5"), Some("french-defense")),
@@ -145,15 +150,15 @@ fn a_game_that_cannot_be_read_does_not_stop_the_others() {
 fn openings_the_app_lacks_go_by_their_main_name() {
     let trainer = trainer();
     let modern = |name| game(Side::Black, "e4 g6 d4 Bg7", name);
-    let gambit = |name| game(Side::White, "e4 e5 f4 exf4", name);
+    let gambit = |name| game(Side::White, "e4 e5 d4 exd4", name);
     let bird = game(Side::Black, "f4 d5 Nf3 g6", "Bird Opening");
     let report = report(
         &trainer,
         &[
             (2, modern("Modern Defense: Standard Line")),
             (1, modern("Modern Defense")),
-            (1, gambit("King's Gambit Accepted: Fischer Defense")),
-            (1, gambit("King's Gambit Declined")),
+            (1, gambit("Danish Gambit Accepted: Copenhagen Defense")),
+            (1, gambit("Danish Gambit Declined")),
             (1, bird),
         ],
     );
@@ -166,7 +171,7 @@ fn openings_the_app_lacks_go_by_their_main_name() {
         openings,
         [
             ("Modern Defense", Side::Black, RegisterGroup::BlackVsE4, 3),
-            ("King's Gambit", Side::White, RegisterGroup::White, 2),
+            ("Danish Gambit", Side::White, RegisterGroup::White, 2),
             ("Bird Opening", Side::Black, RegisterGroup::BlackVsOther, 1),
         ]
     );
@@ -207,7 +212,7 @@ fn an_opening_the_app_has_for_the_other_side_is_not_called_missing() {
 fn an_opening_the_app_has_is_listed_once_also_when_its_lines_are_not_reached() {
     let mut trainer = trainer();
     learn(&mut trainer, "italian-philidor");
-    let early = game(Side::White, "e4 e5 Bc4 Nf6 Nf3 Nc6", "Italian Game");
+    let early = game(Side::White, "Nf3 Nc6 e4 Nf6 Bc4 e5", "Italian Game");
     let in_lines = white("e4 e5 Nf3 Nc6 Bc4 Bc5 b4");
     let both = report(&trainer, &[(2, early), (1, in_lines)]).openings;
     assert_eq!(both.len(), 1);

@@ -864,6 +864,342 @@ fn the_petrovs_defense_has_its_lines() {
     );
 }
 
+#[test]
+fn the_vienna_game_has_its_lines() {
+    assert_opening(
+        RegisterGroup::White,
+        "vienna-game",
+        "Vienna Game",
+        "C25",
+        &[
+            (
+                "Vienna Gambit, with exf4 and Ng8",
+                "e4 e5 Nc3 Nf6 f4 exf4 e5 Ng8 Nf3 d6 d4 dxe5 Qe2 Be7 Qxe5",
+            ),
+            (
+                "Vienna Gambit, with exf4 and Qe7",
+                "e4 e5 Nc3 Nf6 f4 exf4 e5 Qe7 Qe2 Ng8 d4 Nc6 Nf3 d6 Nd5 Qd8 Nxc7+ Qxc7 exd6+",
+            ),
+            (
+                "Vienna Gambit, with Nc6",
+                "e4 e5 Nc3 Nf6 f4 Nc6 fxe5 Nxe5 d4 Nc6 e5 Ng8 Nf3 d6 Bb5",
+            ),
+            (
+                "Vienna Gambit, with d6 and Nc6",
+                "e4 e5 Nc3 Nf6 f4 d6 Nf3 Nc6 Bb5 Bd7 d3 a6 Bxc6 Bxc6 fxe5 dxe5 Nxe5",
+            ),
+            (
+                "Vienna Gambit, with d6 and Bg4",
+                "e4 e5 Nc3 Nf6 f4 d6 Nf3 Bg4 h3 Bxf3 Qxf3 Nc6 Bb5",
+            ),
+            (
+                "Vienna Gambit, with d5 and Nxc3",
+                "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nxc3 bxc3 Nc6 d4 Be7 Bd3 O-O Ne2",
+            ),
+            (
+                "Vienna Gambit, with d5 and Nc6",
+                "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nc6 Bb5 Nxc3 dxc3 Qh4+ g3 Qe4+ Qxe4 dxe4 Ne2",
+            ),
+            (
+                "Quiet Vienna, with Nf6 and Bc5",
+                "e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bc5 Nf3 d6 Na4 Bb6 Nxb6 axb6 O-O",
+            ),
+            (
+                "Quiet Vienna, with Nf6 and Bb4",
+                "e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bb4 Ne2 d6 O-O O-O f4 exf4 Bxf4",
+            ),
+            (
+                "Quiet Vienna, with Bc5 and Qf6",
+                "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 Qf6 Nd5 Qxf2+ Kd1 d6 Qxg7",
+            ),
+            (
+                "Quiet Vienna, with Bc5 and g6",
+                "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 g6 Qf3 Nf6 Nge2 d6 d3 Bg4 Qg3",
+            ),
+            (
+                "Bc5, with Nc6",
+                "e4 e5 Nc3 Bc5 Nf3 Nc6 Nxe5 Nxe5 d4 Bxd4 Qxd4 d6 Be3",
+            ),
+            (
+                "Bc5, with d6",
+                "e4 e5 Nc3 Bc5 Nf3 d6 d4 exd4 Nxd4 Nf6 Bg5 h6 Bh4 O-O Be2",
+            ),
+            ("Bc5, with Nf6", "e4 e5 Nc3 Bc5 Nf3 Nf6 Nxe5 d6 Nf3 O-O d3"),
+            (
+                "d6, with Nf6",
+                "e4 e5 Nc3 d6 Nf3 Nf6 d4 exd4 Nxd4 Be7 Be2 O-O O-O",
+            ),
+            (
+                "d6, with Nc6",
+                "e4 e5 Nc3 d6 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 Bg5 Be7 O-O-O",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_bishops_opening_has_its_lines() {
+    assert_opening(
+        RegisterGroup::White,
+        "bishops-opening",
+        "Bishop's Opening",
+        "C23",
+        &[
+            (
+                "Nf6, with Bc5 and d6",
+                "e4 e5 Bc4 Nf6 d3 Bc5 Nf3 d6 O-O O-O c3 Nc6 Nbd2 a6 Bb3",
+            ),
+            (
+                "Nf6, with Bc5 and Bg4",
+                "e4 e5 Bc4 Nf6 d3 Bc5 Nf3 d6 O-O Bg4 h3 Bh5 c3 Nc6 Nbd2",
+            ),
+            (
+                "Nf6, with Nc6 and d6",
+                "e4 e5 Bc4 Nf6 d3 Nc6 Nf3 d6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Ba4 h6 Nf3",
+            ),
+            (
+                "Nf6, with Nc6 and h6",
+                "e4 e5 Bc4 Nf6 d3 Nc6 Nf3 h6 O-O Bc5 c3 d6 Re1",
+            ),
+            (
+                "Nf6, with d5",
+                "e4 e5 Bc4 Nf6 d3 d5 exd5 Nxd5 Nf3 Nc6 O-O Bg4 Re1 Be7 h3 Bh5 g4 Bg6 Nxe5",
+            ),
+            ("Nf6, with c6", "e4 e5 Bc4 Nf6 d3 c6 Nf3 d5 Bb3 Bd6 Nc3"),
+            ("Nc6, with Nf6", "e4 e5 Bc4 Nc6 Nf3 Nf6 d3 Be7 O-O O-O Re1"),
+            (
+                "Nc6, with Bc5",
+                "e4 e5 Bc4 Nc6 Nf3 Bc5 O-O Nf6 d3 O-O c3 d6 Nbd2",
+            ),
+            (
+                "Bc5, with d6 and Bg4",
+                "e4 e5 Bc4 Bc5 Nf3 d6 c3 Bg4 d4 exd4 cxd4 Bb6 Nc3",
+            ),
+            (
+                "Bc5, with d6 and Nf6",
+                "e4 e5 Bc4 Bc5 Nf3 d6 c3 Nf6 d4 exd4 cxd4 Bb4+ Nbd2 O-O O-O",
+            ),
+            (
+                "Bc5, with Nf6 and O-O",
+                "e4 e5 Bc4 Bc5 Nf3 Nf6 Nxe5 O-O d4 Be7 Nc3 d6 Nf3",
+            ),
+            (
+                "Bc5, with Nf6 and Nxe4",
+                "e4 e5 Bc4 Bc5 Nf3 Nf6 Nxe5 Nxe4 Bxf7+ Kf8 d4 Bb6 Bb3",
+            ),
+            (
+                "d6, with h6",
+                "e4 e5 Bc4 d6 Nf3 h6 d4 exd4 Nxd4 Nf6 Nc3 Be7 O-O",
+            ),
+            (
+                "d6, with Be7",
+                "e4 e5 Bc4 d6 Nf3 Be7 d4 exd4 Nxd4 Nf6 Nc3 O-O O-O",
+            ),
+            (
+                "d6, with Bg4",
+                "e4 e5 Bc4 d6 Nf3 Bg4 h3 Bxf3 Qxf3 Nf6 Qb3 Nc6 Bxf7+ Ke7 Qe6#",
+            ),
+            (
+                "d6, with Be6",
+                "e4 e5 Bc4 d6 Nf3 Be6 Bxe6 fxe6 d4 exd4 Nxd4 Qd7 Nc3 Nf6 O-O",
+            ),
+            (
+                "Bishop's Opening, with Qf6",
+                "e4 e5 Bc4 Qf6 Nf3 Bc5 Nc3 c6 O-O d6 d4 exd4 e5",
+            ),
+            (
+                "Bishop's Opening, with Qh4",
+                "e4 e5 Bc4 Qh4 Qe2 Bc5 Nf3 Qe7 c3 d6 d4",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_kings_gambit_has_its_lines() {
+    assert_opening(
+        RegisterGroup::White,
+        "kings-gambit",
+        "King's Gambit",
+        "C30",
+        &[
+            (
+                "Accepted, with Nc6 and d5",
+                "e4 e5 f4 exf4 Nf3 Nc6 d4 d5 exd5 Qxd5 Nc3 Bb4 Bd3 Bg4 O-O Bxc3 bxc3",
+            ),
+            (
+                "Accepted, with Nc6 and d6",
+                "e4 e5 f4 exf4 Nf3 Nc6 d4 d6 Bxf4 Bg4 Nc3 Nf6 Be2 Be7 d5",
+            ),
+            (
+                "Accepted, with g5 and h5",
+                "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 h5 Bc4 Nh6 d4 d6 Nd3",
+            ),
+            (
+                "Accepted, with g5, d6 and Nf6",
+                "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 d6 Nxg4 Nf6 Nxf6+ Qxf6 Nc3",
+            ),
+            (
+                "Accepted, with g5, d6 and Bxg4",
+                "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 d6 Nxg4 Bxg4 Qxg4 Nf6 Qxf4",
+            ),
+            (
+                "Accepted, with g5 and f6",
+                "e4 e5 f4 exf4 Nf3 g5 h4 f6 Nxg5 fxg5 Qh5+ Ke7 Qxg5+ Nf6 e5 Kf7 exf6",
+            ),
+            (
+                "Accepted, with d6 and g5",
+                "e4 e5 f4 exf4 Nf3 d6 d4 g5 h4 g4 Ng1 Bh6 Nc3 Nc6 Nge2",
+            ),
+            (
+                "Accepted, with d6 and Nf6",
+                "e4 e5 f4 exf4 Nf3 d6 d4 Nf6 Nc3 Be7 Bxf4 O-O Bd3",
+            ),
+            (
+                "Accepted, with d6 and Bg4",
+                "e4 e5 f4 exf4 Nf3 d6 d4 Bg4 Bxf4 Bxf3 Qxf3 Nc6 Bb5 a6 Bxc6+ bxc6 O-O",
+            ),
+            (
+                "Accepted, with d5 and Nf6",
+                "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6 c4 c6 d4 cxd5 c5 Nc6 Bxf4 Be7 Nc3 O-O Be2",
+            ),
+            (
+                "Accepted, with d5 and Qxd5",
+                "e4 e5 f4 exf4 Nf3 d5 exd5 Qxd5 Nc3 Qe6+ Be2 Bd6 O-O",
+            ),
+            (
+                "Accepted, with Nf6",
+                "e4 e5 f4 exf4 Nf3 Nf6 e5 Nd5 c4 Nb6 d4 d6 exd6 Bxd6 c5",
+            ),
+            (
+                "Accepted, with Be7",
+                "e4 e5 f4 exf4 Nf3 Be7 Bc4 Bh4+ Kf1 d6 d4",
+            ),
+            (
+                "Accepted, with Bc5",
+                "e4 e5 f4 exf4 Nf3 Bc5 d4 Bb6 Bxf4 d6 Nc3",
+            ),
+            (
+                "Declined, with Bc5",
+                "e4 e5 f4 Bc5 Nf3 d6 c3 Nc6 d4 exd4 cxd4 Bb4+ Nc3",
+            ),
+            (
+                "Declined, with Nc6",
+                "e4 e5 f4 Nc6 Nf3 d6 Nc3 Bg4 Bb5 a6 Bxc6+ bxc6 h3 Bxf3 Qxf3",
+            ),
+            (
+                "Declined, with d6",
+                "e4 e5 f4 d6 Nf3 Bg4 h3 Bxf3 Qxf3 Nc6 Bb5 a6 Bxc6+ bxc6 fxe5 dxe5 O-O",
+            ),
+            (
+                "Falkbeer Countergambit, with e4",
+                "e4 e5 f4 d5 exd5 e4 d3 Nf6 dxe4 Nxe4 Nf3 Bc5 Qe2",
+            ),
+            (
+                "Falkbeer Countergambit, with Qxd5",
+                "e4 e5 f4 d5 exd5 Qxd5 Nc3 Qe6 fxe5 Qxe5+ Be2 Nf6 Nf3 Qa5 O-O",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_english_opening_has_its_lines() {
+    assert_opening(
+        RegisterGroup::White,
+        "english-opening",
+        "English Opening",
+        "A10",
+        &[
+            (
+                "e5, with d5 and Nxc3",
+                "c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Nxc3 bxc3 Nc6 Nf3 Bd6 O-O O-O d3",
+            ),
+            (
+                "e5, with d5 and Be6",
+                "c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Be6 Nf3 Nc6 O-O Be7 d4 exd4 Nxd4",
+            ),
+            (
+                "e5, with Nf6 and Bc5",
+                "c4 e5 Nc3 Nf6 g3 Bc5 Bg2 O-O e3 c6 Nge2 d5 cxd5 cxd5 d4",
+            ),
+            (
+                "e5, with Nf6 and Bb4",
+                "c4 e5 Nc3 Nf6 g3 Bb4 Bg2 Bxc3 bxc3 O-O d3 d6 e4 Nc6 Ne2",
+            ),
+            (
+                "e5, with Nc6 and Bc5",
+                "c4 e5 Nc3 Nc6 g3 Nf6 Bg2 Bc5 e3 O-O Nge2 d6 O-O Be6 d4 exd4 exd4 Bb6 d5",
+            ),
+            (
+                "e5, with Bb4 and Nd4",
+                "c4 e5 Nc3 Nc6 g3 Nf6 Bg2 Bb4 Nd5 Nxd5 cxd5 Nd4 e3 Nb5 Qa4",
+            ),
+            (
+                "e5, with Bb4 and Ne7",
+                "c4 e5 Nc3 Nc6 g3 Nf6 Bg2 Bb4 Nd5 Nxd5 cxd5 Ne7 Nf3 d6 Qa4+ Bd7 Qxb4",
+            ),
+            ("e5, with d6", "c4 e5 Nc3 d6 g3 Nf6 Bg2 Be7 Nf3 O-O d4"),
+            (
+                "e5, with Bc5 and d6",
+                "c4 e5 Nc3 Bc5 g3 d6 Bg2 Nf6 e3 O-O Nge2 c6 d4",
+            ),
+            (
+                "Nf6, with g6",
+                "c4 Nf6 Nc3 g6 g3 Bg7 Bg2 O-O d4 d6 Nf3 Nbd7 O-O e5 e4",
+            ),
+            (
+                "Nf6, with e6 and Nfd7",
+                "c4 Nf6 Nc3 e6 e4 d5 e5 Nfd7 cxd5 exd5 d4 c5 Nf3 Nc6 Bb5",
+            ),
+            (
+                "Nf6, with e6 and d4",
+                "c4 Nf6 Nc3 e6 e4 d5 e5 d4 exf6 dxc3 bxc3 Qxf6 d4",
+            ),
+            (
+                "Nf6, with e6 and Bb4",
+                "c4 Nf6 Nc3 e6 e4 Bb4 e5 Bxc3 dxc3 Ng8 Qg4",
+            ),
+            (
+                "c5, with g6",
+                "c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 Nf3 Nf6 O-O O-O d4 cxd4 Nxd4 Nxd4 Qxd4 d6 Qd3",
+            ),
+            (
+                "c5, with e6",
+                "c4 c5 Nc3 Nc6 g3 Nf6 Bg2 e6 Nf3 d5 cxd5 Nxd5 O-O Be7 d4",
+            ),
+            (
+                "e6, with d5",
+                "c4 e6 Nc3 d5 cxd5 exd5 d4 Nf6 Bg5 Be7 e3 O-O Bd3",
+            ),
+            (
+                "d5, with Qd8 and e6",
+                "c4 d5 cxd5 Qxd5 Nc3 Qd8 Nf3 Nf6 d4 e6 e4 Be7 Bd3 O-O O-O",
+            ),
+            (
+                "d5, with Qd8 and Bg4",
+                "c4 d5 cxd5 Qxd5 Nc3 Qd8 Nf3 Nf6 d4 Bg4 Qb3 Bxf3 gxf3",
+            ),
+            (
+                "d5, with Qa5",
+                "c4 d5 cxd5 Qxd5 Nc3 Qa5 Nf3 Nf6 d4 c6 Bd2 Qb6 e4",
+            ),
+            (
+                "d5, with Nf6",
+                "c4 d5 cxd5 Nf6 Nf3 Nxd5 e4 Nb6 d4 Bg4 Be2 e6 Nc3",
+            ),
+            (
+                "c6, with d5",
+                "c4 c6 Nc3 d5 cxd5 cxd5 d4 Nf6 Bf4 Nc6 e3 Bf5 Nf3 e6 Qb3",
+            ),
+            (
+                "g6, with d6",
+                "c4 g6 Nc3 Bg7 g3 d6 Bg2 Nf6 d4 O-O Nf3 c5 O-O Nc6 d5 Na5 Nd2",
+            ),
+        ],
+    );
+}
+
 /// The clear errors by the opponent that Stockfish 19 found when the Openings
 /// were added. Extend the list when a new Line relies on one.
 /// Gambits and early queen moves get a description of what is wrong instead of
@@ -936,6 +1272,60 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("petrovs-defense", "petrov-qe7-qxe4-bg4", "Bg4", "mistake"),
         ("petrovs-defense", "petrov-bc5", "Bc5", "mistake"),
         ("petrovs-defense", "petrov-bc5", "d6", "mistake"),
+        ("vienna-game", "vienna-gambit-ng8", "exf4", "mistake"),
+        ("vienna-game", "vienna-gambit-qe7", "Qe7", "mistake"),
+        ("vienna-game", "vienna-gambit-qe7", "d6", "mistake"),
+        ("vienna-game", "vienna-gambit-qe7", "Qd8", "mistake"),
+        ("vienna-game", "vienna-gambit-nc6", "Nc6", "mistake"),
+        ("vienna-game", "vienna-gambit-d6-nc6", "a6", "mistake"),
+        ("vienna-game", "vienna-gambit-d5-nxc3", "Nc6", "mistake"),
+        ("vienna-game", "vienna-gambit-d5-nxc3", "O-O", "mistake"),
+        ("vienna-game", "vienna-qg4-qf6", "Qf6", "mistake"),
+        ("vienna-game", "vienna-qg4-qf6", "d6", "mistake"),
+        ("vienna-game", "vienna-bc5-nc6", "Bxd4", "mistake"),
+        ("vienna-game", "vienna-bc5-nf6", "Nf6", "mistake"),
+        ("bishops-opening", "bishops-nc6-ng5", "d6", "mistake"),
+        ("bishops-opening", "bishops-bc5-nf6-oo", "Nf6", "mistake"),
+        ("bishops-opening", "bishops-bc5-nf6-nxe4", "Nxe4", "mistake"),
+        ("bishops-opening", "bishops-bc5-nf6-nxe4", "Bb6", "mistake"),
+        ("bishops-opening", "bishops-d6-bg4", "Nc6", "mistake"),
+        ("bishops-opening", "bishops-qf6", "Qf6", "mistake"),
+        ("bishops-opening", "bishops-qf6", "c6", "mistake"),
+        ("bishops-opening", "bishops-qf6", "exd4", "mistake"),
+        ("bishops-opening", "bishops-qh4", "Qh4", "mistake"),
+        ("kings-gambit", "kings-gambit-nc6-d5", "f4", "risky"),
+        ("kings-gambit", "kings-gambit-nc6-d6", "d6", "mistake"),
+        ("kings-gambit", "kings-gambit-g5-h5", "h5", "mistake"),
+        ("kings-gambit", "kings-gambit-g5-bxg4", "Bxg4", "mistake"),
+        ("kings-gambit", "kings-gambit-g5-f6", "f6", "mistake"),
+        ("kings-gambit", "kings-gambit-g5-f6", "fxg5", "mistake"),
+        ("kings-gambit", "kings-gambit-d6-nf6", "Nf6", "mistake"),
+        ("kings-gambit", "kings-gambit-d6-bg4", "Bg4", "mistake"),
+        ("kings-gambit", "kings-gambit-d6-bg4", "Bxf3", "mistake"),
+        ("kings-gambit", "kings-gambit-nf6", "Nd5", "mistake"),
+        ("kings-gambit", "kings-gambit-nf6", "Bxd6", "mistake"),
+        ("kings-gambit", "kings-gambit-bc5", "Bc5", "mistake"),
+        (
+            "kings-gambit",
+            "kings-gambit-declined-bc5",
+            "Bb4+",
+            "mistake",
+        ),
+        ("kings-gambit", "kings-gambit-declined-d6", "Bg4", "mistake"),
+        (
+            "kings-gambit",
+            "kings-gambit-falkbeer-qxd5",
+            "Qxd5",
+            "mistake",
+        ),
+        ("english-opening", "english-e5-nc6-bc5", "Be6", "mistake"),
+        ("english-opening", "english-e5-nc6-nd4", "Nd4", "mistake"),
+        ("english-opening", "english-e5-nc6-nd4", "Nb5", "mistake"),
+        ("english-opening", "english-e5-nc6-ne7", "d6", "mistake"),
+        ("english-opening", "english-e5-nc6-ne7", "Bd7", "mistake"),
+        ("english-opening", "english-nf6-e6-bb4", "Bb4", "mistake"),
+        ("english-opening", "english-nf6-e6-bb4", "Bxc3", "mistake"),
+        ("english-opening", "english-d5-qd8-bg4", "Bg4", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
@@ -972,6 +1362,10 @@ fn every_opening_has_an_article_to_read() {
         ("englund-gambit", "Englund_Gambit"),
         ("philidor-defense", "Philidor_Defence"),
         ("petrovs-defense", "Petrov%27s_Defence"),
+        ("vienna-game", "Vienna_Game"),
+        ("bishops-opening", "Bishop%27s_Opening"),
+        ("kings-gambit", "King%27s_Gambit"),
+        ("english-opening", "English_Opening"),
     ] {
         let expected = format!("https://en.wikipedia.org/wiki/{article}");
         assert_eq!(opening(id).article, expected);
@@ -1000,6 +1394,10 @@ fn every_opening_shows_its_typical_position() {
         ("englund-gambit", 2, "e5"),
         ("philidor-defense", 4, "d6"),
         ("petrovs-defense", 4, "Nf6"),
+        ("vienna-game", 3, "Nc3"),
+        ("bishops-opening", 3, "Bc4"),
+        ("kings-gambit", 3, "f4"),
+        ("english-opening", 1, "c4"),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, shows, san) in expected {
@@ -1013,7 +1411,7 @@ fn every_opening_shows_its_typical_position() {
     }
 }
 
-/// Read on 2026-12-24.
+/// Read on 2026-12-24 and 2026-12-25.
 #[test]
 fn every_opening_has_the_assessment_of_its_source() {
     const HOWELL: &str = "GM David Howell";
@@ -1065,6 +1463,19 @@ fn every_opening_has_the_assessment_of_its_source() {
         ("englund-gambit", None),
         ("philidor-defense", None),
         ("petrovs-defense", None),
+        (
+            "vienna-game",
+            Some(("Eirik Aarnes", EasyToMedium, [800, 2400], "vienna-game")),
+        ),
+        ("bishops-opening", None),
+        (
+            "kings-gambit",
+            Some((HOWELL, ModerateToHigh, [500, 2000], "kings-gambit")),
+        ),
+        (
+            "english-opening",
+            Some((HOWELL, EasyToStart, [800, 2400], "english-opening")),
+        ),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, expected) in expected {
@@ -1083,7 +1494,7 @@ fn every_opening_has_the_assessment_of_its_source() {
 /// The name and the address of a source.
 type Source = (&'static str, &'static str);
 
-/// Read on 2026-12-24.
+/// Read on 2026-12-24 and 2026-12-25.
 #[test]
 fn every_opening_names_who_recommends_it() {
     const CHESS_COM: Source = (
@@ -1143,6 +1554,10 @@ fn every_opening_names_who_recommends_it() {
         ("englund-gambit", &[], None),
         ("philidor-defense", &[], None),
         ("petrovs-defense", &[], None),
+        ("vienna-game", &[], None),
+        ("bishops-opening", &[], None),
+        ("kings-gambit", &[], None),
+        ("english-opening", &[], None),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for &(id, sources, name) in expected {

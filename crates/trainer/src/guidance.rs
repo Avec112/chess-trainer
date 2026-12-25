@@ -25,6 +25,8 @@ pub enum LearningCurve {
     Moderate,
     ModerateToHigh,
     High,
+    /// Easy to start, but hard to master.
+    EasyToStart,
 }
 
 /// What a named author at Take Take Take says about an Opening.

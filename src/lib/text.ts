@@ -73,14 +73,16 @@ export const text = {
     moderate: "moderate",
     "moderate-to-high": "moderate to high",
     high: "high",
+    "easy-to-start": "easy to start, hard to master",
   } satisfies Record<LearningCurve, string>,
-  /** One word, for the register. */
+  /** As short as possible, for the register. */
   learningCurvesShort: {
     easy: "Easy",
     "easy-to-medium": "Easy–medium",
     moderate: "Moderate",
     "moderate-to-high": "Moderate–high",
     high: "High",
+    "easy-to-start": "Easy start",
   } satisfies Record<LearningCurve, string>,
   suitedFor: ([lowest, highest]: [number, number]) => `Suited for ratings ${lowest} to ${highest}`,
   assessedBy: (author: string) => `Assessed by ${author} at Take Take Take`,

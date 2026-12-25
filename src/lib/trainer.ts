@@ -13,7 +13,7 @@ export type Level = "beginner" | "improving" | "experienced";
 export type Amount = "follow-level" | "a-little" | "more" | "everything";
 
 /** How hard an Opening is to learn, in the words of the one who assessed it. */
-export type LearningCurve = "easy" | "easy-to-medium" | "moderate" | "moderate-to-high" | "high";
+export type LearningCurve = "easy" | "easy-to-medium" | "moderate" | "moderate-to-high" | "high" | "easy-to-start";
 
 export type Site = "lichess" | "chess-com";
 

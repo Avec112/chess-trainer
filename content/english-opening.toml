@@ -1,0 +1,406 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "english-opening"
+name = "English Opening"
+eco = "A10"
+article = "https://en.wikipedia.org/wiki/English_Opening"
+side = "white"
+group = "white"
+shows = 1
+description = "Take control of the center from the side and put your bishop on g2. You choose a calm start, and take the center when Black lets you."
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "easy-to-start"
+ratings = [800, 2400]
+page = "https://taketaketake.com/openings/english-opening"
+
+[[lines]]
+id = "english-e5-d5-nxc3"
+name = "e5, with d5 and Nxc3"
+moves = [
+  ["c4", "Take control of d5 from the side. This is the English Opening."],
+  ["e5", "Black takes space in the center."],
+  ["Nc3", "Develop a knight and take more control of d5."],
+  ["Nf6", "Black develops a knight and prepares d5."],
+  ["g3", "Make room for your bishop on g2, where it looks through the whole center."],
+  ["d5", "Black pushes in the center at once."],
+  ["cxd5", "Take the pawn."],
+  ["Nxd5", "Black takes back."],
+  ["Bg2", "Develop your bishop and attack the knight."],
+  ["Nxc3", "Black trades knights."],
+  ["bxc3", "Take back towards the center. Your rook can later use the b-file."],
+  ["Nc6", "Black develops and defends e5."],
+  ["Nf3", "Develop your knight and attack e5."],
+  ["Bd6", "Black defends the pawn again."],
+  ["O-O", "Castle and bring your king to safety."],
+  ["O-O", "Black castles too."],
+  ["d3", "Open the way for your bishop on c1. Rb1 comes next, and rook and bishop both press on b7."],
+]
+
+[[lines]]
+id = "english-e5-d5-be6"
+name = "e5, with d5 and Be6"
+moves = [
+  "c4", "e5", "Nc3", "Nf6", "g3", "d5", "cxd5", "Nxd5", "Bg2",
+  ["Be6", "Black defends the knight."],
+  ["Nf3", "Develop your knight and attack e5."],
+  ["Nc6", "Black defends the pawn."],
+  ["O-O", "Castle and bring your king to safety."],
+  ["Be7", "Black gets ready to castle."],
+  ["d4", "Strike in the center while Black's king is still there."],
+  ["exd4", "Black takes the pawn."],
+  ["Nxd4", "Take back. Your knight attacks c6 and e6, and your bishop looks at d5 and b7."],
+]
+
+[[lines]]
+id = "english-e5-bc5"
+name = "e5, with Nf6 and Bc5"
+moves = [
+  "c4", "e5", "Nc3", "Nf6", "g3",
+  ["Bc5", "Black develops a bishop and aims at f2."],
+  ["Bg2", "Develop your bishop to its best diagonal."],
+  ["O-O", "Black castles."],
+  ["e3", "Shut out the bishop on c5 and prepare d4."],
+  ["c6", "Black prepares to push a pawn to d5."],
+  ["Nge2", "Develop your knight here, so your bishop on g2 keeps its view."],
+  ["d5", "Black takes the center."],
+  ["cxd5", "Take the pawn."],
+  ["cxd5", "Black takes back."],
+  ["d4", "Take your share of the center and attack the bishop. Black's pawn on d5 will need defenders."],
+]
+
+[[lines]]
+id = "english-e5-bb4"
+name = "e5, with Nf6 and Bb4"
+moves = [
+  "c4", "e5", "Nc3", "Nf6", "g3",
+  ["Bb4", "Black is ready to take your knight."],
+  ["Bg2", "Develop your bishop and leave Black to decide."],
+  ["Bxc3", "Black trades bishop for knight."],
+  ["bxc3", "Take back towards the center. You have both bishops."],
+  ["O-O", "Black castles."],
+  ["d3", "Open the way for your bishop on c1 and stop Black's pawn on e4."],
+  ["d6", "Black opens the way for the other bishop."],
+  ["e4", "Take space and hold d5."],
+  ["Nc6", "Black develops a knight."],
+  ["Ne2", "Develop your knight and get ready to castle. Later, the pawn on f2 can go to f4 and open lines for your bishops."],
+]
+
+[[lines]]
+id = "english-e5-nc6-bc5"
+name = "e5, with Nc6 and Bc5"
+moves = [
+  "c4", "e5", "Nc3",
+  ["Nc6", "Black develops a knight and defends e5."],
+  ["g3", "Make room for your bishop on g2, where it looks through the whole center."],
+  ["Nf6", "Black develops the other knight."],
+  ["Bg2", "Develop your bishop to its best diagonal."],
+  ["Bc5", "Black develops a bishop and aims at f2."],
+  ["e3", "Shut out the bishop and prepare d4."],
+  ["O-O", "Black castles."],
+  ["Nge2", "Develop your knight and support d4."],
+  ["d6", "Black opens the way for the other bishop."],
+  ["O-O", "Castle. Now you are ready for d4."],
+  ["Be6", "Black attacks c4, but this is a mistake. The bishop walks into a trap."],
+  ["d4", "Attack the bishop on c5. Your next pawn move will attack two pieces."],
+  ["exd4", "Black takes the pawn."],
+  ["exd4", "Take back and attack the bishop again."],
+  ["Bb6", "Black saves the bishop."],
+  ["d5", "Attack bishop and knight with one pawn. You win a piece."],
+]
+
+[[lines]]
+id = "english-e5-nc6-nd4"
+name = "e5, with Bb4 and Nd4"
+moves = [
+  "c4", "e5", "Nc3", "Nc6", "g3", "Nf6", "Bg2",
+  ["Bb4", "Black is ready to take your knight."],
+  ["Nd5", "Jump into the center and attack the bishop."],
+  ["Nxd5", "Black trades knights."],
+  ["cxd5", "Take back and attack the other knight."],
+  ["Nd4", "Black jumps forward, but this is a mistake. The knight has no safe square there."],
+  ["e3", "Attack the knight."],
+  ["Nb5", "Black moves the knight, but this is a mistake too."],
+  ["Qa4", "Attack knight and bishop at the same time. You win a piece."],
+]
+
+[[lines]]
+id = "english-e5-nc6-ne7"
+name = "e5, with Bb4 and Ne7"
+moves = [
+  "c4", "e5", "Nc3", "Nc6", "g3", "Nf6", "Bg2", "Bb4", "Nd5", "Nxd5", "cxd5",
+  ["Ne7", "Black saves the knight and attacks d5."],
+  ["Nf3", "Develop your knight and attack e5."],
+  ["d6", "Black defends the pawn, but this is a mistake. The bishop on b4 can no longer go back."],
+  ["Qa4+", "Give check and attack the bishop at the same time."],
+  ["Bd7", "Black blocks the check, but this mistake loses the bishop."],
+  ["Qxb4", "Take the bishop. You are a whole piece ahead."],
+]
+
+[[lines]]
+id = "english-e5-d6"
+name = "e5, with d6"
+moves = [
+  "c4", "e5", "Nc3",
+  ["d6", "Black defends e5 with a pawn."],
+  ["g3", "Make room for your bishop on g2, where it looks through the whole center."],
+  ["Nf6", "Black develops a knight."],
+  ["Bg2", "Develop your bishop to its best diagonal."],
+  ["Be7", "Black gets ready to castle."],
+  ["Nf3", "Develop your knight and support d4."],
+  ["O-O", "Black castles."],
+  ["d4", "Take the center and attack e5. You have more space, and you can castle next."],
+]
+
+[[lines]]
+id = "english-e5-bc5-d6"
+name = "e5, with Bc5 and d6"
+moves = [
+  "c4", "e5", "Nc3",
+  ["Bc5", "Black develops a bishop and aims at f2."],
+  ["g3", "Make room for your bishop on g2, where it looks through the whole center."],
+  ["d6", "Black defends e5 and opens the way for the other bishop."],
+  ["Bg2", "Develop your bishop to its best diagonal."],
+  ["Nf6", "Black develops a knight."],
+  ["e3", "Shut out the bishop on c5 and prepare d4."],
+  ["O-O", "Black castles."],
+  ["Nge2", "Develop your knight and support d4."],
+  ["c6", "Black prepares to push a pawn to d5."],
+  ["d4", "Take the center and attack the bishop. You have more space, and you can castle next."],
+]
+
+[[lines]]
+id = "english-nf6-g6"
+name = "Nf6, with g6"
+moves = [
+  "c4",
+  ["Nf6", "Black develops a knight and waits with the center pawns."],
+  ["Nc3", "Develop a knight and take more control of d5."],
+  ["g6", "Black makes room for the bishop on g7."],
+  ["g3", "Do the same with your bishop."],
+  ["Bg7", "Black puts the bishop on the long diagonal."],
+  ["Bg2", "Your bishop looks through the center too."],
+  ["O-O", "Black castles."],
+  ["d4", "Take the center that Black has left to you."],
+  ["d6", "Black takes control of e5."],
+  ["Nf3", "Develop your knight and defend d4."],
+  ["Nbd7", "Black prepares to push a pawn to e5."],
+  ["O-O", "Castle and bring your king to safety."],
+  ["e5", "Black strikes in the center."],
+  ["e4", "Build a wide pawn center. You have more space, and all your pieces have good squares."],
+]
+
+[[lines]]
+id = "english-nf6-e6-nfd7"
+name = "Nf6, with e6 and Nfd7"
+moves = [
+  "c4", "Nf6", "Nc3",
+  ["e6", "Black prepares to push a pawn to d5."],
+  ["e4", "Take the center before Black does."],
+  ["d5", "Black strikes back."],
+  ["e5", "Push past and attack the knight."],
+  ["Nfd7", "Black saves the knight and attacks e5."],
+  ["cxd5", "Take the pawn first."],
+  ["exd5", "Black takes back."],
+  ["d4", "Defend e5 and build a strong center."],
+  ["c5", "Black attacks your center from the side."],
+  ["Nf3", "Develop your knight and defend d4."],
+  ["Nc6", "Black attacks d4 again."],
+  ["Bb5", "Pin the knight that attacks your center. You have more space and can castle next."],
+]
+
+[[lines]]
+id = "english-nf6-e6-d4"
+name = "Nf6, with e6 and d4"
+moves = [
+  "c4", "Nf6", "Nc3", "e6", "e4", "d5", "e5",
+  ["d4", "Black attacks your knight instead of saving the other one."],
+  ["exf6", "Take the knight."],
+  ["dxc3", "Black takes yours."],
+  ["bxc3", "Take back towards the center."],
+  ["Qxf6", "Black takes the pawn on f6."],
+  ["d4", "Take the center and free your bishop. You have more space, and Black's queen is out early."],
+]
+
+[[lines]]
+id = "english-nf6-e6-bb4"
+name = "Nf6, with e6 and Bb4"
+moves = [
+  "c4", "Nf6", "Nc3", "e6", "e4",
+  ["Bb4", "Black attacks the knight that defends e4, but this is a mistake. Your pawn can move on."],
+  ["e5", "Attack the knight."],
+  ["Bxc3", "Black trades first, but this is a mistake too. The dark squares become weak."],
+  ["dxc3", "Take back and open the way for your bishop and queen."],
+  ["Ng8", "Black brings the knight home."],
+  ["Qg4", "Attack g7. Black has no bishop to defend it, and your own bishops have open lines."],
+]
+
+[[lines]]
+id = "english-c5-g6"
+name = "c5, with g6"
+moves = [
+  "c4",
+  ["c5", "Black copies you and takes control of d4."],
+  ["Nc3", "Develop a knight and take more control of d5."],
+  ["Nc6", "Black copies you again."],
+  ["g3", "Make room for your bishop on g2, where it looks through the whole center."],
+  ["g6", "Black does the same."],
+  ["Bg2", "Develop your bishop."],
+  ["Bg7", "Black develops the bishop too."],
+  ["Nf3", "Develop your knight and prepare d4."],
+  ["Nf6", "Black develops the last knight."],
+  ["O-O", "Castle and bring your king to safety."],
+  ["O-O", "Black castles."],
+  ["d4", "Be the first to open the center."],
+  ["cxd4", "Black takes the pawn."],
+  ["Nxd4", "Take back. Your knight stands strong in the center."],
+  ["Nxd4", "Black trades knights."],
+  ["Qxd4", "Take back."],
+  ["d6", "Black opens the way for the bishop on c8."],
+  ["Qd3", "Move the queen away from the bishop on g7, which attacks it as soon as the knight on f6 moves. You have more space."],
+]
+
+[[lines]]
+id = "english-c5-e6"
+name = "c5, with e6"
+moves = [
+  "c4", "c5", "Nc3", "Nc6", "g3",
+  ["Nf6", "Black develops the other knight."],
+  ["Bg2", "Develop your bishop."],
+  ["e6", "Black prepares to push a pawn to d5."],
+  ["Nf3", "Develop your knight and get ready to castle."],
+  ["d5", "Black takes the center."],
+  ["cxd5", "Take the pawn."],
+  ["Nxd5", "Black takes back."],
+  ["O-O", "Castle and bring your king to safety."],
+  ["Be7", "Black gets ready to castle."],
+  ["d4", "Strike in the center. The game opens up, and your bishop on g2 gets a clear view."],
+]
+
+[[lines]]
+id = "english-e6-d5"
+name = "e6, with d5"
+moves = [
+  "c4",
+  ["e6", "Black prepares to push a pawn to d5."],
+  ["Nc3", "Develop a knight and take more control of d5."],
+  ["d5", "Black takes the center."],
+  ["cxd5", "Trade the pawn from the side for one in the center."],
+  ["exd5", "Black takes back."],
+  ["d4", "Take your share of the center and stop Black's pawn. This is now a Queen's Gambit."],
+  ["Nf6", "Black develops a knight."],
+  ["Bg5", "Pin the knight to the queen."],
+  ["Be7", "Black ends the pin."],
+  ["e3", "Support d4 and open the way for your last bishop."],
+  ["O-O", "Black castles."],
+  ["Bd3", "Develop your bishop and aim at h7. Your pieces have good squares, and Black must watch d5."],
+]
+
+[[lines]]
+id = "english-d5-qd8-e6"
+name = "d5, with Qd8 and e6"
+moves = [
+  "c4",
+  ["d5", "Black offers a trade in the center."],
+  ["cxd5", "Take the pawn."],
+  ["Qxd5", "Black takes back, but the queen comes out early."],
+  ["Nc3", "Develop your knight and attack the queen."],
+  ["Qd8", "Black brings the queen home."],
+  ["Nf3", "Develop your other knight and prepare d4."],
+  ["Nf6", "Black develops a knight."],
+  ["d4", "Take the center."],
+  ["e6", "Black opens the way for a bishop."],
+  ["e4", "Take the whole center. Black has no pawn there to stop you."],
+  ["Be7", "Black gets ready to castle."],
+  ["Bd3", "Develop your bishop and get ready to castle too."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. You have two strong pawns in the center and more pieces out."],
+]
+
+[[lines]]
+id = "english-d5-qd8-bg4"
+name = "d5, with Qd8 and Bg4"
+moves = [
+  "c4", "d5", "cxd5", "Qxd5", "Nc3", "Qd8", "Nf3", "Nf6", "d4",
+  ["Bg4", "Black goes after the knight that defends d4, but this is a mistake. The bishop leaves b7 alone."],
+  ["Qb3", "Attack b7."],
+  ["Bxf3", "Black trades bishop for knight."],
+  ["gxf3", "Take back. You still attack b7, and you have both bishops and a strong center."],
+]
+
+[[lines]]
+id = "english-d5-qa5"
+name = "d5, with Qa5"
+moves = [
+  "c4", "d5", "cxd5", "Qxd5", "Nc3",
+  ["Qa5", "Black moves the queen to the side."],
+  ["Nf3", "Develop your other knight and prepare d4."],
+  ["Nf6", "Black develops a knight."],
+  ["d4", "Take the center."],
+  ["c6", "Black gives the queen a way back."],
+  ["Bd2", "Develop your bishop. Your knight can now move and attack the queen."],
+  ["Qb6", "Black moves the queen away."],
+  ["e4", "Take the whole center. Black has moved the queen three times, and you are far ahead."],
+]
+
+[[lines]]
+id = "english-d5-nf6"
+name = "d5, with Nf6"
+moves = [
+  "c4", "d5", "cxd5",
+  ["Nf6", "Black wants to take back with the knight."],
+  ["Nf3", "Develop a knight first. When Black takes back, you gain time by attacking the knight."],
+  ["Nxd5", "Black takes the pawn."],
+  ["e4", "Take the center and attack the knight."],
+  ["Nb6", "Black saves the knight."],
+  ["d4", "Take the whole center."],
+  ["Bg4", "Black pins your knight."],
+  ["Be2", "End the pin and get ready to castle."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["Nc3", "Develop your knight and support the center. You have two strong pawns there."],
+]
+
+[[lines]]
+id = "english-c6"
+name = "c6, with d5"
+moves = [
+  "c4",
+  ["c6", "Black prepares to push a pawn to d5."],
+  ["Nc3", "Develop a knight and take more control of d5."],
+  ["d5", "Black takes the center."],
+  ["cxd5", "Take the pawn."],
+  ["cxd5", "Black takes back."],
+  ["d4", "Stop Black's pawn and take your share of the center."],
+  ["Nf6", "Black develops a knight."],
+  ["Bf4", "Bring the bishop out before you play e3."],
+  ["Nc6", "Black develops the other knight."],
+  ["e3", "Support d4 and open the way for your last bishop."],
+  ["Bf5", "Black brings the bishop out too."],
+  ["Nf3", "Develop your knight."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["Qb3", "Attack b7, which Black's bishop no longer defends. Black must find a way to defend it."],
+]
+
+[[lines]]
+id = "english-g6"
+name = "g6, with d6"
+moves = [
+  "c4",
+  ["g6", "Black makes room for the bishop on g7."],
+  ["Nc3", "Develop a knight and take more control of d5."],
+  ["Bg7", "Black puts the bishop on the long diagonal."],
+  ["g3", "Do the same with your bishop."],
+  ["d6", "Black takes control of e5."],
+  ["Bg2", "Your bishop looks through the center too."],
+  ["Nf6", "Black develops a knight."],
+  ["d4", "Take the center."],
+  ["O-O", "Black castles."],
+  ["Nf3", "Develop your knight and defend d4."],
+  ["c5", "Black attacks your center from the side."],
+  ["O-O", "Castle and bring your king to safety."],
+  ["Nc6", "Black attacks d4 again."],
+  ["d5", "Push past and chase the knight."],
+  ["Na5", "Black attacks c4."],
+  ["Nd2", "Defend c4. You have more space, and Black's knight stands badly on the edge."],
+]
