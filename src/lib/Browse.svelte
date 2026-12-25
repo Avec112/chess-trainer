@@ -116,6 +116,7 @@
     <details class="games" open={window.innerHeight >= ROOM_FOR_GAMES}>
       <summary>
         {text.fromGames(games.positions.length)}
+        <span>· {text.shortPeriods[games.usedPeriod]}</span>
         {#if games.lookedUpDaysAgo !== null}<span>· {text.lookedUp(games.lookedUpDaysAgo)}</span>{/if}
       </summary>
       <ul>

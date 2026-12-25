@@ -9,7 +9,7 @@ use cozy_chess::{Board, Move, util};
 use jiff::civil::Date;
 use serde::Serialize;
 
-use crate::{Opening, content::position_text, plan::Plan, snapshot};
+use crate::{Opening, Period, content::position_text, plan::Plan, snapshot};
 
 /// The fewest games in a position to show it. Once may be chance.
 const FEWEST_GAMES: u32 = 2;
@@ -22,6 +22,8 @@ const MOST_POSITIONS: usize = 3;
 pub struct FromGames {
     /// `None` if no games are counted.
     pub looked_up_days_ago: Option<i32>,
+    /// The period of the games, as in `YourOpenings`.
+    pub used_period: Period,
     /// The most frequent first.
     pub positions: Vec<LeftPosition>,
 }

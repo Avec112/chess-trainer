@@ -18,7 +18,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
-    Amount, Environment, FromGames, Guide, Level, MoveResult, Opening, OpeningSummary,
+    Amount, Environment, FromGames, Guide, Level, MoveResult, Opening, OpeningSummary, Period,
     SearchResult, SessionView, StartScreen, Trainer, TrainerError,
 };
 
@@ -185,6 +185,11 @@ fn set_amount(trainer: SharedTrainer, amount: Amount) -> Result<(), Failure> {
 }
 
 #[tauri::command]
+fn set_games_period(trainer: SharedTrainer, period: Period) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_games_period(period))
+}
+
+#[tauri::command]
 fn reset_progress(trainer: SharedTrainer) -> Result<(), Failure> {
     with_trainer(&trainer, |trainer| trainer.reset_progress())
 }
@@ -314,6 +319,7 @@ fn main() {
             set_level,
             amount,
             set_amount,
+            set_games_period,
             accounts::accounts,
             accounts::add_account,
             accounts::remove_account,

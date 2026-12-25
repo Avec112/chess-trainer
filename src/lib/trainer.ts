@@ -59,11 +59,20 @@ export interface CountedAccount {
   countedDaysAgo: number | null;
 }
 
+/** Which games the player learns from. */
+export type Period = "last-3-months" | "last-12-months" | "all";
+
 /** The report on the player's games, and which games it is made from. */
 export interface YourOpenings {
   /** Only Accounts on Lichess, which are the only ones that give games. */
   accounts: CountedAccount[];
   report: GameReport;
+  /** The period the player chose. */
+  period: Period;
+  /** The period of the report, longer if the chosen one has too few games. */
+  usedPeriod: Period;
+  /** Games counted without a month, which only `all` has. */
+  gamesWithoutMonth: number;
 }
 
 /** What the player's games tell them. The lists have the most frequent first. */
@@ -127,6 +136,7 @@ export interface LeftPosition {
 export interface FromGames {
   /** `null` if no games are counted. */
   lookedUpDaysAgo: number | null;
+  usedPeriod: Period;
   positions: LeftPosition[];
 }
 
@@ -364,6 +374,8 @@ export const addAccount = ({ site, username }: Account) => invoke<boolean>("add_
 export const removeAccount = ({ site, username }: Account) => invoke<void>("remove_account", { site, username });
 /** Asks the sites for the ratings of all Accounts. */
 export const findLevel = () => invoke<LevelSearch>("find_level");
+/** Asks no site. */
+export const setGamesPeriod = (period: Period) => invoke<void>("set_games_period", { period });
 /** What the games counted so far say. Asks no site. */
 export const yourOpenings = () => invoke<YourOpenings>("your_openings");
 /** Fetches and counts the last games of every Account. Those not reached before it is cancelled are left out. */

@@ -43,6 +43,8 @@
 
   const isSearching = $derived(progress !== null);
   const report = $derived(yours?.report);
+  const isCounted = $derived(yours?.accounts.some(({ countedDaysAgo }) => countedDaysAgo !== null) ?? false);
+  const hasGames = $derived(yours?.accounts.some(({ games }) => games > 0) ?? false);
   const groups = $derived(
     (Object.keys(text.groups) as trainer.RegisterGroup[])
       .map((group) => ({
@@ -64,6 +66,15 @@
     if (!failure) return counted;
     const reason = text.lookupFailures[failure];
     return countedDaysAgo === null ? reason : `${reason} (${counted})`;
+  }
+
+  async function changePeriod(period: trainer.Period) {
+    try {
+      await trainer.setGamesPeriod(period);
+      yours = await trainer.yourOpenings();
+    } catch (error) {
+      onfail(error);
+    }
   }
 
   async function cancel() {
@@ -115,6 +126,25 @@
           ></progress>
           <span aria-hidden="true">{text.fetchedGames(progress.account, progress.games)}</span>
         </div>
+      {/if}
+    {/if}
+
+    {#if isCounted}
+      <label class="period">
+        {text.gamesFrom}
+        <select bind:value={() => yours!.period, changePeriod}>
+          {#each Object.entries(text.periods) as [value, name] (value)}
+            <option {value}>{name}</option>
+          {/each}
+        </select>
+      </label>
+      {#if hasGames && report?.games === 0 && yours.gamesWithoutMonth === 0}
+        <p>{text.noGamesInPeriod(yours.usedPeriod)}</p>
+      {:else if yours.usedPeriod !== yours.period && report?.games}
+        <p>{text.longerPeriod}</p>
+      {/if}
+      {#if yours.gamesWithoutMonth > 0 && yours.usedPeriod !== "all"}
+        <p>{text.withoutMonth(yours.gamesWithoutMonth)}</p>
       {/if}
     {/if}
 
@@ -253,6 +283,22 @@
 
   .advice p {
     margin: 0;
+  }
+
+  .period {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0 8px;
+  }
+
+  select {
+    padding: 8px 12px;
+    font: inherit;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--muted);
+    border-radius: 8px;
   }
 
   .few {

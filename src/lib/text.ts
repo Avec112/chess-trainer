@@ -1,4 +1,4 @@
-import type { Account, Amount, Failure, LearningCurve, Level, LineToLearn, LookupFailure, Piece, RegisterGroup, Side, Site } from "./trainer";
+import type { Account, Amount, Failure, LearningCurve, Level, LineToLearn, LookupFailure, Period, Piece, RegisterGroup, Side, Site } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -144,6 +144,21 @@ export const text = {
     "See which openings you play and meet, from your last rated blitz and rapid games: up to 200 of each account on Lichess, and 1000 on Chess.com.",
   fromGames: (positions: number) => `From your games: ${positions} ${positions === 1 ? "position" : "positions"}`,
   lookedUp: (days: number) => `looked up ${daysAgo(days)}`,
+  shortPeriods: {
+    "last-3-months": "last 3 months",
+    "last-12-months": "last 12 months",
+    all: "all games",
+  } satisfies Record<Period, string>,
+  gamesFrom: "Games from:",
+  periods: {
+    "last-3-months": "last 3 months",
+    "last-12-months": "last 12 months",
+    all: "all",
+  } satisfies Record<Period, string>,
+  longerPeriod: "Too few games in the last 3 months, so these are from the last 12 months.",
+  noGamesInPeriod: (period: Period): string => `No games in the ${text.periods[period]}.`,
+  withoutMonth: (games: number) =>
+    `${countOfGames(games)} counted earlier ${games === 1 ? "has no month, and is" : "have no month, and are"} only shown under "all" until you look up the games again.`,
   atMove: (move: number, before?: string) => (before ? `Move ${move}, after ${before}:` : `Move ${move}:`),
   playedInstead: (played: { san: string; games: number }[]) =>
     `you played ${new Intl.ListFormat("en").format(played.map(({ san, games }) => `${san} (${games})`))}`,
@@ -183,7 +198,7 @@ export const text = {
   score: "Score",
   fairPlay: "Fair play: use Chess Trainer between your games, never for help during one.",
   gamesPrivacy:
-    "The games come from Lichess and Chess.com, and are fetched only when you choose Look up my games. Only counts are stored, also of positions and the moves you played there, on your computer until you remove the account. Chess Trainer is not affiliated with Lichess or Chess.com.",
+    "The games come from Lichess and Chess.com, and are fetched only when you choose Look up my games. Only counts are stored, by the month of the games, also of positions and the moves you played there, on your computer until you remove the account. Chess Trainer is not affiliated with Lichess or Chess.com.",
   settings: "Settings",
   sound: "Play a sound for each move",
   mute: "Mute",

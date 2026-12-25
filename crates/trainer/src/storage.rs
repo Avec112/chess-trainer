@@ -6,7 +6,7 @@ use jiff::civil::Date;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
 use crate::{
-    Account, Amount, GameCounts, Level, Site, TrainerError,
+    Account, Amount, GameCounts, Level, Period, Site, TrainerError,
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
     schedule::Schedule,
@@ -110,6 +110,10 @@ const MIGRATIONS: &[&str] = &[
         after_learning INTEGER NOT NULL,
         reached INTEGER NOT NULL
      ) STRICT",
+    // The month of the games, such as '2026-12'. Unknown for those counted before.
+    "ALTER TABLE settings ADD COLUMN games_period TEXT NOT NULL DEFAULT 'last-3-months';
+     ALTER TABLE game_count ADD COLUMN month TEXT;
+     ALTER TABLE game_departure ADD COLUMN month TEXT",
 ];
 
 pub(crate) struct Storage {
@@ -370,6 +374,16 @@ impl Storage {
         Ok(())
     }
 
+    pub(crate) fn games_period(&self) -> Result<Period, TrainerError> {
+        self.named_setting("games_period", Period::from_name)
+    }
+
+    pub(crate) fn set_games_period(&self, period: Period) -> Result<(), TrainerError> {
+        self.connection
+            .execute("UPDATE settings SET games_period = ?1", [period.name()])?;
+        Ok(())
+    }
+
     pub(crate) fn accounts(&self) -> Result<Vec<Account>, TrainerError> {
         let mut query = self
             .connection
@@ -436,17 +450,19 @@ impl Storage {
         Ok(lines)
     }
 
-    /// Where the player left the Lines of an Opening, with all Accounts added up.
+    /// Where the player left the Lines of an Opening, with all Accounts added up,
+    /// in the months from `since` on.
     pub(crate) fn departures(
         &self,
         opening_id: &str,
+        since: Option<&str>,
     ) -> Result<Vec<StoredDeparture>, TrainerError> {
         let mut query = self.connection.prepare(
             "SELECT position, move, sum(games), sum(after_learning) FROM game_departure
-             WHERE opening_id = ?1 GROUP BY position, move",
+             WHERE opening_id = ?1 AND (?2 IS NULL OR month >= ?2) GROUP BY position, move",
         )?;
         let departures = query
-            .query_map([opening_id], |row| {
+            .query_map((opening_id, since), |row| {
                 Ok(StoredDeparture {
                     position: row.get(0)?,
                     san: row.get(1)?,
@@ -477,7 +493,7 @@ impl Storage {
         )?;
         transaction.execute("DELETE FROM game_count WHERE account_id = ?1", [id])?;
         transaction.execute("DELETE FROM game_departure WHERE account_id = ?1", [id])?;
-        for (departure, departures) in &counts.departures {
+        for ((departure, month), departures) in &counts.departures {
             let key = (departure.opening_id.clone(), departure.position.clone());
             let after_learning = learned_on.get(&key).map_or(0, |learned_on| {
                 let days = departures.days.iter().flatten();
@@ -485,8 +501,8 @@ impl Storage {
             });
             transaction.execute(
                 "INSERT INTO game_departure
-                 (account_id, opening_id, position, move, games, after_learning, reached)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                 (account_id, opening_id, position, move, games, after_learning, reached, month)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
                 (
                     id,
                     &departure.opening_id,
@@ -495,18 +511,20 @@ impl Storage {
                     departures.days.len() as u32,
                     after_learning as u32,
                     departures.reached,
+                    month,
                 ),
             )?;
         }
-        for (topic, results) in &counts.topics {
+        for ((topic, month), results) in &counts.topics {
             let Results { won, drawn, lost } = results;
             match topic {
                 Topic::Taught {
                     id: opening,
                     left_at,
                 } => transaction.execute(
-                    "INSERT INTO game_count (account_id, opening_id, left_at, won, drawn, lost)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                    "INSERT INTO game_count
+                     (account_id, opening_id, left_at, won, drawn, lost, month)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
                     (
                         id,
                         opening,
@@ -514,6 +532,7 @@ impl Storage {
                         won,
                         drawn,
                         lost,
+                        month,
                     ),
                 )?,
                 Topic::Missing {
@@ -522,9 +541,9 @@ impl Storage {
                     first_move,
                 } => transaction.execute(
                     "INSERT INTO game_count
-                     (account_id, name, is_white, first_move, won, drawn, lost)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-                    (id, name, is_white, first_move, won, drawn, lost),
+                     (account_id, name, is_white, first_move, won, drawn, lost, month)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                    (id, name, is_white, first_move, won, drawn, lost, month),
                 )?,
             };
         }
@@ -552,7 +571,7 @@ impl Storage {
             return Ok(None);
         };
         let mut query = self.connection.prepare(
-            "SELECT opening_id, left_at, name, is_white, first_move, won, drawn, lost
+            "SELECT opening_id, left_at, name, is_white, first_move, won, drawn, lost, month
              FROM game_count WHERE account_id = ?1",
         )?;
         let counts = query
@@ -576,7 +595,7 @@ impl Storage {
                     drawn: row.get(6)?,
                     lost: row.get(7)?,
                 };
-                Ok((topic, results))
+                Ok(((topic, row.get(8)?), results))
             })?
             .collect::<Result<_, _>>()?;
         Ok(Some(StoredCounts {

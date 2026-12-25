@@ -3,7 +3,8 @@
 mod common;
 
 use common::{Calendar, environment, trainer};
-use trainer::{Account, CountedAccount, Game, GameResult, Side, Site, Trainer};
+use jiff::civil::{Date, date};
+use trainer::{Account, CountedAccount, Game, GameResult, Period, Side, Site, Trainer};
 
 fn lichess(username: &str) -> Account {
     Account::new(Site::Lichess, username).unwrap()
@@ -61,6 +62,7 @@ fn counts_survive_a_restart_with_their_date() {
     let calendar = Calendar::starting_in_january();
     let account = lichess("zoe");
     let mut trainer = calendar.open(&database);
+    trainer.set_games_period(Period::All).unwrap();
     trainer.add_account(&account).unwrap();
     save(&mut trainer, &account, &games());
     let expected = trainer.game_report(&trainer.count_games(games())).unwrap();
@@ -78,6 +80,7 @@ fn counts_survive_a_restart_with_their_date() {
 #[test]
 fn new_counts_replace_those_of_the_same_account() {
     let mut trainer = trainer();
+    trainer.set_games_period(Period::All).unwrap();
     let (first, second) = (lichess("zoe"), lichess("adam"));
     for account in [&first, &second] {
         trainer.add_account(account).unwrap();
@@ -125,6 +128,7 @@ fn counts_are_not_saved_for_an_account_that_was_removed_meanwhile() {
 #[test]
 fn games_from_both_sites_are_added_up() {
     let mut trainer = trainer();
+    trainer.set_games_period(Period::All).unwrap();
     let accounts = [Site::Lichess, Site::ChessCom].map(|site| Account::new(site, "zoe").unwrap());
     for account in &accounts {
         trainer.add_account(account).unwrap();
@@ -153,6 +157,7 @@ fn accounts_from_before_there_were_counts_are_kept() {
         .execute_batch(
             "DROP TABLE game_departure;
              DROP TABLE snapshot_try;
+             ALTER TABLE settings DROP COLUMN games_period;
              ALTER TABLE learned_line DROP COLUMN seen_on;
              DROP TABLE game_count;
              ALTER TABLE account DROP COLUMN counted_on;
@@ -162,7 +167,127 @@ fn accounts_from_before_there_were_counts_are_kept() {
 
     let mut trainer = Trainer::open(environment(&database)).unwrap();
     assert_eq!(trainer.accounts().unwrap(), std::slice::from_ref(&account));
+    trainer.set_games_period(Period::All).unwrap();
     assert!(!trainer.sound_on().unwrap());
     save(&mut trainer, &account, &games());
     assert_eq!(trainer.your_openings().unwrap().report.games, 5);
+}
+
+/// A game of the month, against an opening the app lacks.
+fn games_on(times: usize, played_on: Option<Date>) -> Vec<Game<'static>> {
+    let game = Game {
+        played_on,
+        ..game(Side::Black, "a3 a6", None, GameResult::Won)
+    };
+    vec![game; times]
+}
+
+fn shown(trainer: &Trainer) -> (u32, Period, u32) {
+    let yours = trainer.your_openings().unwrap();
+    (
+        yours.report.games,
+        yours.used_period,
+        yours.games_without_month,
+    )
+}
+
+/// Today is 2026-01-30.
+#[test]
+fn a_period_has_the_whole_months_back_to_the_one_it_starts_in() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let mut trainer = Calendar::starting_in_january().open(&database);
+    let account = lichess("zoe");
+    trainer.add_account(&account).unwrap();
+    let games = [
+        games_on(20, Some(date(2025, 10, 1))),
+        games_on(1, Some(date(2025, 9, 30))),
+        games_on(2, Some(date(2025, 1, 1))),
+        games_on(4, Some(date(2024, 12, 31))),
+        games_on(8, None),
+    ]
+    .concat();
+    save(&mut trainer, &account, &games);
+
+    assert_eq!(trainer.games_period().unwrap(), Period::LastThreeMonths);
+    assert_eq!(shown(&trainer), (20, Period::LastThreeMonths, 8));
+    for (period, games) in [(Period::LastTwelveMonths, 23), (Period::All, 35)] {
+        trainer.set_games_period(period).unwrap();
+        assert_eq!(shown(&trainer), (games, period, 8));
+        let yours = trainer.your_openings().unwrap();
+        assert_eq!(yours.accounts, [counted(&account, 35, 0)]);
+    }
+}
+
+#[test]
+fn too_few_games_in_3_months_of_all_accounts_give_12_months() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let mut trainer = Calendar::starting_in_january().open(&database);
+    let (first, second) = (lichess("zoe"), lichess("adam"));
+    let old = games_on(5, Some(date(2025, 5, 1)));
+    for account in [&first, &second] {
+        trainer.add_account(account).unwrap();
+    }
+    save(
+        &mut trainer,
+        &first,
+        &[games_on(10, Some(date(2026, 1, 1))), old].concat(),
+    );
+    save(&mut trainer, &second, &games_on(9, Some(date(2026, 1, 1))));
+    assert_eq!(shown(&trainer), (24, Period::LastTwelveMonths, 0));
+    assert_eq!(trainer.games_period().unwrap(), Period::LastThreeMonths);
+
+    save(&mut trainer, &second, &games_on(10, Some(date(2026, 1, 1))));
+    assert_eq!(shown(&trainer), (20, Period::LastThreeMonths, 0));
+}
+
+#[test]
+fn the_period_is_remembered_and_only_months_are_stored() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let account = lichess("zoe");
+    let mut trainer = Trainer::open(environment(&database)).unwrap();
+    trainer.add_account(&account).unwrap();
+    save(
+        &mut trainer,
+        &account,
+        &games_on(2, Some(date(2025, 12, 31))),
+    );
+    trainer.set_games_period(Period::All).unwrap();
+    trainer.reset_progress().unwrap();
+    drop(trainer);
+
+    let trainer = Trainer::open(environment(&database)).unwrap();
+    assert_eq!(trainer.games_period().unwrap(), Period::All);
+    let month: String = rusqlite::Connection::open(&database)
+        .unwrap()
+        .query_row("SELECT month FROM game_count", (), |row| row.get(0))
+        .unwrap();
+    assert_eq!(month, "2025-12");
+}
+
+#[test]
+fn counts_from_before_there_were_months_are_kept_under_all() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let account = lichess("zoe");
+    let mut trainer = Trainer::open(environment(&database)).unwrap();
+    trainer.add_account(&account).unwrap();
+    save(&mut trainer, &account, &games());
+    drop(trainer);
+    rusqlite::Connection::open(&database)
+        .unwrap()
+        .execute_batch(
+            "ALTER TABLE settings DROP COLUMN games_period;
+             ALTER TABLE game_count DROP COLUMN month;
+             ALTER TABLE game_departure DROP COLUMN month;
+             PRAGMA user_version = 13;",
+        )
+        .unwrap();
+
+    let mut trainer = Trainer::open(environment(&database)).unwrap();
+    assert_eq!(shown(&trainer), (0, Period::LastTwelveMonths, 5));
+    trainer.set_games_period(Period::All).unwrap();
+    assert_eq!(shown(&trainer), (5, Period::All, 5));
 }

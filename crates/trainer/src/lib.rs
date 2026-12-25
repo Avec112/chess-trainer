@@ -30,11 +30,11 @@ use course::Course;
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
-use games::Training;
 pub use games::{
-    CountedAccount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, Results,
-    UnusedOpening, YourOpenings,
+    CountedAccount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, Period,
+    Results, UnusedOpening, YourOpenings,
 };
+use games::{FEWEST_FOR_ADVICE, Training};
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 pub use names::opening_name;
@@ -342,6 +342,15 @@ impl Trainer {
         self.storage.set_amount(amount)
     }
 
+    /// Which games the player learns from.
+    pub fn games_period(&self) -> Result<Period, TrainerError> {
+        self.storage.games_period()
+    }
+
+    pub fn set_games_period(&mut self, period: Period) -> Result<(), TrainerError> {
+        self.storage.set_games_period(period)
+    }
+
     /// The player's Accounts, in the order they were added.
     pub fn accounts(&self) -> Result<Vec<Account>, TrainerError> {
         self.storage.accounts()
@@ -391,11 +400,17 @@ impl Trainer {
         let opening = self
             .opening(opening_id)
             .ok_or_else(|| TrainerError::UnknownOpening(opening_id.to_owned()))?;
-        let departures = self.storage.departures(opening_id)?;
-        let accounts = self.your_openings()?.accounts;
+        let YourOpenings {
+            accounts,
+            used_period,
+            ..
+        } = self.your_openings()?;
+        let since = used_period.since(self.today());
+        let departures = self.storage.departures(opening_id, since.as_deref())?;
         Ok(FromGames {
             // Those not looked up for longest, if they differ.
             looked_up_days_ago: accounts.iter().filter_map(|it| it.counted_days_ago).max(),
+            used_period,
             positions: from_games::positions(opening, &self.plan()?, departures),
         })
     }
@@ -433,9 +448,20 @@ impl Trainer {
             }
             accounts.push(CountedAccount::new(account, stored.as_ref(), today));
         }
+        // Which games are learned from, also on the pages of the Openings.
+        let period = self.games_period()?;
+        let mut used_period = period;
+        let mut games = all.since(period.since(today).as_deref());
+        if period == Period::LastThreeMonths && games.games() < FEWEST_FOR_ADVICE {
+            used_period = Period::LastTwelveMonths;
+            games = all.since(used_period.since(today).as_deref());
+        }
         Ok(YourOpenings {
             accounts,
-            report: self.game_report(&all)?,
+            report: self.game_report(&games)?,
+            period,
+            used_period,
+            games_without_month: all.games_without_month(),
         })
     }
 

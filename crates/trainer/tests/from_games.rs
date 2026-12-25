@@ -6,7 +6,9 @@ use std::path::{Path, PathBuf};
 
 use common::{Calendar, learn, opening};
 use jiff::civil::{Date, date};
-use trainer::{Account, Content, Game, GameResult, LeftPosition, Side, Site, Trainer, Turn};
+use trainer::{
+    Account, Content, Game, GameResult, LeftPosition, Period, Side, Site, Trainer, Turn,
+};
 
 const LINE: &str = "e4 e5 Nf3 Nc6 Bc4 Bc5 c3";
 
@@ -45,6 +47,8 @@ impl Setup {
         let mut trainer =
             Trainer::with_content(self.calendar.environment(&self.database), content).unwrap();
         trainer.add_account(&account("zoe")).unwrap();
+        // Most games here have no month.
+        trainer.set_games_period(Period::All).unwrap();
         trainer
     }
 
@@ -297,4 +301,42 @@ fn the_shown_learned_positions_are_asked_as_snapshots() {
     let progress = view.snapshot.unwrap();
     assert_eq!((view.step, view.turn, progress.total), (4, Turn::Player, 1));
     assert!(!progress.opening_is_secret);
+}
+
+#[test]
+fn only_games_of_the_used_period_give_rows() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    trainer.set_games_period(Period::default()).unwrap();
+    save(
+        &mut trainer,
+        "zoe",
+        &[
+            (2, AT_2, Some(date(2025, 6, 1))),
+            (3, AT_3, Some(date(2026, 1, 1))),
+            (4, AT_3, None),
+        ],
+    );
+    // 3 games in the last 3 months are too few, so 12 months are used.
+    let found = trainer.from_games(LINE).unwrap();
+    assert_eq!(found.used_period, Period::LastTwelveMonths);
+    assert_eq!(
+        seen(&trainer),
+        [
+            row(3, &[("Bb5", 3)], "Bc4", false),
+            row(2, &[("Bc4", 2)], "Nf3", false),
+        ]
+    );
+
+    save(
+        &mut trainer,
+        "zoe",
+        &[
+            (2, AT_2, Some(date(2025, 6, 1))),
+            (20, AT_3, Some(date(2026, 1, 1))),
+        ],
+    );
+    assert_eq!(seen(&trainer), [row(3, &[("Bb5", 20)], "Bc4", false)]);
+    trainer.set_games_period(Period::All).unwrap();
+    assert_eq!(seen(&trainer).len(), 2);
 }
