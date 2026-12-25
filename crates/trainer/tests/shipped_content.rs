@@ -1200,6 +1200,344 @@ fn the_english_opening_has_its_lines() {
     );
 }
 
+#[test]
+fn the_pirc_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsE4,
+        "pirc-defense",
+        "Pirc Defense",
+        "B07",
+        &[
+            (
+                "Classical Variation, with Be2",
+                "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O Bg4 Be3 Nc6 Qd2 e5",
+            ),
+            (
+                "Classical Variation, with Bc4 and Bxd5",
+                "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Bc4 O-O O-O Nxe4 Nxe4 d5 Bxd5 Qxd5 Nc3 Qa5",
+            ),
+            (
+                "Classical Variation, with Bc4 and Bd3",
+                "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Bc4 O-O O-O Nxe4 Nxe4 d5 Bd3 dxe4 Bxe4 Nd7",
+            ),
+            (
+                "Classical Variation, with Bd3",
+                "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Bd3 O-O O-O Bg4 h3 Bxf3 Qxf3 Nc6 Be3 Nd7 Ne2 e5",
+            ),
+            (
+                "Classical Variation, with Be3",
+                "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be3 O-O Bd3 Nc6 O-O Ng4 Qd2 Nxe3 Qxe3 e5",
+            ),
+            (
+                "Byrne Variation, with Nf3 and Bd3",
+                "e4 d6 d4 Nf6 Nc3 g6 Bg5 Bg7 Nf3 O-O Bd3 h6 Bh4 Nc6 O-O e5",
+            ),
+            (
+                "Byrne Variation, with Qd2",
+                "e4 d6 d4 Nf6 Nc3 g6 Bg5 Bg7 Qd2 h6 Be3 Ng4 Bf4 Nc6",
+            ),
+            (
+                "Austrian Attack",
+                "e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O Bd3 Nc6 O-O e5 fxe5 dxe5 d5 Nd4",
+            ),
+            (
+                "Austrian Attack, with e5",
+                "e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 e5 Nfd7 Nf3 c5 exd6 O-O",
+            ),
+            (
+                "Nc3, with an Early e5",
+                "e4 d6 d4 Nf6 Nc3 g6 e5 dxe5 dxe5 Qxd1+ Nxd1 Nd5 Bc4 Be6",
+            ),
+            (
+                "d4, with Bd3",
+                "e4 d6 d4 Nf6 Bd3 g6 Nf3 Bg7 O-O O-O c3 Nbd7 Re1 e5",
+            ),
+            (
+                "d4, with an Early e5",
+                "e4 d6 d4 Nf6 e5 dxe5 dxe5 Qxd1+ Kxd1 Ng4 Nh3 Nxe5 Bf4 Nbc6",
+            ),
+            (
+                "Nf3, with d4 and Bg5",
+                "e4 d6 Nf3 Nf6 Nc3 g6 d4 Bg7 Bg5 O-O Bc4 Nxe4 Nxe4 d5 Bd3 dxe4 Bxe4 c5",
+            ),
+            (
+                "Nf3, with d4 and Be3",
+                "e4 d6 Nf3 Nf6 Nc3 g6 d4 Bg7 Be3 O-O Bd3 Nc6 O-O Ng4 Bg5 Nxd4 Nxd4 Bxd4",
+            ),
+            (
+                "Nf3, with d4 and e5",
+                "e4 d6 Nf3 Nf6 Nc3 g6 d4 Bg7 e5 dxe5 dxe5 Qxd1+ Nxd1 Ng4 Bf4 Nc6",
+            ),
+            (
+                "Nf3, with Nc3 and Bc4",
+                "e4 d6 Nf3 Nf6 Nc3 g6 Bc4 Bg7 d3 O-O O-O Nc6 h3 Na5 Bb3 Nxb3",
+            ),
+            (
+                "Nf3, with Bc4 and Ng5",
+                "e4 d6 Nf3 Nf6 Nc3 g6 Bc4 Bg7 Ng5 O-O Nxf7 Rxf7 Bxf7+ Kxf7",
+            ),
+            (
+                "Nf3, with an Early Bc4",
+                "e4 d6 Nf3 Nf6 Bc4 Nxe4 d3 Nf6 Ng5 d5 Bb3 Bg4 f3 Bf5",
+            ),
+            (
+                "Nf3, with an Early e5",
+                "e4 d6 Nf3 Nf6 e5 dxe5 Nxe5 Nbd7 Nxd7 Bxd7 d4 e6 Be2 c5",
+            ),
+            ("Nf3, with d3", "e4 d6 Nf3 Nf6 d3 g6 Be2 Bg7 O-O O-O Nc3 e5"),
+            (
+                "Bc4, with d3",
+                "e4 d6 Bc4 Nf6 d3 g6 Nf3 Bg7 Ng5 O-O O-O h6 Nf3 c5",
+            ),
+            (
+                "Bc4, with Nc3",
+                "e4 d6 Bc4 Nf6 Nc3 g6 Nf3 Bg7 O-O O-O d4 Nxe4 Nxe4 d5 Bd3 dxe4 Bxe4 Nd7",
+            ),
+            (
+                "Nc3, with Nf3 and Bc4",
+                "e4 d6 Nc3 Nf6 Nf3 g6 Bc4 Bg7 d3 O-O O-O Nc6 Be3 Ng4",
+            ),
+            (
+                "Nf3, with an Early d4",
+                "e4 d6 Nf3 Nf6 d4 Nxe4 Bd3 Nf6 O-O g6 Re1 Bg7 c4 O-O",
+            ),
+            ("An Early d3", "e4 d6 d3 Nf6 Nf3 g6 Be2 Bg7 O-O O-O Nc3 e5"),
+            (
+                "Early Queen, with Qf3",
+                "e4 d6 Qf3 Nf6 Bc4 g6 d3 Bg7 Ne2 O-O O-O Nc6",
+            ),
+            (
+                "Early Queen, with Qh5",
+                "e4 d6 Qh5 Nf6 Qf3 g6 Bc4 Bg7 d3 O-O Ne2 Nc6",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_modern_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsE4,
+        "modern-defense",
+        "Modern Defense",
+        "B06",
+        &[
+            (
+                "d4 and Nf3, with Nc3 and Bd3",
+                "e4 g6 d4 Bg7 Nf3 d6 Nc3 Nf6 Bd3 O-O Be3 Nc6 O-O Ng4 Qd2 Nxe3 Qxe3 e5",
+            ),
+            (
+                "d4 and Nf3, with Nc3 and e5",
+                "e4 g6 d4 Bg7 Nf3 d6 Nc3 Nf6 e5 dxe5 dxe5 Qxd1+ Nxd1 Ng4 Bf4 Nc6",
+            ),
+            (
+                "d4 and Nf3, with Bc4 and Nc3",
+                "e4 g6 d4 Bg7 Nf3 d6 Bc4 Nf6 Nc3 O-O O-O Nxe4 Nxe4 d5 Bxd5 Qxd5 Nc3 Qa5",
+            ),
+            (
+                "d4 and Nf3, with Bc4 and an Early O-O",
+                "e4 g6 d4 Bg7 Nf3 d6 Bc4 Nf6 O-O Nxe4 Re1 Nf6 Ng5 O-O",
+            ),
+            (
+                "d4 and Nf3, with c3",
+                "e4 g6 d4 Bg7 Nf3 d6 c3 Nf6 Bd3 O-O O-O Nbd7 Re1 e5",
+            ),
+            (
+                "d4 and Nf3, with Be3",
+                "e4 g6 d4 Bg7 Nf3 d6 Be3 Nf6 Bd3 O-O O-O e5",
+            ),
+            (
+                "d4 and e5, with f4",
+                "e4 g6 d4 Bg7 e5 d6 f4 dxe5 fxe5 c5 c3 cxd4 cxd4 Nc6 Nf3 Bg4",
+            ),
+            (
+                "d4 and e5, with Nf3 and dxe5",
+                "e4 g6 d4 Bg7 e5 d6 Nf3 dxe5 dxe5 Qxd1+ Kxd1 Bg4 Be2 Nc6 Bf4 O-O-O+",
+            ),
+            (
+                "d4 and e5, with Nf3 and Nxe5",
+                "e4 g6 d4 Bg7 e5 d6 Nf3 dxe5 Nxe5 Nd7 Nxd7 Bxd7 c3 e5",
+            ),
+            (
+                "d4 and e5, with exd6",
+                "e4 g6 d4 Bg7 e5 d6 exd6 cxd6 Nf3 Nf6 Be2 O-O O-O e6",
+            ),
+            (
+                "d4, with c3 and Bd3",
+                "e4 g6 d4 Bg7 c3 d6 Bd3 Nf6 Nf3 O-O O-O Nbd7 Re1 e5",
+            ),
+            (
+                "d4 and Nc3, with f4",
+                "e4 g6 d4 Bg7 Nc3 d6 f4 Nf6 Nf3 O-O Bd3 Nc6 O-O e5 fxe5 dxe5 d5 Nd4",
+            ),
+            ("d4, with Be3", "e4 g6 d4 Bg7 Be3 d6 Bd3 Nf6 Nf3 O-O O-O e5"),
+            (
+                "d4, with c4",
+                "e4 g6 d4 Bg7 c4 d6 Nc3 Nf6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7",
+            ),
+            (
+                "Nf3, with d4 and Bg5",
+                "e4 g6 Nf3 Bg7 d4 d6 Nc3 Nf6 Bg5 O-O Bc4 Nxe4 Nxe4 d5 Bd3 dxe4 Bxe4 c5",
+            ),
+            (
+                "Nf3, with Ng5 and Qf3",
+                "e4 g6 Nf3 Bg7 Bc4 d6 Ng5 e6 Qf3 Qxg5",
+            ),
+            (
+                "Nf3, with Ng5 and d3",
+                "e4 g6 Nf3 Bg7 Bc4 d6 Ng5 e6 d3 d5 exd5 exd5 Bb3 h6 Nf3 Ne7",
+            ),
+            (
+                "Nf3, with Bc4 and O-O",
+                "e4 g6 Nf3 Bg7 Bc4 d6 O-O Nf6 d3 O-O Nc3 Nc6 h3 Na5 Bb3 Nxb3",
+            ),
+            ("Bc4, with Qf3", "e4 g6 Bc4 Bg7 Qf3 e6 Nc3 Nc6 Nge2 Ne5"),
+            (
+                "Bc4, with Nf3 and d4",
+                "e4 g6 Bc4 Bg7 Nf3 d6 d4 Nf6 Nc3 O-O O-O Nxe4 Nxe4 d5 Bd3 dxe4 Bxe4 Nd7",
+            ),
+            (
+                "Nc3, with Nf3 and Bc4",
+                "e4 g6 Nc3 Bg7 Nf3 d6 Bc4 Nf6 d3 O-O O-O Nc6 Be3 Ng4",
+            ),
+            (
+                "Nf3, with Nc3 and d4",
+                "e4 g6 Nf3 Bg7 Nc3 d6 d4 Nf6 Be3 O-O Bd3 Nc6 h3 e5",
+            ),
+            ("An Early Qf3", "e4 g6 Qf3 Bg7 Bc4 e6 Nc3 Nc6 Nge2 Ne5"),
+            (
+                "An Early e5",
+                "e4 g6 e5 d6 exd6 cxd6 d4 Bg7 Nf3 Nf6 Be2 O-O",
+            ),
+            (
+                "An Early f4",
+                "e4 g6 f4 Bg7 Nf3 d6 d4 Nf6 Bd3 O-O O-O Nc6 c3 e5",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_kings_indian_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsD4,
+        "kings-indian-defense",
+        "King's Indian Defense",
+        "E60",
+        &[
+            (
+                "Classical Variation, with O-O",
+                "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Nd3 f5",
+            ),
+            (
+                "Classical Variation, with d5",
+                "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 d5 a5 O-O Na6 Bg5 h6 Bh4 Qe8",
+            ),
+            (
+                "Classical Variation, with dxe5",
+                "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 dxe5 dxe5 Qxd8 Rxd8 Nxe5 Nxe4",
+            ),
+            (
+                "Classical Variation, with Bd3",
+                "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Bd3 e5 d5 a5 O-O Na6 a3 Nc5",
+            ),
+            (
+                "Classical Variation, with h3",
+                "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 e5 d5 Nh5 Be2 Nf4",
+            ),
+            (
+                "Four Pawns Attack",
+                "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 c5 d5 e6 Bd3 exd5 cxd5 Re8",
+            ),
+            (
+                "Four Pawns Attack, with e5",
+                "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O e5 dxe5 fxe5 Nfd7 Nf3 c5 d5 Nxe5",
+            ),
+            (
+                "Sämisch Variation",
+                "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 c5 d5 e6 Qd2 exd5 cxd5 Re8",
+            ),
+            (
+                "c4 and Nf3, with Bg5",
+                "d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O Bg5 d6 e3 h6 Bh4 g5 Bg3 Nh5",
+            ),
+            (
+                "c4 and Nc3, with Bg5",
+                "d4 Nf6 c4 g6 Nc3 Bg7 Bg5 h6 Bh4 d6 e3 O-O Nf3 g5 Bg3 Nh5",
+            ),
+            (
+                "Fianchetto Variation",
+                "d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O Bg2 d6 O-O Nc6 Nc3 e5 d5 Ne7",
+            ),
+            (
+                "c4 and Nf3, with e4",
+                "d4 Nf6 c4 g6 Nf3 Bg7 Nc3 O-O e4 d6 Be2 e5 d5 a5 O-O Na6",
+            ),
+            (
+                "London System, with Bd3",
+                "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Bd3 d6 O-O Nbd7 h3 e5",
+            ),
+            (
+                "London System, with Be2",
+                "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 O-O Nh5 Bg5 h6 Bh4 g5 Bg3 Nxg3",
+            ),
+            (
+                "London System, with Nc3",
+                "d4 Nf6 Bf4 g6 Nc3 d5 e3 Bg7 Nf3 O-O Be2 c5",
+            ),
+            (
+                "Nf3, with Bf4",
+                "d4 Nf6 Nf3 g6 Bf4 Bg7 e3 O-O Bd3 d6 O-O Nbd7 h3 e5",
+            ),
+            (
+                "Nf3, with e3",
+                "d4 Nf6 Nf3 g6 e3 Bg7 Bd3 O-O O-O d6 Nbd2 Nbd7 e4 e5",
+            ),
+            (
+                "Nf3, with c4",
+                "d4 Nf6 Nf3 g6 c4 Bg7 Nc3 O-O e4 d6 Be2 e5 O-O Nc6 d5 Ne7",
+            ),
+            (
+                "Nc3, with Bf4",
+                "d4 Nf6 Nc3 d5 Bf4 g6 e3 Bg7 Nf3 O-O Be2 c5",
+            ),
+            (
+                "Nc3, with Bg5",
+                "d4 Nf6 Nc3 d5 Bg5 g6 e3 Bg7 Nf3 O-O Bd3 c5",
+            ),
+            (
+                "Blackmar-Diemer Gambit",
+                "d4 Nf6 Nc3 d5 e4 dxe4 f3 exf3 Nxf3 g6 Bc4 Bg7 O-O O-O",
+            ),
+            (
+                "e3, with Bd3",
+                "d4 Nf6 e3 g6 Bd3 Bg7 f4 c5 c3 d6 Nf3 O-O O-O Nc6",
+            ),
+            (
+                "e3, with Nf3",
+                "d4 Nf6 e3 g6 Nf3 Bg7 Be2 O-O O-O d6 c4 e5 Nc3 Nbd7",
+            ),
+            (
+                "Bg5, with Bxf6",
+                "d4 Nf6 Bg5 g6 Bxf6 exf6 e3 d5 Nf3 Bg7 Bd3 O-O O-O f5",
+            ),
+            (
+                "f3, with e4",
+                "d4 Nf6 f3 d5 e4 dxe4 Nc3 exf3 Nxf3 g6 Bc4 Bg7 O-O O-O",
+            ),
+            ("An Early e4", "d4 Nf6 e4 Nxe4 Bd3 d5 Bxe4 dxe4 Nc3 Bf5"),
+            (
+                "London System, with an Early Nf3",
+                "d4 Nf6 Bf4 g6 Nf3 Bg7 e3 O-O Be2 d6 O-O Nh5 Bg5 h6 Bh4 g5 Bg3 Nxg3",
+            ),
+            (
+                "Nf3, with Nc3",
+                "d4 Nf6 Nf3 g6 Nc3 d5 Bf4 Bg7 e3 O-O Be2 c5",
+            ),
+        ],
+    );
+}
+
 /// The clear errors by the opponent that Stockfish 19 found when the Openings
 /// were added. Extend the list when a new Line relies on one.
 /// Gambits and early queen moves get a description of what is wrong instead of
@@ -1326,17 +1664,63 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("english-opening", "english-nf6-e6-bb4", "Bb4", "mistake"),
         ("english-opening", "english-nf6-e6-bb4", "Bxc3", "mistake"),
         ("english-opening", "english-d5-qd8-bg4", "Bg4", "mistake"),
+        ("pirc-defense", "pirc-nc3-nf3-be3", "O-O", "mistake"),
+        ("pirc-defense", "pirc-nc3-e5", "e5", "mistake"),
+        ("pirc-defense", "pirc-e5", "e5", "mistake"),
+        ("pirc-defense", "pirc-e5", "Nh3", "mistake"),
+        ("pirc-defense", "pirc-e5", "Bf4", "mistake"),
+        ("pirc-defense", "pirc-nf3-d4-be3", "O-O", "mistake"),
+        ("pirc-defense", "pirc-nf3-d4-e5", "e5", "mistake"),
+        ("pirc-defense", "pirc-nf3-ng5", "Nxf7", "mistake"),
+        ("pirc-defense", "pirc-nf3-bc4", "Bc4", "mistake"),
+        ("pirc-defense", "pirc-nf3-bc4", "Ng5", "mistake"),
+        ("pirc-defense", "pirc-nf3-d4-nxe4", "d4", "mistake"),
+        ("pirc-defense", "pirc-qf3", "Qf3", "too early"),
+        ("pirc-defense", "pirc-qh5", "Qh5", "too early"),
+        ("modern-defense", "modern-d4-nf3-nc3-bd3", "O-O", "mistake"),
+        ("modern-defense", "modern-d4-nf3-nc3-e5", "e5", "mistake"),
+        (
+            "modern-defense",
+            "modern-d4-nf3-bc4-castles",
+            "O-O",
+            "mistake",
+        ),
+        ("modern-defense", "modern-d4-e5-f4", "e5", "mistake"),
+        ("modern-defense", "modern-d4-e5-dxe5", "dxe5", "mistake"),
+        ("modern-defense", "modern-nf3-bc4-ng5", "Qf3", "mistake"),
+        ("modern-defense", "modern-bc4-qf3", "Qf3", "too early"),
+        ("modern-defense", "modern-bc4-qf3", "Nge2", "mistake"),
+        ("modern-defense", "modern-qf3", "Qf3", "too early"),
+        ("modern-defense", "modern-qf3", "Nge2", "mistake"),
+        ("modern-defense", "modern-e5", "e5", "mistake"),
+        (
+            "kings-indian-defense",
+            "kings-indian-four-pawns-e5",
+            "e5",
+            "mistake",
+        ),
+        ("kings-indian-defense", "kings-indian-nc3-e4", "e4", "risky"),
+        ("pirc-defense", "pirc-nf3-d4-e5", "dxe5", "mistake"),
+        ("modern-defense", "modern-d4-nf3-nc3-e5", "dxe5", "mistake"),
+        ("modern-defense", "modern-d4-e5-f4", "f4", "mistake"),
+        ("modern-defense", "modern-f4", "f4", "mistake"),
+        ("kings-indian-defense", "kings-indian-f3", "f3", "mistake"),
+        ("kings-indian-defense", "kings-indian-e4", "e4", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
-        let explanation = line
+        // Both sides may play the same move, such as castling.
+        let explanations: Vec<_> = line
             .path
             .iter()
             .filter_map(|&node| opening.tree[node].position.last_move.as_ref())
-            .find(|m| m.san == error)
+            .filter(|m| m.san == error)
             .map(|m| m.explanation.as_str())
-            .unwrap();
-        assert!(explanation.contains(wording), "{error}: {explanation}");
+            .collect();
+        assert!(
+            explanations.iter().any(|text| text.contains(wording)),
+            "{line_id}, {error}: {explanations:?}"
+        );
     }
 }
 
@@ -1366,6 +1750,9 @@ fn every_opening_has_an_article_to_read() {
         ("bishops-opening", "Bishop%27s_Opening"),
         ("kings-gambit", "King%27s_Gambit"),
         ("english-opening", "English_Opening"),
+        ("pirc-defense", "Pirc_Defence"),
+        ("modern-defense", "Modern_Defense"),
+        ("kings-indian-defense", "King%27s_Indian_Defence"),
     ] {
         let expected = format!("https://en.wikipedia.org/wiki/{article}");
         assert_eq!(opening(id).article, expected);
@@ -1398,6 +1785,9 @@ fn every_opening_shows_its_typical_position() {
         ("bishops-opening", 3, "Bc4"),
         ("kings-gambit", 3, "f4"),
         ("english-opening", 1, "c4"),
+        ("pirc-defense", 2, "d6"),
+        ("modern-defense", 2, "g6"),
+        ("kings-indian-defense", 2, "Nf6"),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, shows, san) in expected {
@@ -1475,6 +1865,18 @@ fn every_opening_has_the_assessment_of_its_source() {
         (
             "english-opening",
             Some((HOWELL, EasyToStart, [800, 2400], "english-opening")),
+        ),
+        (
+            "pirc-defense",
+            Some(("Eirik Aarnes", ModerateToHigh, [1000, 2200], "pirc-defence")),
+        ),
+        (
+            "modern-defense",
+            Some((HOWELL, ModerateToHigh, [1000, 2600], "modern-defence")),
+        ),
+        (
+            "kings-indian-defense",
+            Some((HOWELL, High, [900, 2200], "kings-indian-defence")),
         ),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
@@ -1558,6 +1960,9 @@ fn every_opening_names_who_recommends_it() {
         ("bishops-opening", &[], None),
         ("kings-gambit", &[], None),
         ("english-opening", &[], None),
+        ("pirc-defense", &[], None),
+        ("modern-defense", &[], None),
+        ("kings-indian-defense", &[], None),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for &(id, sources, name) in expected {

@@ -1,0 +1,443 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+# Black plays g6, Bg7 and d6 first. After Nf6 many lines are the same as in pirc-defense.toml.
+id = "modern-defense"
+name = "Modern Defense"
+eco = "B06"
+article = "https://en.wikipedia.org/wiki/Modern_Defense"
+side = "black"
+group = "black-vs-e4"
+shows = 2
+description = "Start with g6, Bg7 and d6, and bring the knight to f6 when White has shown a plan. White gets the center first, and you attack it from a safe position."
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "moderate-to-high"
+ratings = [1000, 2600]
+page = "https://taketaketake.com/openings/modern-defence"
+
+[[lines]]
+id = "modern-d4-nf3-nc3-bd3"
+name = "d4 and Nf3, with Nc3 and Bd3"
+moves = [
+  ["e4", "White takes space in the center and opens the way for the bishop and queen."],
+  ["g6", "Prepare to put your bishop on g7, where it looks down the long diagonal."],
+  ["d4", "White takes the whole center."],
+  ["Bg7", "Develop your bishop and attack the pawn on d4."],
+  ["Nf3", "White develops a knight and defends d4."],
+  ["d6", "Guard e5 and open the way for your other bishop."],
+  ["Nc3", "White develops a knight and defends e4."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Bd3", "White develops the bishop and defends e4 again."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Be3", "White develops the other bishop and defends d4."],
+  ["Nc6", "Develop your other knight and attack d4."],
+  ["O-O", "White castles, but this mistake lets your knight come to g4."],
+  ["Ng4", "Attack the bishop on e3. It has no good square: if it goes to g5, your knight on c6 can take on d4."],
+  ["Qd2", "White lets you have the bishop."],
+  ["Nxe3", "Trade your knight for it. Now nobody can fight your bishop for the dark squares."],
+  ["Qxe3", "White takes back."],
+  ["e5", "Strike in the center and open the diagonal for your bishop on g7."],
+]
+
+[[lines]]
+id = "modern-d4-nf3-nc3-e5"
+name = "d4 and Nf3, with Nc3 and e5"
+moves = [
+  "e4", "g6", "d4", "Bg7", "Nf3", "d6", "Nc3", "Nf6",
+  ["e5", "White attacks your knight, but this is a mistake. It is too early, and the pawn becomes weak."],
+  ["dxe5", "Take the pawn."],
+  ["dxe5", "White takes back and attacks your knight. This is a mistake too: taking with the knight was better."],
+  ["Qxd1+", "Trade queens. Your king is safe without them, and White has a pawn on e5 to look after."],
+  ["Nxd1", "White takes back."],
+  ["Ng4", "Move your knight to safety and attack the pawn on e5."],
+  ["Bf4", "White defends the pawn."],
+  ["Nc6", "Develop your knight and attack e5 once more. White must work hard to keep the pawn."],
+]
+
+[[lines]]
+id = "modern-d4-nf3-bc4-nc3"
+name = "d4 and Nf3, with Bc4 and Nc3"
+moves = [
+  "e4", "g6", "d4", "Bg7", "Nf3", "d6",
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Nc3", "White develops the other knight and defends e4."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles, and leaves e4 to the knight alone."],
+  ["Nxe4", "Take the pawn. If White takes your knight, a pawn on d5 wins a piece back."],
+  ["Nxe4", "White takes the knight."],
+  ["d5", "Attack the bishop and the knight at the same time. You win one of them back."],
+  ["Bxd5", "White gives the bishop and takes a pawn for it."],
+  ["Qxd5", "Take the bishop. The material is even, and you have two bishops."],
+  ["Nc3", "White moves the knight to safety and attacks your queen."],
+  ["Qa5", "Move the queen to safety. White's center pawn on e4 is gone, and your bishops have open lines."],
+]
+
+[[lines]]
+id = "modern-d4-nf3-bc4-castles"
+name = "d4 and Nf3, with Bc4 and an Early O-O"
+moves = [
+  "e4", "g6", "d4", "Bg7", "Nf3", "d6", "Bc4", "Nf6",
+  ["O-O", "White castles, but this mistake leaves e4 without a defender."],
+  ["Nxe4", "Take the pawn."],
+  ["Re1", "White attacks your knight."],
+  ["Nf6", "Move it back to safety."],
+  ["Ng5", "White attacks f7 with knight and bishop."],
+  ["O-O", "Castle. Now your rook defends f7 too, and you are a pawn ahead."],
+]
+
+[[lines]]
+id = "modern-d4-nf3-c3"
+name = "d4 and Nf3, with c3"
+moves = [
+  "e4", "g6", "d4", "Bg7", "Nf3", "d6",
+  ["c3", "White defends d4 with a pawn."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Bd3", "White develops the bishop and defends e4."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles."],
+  ["Nbd7", "Develop your knight behind the pawns and prepare e5."],
+  ["Re1", "White defends e4 once more."],
+  ["e5", "Strike in the center. You have your share of it, and your king is safe."],
+]
+
+[[lines]]
+id = "modern-d4-nf3-be3"
+name = "d4 and Nf3, with Be3"
+moves = [
+  "e4", "g6", "d4", "Bg7", "Nf3", "d6",
+  ["Be3", "White develops the bishop and defends d4 again."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Bd3", "White develops the other bishop and defends e4."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles."],
+  ["e5", "Strike in the center. If White pushes past with d5, you can move your knight and attack with f5."],
+]
+
+[[lines]]
+id = "modern-d4-e5-f4"
+name = "d4 and e5, with f4"
+moves = [
+  "e4", "g6", "d4", "Bg7",
+  ["e5", "White shuts in your bishop, but this is a mistake. The pawn is easy to attack."],
+  ["d6", "Attack the pawn right away."],
+  ["f4", "White defends it with another pawn, but this mistake weakens d4."],
+  ["dxe5", "Take the pawn."],
+  ["fxe5", "White takes back."],
+  ["c5", "Attack d4, the pawn that holds up the center."],
+  ["c3", "White defends d4."],
+  ["cxd4", "Trade pawns."],
+  ["cxd4", "White takes back."],
+  ["Nc6", "Develop a knight and attack d4 again."],
+  ["Nf3", "White defends d4 with a knight."],
+  ["Bg4", "Pin that knight to the queen. White's center is about to fall."],
+]
+
+[[lines]]
+id = "modern-d4-e5-dxe5"
+name = "d4 and e5, with Nf3 and dxe5"
+moves = [
+  "e4", "g6", "d4", "Bg7", "e5", "d6",
+  ["Nf3", "White defends the pawn with a knight."],
+  ["dxe5", "Take the pawn."],
+  ["dxe5", "White takes back with the pawn, but this is a mistake. Now the queens can come off."],
+  ["Qxd1+", "Trade queens. White's king must take back and can no longer castle."],
+  ["Kxd1", "White takes back."],
+  ["Bg4", "Pin the knight that defends e5."],
+  ["Be2", "White breaks the pin."],
+  ["Nc6", "Develop a knight and attack e5 again."],
+  ["Bf4", "White defends the pawn."],
+  ["O-O-O+", "Castle with check. All your pieces are active, White's king is in the open, and the pawn on e5 is weak."],
+]
+
+[[lines]]
+id = "modern-d4-e5-nxe5"
+name = "d4 and e5, with Nf3 and Nxe5"
+moves = [
+  "e4", "g6", "d4", "Bg7", "e5", "d6", "Nf3", "dxe5",
+  ["Nxe5", "White takes back with the knight, which is strong on e5."],
+  ["Nd7", "Offer to trade the strong knight."],
+  ["Nxd7", "White trades."],
+  ["Bxd7", "Take back and develop your bishop."],
+  ["c3", "White defends d4."],
+  ["e5", "Attack d4 again. White's center disappears, and the position is about equal."],
+]
+
+[[lines]]
+id = "modern-d4-e5-exd6"
+name = "d4 and e5, with exd6"
+moves = [
+  "e4", "g6", "d4", "Bg7", "e5", "d6",
+  ["exd6", "White trades the pawn away."],
+  ["cxd6", "Take back with the c-pawn. You now have more pawns in the center."],
+  ["Nf3", "White develops a knight and defends d4."],
+  ["Nf6", "Develop your knight and get ready to castle."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles."],
+  ["e6", "Keep d5 under control. Your king is safe, and you can develop the rest of your pieces in peace."],
+]
+
+[[lines]]
+id = "modern-d4-c3"
+name = "d4, with c3 and Bd3"
+moves = [
+  "e4", "g6", "d4", "Bg7",
+  ["c3", "White defends d4 with a pawn."],
+  ["d6", "Guard e5 and open the way for your other bishop."],
+  ["Bd3", "White develops the bishop and defends e4."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Nf3", "White develops a knight and gets closer to castling."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles."],
+  ["Nbd7", "Develop your knight behind the pawns and prepare e5."],
+  ["Re1", "White defends e4 once more."],
+  ["e5", "Strike in the center. You have your share of it, and your king is safe."],
+]
+
+[[lines]]
+id = "modern-d4-nc3-f4"
+name = "d4 and Nc3, with f4"
+moves = [
+  "e4", "g6", "d4", "Bg7",
+  ["Nc3", "White develops a knight and defends e4."],
+  ["d6", "Guard e5 and open the way for your other bishop."],
+  ["f4", "White builds a broad center and wants to push e5."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Nf3", "White develops the other knight and gets closer to castling."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Bd3", "White develops the bishop and defends e4 again."],
+  ["Nc6", "Develop your other knight and attack d4."],
+  ["O-O", "White castles."],
+  ["e5", "Strike in the center before White gets to push there."],
+  ["fxe5", "White takes."],
+  ["dxe5", "Take back and attack d4 again."],
+  ["d5", "White pushes past and attacks your knight."],
+  ["Nd4", "Jump into the center. If White takes the knight, you take back with the pawn and attack the knight on c3."],
+]
+
+[[lines]]
+id = "modern-d4-be3"
+name = "d4, with Be3"
+moves = [
+  "e4", "g6", "d4", "Bg7",
+  ["Be3", "White develops the bishop and defends d4."],
+  ["d6", "Guard e5 and open the way for your other bishop."],
+  ["Bd3", "White develops the other bishop and defends e4."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Nf3", "White develops a knight and gets closer to castling."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles."],
+  ["e5", "Strike in the center. If White pushes past with d5, you can move your knight and attack with f5."],
+]
+
+[[lines]]
+id = "modern-d4-c4"
+name = "d4, with c4"
+moves = [
+  "e4", "g6", "d4", "Bg7",
+  ["c4", "White takes even more space in the center."],
+  ["d6", "Guard e5 and open the way for your other bishop."],
+  ["Nc3", "White develops a knight and defends e4."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Nf3", "White develops the other knight and gets closer to castling."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["e5", "Strike in the center. If White takes twice on e5, your knight can take the pawn on e4."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop your knight and attack d4 once more."],
+  ["d5", "White pushes past and attacks your knight."],
+  ["Ne7", "Move it toward the kingside. Next you move the knight on f6 and push f5, to attack White's king."],
+]
+
+[[lines]]
+id = "modern-nf3-d4"
+name = "Nf3, with d4 and Bg5"
+moves = [
+  "e4", "g6",
+  ["Nf3", "White develops a knight before taking more of the center."],
+  ["Bg7", "Develop your bishop to the long diagonal."],
+  ["d4", "White takes the whole center."],
+  ["d6", "Guard e5 and open the way for your other bishop."],
+  ["Nc3", "White develops the other knight and defends e4."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Bg5", "White develops the bishop and puts pressure on your knight."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["Nxe4", "Take the pawn. If White takes your knight, a pawn on d5 wins a piece back."],
+  ["Nxe4", "White takes the knight."],
+  ["d5", "Attack the bishop and the knight at the same time. You win one of them back."],
+  ["Bd3", "White saves the bishop."],
+  ["dxe4", "Take the knight."],
+  ["Bxe4", "White takes back."],
+  ["c5", "Attack d4, the last pawn in White's center. Your bishop on g7 helps."],
+]
+
+[[lines]]
+id = "modern-nf3-bc4-ng5"
+name = "Nf3, with Ng5 and Qf3"
+moves = [
+  "e4", "g6", "Nf3", "Bg7",
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["d6", "Guard e5 and open the way for your other bishop."],
+  ["Ng5", "White attacks f7 with knight and bishop."],
+  ["e6", "Block the bishop's diagonal. Your queen now attacks the knight."],
+  ["Qf3", "White attacks f7 once more, but forgets the knight. This is a big mistake."],
+  ["Qxg5", "Take the knight. If White's queen takes on f7, your king takes it, because the bishop is blocked."],
+]
+
+[[lines]]
+id = "modern-nf3-bc4-ng5-d3"
+name = "Nf3, with Ng5 and d3"
+moves = [
+  "e4", "g6", "Nf3", "Bg7", "Bc4", "d6", "Ng5", "e6",
+  ["d3", "White defends the knight with the bishop on c1."],
+  ["d5", "Attack the bishop and take your share of the center."],
+  ["exd5", "White trades pawns."],
+  ["exd5", "Take back and attack the bishop again."],
+  ["Bb3", "White saves the bishop."],
+  ["h6", "Chase the knight away."],
+  ["Nf3", "White moves it back."],
+  ["Ne7", "Defend d5 and get ready to castle. White has lost time with the early attack."],
+]
+
+[[lines]]
+id = "modern-nf3-bc4-castles"
+name = "Nf3, with Bc4 and O-O"
+moves = [
+  "e4", "g6", "Nf3", "Bg7", "Bc4", "d6",
+  ["O-O", "White castles."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["d3", "White defends e4 with a pawn."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Nc3", "White develops the other knight."],
+  ["Nc6", "Develop your other knight. From a5 it can chase White's bishop."],
+  ["h3", "White keeps your bishop away from g4."],
+  ["Na5", "Attack the bishop."],
+  ["Bb3", "White keeps it on the diagonal to f7."],
+  ["Nxb3", "Trade your knight for the bishop. Now you have two bishops, and nothing aims at f7."],
+]
+
+[[lines]]
+id = "modern-bc4-qf3"
+name = "Bc4, with Qf3"
+moves = [
+  "e4", "g6",
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["Bg7", "Develop your bishop to the long diagonal."],
+  ["Qf3", "White threatens mate on f7. The queen comes out too early."],
+  ["e6", "Block the bishop's diagonal and stop the mate."],
+  ["Nc3", "White develops a knight."],
+  ["Nc6", "Develop your knight. It can jump to e5 or d4."],
+  ["Nge2", "White develops the other knight, but this is a big mistake."],
+  ["Ne5", "Attack the queen and the bishop at the same time. The queen must move, and you take the bishop."],
+]
+
+[[lines]]
+id = "modern-bc4-nf3"
+name = "Bc4, with Nf3 and d4"
+moves = [
+  "e4", "g6", "Bc4", "Bg7",
+  ["Nf3", "White develops a knight and gets closer to castling."],
+  ["d6", "Guard e5 and open the way for your other bishop."],
+  ["d4", "White takes the whole center."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Nc3", "White develops the other knight and defends e4."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles, and leaves e4 to the knight alone."],
+  ["Nxe4", "Take the pawn. If White takes your knight, a pawn on d5 wins a piece back."],
+  ["Nxe4", "White takes the knight."],
+  ["d5", "Attack the bishop and the knight at the same time. You win one of them back."],
+  ["Bd3", "White saves the bishop."],
+  ["dxe4", "Take the knight."],
+  ["Bxe4", "White takes back."],
+  ["Nd7", "Develop your knight. The material is even, and White's strong pawn on e4 is gone."],
+]
+
+[[lines]]
+id = "modern-nc3"
+name = "Nc3, with Nf3 and Bc4"
+moves = [
+  "e4", "g6",
+  ["Nc3", "White develops a knight and defends e4."],
+  ["Bg7", "Develop your bishop to the long diagonal."],
+  ["Nf3", "White develops the other knight and gets closer to castling."],
+  ["d6", "Guard e5 and open the way for your other bishop."],
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["d3", "White defends e4 with a pawn."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop your other knight. From a5 it can chase White's bishop."],
+  ["Be3", "White develops the other bishop."],
+  ["Ng4", "Attack the bishop. Trade it if White lets you, and your bishop on g7 rules the dark squares."],
+]
+
+[[lines]]
+id = "modern-nf3-nc3"
+name = "Nf3, with Nc3 and d4"
+moves = [
+  "e4", "g6", "Nf3", "Bg7",
+  ["Nc3", "White develops the other knight and defends e4."],
+  ["d6", "Guard e5 and open the way for your other bishop."],
+  ["d4", "White takes the whole center."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Be3", "White develops the bishop and defends d4."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Bd3", "White develops the other bishop and gets ready to castle."],
+  ["Nc6", "Develop your other knight and attack d4."],
+  ["h3", "White keeps your pieces away from g4."],
+  ["e5", "Strike in the center. If White pushes past with d5, your knight goes to e7 or d4."],
+]
+
+[[lines]]
+id = "modern-qf3"
+name = "An Early Qf3"
+moves = [
+  "e4", "g6",
+  ["Qf3", "White looks at f7. The queen comes out too early, and takes f3 from the knight."],
+  ["Bg7", "Develop your bishop to the long diagonal."],
+  ["Bc4", "White threatens mate on f7."],
+  ["e6", "Block the bishop's diagonal and stop the mate."],
+  ["Nc3", "White develops a knight."],
+  ["Nc6", "Develop your knight. It can jump to e5 or d4."],
+  ["Nge2", "White develops the other knight, but this is a big mistake."],
+  ["Ne5", "Attack the queen and the bishop at the same time. The queen must move, and you take the bishop."],
+]
+
+[[lines]]
+id = "modern-e5"
+name = "An Early e5"
+moves = [
+  "e4", "g6",
+  ["e5", "White takes space, but this is a mistake. The pawn is easy to attack."],
+  ["d6", "Attack the pawn right away."],
+  ["exd6", "White trades the pawn away."],
+  ["cxd6", "Take back with the c-pawn. You now have more pawns in the center."],
+  ["d4", "White takes a share of the center."],
+  ["Bg7", "Develop your bishop and attack d4."],
+  ["Nf3", "White develops a knight and defends d4."],
+  ["Nf6", "Develop your knight and get ready to castle."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+]
+
+[[lines]]
+id = "modern-f4"
+name = "An Early f4"
+moves = [
+  "e4", "g6",
+  ["f4", "White takes space on the kingside, but this is a mistake. It weakens the king."],
+  ["Bg7", "Develop your bishop to the long diagonal."],
+  ["Nf3", "White develops a knight and gets closer to castling."],
+  ["d6", "Guard e5 and open the way for your other bishop."],
+  ["d4", "White builds a broad center and wants to push e5."],
+  ["Nf6", "Develop a knight and attack the pawn on e4."],
+  ["Bd3", "White develops the bishop and defends e4 again."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop your other knight and attack d4."],
+  ["c3", "White defends d4 with a pawn."],
+  ["e5", "Strike in the center before White gets to push there."],
+]

@@ -64,7 +64,10 @@ fn a_game_belongs_to_the_opening_it_reaches_last() {
         (white("e4 e5 Bc4 Nc6 Nf3 Nf6"), Some("italian-game")),
         (white("c4 e5 Nc3 Nf6"), Some("english-opening")),
         (white("e4 e5 d4 exd4"), None),
-        (black("e4 g6 d4 Bg7"), None),
+        (black("e4 g6 d4 Bg7"), Some("modern-defense")),
+        (black("e4 d6 d4 Nf6"), Some("pirc-defense")),
+        (black("d4 Nf6 c4 g6"), Some("kings-indian-defense")),
+        (black("e4 Nf6 e5 Nd5"), None),
         (black("e4 c5 Nf3 d6"), Some("sicilian-defense")),
         (black("e4 e6 d4 d5"), Some("french-defense")),
         (white("e4 c6 d4 d5 c4 Nf6"), Some("e4-other-replies")),
@@ -149,14 +152,14 @@ fn a_game_that_cannot_be_read_does_not_stop_the_others() {
 #[test]
 fn openings_the_app_lacks_go_by_their_main_name() {
     let trainer = trainer();
-    let modern = |name| game(Side::Black, "e4 g6 d4 Bg7", name);
+    let alekhine = |name| game(Side::Black, "e4 Nf6 e5 Nd5", name);
     let gambit = |name| game(Side::White, "e4 e5 d4 exd4", name);
     let bird = game(Side::Black, "f4 d5 Nf3 g6", "Bird Opening");
     let report = report(
         &trainer,
         &[
-            (2, modern("Modern Defense: Standard Line")),
-            (1, modern("Modern Defense")),
+            (2, alekhine("Alekhine Defense: Normal Variation")),
+            (1, alekhine("Alekhine Defense")),
             (1, gambit("Danish Gambit Accepted: Copenhagen Defense")),
             (1, gambit("Danish Gambit Declined")),
             (1, bird),
@@ -170,7 +173,7 @@ fn openings_the_app_lacks_go_by_their_main_name() {
     assert_eq!(
         openings,
         [
-            ("Modern Defense", Side::Black, RegisterGroup::BlackVsE4, 3),
+            ("Alekhine Defense", Side::Black, RegisterGroup::BlackVsE4, 3),
             ("Danish Gambit", Side::White, RegisterGroup::White, 2),
             ("Bird Opening", Side::Black, RegisterGroup::BlackVsOther, 1),
         ]
@@ -195,8 +198,8 @@ fn an_opening_the_app_has_for_the_other_side_is_not_called_missing() {
         taught_for(game(Side::Black, "d4 e6 c4 d5", gambit)),
         (None, Some(Side::White))
     );
-    let modern = game(Side::Black, "e4 g6 d4 Bg7", "Modern Defense");
-    assert_eq!(taught_for(modern), (None, None));
+    let alekhine = game(Side::Black, "e4 Nf6 e5 Nd5", "Alekhine Defense");
+    assert_eq!(taught_for(alekhine), (None, None));
 
     let focus = report(&trainer, &[(20, game(Side::White, "d4 e6 e4 d5", french))]).focus;
     assert!(matches!(
@@ -241,15 +244,15 @@ fn a_game_without_a_name_counts_but_is_not_listed() {
 #[test]
 fn results_are_shown_from_20_games() {
     let trainer = trainer();
-    let modern = |result| Game {
+    let alekhine = |result| Game {
         result,
-        ..black("e4 g6 d4 Bg7")
+        ..black("e4 Nf6 e5 Nd5")
     };
     let report_of = |lost| {
         let games = [
-            (9, modern(GameResult::Won)),
-            (4, modern(GameResult::Drawn)),
-            (lost, modern(GameResult::Lost)),
+            (9, alekhine(GameResult::Won)),
+            (4, alekhine(GameResult::Drawn)),
+            (lost, alekhine(GameResult::Lost)),
         ];
         report(&trainer, &games).openings[0].score_percent
     };
@@ -325,13 +328,13 @@ fn an_opening_the_app_lacks_is_worth_focus_when_it_is_common() {
             opening: None,
             ..black("a3 a6")
         };
-        let modern = game(Side::Black, "e4 g6 d4 Bg7", "Modern Defense");
-        report(&trainer, &[(times, modern), (others, other)]).focus
+        let alekhine = game(Side::Black, "e4 Nf6 e5 Nd5", "Alekhine Defense");
+        report(&trainer, &[(times, alekhine), (others, other)]).focus
     };
     assert_eq!(
         focus(5, 45),
         [Focus::Missing {
-            name: "Modern Defense".into(),
+            name: "Alekhine Defense".into(),
             side: Side::Black,
             games: 5,
             of_games: 50,
@@ -357,7 +360,7 @@ fn only_the_three_most_frequent_are_worth_focus() {
     let games: Vec<_> = names
         .iter()
         .enumerate()
-        .map(|(index, name)| (10 + index, game(Side::Black, "e4 g6 d4 Bg7", name)))
+        .map(|(index, name)| (10 + index, game(Side::Black, "e4 Nf6 e5 Nd5", name)))
         .collect();
     let focus = report(&trainer(), &games).focus;
     let names: Vec<_> = focus

@@ -20,7 +20,7 @@ fn game<'a>(side: Side, moves: &'a str, opening: Option<&'a str>, result: GameRe
 
 /// One game of every kind that is stored in its own way.
 fn games() -> Vec<Game<'static>> {
-    let modern = Some("Modern Defense: Standard Line");
+    let alekhine = Some("Alekhine Defense: Normal Variation");
     vec![
         game(
             Side::White,
@@ -35,7 +35,7 @@ fn games() -> Vec<Game<'static>> {
             GameResult::Drawn,
         ),
         game(Side::White, "e4 e5 Nf3 Nc6 Bc4 Bc5", None, GameResult::Won),
-        game(Side::Black, "e4 g6 d4 Bg7", modern, GameResult::Lost),
+        game(Side::Black, "e4 Nf6 e5 Nd5", alekhine, GameResult::Lost),
         game(Side::Black, "a3 a6", None, GameResult::Drawn),
     ]
 }

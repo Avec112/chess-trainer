@@ -1,0 +1,499 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+# Black plays g6, Bg7, castles and d6 against nearly everything, as in pirc-defense.toml.
+# When White has a knight on c3 and no pawn on c4, Black plays d5 instead, which stops e4.
+id = "kings-indian-defense"
+name = "King's Indian Defense"
+eco = "E60"
+article = "https://en.wikipedia.org/wiki/King%27s_Indian_Defence"
+side = "black"
+group = "black-vs-d4"
+shows = 2
+description = "Answer 1. d4 with Nf6, g6 and Bg7, castle, and then attack the center with e5 or c5. You can play the same first moves against almost everything."
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "high"
+ratings = [900, 2200]
+page = "https://taketaketake.com/openings/kings-indian-defence"
+
+[[lines]]
+id = "kings-indian-classical"
+name = "Classical Variation, with O-O"
+moves = [
+  ["d4", "White takes space in the center and opens the way for the bishop on c1."],
+  ["Nf6", "Develop a knight and stop White from pushing a pawn to e4."],
+  ["c4", "White takes more space and controls d5."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["Nc3", "White develops a knight and prepares e4."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["e4", "White takes the whole center."],
+  ["d6", "Stop White from pushing to e5. The center is big, but you will attack it."],
+  ["Nf3", "White develops the other knight and gets closer to castling."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["e5", "Strike in the center. If White takes twice on e5, your knight can take the pawn on e4."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop your knight and attack d4 once more."],
+  ["d5", "White pushes past and attacks your knight."],
+  ["Ne7", "Move it toward the kingside, where you will attack."],
+  ["Ne1", "White brings the knight to d3, where it helps on the queenside."],
+  ["Nd7", "Clear the way for your f-pawn."],
+  ["Nd3", "White gets ready to push c5."],
+  ["f5", "Start your attack. White plays on the queenside, and you go for the king."],
+]
+
+[[lines]]
+id = "kings-indian-classical-d5"
+name = "Classical Variation, with d5"
+moves = [
+  "d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "Nf3", "O-O", "Be2", "e5",
+  ["d5", "White closes the center."],
+  ["a5", "Keep White from chasing your knight with b4. It is going to c5."],
+  ["O-O", "White castles."],
+  ["Na6", "Bring the knight toward c5, where it attacks e4."],
+  ["Bg5", "White develops the bishop and puts pressure on your knight."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bh4", "White keeps the pressure on your knight."],
+  ["Qe8", "Move your queen out of the pin. Now your knight on f6 can move, and your f-pawn can go to f5."],
+]
+
+[[lines]]
+id = "kings-indian-classical-dxe5"
+name = "Classical Variation, with dxe5"
+moves = [
+  "d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "Nf3", "O-O", "Be2", "e5",
+  ["dxe5", "White trades pawns and hopes to win one."],
+  ["dxe5", "Take the pawn."],
+  ["Qxd8", "White trades queens."],
+  ["Rxd8", "Take back. Your rook is on the open file."],
+  ["Nxe5", "White takes a pawn, but you get it back."],
+  ["Nxe4", "Take on e4. If White takes your knight, your bishop takes the one on e5."],
+]
+
+[[lines]]
+id = "kings-indian-classical-bd3"
+name = "Classical Variation, with Bd3"
+moves = [
+  "d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "Nf3", "O-O",
+  ["Bd3", "White develops the bishop and defends e4 again."],
+  ["e5", "Strike in the center and attack d4."],
+  ["d5", "White closes the center."],
+  ["a5", "Keep White from chasing your knight with b4. It is going to c5."],
+  ["O-O", "White castles."],
+  ["Na6", "Bring the knight toward c5."],
+  ["a3", "White prepares b4."],
+  ["Nc5", "Get there first. Your knight attacks e4 and the bishop on d3."],
+]
+
+[[lines]]
+id = "kings-indian-classical-h3"
+name = "Classical Variation, with h3"
+moves = [
+  "d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "Nf3", "O-O",
+  ["h3", "White keeps your pieces away from g4."],
+  ["e5", "Strike in the center and attack d4."],
+  ["d5", "White closes the center."],
+  ["Nh5", "Move your knight toward f4 and clear the way for your f-pawn."],
+  ["Be2", "White develops the bishop."],
+  ["Nf4", "Put your knight on f4, close to White's king. It attacks g2."],
+]
+
+[[lines]]
+id = "kings-indian-four-pawns"
+name = "Four Pawns Attack"
+moves = [
+  "d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6",
+  ["f4", "White builds a wall of four pawns. This is the Four Pawns Attack."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Nf3", "White develops the other knight and gets closer to castling."],
+  ["c5", "Attack d4 from the side."],
+  ["d5", "White pushes past."],
+  ["e6", "Attack the center again."],
+  ["Bd3", "White develops the bishop and defends e4."],
+  ["exd5", "Trade pawns and open the e-file."],
+  ["cxd5", "White takes back."],
+  ["Re8", "Put your rook on the open file, where it looks at e4 and White's king."],
+]
+
+[[lines]]
+id = "kings-indian-four-pawns-e5"
+name = "Four Pawns Attack, with e5"
+moves = [
+  "d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "f4", "O-O",
+  ["e5", "White attacks your knight, but this is a mistake. The center is not ready for it."],
+  ["dxe5", "Take the pawn."],
+  ["fxe5", "White takes back and attacks your knight again."],
+  ["Nfd7", "Move the knight back and attack e5."],
+  ["Nf3", "White defends the pawn."],
+  ["c5", "Attack d4 too. White cannot hold both pawns."],
+  ["d5", "White pushes past."],
+  ["Nxe5", "Take the pawn. The center has fallen, and you are a pawn ahead."],
+]
+
+[[lines]]
+id = "kings-indian-samisch"
+name = "Sämisch Variation"
+moves = [
+  "d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6",
+  ["f3", "White makes e4 solid. This is the Sämisch Variation."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Be3", "White develops the bishop and defends d4."],
+  ["c5", "Attack d4 from the side. If White takes on c5, you get active pieces for the pawn."],
+  ["d5", "White pushes past."],
+  ["e6", "Attack the center again."],
+  ["Qd2", "White prepares to castle on the queenside and trade your bishop with Bh6."],
+  ["exd5", "Trade pawns and open the e-file."],
+  ["cxd5", "White takes back."],
+  ["Re8", "Put your rook on the open file. Next you can push a6 and b5 on the queenside."],
+]
+
+[[lines]]
+id = "kings-indian-c4-nf3-bg5"
+name = "c4 and Nf3, with Bg5"
+moves = [
+  "d4", "Nf6", "c4", "g6", "Nc3", "Bg7",
+  ["Nf3", "White develops the other knight and waits with e4."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Bg5", "White develops the bishop and puts pressure on your knight."],
+  ["d6", "Prepare to push e5."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bh4", "White keeps the pressure on your knight."],
+  ["g5", "Chase it once more. Your king is safe enough, since White has few pieces nearby."],
+  ["Bg3", "White moves the bishop back."],
+  ["Nh5", "Attack it again. You win the bishop for a knight, and your own bishop rules the dark squares."],
+]
+
+[[lines]]
+id = "kings-indian-c4-bg5"
+name = "c4 and Nc3, with Bg5"
+moves = [
+  "d4", "Nf6", "c4", "g6", "Nc3", "Bg7",
+  ["Bg5", "White develops the bishop and puts pressure on your knight."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bh4", "White keeps the pressure on your knight."],
+  ["d6", "Prepare to push e5, and open the way for your bishop on c8."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Nf3", "White develops the other knight and gets closer to castling."],
+  ["g5", "Chase the bishop once more. Your king is safe enough, since White has few pieces nearby."],
+  ["Bg3", "White moves the bishop back."],
+  ["Nh5", "Attack it again. You win the bishop for a knight, and your own bishop rules the dark squares."],
+]
+
+[[lines]]
+id = "kings-indian-fianchetto"
+name = "Fianchetto Variation"
+moves = [
+  "d4", "Nf6", "c4", "g6",
+  ["Nf3", "White develops a knight."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["g3", "White makes room for a bishop on g2, opposite yours."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Bg2", "White develops the bishop."],
+  ["d6", "Prepare to push e5."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop your knight and support e5."],
+  ["Nc3", "White develops the other knight."],
+  ["e5", "Strike in the center."],
+  ["d5", "White pushes past and attacks your knight."],
+  ["Ne7", "Move it toward the kingside. Next you move the knight on f6 and push f5."],
+]
+
+[[lines]]
+id = "kings-indian-c4-nf3-e4"
+name = "c4 and Nf3, with e4"
+moves = [
+  "d4", "Nf6", "c4", "g6", "Nf3", "Bg7",
+  ["Nc3", "White develops the other knight and prepares e4."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["e4", "White takes the whole center."],
+  ["d6", "Stop White from pushing to e5. The center is big, but you will attack it."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["e5", "Strike in the center. If White takes twice on e5, your knight can take the pawn on e4."],
+  ["d5", "White closes the center."],
+  ["a5", "Keep White from chasing your knight with b4. It is going to c5."],
+  ["O-O", "White castles."],
+  ["Na6", "Bring the knight toward c5, where it attacks e4. You also want to push f5."],
+]
+
+[[lines]]
+id = "kings-indian-bf4-bd3"
+name = "London System, with Bd3"
+moves = [
+  "d4", "Nf6",
+  ["Bf4", "White develops the bishop first. This is the London System."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Bd3", "White develops the bishop and gets ready to castle."],
+  ["d6", "Take e5 away from White, and prepare to push there yourself."],
+  ["O-O", "White castles."],
+  ["Nbd7", "Develop your knight and support e5."],
+  ["h3", "White makes a square on h2 for the bishop."],
+  ["e5", "Attack the bishop. You also threaten to push to e4 and attack two pieces at once."],
+]
+
+[[lines]]
+id = "kings-indian-bf4-be2"
+name = "London System, with Be2"
+moves = [
+  "d4", "Nf6", "Bf4", "g6", "e3", "Bg7", "Nf3", "O-O",
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["d6", "Take e5 away from White."],
+  ["O-O", "White castles and leaves the bishop without a square on h2."],
+  ["Nh5", "Attack the bishop."],
+  ["Bg5", "White moves it away."],
+  ["h6", "Chase it."],
+  ["Bh4", "White has only one square left."],
+  ["g5", "Chase it again."],
+  ["Bg3", "White moves it back."],
+  ["Nxg3", "Trade your knight for the bishop. You have two bishops, and yours rules the dark squares."],
+]
+
+[[lines]]
+id = "kings-indian-bf4-nc3"
+name = "London System, with Nc3"
+moves = [
+  "d4", "Nf6", "Bf4", "g6",
+  ["Nc3", "White develops a knight and wants to push e4."],
+  ["d5", "Stop e4. With a knight on c3, White cannot easily attack this pawn with c4."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["Nf3", "White develops the other knight and gets closer to castling."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["c5", "Attack d4 from the side. You have at least your share of the center."],
+]
+
+[[lines]]
+id = "kings-indian-nf3-bf4"
+name = "Nf3, with Bf4"
+moves = [
+  "d4", "Nf6",
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["Bf4", "White develops the bishop. This is the London System."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Bd3", "White develops the bishop and gets ready to castle."],
+  ["d6", "Take e5 away from White, and prepare to push there yourself."],
+  ["O-O", "White castles."],
+  ["Nbd7", "Develop your knight and support e5."],
+  ["h3", "White makes a square on h2 for the bishop."],
+  ["e5", "Attack the bishop. You also threaten to push to e4 and attack two pieces at once."],
+]
+
+[[lines]]
+id = "kings-indian-nf3-e3"
+name = "Nf3, with e3"
+moves = [
+  "d4", "Nf6", "Nf3", "g6",
+  ["e3", "White supports d4 and opens the way for the bishop on f1."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["Bd3", "White develops the bishop and gets ready to castle."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles."],
+  ["d6", "Take e5 away from White, and prepare to push there yourself."],
+  ["Nbd2", "White develops the other knight and prepares e4."],
+  ["Nbd7", "Develop your knight and support e5."],
+  ["e4", "White takes the center after all."],
+  ["e5", "Strike back at once. You have an equal share of the center."],
+]
+
+[[lines]]
+id = "kings-indian-nf3-c4"
+name = "Nf3, with c4"
+moves = [
+  "d4", "Nf6", "Nf3", "g6",
+  ["c4", "White takes more space and controls d5."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["Nc3", "White develops the other knight and prepares e4."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["e4", "White takes the whole center."],
+  ["d6", "Stop White from pushing to e5. The center is big, but you will attack it."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["e5", "Strike in the center. If White takes twice on e5, your knight can take the pawn on e4."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop your knight and attack d4 once more."],
+  ["d5", "White pushes past and attacks your knight."],
+  ["Ne7", "Move it toward the kingside. Next you move the knight on f6 and push f5, to attack White's king."],
+]
+
+[[lines]]
+id = "kings-indian-nc3-bf4"
+name = "Nc3, with Bf4"
+moves = [
+  "d4", "Nf6",
+  ["Nc3", "White develops a knight and wants to push e4."],
+  ["d5", "Stop e4. With a knight on c3, White cannot easily attack this pawn with c4."],
+  ["Bf4", "White develops the bishop."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["Nf3", "White develops the other knight and gets closer to castling."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["c5", "Attack d4 from the side. You have at least your share of the center."],
+]
+
+[[lines]]
+id = "kings-indian-nc3-bg5"
+name = "Nc3, with Bg5"
+moves = [
+  "d4", "Nf6", "Nc3", "d5",
+  ["Bg5", "White develops the bishop and puts pressure on your knight."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["Nf3", "White develops the other knight and gets closer to castling."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Bd3", "White develops the bishop and gets ready to castle."],
+  ["c5", "Attack d4 from the side. You have at least your share of the center."],
+]
+
+[[lines]]
+id = "kings-indian-nc3-e4"
+name = "Blackmar-Diemer Gambit"
+moves = [
+  "d4", "Nf6", "Nc3", "d5",
+  ["e4", "White gives up a pawn for quick development. This is risky, but you must know what to do."],
+  ["dxe4", "Take the pawn."],
+  ["f3", "White wants to open the f-file."],
+  ["exf3", "Take this one too."],
+  ["Nxf3", "White takes back and has active pieces."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7, and you are a pawn ahead."],
+]
+
+[[lines]]
+id = "kings-indian-e3-bd3"
+name = "e3, with Bd3"
+moves = [
+  "d4", "Nf6",
+  ["e3", "White supports d4 and opens the way for the bishop on f1."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["Bd3", "White develops the bishop."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["f4", "White takes control of e5 and wants to attack your king. This is the Stonewall."],
+  ["c5", "Attack d4 from the side."],
+  ["c3", "White defends d4 with a pawn."],
+  ["d6", "Guard e5 and open the way for your bishop on c8."],
+  ["Nf3", "White develops a knight and gets closer to castling."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop your knight. Next you can push e5, and White's bishop on c1 is shut in behind its own pawns."],
+]
+
+[[lines]]
+id = "kings-indian-e3-nf3"
+name = "e3, with Nf3"
+moves = [
+  "d4", "Nf6", "e3", "g6",
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles."],
+  ["d6", "Take e5 away from White, and prepare to push there yourself."],
+  ["c4", "White takes more space."],
+  ["e5", "Strike in the center. If White wins a pawn there, your knight goes to e4, and your active pieces make up for it."],
+  ["Nc3", "White develops the other knight."],
+  ["Nbd7", "Defend e5 and develop. You have your share of the center, and next comes Re8 and e4."],
+]
+
+[[lines]]
+id = "kings-indian-bg5"
+name = "Bg5, with Bxf6"
+moves = [
+  "d4", "Nf6",
+  ["Bg5", "White attacks your knight. This is the Trompowsky Attack."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["Bxf6", "White trades the bishop for your knight."],
+  ["exf6", "Take back. Your king will be safe, and you have two bishops."],
+  ["e3", "White supports d4."],
+  ["d5", "Take your share of the center and stop e4."],
+  ["Nf3", "White develops a knight and gets closer to castling."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["Bd3", "White develops the bishop and gets ready to castle."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["O-O", "White castles."],
+  ["f5", "Take control of e4 and open the diagonal for your bishop."],
+]
+
+[[lines]]
+id = "kings-indian-f3"
+name = "f3, with e4"
+moves = [
+  "d4", "Nf6",
+  ["f3", "White wants to push e4, but this is a mistake. It weakens the king and takes f3 from the knight."],
+  ["d5", "Stop e4."],
+  ["e4", "White gives up a pawn to get there anyway."],
+  ["dxe4", "Take the pawn."],
+  ["Nc3", "White attacks e4 once more."],
+  ["exf3", "Take this one too."],
+  ["Nxf3", "White takes back and has active pieces."],
+  ["g6", "Make room for your bishop on g7, where it looks down the long diagonal."],
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7, and you are a pawn ahead."],
+]
+
+[[lines]]
+id = "kings-indian-e4"
+name = "An Early e4"
+moves = [
+  "d4", "Nf6",
+  ["e4", "White gives up a pawn, but this is a mistake."],
+  ["Nxe4", "Take the pawn."],
+  ["Bd3", "White attacks your knight."],
+  ["d5", "Defend it with a pawn, and take your share of the center."],
+  ["Bxe4", "White trades the bishop for your knight."],
+  ["dxe4", "Take back."],
+  ["Nc3", "White attacks the pawn."],
+  ["Bf5", "Defend it and develop. You are a pawn ahead with two bishops."],
+]
+
+[[lines]]
+id = "kings-indian-bf4-nf3"
+name = "London System, with an Early Nf3"
+moves = [
+  "d4", "Nf6", "Bf4", "g6",
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["d6", "Take e5 away from White."],
+  ["O-O", "White castles and leaves the bishop without a square on h2."],
+  ["Nh5", "Attack the bishop."],
+  ["Bg5", "White moves it away."],
+  ["h6", "Chase it."],
+  ["Bh4", "White has only one square left."],
+  ["g5", "Chase it again."],
+  ["Bg3", "White moves it back."],
+  ["Nxg3", "Trade your knight for the bishop. You have two bishops, and yours rules the dark squares."],
+]
+
+[[lines]]
+id = "kings-indian-nf3-nc3"
+name = "Nf3, with Nc3"
+moves = [
+  "d4", "Nf6", "Nf3", "g6",
+  ["Nc3", "White develops the other knight and wants to push e4."],
+  ["d5", "Stop e4. With a knight on c3, White cannot easily attack this pawn with c4."],
+  ["Bf4", "White develops the bishop."],
+  ["Bg7", "Develop your bishop. You are ready to castle."],
+  ["e3", "White opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe behind the bishop on g7."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["c5", "Attack d4 from the side. You have at least your share of the center."],
+]
