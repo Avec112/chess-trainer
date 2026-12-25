@@ -231,7 +231,9 @@
   /* A thin edge, since the black pieces are nearly as dark as the page. WebKitGTK
      draws none if it is thinner than a whole pixel. */
   .taken .black {
-    filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff);
+    --edge: 0 var(--faded);
+    filter: drop-shadow(1px 0 var(--edge)) drop-shadow(-1px 0 var(--edge)) drop-shadow(0 1px var(--edge))
+      drop-shadow(0 -1px var(--edge));
   }
 
   .taken .same {
