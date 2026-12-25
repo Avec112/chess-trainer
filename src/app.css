@@ -67,11 +67,19 @@ button.link:hover {
   color: var(--text);
 }
 
+/* Linux and macOS draw the scrollbar on top of the content, so it gets room of
+   its own in the gap to the right. */
+.scrolls,
+.page {
+  overflow-y: auto;
+  margin-right: -14px;
+  padding-right: 14px;
+}
+
 /* A screen without a board. */
 .page {
   grid-column: 2 / -1;
   max-width: 40em;
-  overflow-y: auto;
 }
 
 .page h1 {

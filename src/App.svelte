@@ -181,7 +181,7 @@
   <p class="failed" role="alert">{text.failures[failure]}</p>
 {:else if screen}
   <main>
-    <div class="register">
+    <div class="register scrolls">
       <Register
         {openings}
         totalDue={screen.dueLines}
@@ -254,7 +254,6 @@
   .register {
     /* Keeps hidden labels inside, so they do not make the page taller than the window. */
     position: relative;
-    overflow-y: auto;
   }
 
   .failed {

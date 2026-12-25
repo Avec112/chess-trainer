@@ -82,7 +82,7 @@
 {/snippet}
 
 <div><Board {position} side={opening.side} /></div>
-<section class="details browse">
+<section class="details browse scrolls">
   <h1>{opening.name} <span class="eco">{opening.eco}</span></h1>
   <p class="description">{opening.description}</p>
   <details>
@@ -135,17 +135,13 @@
     {/if}
   </div>
   <p class="muted keys">{text.keysHint}</p>
-  <div class="tree" role="group" aria-label={text.moves}>
+  <div class="tree scrolls" role="group" aria-label={text.moves}>
     <MoveTree {opening} {guide} {line} current={node} onselect={goToNode} />
   </div>
 </section>
 
 <style>
   /* When the window is low, the whole pane scrolls instead of hiding the tree. */
-  .browse {
-    overflow-y: auto;
-  }
-
   .browse > * {
     flex-shrink: 0;
   }
@@ -154,7 +150,6 @@
     flex: 1;
     min-height: 7em;
     margin-top: 12px;
-    overflow-y: auto;
   }
 
   .details .keys {
