@@ -122,11 +122,19 @@ fn counts_are_not_saved_for_an_account_that_was_removed_meanwhile() {
 }
 
 #[test]
-fn only_accounts_on_lichess_are_part_of_the_report() {
+fn games_from_both_sites_are_added_up() {
     let mut trainer = trainer();
-    let other = Account::new(Site::ChessCom, "zoe").unwrap();
-    trainer.add_account(&other).unwrap();
-    assert!(trainer.your_openings().unwrap().accounts.is_empty());
+    let accounts = [Site::Lichess, Site::ChessCom].map(|site| Account::new(site, "zoe").unwrap());
+    for account in &accounts {
+        trainer.add_account(account).unwrap();
+        save(&mut trainer, account, &games());
+    }
+    let yours = trainer.your_openings().unwrap();
+    assert_eq!(
+        yours.accounts,
+        accounts.map(|account| counted(&account, 5, 0))
+    );
+    assert_eq!(yours.report.games, 10);
 }
 
 /// The database of version 0.2.0, the last one without counts.

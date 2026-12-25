@@ -54,7 +54,7 @@
   });
 
   function stateOf({ account, games, countedDaysAgo }: trainer.CountedAccount) {
-    const failure = lookups.find(({ account: { username } }) => username === account.username)?.failure;
+    const failure = lookups.find(({ account: { site, username } }) => site === account.site && username === account.username)?.failure;
     const counted = countedDaysAgo === null ? text.notCounted : text.counted(games, countedDaysAgo);
     if (!failure) return counted;
     const reason = text.lookupFailures[failure];
@@ -86,12 +86,12 @@
   {#if yours}
     {#if yours.accounts.length === 0}
       <p>{text.accountNeeded}</p>
-      <button class="primary" onclick={onaccounts}>{text.addLichessAccount}</button>
+      <button class="primary" onclick={onaccounts}>{text.addAnAccount}</button>
     {:else}
       <p>{text.yourOpeningsHint}</p>
       <ul class="accounts">
-        {#each yours.accounts as counted (counted.account.username)}
-          <li><span class="name">{counted.account.username}</span> {stateOf(counted)}</li>
+        {#each yours.accounts as counted (`${counted.account.site} ${counted.account.username}`)}
+          <li><span class="name">{counted.account.username}</span> {text.sites[counted.account.site]}: {stateOf(counted)}</li>
         {/each}
       </ul>
       <div class="controls">
@@ -102,13 +102,13 @@
         {#if isSearching}<button onclick={cancel}>{text.cancel}</button>{/if}
       </div>
       <p class="visually-hidden" role="status">
-        {progress && progress !== "starting" ? text.fetchingGames(progress.username) : ""}
+        {progress && progress !== "starting" ? text.fetchingGames(progress.account) : ""}
       </p>
       {#if progress && progress !== "starting"}
         <div class="progress">
-          <progress aria-label={text.fetchingGames(progress.username)} max={progress.mostGames} value={progress.games}
+          <progress aria-label={text.fetchingGames(progress.account)} max={progress.mostGames} value={progress.games}
           ></progress>
-          <span aria-hidden="true">{text.fetchedGames(progress.username, progress.games)}</span>
+          <span aria-hidden="true">{text.fetchedGames(progress.account, progress.games)}</span>
         </div>
       {/if}
     {/if}

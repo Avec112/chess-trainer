@@ -3,7 +3,7 @@ mod common;
 use common::{learn, opening, trainer, trainer_with, trainer_with_whole_lines};
 use trainer::{
     Amount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, RegisterGroup, Side,
-    Trainer,
+    Trainer, opening_name,
 };
 
 fn game<'a>(side: Side, moves: &'a str, opening: &'a str) -> Game<'a> {
@@ -402,4 +402,21 @@ fn counts_from_several_accounts_are_added_together() {
     let report = trainer.game_report(&counts).unwrap();
     assert_eq!(report.games, 4);
     assert!(report.openings.iter().all(|opening| opening.games == 2));
+}
+
+#[test]
+fn a_game_is_named_after_its_last_position_with_a_name() {
+    for (moves, name) in [
+        ("e4 e5 Nf3 Nc6 Bc4 h6 a3 a6 Nxe5", Some("Italian Game")),
+        ("e4 Nf6 e5 Nd5", Some("Alekhine Defense")),
+        // Another order of moves.
+        (
+            "Nf3 Nf6 d4 g6 c4 Bg7 Nc3 d6 e4",
+            Some("King's Indian Defense"),
+        ),
+        ("e4 nonsense", Some("King's Pawn Game")),
+        ("", None),
+    ] {
+        assert_eq!(opening_name(moves), name, "{moves}");
+    }
 }

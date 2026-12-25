@@ -69,9 +69,9 @@ The app contacts the two sites only when you choose **Find my level**. It sends 
 
 ### Your openings
 
-**Your openings** shows which openings you play and meet, and where training helps most. It needs an account on Lichess, added as above.
+**Your openings** shows which openings you play and meet, and where training helps most. It needs an account on Lichess or Chess.com, added as above.
 
-The app contacts Lichess only when you choose **Look up my games**. It sends the same as when it finds your level, and fetches up to 200 of the last rated blitz and rapid games of each account. The games are thrown away once they are counted. Only the counts and their date are stored, on your computer, until you look up the games again or remove the account.
+The app contacts the two sites only when you choose **Look up my games**. It sends the same as when it finds your level, and fetches up to 200 of the last rated blitz and rapid games of each account. On Chess.com it looks through the last 24 months with games at most. The games are thrown away once they are counted. Only the counts and their date are stored, on your computer, until you look up the games again or remove the account.
 
 Use Chess Trainer between your games, never for help during one.
 
@@ -113,6 +113,14 @@ zstd -dc ~/lichess.pgn.zst | cargo run --release -p count-moves -- "Lichess rate
 `zstd` complains that the file ends too early, which is fine. Do not write straight to `content/frequencies.toml`: that empties the file while the tool, which includes it, is being built.
 
 The tool also lists the common replies that each opening has no line for.
+
+### Opening names
+
+`content/opening-names.tsv` names the openings in games from Chess.com the way Lichess does. To update it, run this in a copy of [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings):
+
+```sh
+cat [a-e].tsv | awk -F'\t' '$1 != "eco" { split($2, name, ":"); gsub(/[0-9]+\. /, "", $3); print name[1] "\t" $3 }' > opening-names.tsv
+```
 
 ### The signing key
 

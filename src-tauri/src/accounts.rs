@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
 use trainer::{Account, Level, Rating, Site, Speed, Suggestion};
 
-use crate::{Failure, SharedTrainer, lichess::Lichess, logged_failure, with_trainer};
+use crate::{Failure, SharedTrainer, logged_failure, sites::Sites, with_trainer};
 
 /// How long one lookup may take.
 const TIME_LIMIT: Duration = Duration::from_secs(15);
@@ -123,46 +123,32 @@ pub fn remove_account(trainer: SharedTrainer, site: Site, username: &str) -> Res
 pub async fn find_level(
     app: AppHandle,
     trainer: SharedTrainer<'_>,
-    lichess: State<'_, Lichess>,
+    sites: State<'_, Sites>,
 ) -> Result<LevelSearch, Failure> {
     let accounts = with_trainer(&trainer, |trainer| trainer.accounts())?;
     let client = client(&app.package_info().version.to_string()).map_err(logged_failure)?;
     let fetch = |address: String| fetch(&client, address);
-    Ok(search(accounts, &lichess, Instant::now, fetch).await)
+    Ok(search(accounts, &sites, Instant::now, fetch).await)
 }
 
 /// What a site answers.
 type Answer = (StatusCode, Vec<u8>);
 
-/// Asks about one Account at a time. A site that gets too many requests is not
-/// asked again in the same search, and Lichess not before its pause is over.
+/// Asks about one Account at a time.
 async fn search<F: Future<Output = reqwest::Result<Answer>>>(
     accounts: Vec<Account>,
-    lichess: &Lichess,
+    sites: &Sites,
     now: impl Fn() -> Instant,
     fetch: impl Fn(String) -> F,
 ) -> LevelSearch {
-    let mut results: Vec<(Account, Result<Rating, LookupFailure>)> = vec![];
+    let mut results = vec![];
     for account in accounts {
         let site = account.site();
-        let ask = async || read_answer(site, fetch(address(&account)).await);
-        let result = if is_refused_by(site, &results) {
-            Err(LookupFailure::TooManyRequests)
-        } else if site == Site::Lichess {
-            lichess.ask(&now, ask()).await
-        } else {
-            ask().await
-        };
+        let ask = async { read_answer(site, fetch(address(&account)).await) };
+        let result = sites.to(site).ask(&now, ask).await;
         results.push((account, result));
     }
     LevelSearch::new(results)
-}
-
-/// Whether a site has said that it gets too many requests.
-fn is_refused_by(site: Site, results: &[(Account, Result<Rating, LookupFailure>)]) -> bool {
-    results.iter().any(|(account, result)| {
-        account.site() == site && *result == Err(LookupFailure::TooManyRequests)
-    })
 }
 
 /// Tells the sites who asks, and where to reach us.
@@ -456,27 +442,11 @@ mod tests {
         );
     }
 
-    #[test]
-    fn only_the_site_that_refuses_is_left_alone() {
-        let results = [
-            (
-                account(Site::Lichess, "someone"),
-                Err(LookupFailure::TooManyRequests),
-            ),
-            (
-                account(Site::ChessCom, "someone"),
-                Err(LookupFailure::UnknownAccount),
-            ),
-        ];
-        assert!(is_refused_by(Site::Lichess, &results));
-        assert!(!is_refused_by(Site::ChessCom, &results));
-    }
-
     /// Searches with one Account on each site and returns the failures. Every
     /// request is written to `asked`, and Lichess answers `status`.
     fn search_at(
         now: Instant,
-        lichess: &Lichess,
+        sites: &Sites,
         status: StatusCode,
         asked: &RefCell<Vec<String>>,
     ) -> Vec<Option<LookupFailure>> {
@@ -486,7 +456,7 @@ mod tests {
         ];
         let search = search(
             accounts,
-            lichess,
+            sites,
             || now,
             |address: String| {
                 let answer = if address.starts_with("https://lichess.org/") {
@@ -505,13 +475,13 @@ mod tests {
     #[test]
     fn lichess_is_left_alone_for_a_minute_after_a_refusal() {
         let refused = [Some(LookupFailure::TooManyRequests), None];
-        let lichess = Lichess::default();
+        let sites = Sites::default();
         let start = Instant::now();
         let asked = RefCell::new(vec![]);
         let search = |seconds, status| {
             asked.borrow_mut().clear();
             let now = start + Duration::from_secs(seconds);
-            let failures = search_at(now, &lichess, status, &asked);
+            let failures = search_at(now, &sites, status, &asked);
             (failures, asked.borrow().len())
         };
         let (failures, requests) = search(0, StatusCode::TOO_MANY_REQUESTS);
@@ -528,12 +498,12 @@ mod tests {
 
     #[test]
     fn other_failures_do_not_stop_the_next_search() {
-        let lichess = Lichess::default();
+        let sites = Sites::default();
         let now = Instant::now();
         for status in [StatusCode::NOT_FOUND, StatusCode::BAD_GATEWAY] {
             let asked = RefCell::default();
-            search_at(now, &lichess, status, &asked);
-            search_at(now, &lichess, StatusCode::OK, &asked);
+            search_at(now, &sites, status, &asked);
+            search_at(now, &sites, StatusCode::OK, &asked);
             assert_eq!(asked.borrow().len(), 4, "{status}");
         }
     }

@@ -3,8 +3,9 @@
 
 mod accounts;
 mod check_times;
+mod chess_com;
 mod games;
-mod lichess;
+mod sites;
 mod updates;
 
 use std::{
@@ -258,7 +259,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(games::GameSearch::default())
-        .manage(lichess::Lichess::default())
+        .manage(sites::Sites::default())
         .manage(updates::Updates::default())
         .setup(|app| {
             let package = app.package_info();

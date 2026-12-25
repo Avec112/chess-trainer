@@ -1,4 +1,4 @@
-import type { Amount, Failure, LearningCurve, Level, LineToLearn, LookupFailure, Piece, RegisterGroup, Side, Site } from "./trainer";
+import type { Account, Amount, Failure, LearningCurve, Level, LineToLearn, LookupFailure, Piece, RegisterGroup, Side, Site } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -141,12 +141,13 @@ export const text = {
   lineLearnedHint: "You have played it to the end. It is one of your learned lines.",
   yourOpenings: "Your openings",
   yourOpeningsHint: "See which openings you play and meet, from up to 200 of the last rated blitz and rapid games of each account.",
-  accountNeeded: "Your games show which openings you play and meet, and where training helps most. Add your account on Lichess to see it.",
-  addLichessAccount: "Add an account",
+  accountNeeded: "Your games show which openings you play and meet, and where training helps most. Add your accounts on Lichess and Chess.com to see it.",
+  addAnAccount: "Add an account",
   lookUpGames: "Look up my games",
   lookingUpGames: "Looking…",
-  fetchingGames: (username: string) => `Fetching the games of ${username}`,
-  fetchedGames: (username: string, games: number) => `${username}: ${countOfGames(games)}`,
+  fetchingGames: ({ site, username }: Account): string => `Fetching the games of ${username} on ${text.sites[site]}`,
+  fetchedGames: ({ site, username }: Account, games: number): string =>
+    `${username} on ${text.sites[site]}: ${countOfGames(games)}`,
   notCounted: "Not looked up yet",
   counted: (games: number, days: number) => `${countOfGames(games)}, looked up ${daysAgo(days)}`,
   focusOn: "Focus on",
@@ -172,7 +173,7 @@ export const text = {
   score: "Score",
   fairPlay: "Fair play: use Chess Trainer between your games, never for help during one.",
   gamesPrivacy:
-    "The games come from Lichess, and are fetched only when you choose Look up my games. Only counts are stored, on your computer, until you remove the account. Chess Trainer is not affiliated with Lichess.",
+    "The games come from Lichess and Chess.com, and are fetched only when you choose Look up my games. Only counts are stored, on your computer, until you remove the account. Chess Trainer is not affiliated with Lichess or Chess.com.",
   settings: "Settings",
   sound: "Play a sound for each move",
   mute: "Mute",

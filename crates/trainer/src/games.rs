@@ -24,7 +24,7 @@ pub struct Game<'a> {
     pub side: Side,
     /// The moves in standard notation, separated by spaces.
     pub moves: &'a str,
-    /// What the site calls the opening.
+    /// What Lichess calls the opening. See `opening_name`.
     pub opening: Option<&'a str>,
     pub result: GameResult,
 }
@@ -253,7 +253,6 @@ pub struct GameReport {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct YourOpenings {
-    /// The Accounts whose games can be counted. Only Lichess gives them so far.
     pub accounts: Vec<CountedAccount>,
     pub report: GameReport,
 }

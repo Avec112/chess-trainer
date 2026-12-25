@@ -41,7 +41,7 @@ export interface LevelSearch {
 
 /** How far the search for games has come. */
 export interface GameProgress {
-  username: string;
+  account: Account;
   games: number;
   mostGames: number;
 }
@@ -344,7 +344,7 @@ export const removeAccount = ({ site, username }: Account) => invoke<void>("remo
 export const findLevel = () => invoke<LevelSearch>("find_level");
 /** What the games counted so far say. Asks no site. */
 export const yourOpenings = () => invoke<YourOpenings>("your_openings");
-/** Fetches and counts the last games of every Account on Lichess. Those not reached before it is cancelled are left out. */
+/** Fetches and counts the last games of every Account. Those not reached before it is cancelled are left out. */
 export const countGames = (onProgress: (progress: GameProgress) => void) =>
   invoke<GameLookup[]>("count_games", { onProgress: new Channel(onProgress) });
 export const cancelCounting = () => invoke<void>("cancel_counting");

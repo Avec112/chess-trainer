@@ -8,6 +8,7 @@ mod frequencies;
 mod games;
 mod guidance;
 mod guide;
+mod names;
 mod order;
 mod plan;
 mod position;
@@ -34,6 +35,7 @@ pub use games::{
 };
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
+pub use names::opening_name;
 use plan::Plan;
 pub use plan::{Amount, LineToLearn};
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
@@ -385,9 +387,6 @@ impl Trainer {
         let mut all = GameCounts::default();
         let mut accounts = vec![];
         for account in self.accounts()? {
-            if account.site() != Site::Lichess {
-                continue;
-            }
             let stored = self.storage.game_counts(&account)?;
             if let Some(stored) = &stored {
                 all.add(&stored.counts);
