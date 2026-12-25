@@ -94,6 +94,11 @@ const MIGRATIONS: &[&str] = &[
         is_right INTEGER NOT NULL,
         millis INTEGER NOT NULL
      ) STRICT",
+    // `seen_on` is when the player last started Learn or Practice of the Line,
+    // and `lines_seen_on` the last of those days for the Lines through the
+    // position, before the try. Without a date it is not known.
+    "ALTER TABLE learned_line ADD COLUMN seen_on TEXT;
+     ALTER TABLE snapshot_try ADD COLUMN lines_seen_on TEXT",
 ];
 
 pub(crate) struct Storage {
@@ -132,8 +137,9 @@ impl Storage {
         schedule: Schedule,
     ) -> Result<(), TrainerError> {
         self.connection.execute(
-            "INSERT INTO learned_line (line_id, learned_on, interval_days, due_on, learned_to)
-             VALUES (?1, ?2, ?3, ?4, ?5)
+            "INSERT INTO learned_line
+                 (line_id, learned_on, interval_days, due_on, learned_to, seen_on)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?2)
              ON CONFLICT (line_id) DO UPDATE
              SET interval_days = excluded.interval_days,
                  due_on = excluded.due_on,
@@ -148,6 +154,25 @@ impl Storage {
             ),
         )?;
         Ok(())
+    }
+
+    /// Changes nothing if the Line is not learned.
+    pub(crate) fn set_seen(&self, line_id: &str, today: Date) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "UPDATE learned_line SET seen_on = ?2 WHERE line_id = ?1",
+            (line_id, today.to_string()),
+        )?;
+        Ok(())
+    }
+
+    /// When a Learned Line was last seen, if that is known.
+    pub(crate) fn seen_on(&self, line_id: &str) -> Result<Option<Date>, TrainerError> {
+        let seen_on: Option<String> = self.connection.query_row(
+            "SELECT seen_on FROM learned_line WHERE line_id = ?1",
+            [line_id],
+            |row| row.get(0),
+        )?;
+        Ok(seen_on.map(|date| read_date(0, &date)).transpose()?)
     }
 
     pub(crate) fn add_wrong_move(
@@ -233,27 +258,32 @@ impl Storage {
     }
 
     pub(crate) fn remove_progress(&self) -> Result<(), TrainerError> {
-        self.connection
-            .execute_batch("BEGIN; DELETE FROM learned_line; DELETE FROM snapshot_try; COMMIT")?;
+        let transaction = self.connection.unchecked_transaction()?;
+        transaction.execute("DELETE FROM learned_line", ())?;
+        transaction.execute("DELETE FROM snapshot_try", ())?;
+        transaction.commit()?;
         Ok(())
     }
 
     pub(crate) fn add_snapshot_try(
         &self,
         snapshot: &Snapshot,
+        lines_seen_on: Option<Date>,
         today: Date,
         is_right: bool,
         millis: u32,
     ) -> Result<(), TrainerError> {
         self.connection.execute(
-            "INSERT INTO snapshot_try (opening_id, position, tried_on, is_right, millis)
-             VALUES (?1, ?2, ?3, ?4, ?5)",
+            "INSERT INTO snapshot_try
+                 (opening_id, position, tried_on, is_right, millis, lines_seen_on)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             (
                 &snapshot.opening_id,
                 &snapshot.position,
                 today.to_string(),
                 is_right,
                 millis,
+                lines_seen_on.map(|date| date.to_string()),
             ),
         )?;
         Ok(())

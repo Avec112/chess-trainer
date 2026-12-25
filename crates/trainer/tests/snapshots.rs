@@ -372,3 +372,78 @@ fn a_position_with_two_answers_is_only_asked_within_an_opening() {
     let own = play_all(&mut trainer, Some("e4 e5 Nf3 Nc6 Bb5"));
     assert_eq!(after_nc6(&own), 1);
 }
+
+/// The main number must not count what Practice made the player remember.
+#[test]
+fn a_try_knows_when_a_line_through_the_position_was_last_seen() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let calendar = Calendar::starting_in_january();
+    let file = opening(
+        "white",
+        &[("a", "e4 e5 Nf3 Nc6 Bc4"), ("b", "e4 e5 Nf3 Nf6 Nxe5")],
+    );
+    let content = Content {
+        openings: &[&file],
+        ..Content::default()
+    };
+    let mut trainer = Trainer::with_content(calendar.environment(&database), content).unwrap();
+    learn(&mut trainer, "a");
+    learn(&mut trainer, "b");
+    let seen = |database: &Path| {
+        let database = rusqlite::Connection::open(database).unwrap();
+        let mut query = database
+            .prepare("SELECT position, lines_seen_on FROM snapshot_try ORDER BY id DESC LIMIT 3")
+            .unwrap();
+        let mut days: Vec<(String, Option<String>)> = query
+            .query_map((), |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        days.sort();
+        days.into_iter().map(|(_, day)| day).collect::<Vec<_>>()
+    };
+    let day = |day: &str| Some(day.to_owned());
+
+    // Snapshots do not count, and starting Practice is enough.
+    calendar.advance(1);
+    play_all(&mut trainer, Some("e4 e5 Nf3 Nc6 Bc4"));
+    assert_eq!(seen(&database), vec![day("2026-01-30"); 3]);
+    trainer.start_practice("b").unwrap();
+    calendar.advance(1);
+    play_all(&mut trainer, Some("e4 e5 Nf3 Nc6 Bc4"));
+    let mut days = seen(&database);
+    days.sort();
+    let (old, new) = (day("2026-01-30"), day("2026-01-31"));
+    assert_eq!(days, [old, new.clone(), new], "2. Nf3 is in both lines");
+
+    // From before the days were stored.
+    rusqlite::Connection::open(&database)
+        .unwrap()
+        .execute("UPDATE learned_line SET seen_on = NULL", ())
+        .unwrap();
+    play_all(&mut trainer, Some("e4 e5 Nf3 Nc6 Bc4"));
+    assert_eq!(seen(&database), [None, None, None]);
+}
+
+#[test]
+fn a_reset_that_fails_does_not_hold_back_what_is_saved_later() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let mut trainer = Trainer::open(environment(&database)).unwrap();
+    learn(&mut trainer, PHILIDOR);
+    let other = rusqlite::Connection::open(&database).unwrap();
+    other
+        .execute_batch(
+            "CREATE TRIGGER no BEFORE DELETE ON learned_line
+             BEGIN SELECT RAISE(ABORT, 'no'); END",
+        )
+        .unwrap();
+    assert!(trainer.reset_progress().is_err());
+    trainer.set_sound_on(false).unwrap();
+    drop(trainer);
+
+    let trainer = Trainer::open(environment(&database)).unwrap();
+    assert!(!trainer.sound_on().unwrap());
+    assert_eq!(trainer.learned_lines().unwrap(), [PHILIDOR]);
+}

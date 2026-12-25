@@ -46,11 +46,11 @@ Several of these were read only as abstracts or summaries. We found no study of 
 - **Mixed:** a position is left out if the player's Learned Lines in different Openings call for different moves there, since the question would have two answers.
 - **A session** has up to 10 positions. Never tried come first, then those missed last time, then those tried longest ago. They are shown in random order.
 - **The schedule** of the Lines is not changed, and Snapshots add no Wrong Moves to them. Whether they should is decided when we know how the two relate.
-- **Stored for each first try in a session:** the Opening, the position, the date, whether it was right, and the time used. It stays on the player's computer, and Reset progress removes it. The time is not shown.
+- **Stored for each first try in a session:** the Opening, the position, the date, whether it was right, the time used, and when a Learned Line through the position was last seen. It stays on the player's computer, and Reset progress removes it. The time is not shown.
 
 ## Does it work?
 
-- **Main number:** the share of first tries that are right when the position was last tried at least 7 days before.
+- **Main number:** the share of first tries that are right when the player has seen neither the position in Snapshots, nor a Learned Line through it in Learn or Practice, for at least 7 days. Tries where the last is not known are left out.
 - **In games:** how often the player leaves the Line first, from Your Openings.
 
 These show whether the moves are remembered and used, not whether the rating rises. The numbers get no page of their own yet.

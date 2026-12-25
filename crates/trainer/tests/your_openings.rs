@@ -143,6 +143,7 @@ fn accounts_from_before_there_were_counts_are_kept() {
         .unwrap()
         .execute_batch(
             "DROP TABLE snapshot_try;
+             ALTER TABLE learned_line DROP COLUMN seen_on;
              DROP TABLE game_count;
              ALTER TABLE account DROP COLUMN counted_on;
              PRAGMA user_version = 9;",

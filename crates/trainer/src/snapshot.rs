@@ -6,7 +6,7 @@ use cozy_chess::{Board, util};
 use jiff::civil::Date;
 
 use crate::{
-    Opening, SnapshotProgress,
+    Line, Opening, SnapshotProgress,
     content::{position_key, position_text},
     plan::Plan,
 };
@@ -46,28 +46,20 @@ pub(crate) fn find<'a>(
     let mut found = HashSet::new();
     for opening in openings {
         for line in &opening.lines {
-            let end = plan.learned_to(line).unwrap_or(0);
-            let mut board = Board::default();
-            for step in 0..end {
-                let san = opening.san(line.path[step + 1]);
-                if opening.side.is_to_move(&board) {
-                    let key = position_key(&board);
-                    if *moves.entry(key).or_insert(san) != san {
-                        ambiguous.insert(key);
-                    }
-                    if step >= opening.shows && found.insert(key) {
-                        let snapshot = Snapshot {
-                            opening_id: opening.id.clone(),
-                            line_id: line.id.clone(),
-                            step,
-                            position: position_text(&board),
-                        };
-                        snapshots.push((key, snapshot));
-                    }
+            for (step, board, san) in learned_positions(opening, line, plan) {
+                let key = position_key(&board);
+                if *moves.entry(key).or_insert(san) != san {
+                    ambiguous.insert(key);
                 }
-                let played = util::parse_san_move(&board, san)
-                    .expect("the moves of a line were checked when it was loaded");
-                board.play(played);
+                if step >= opening.shows && found.insert(key) {
+                    let snapshot = Snapshot {
+                        opening_id: opening.id.clone(),
+                        line_id: line.id.clone(),
+                        step,
+                        position: position_text(&board),
+                    };
+                    snapshots.push((key, snapshot));
+                }
             }
         }
     }
@@ -76,6 +68,45 @@ pub(crate) fn find<'a>(
         .into_iter()
         .map(|(_, snapshot)| snapshot)
         .collect()
+}
+
+/// The ids of all Learned Lines that go through a Snapshot.
+pub(crate) fn lines_through<'a>(
+    snapshot: &Snapshot,
+    openings: &'a [Opening],
+    plan: &Plan,
+) -> Vec<&'a str> {
+    let lines = openings
+        .iter()
+        .flat_map(|opening| opening.lines.iter().map(move |line| (opening, line)));
+    lines
+        .filter(|(opening, line)| {
+            let mut positions = learned_positions(opening, line, plan).into_iter();
+            positions.any(|(_, board, _)| position_text(&board) == snapshot.position)
+        })
+        .map(|(_, line)| line.id.as_str())
+        .collect()
+}
+
+/// Every position where the player is to move in the learned part of a Line, with
+/// the number of moves before it and the right move.
+fn learned_positions<'a>(
+    opening: &'a Opening,
+    line: &Line,
+    plan: &Plan,
+) -> Vec<(usize, Board, &'a str)> {
+    let mut board = Board::default();
+    let mut positions = vec![];
+    for step in 0..plan.learned_to(line).unwrap_or(0) {
+        let san = opening.san(line.path[step + 1]);
+        if opening.side.is_to_move(&board) {
+            positions.push((step, board.clone(), san));
+        }
+        let played = util::parse_san_move(&board, san)
+            .expect("the moves of a line were checked when it was loaded");
+        board.play(played);
+    }
+    positions
 }
 
 /// The Snapshots for one session, in random order. Those never tried are chosen

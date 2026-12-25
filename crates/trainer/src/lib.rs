@@ -41,7 +41,7 @@ use schedule::{Schedule, is_due};
 pub use search::SearchResult;
 use session::Session;
 pub use session::{Mode, MoveOutcome, MoveResult, SessionView, SnapshotProgress, Turn};
-use snapshot::SnapshotRound;
+use snapshot::{Snapshot, SnapshotRound};
 use storage::Storage;
 
 const SHIPPED_CONTENT: &[&str] = &[
@@ -415,7 +415,7 @@ impl Trainer {
     /// progress.
     pub fn start_learning(&mut self, line_id: &str) -> Result<SessionView, TrainerError> {
         let session = self.new_session(Mode::Learn, line_id)?;
-        Ok(self.start(session))
+        self.start(session)
     }
 
     fn plan(&self) -> Result<Plan<'_>, TrainerError> {
@@ -433,7 +433,7 @@ impl Trainer {
     /// progress. A Line that is not Learned starts in Learn instead.
     pub fn start_practice(&mut self, line_id: &str) -> Result<SessionView, TrainerError> {
         let session = self.new_session(Mode::Practice, line_id)?;
-        Ok(self.start(session))
+        self.start(session)
     }
 
     /// Starts Practice of a random Learned Line in an Opening, without telling
@@ -475,7 +475,7 @@ impl Trainer {
                 .with_secret_line(),
             None => self.new_session(Mode::Learn, &first_line)?,
         };
-        Ok(self.start(session))
+        self.start(session)
     }
 
     /// A random Line, where twice the weight is twice as likely.
@@ -527,7 +527,7 @@ impl Trainer {
             return Ok(None);
         };
         let session = self.new_session(Mode::Practice, &line.id)?;
-        self.start(session.with_secret_line());
+        self.start(session.with_secret_line())?;
         self.is_retry = line.is_retry;
         self.due_queue = Some(queue);
         self.view().map(Some)
@@ -573,17 +573,20 @@ impl Trainer {
         };
         let (opening, line) = self.line(&round.current.line_id)?;
         let session = Session::snapshot(opening, line, round.current.step);
-        self.start(session);
+        self.start(session)?;
         self.snapshots = Some(round);
         self.view().map(Some)
     }
 
     /// Replaces any session in progress.
-    fn start(&mut self, session: Session) -> SessionView {
+    fn start(&mut self, session: Session) -> Result<SessionView, TrainerError> {
+        if session.mode != Mode::Snapshot {
+            self.storage.set_seen(&session.line_id, self.today())?;
+        }
         self.due_queue = None;
         self.is_retry = false;
         self.snapshots = None;
-        self.session.insert(session).view()
+        Ok(self.session.insert(session).view())
     }
 
     fn line(&self, line_id: &str) -> Result<(&Opening, &Line), TrainerError> {
@@ -608,44 +611,12 @@ impl Trainer {
     /// Plays a move for the player. Completing the Line, or a Wrong Move, is
     /// saved at once.
     pub fn play_move(&mut self, from: &str, to: &str) -> Result<MoveResult, TrainerError> {
-        self.play(from, to, 0)
-    }
-
-    /// Plays a move in a Snapshot, `millis` after the player saw the position.
-    /// The first try is saved at once. The Line's schedule is not changed.
-    pub fn play_snapshot_move(
-        &mut self,
-        from: &str,
-        to: &str,
-        millis: u32,
-    ) -> Result<MoveResult, TrainerError> {
-        self.play(from, to, millis)
-    }
-
-    fn play(&mut self, from: &str, to: &str, millis: u32) -> Result<MoveResult, TrainerError> {
+        if self.snapshots.is_some() {
+            return self.play_snapshot_move(from, to, 0);
+        }
         let today = self.today();
         let session = self.session.as_mut().ok_or(TrainerError::NoSession)?;
         let outcome = session.play(from, to, &self.openings);
-        if let Some(round) = &mut self.snapshots {
-            let is_right = outcome == MoveOutcome::Correct;
-            let wrong_moves = session.wrong_moves;
-            let is_first_try = match outcome {
-                MoveOutcome::Correct => wrong_moves == 0,
-                MoveOutcome::WrongMove { .. } => wrong_moves == 1,
-                MoveOutcome::TakenBack { .. } | MoveOutcome::Illegal => false,
-            };
-            if is_right {
-                round.complete(wrong_moves);
-            }
-            if is_first_try && !round.is_retry() {
-                self.storage
-                    .add_snapshot_try(&round.current, today, is_right, millis)?;
-            }
-            return Ok(MoveResult {
-                outcome,
-                session: self.view()?,
-            });
-        }
         match outcome {
             MoveOutcome::WrongMove { .. } => self
                 .storage
@@ -659,6 +630,53 @@ impl Trainer {
             outcome,
             session: self.view()?,
         })
+    }
+
+    /// Plays a move in a Snapshot, `millis` after the player saw the position.
+    /// The first try is saved at once. The Line's schedule is not changed.
+    pub fn play_snapshot_move(
+        &mut self,
+        from: &str,
+        to: &str,
+        millis: u32,
+    ) -> Result<MoveResult, TrainerError> {
+        let session = self.session.as_mut().ok_or(TrainerError::NoSession)?;
+        let round = self.snapshots.as_mut().ok_or(TrainerError::NoSession)?;
+        let outcome = session.play(from, to, &self.openings);
+        let wrong_moves = session.wrong_moves;
+        let is_right = outcome == MoveOutcome::Correct;
+        let is_first_try = match outcome {
+            MoveOutcome::Correct => wrong_moves == 0,
+            MoveOutcome::WrongMove { .. } => wrong_moves == 1,
+            MoveOutcome::TakenBack { .. } | MoveOutcome::Illegal => false,
+        };
+        if is_right {
+            round.complete(wrong_moves);
+        }
+        if is_first_try && !round.is_retry() {
+            let snapshot = round.current.clone();
+            let seen_on = self.last_seen(&snapshot)?;
+            self.storage
+                .add_snapshot_try(&snapshot, seen_on, self.today(), is_right, millis)?;
+        }
+        Ok(MoveResult {
+            outcome,
+            session: self.view()?,
+        })
+    }
+
+    /// When the player last saw a Learned Line through the position, outside of
+    /// Snapshots. `None` if that is not known for all of them.
+    fn last_seen(&self, snapshot: &Snapshot) -> Result<Option<Date>, TrainerError> {
+        let plan = self.plan()?;
+        let mut last = None;
+        for line_id in snapshot::lines_through(snapshot, &self.openings, &plan) {
+            let Some(seen_on) = self.storage.seen_on(line_id)? else {
+                return Ok(None);
+            };
+            last = last.max(Some(seen_on));
+        }
+        Ok(last)
     }
 
     /// Plays the opponent's next move. Does nothing on the player's turn.
