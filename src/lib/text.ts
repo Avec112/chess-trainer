@@ -110,6 +110,7 @@ export const text = {
   opponentPlays: (side: Side, move: string) => `${opponentOf(side)} plays ${move}`,
   opponentPlayed: (side: Side, move: string) => `${opponentOf(side)} played ${move}`,
   followArrow: "That move is not in this line. Follow the arrow.",
+  whyMove: (move: string) => `Why ${move}?`,
   fromMemory: "Your move",
   fromMemoryHint: "Play the next move of the line from memory.",
   youPlayed: (move: string) => `You played ${move}`,

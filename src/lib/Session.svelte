@@ -10,6 +10,9 @@
     /** Snapshots of the positions where the player's games leave the Lines. */
     | { kind: "snapshotsFromGames"; openingId: string }
     | { kind: "nextSnapshot" };
+
+  /** Whether the reason for the player's last move stays open. Kept for the next moves and Lines. */
+  let showsReason = $state(false);
 </script>
 
 <script lang="ts">
@@ -57,6 +60,8 @@
   let attempted = $state.raw<trainer.Position | null>(null);
   /** Why the player's last try in this position was taken back. */
   let objection = $state<string | null>(null);
+  /** The player's last right move, which can be read about after the opponent's reply. */
+  let ownMove = $state.raw<{ label: string; explanation: string } | null>(null);
   let waiting = $state(false);
   let left = false;
   /** When the player saw the position. */
@@ -141,6 +146,7 @@
         case "correct":
           onsound(moveSound(updated.position));
           objection = null;
+          ownMove = last ? { label: lastLabel, explanation: last.explanation } : null;
           waiting = false;
           break;
         case "illegal":
@@ -193,6 +199,16 @@
 </script>
 
 <svelte:window {onkeydown} />
+
+<!-- Closed at first, since it could give the next move away. -->
+{#snippet reason()}
+  {#if ownMove}
+    <details class="muted" bind:open={showsReason}>
+      <summary>{text.whyMove(ownMove.label)}</summary>
+      <p>{ownMove.explanation}</p>
+    </details>
+  {/if}
+{/snippet}
 
 {#snippet help()}
   {#if objection}<p class="objection">{objection}</p>{/if}
@@ -261,6 +277,7 @@
             </p>
           {/if}
           {#if session.dueLinesLeft === 0}<p class="all-done">{text.allDueDone}</p>{/if}
+          {@render reason()}
         {:else}
           {#if last}
             <div class="muted">
@@ -277,6 +294,7 @@
             <h2>{text.fromMemory}</h2>
             <p>{text.fromMemoryHint}</p>
             {@render help()}
+            {@render reason()}
           {/if}
         {/if}
       {:else if session.turn === "complete"}
@@ -297,6 +315,7 @@
         {/if}
         <p>{next.explanation}</p>
         {#if objection}<p class="objection">{objection}</p>{/if}
+        {#if session.turn === "player"}{@render reason()}{/if}
       {/if}
     </div>
     <div class="controls">
@@ -342,6 +361,14 @@
 
   .moves .muted {
     margin-bottom: 20px;
+  }
+
+  details {
+    margin-top: 16px;
+  }
+
+  summary {
+    cursor: pointer;
   }
 
   h3 {
