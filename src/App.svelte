@@ -251,7 +251,8 @@
   main {
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: 210px minmax(0, calc(100vh - 48px)) minmax(280px, 1fr);
+    /* The board is as wide as it is high, with 28px above and below it. */
+    grid-template-columns: 210px minmax(0, calc(100vh - 48px - 56px)) minmax(280px, 1fr);
     gap: 28px;
     height: 100vh;
     padding: 24px;

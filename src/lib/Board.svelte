@@ -1,5 +1,6 @@
 <script lang="ts">
   import { arrowPath, movedPieces } from "./geometry";
+  import { material } from "./material";
   import { text } from "./text";
   import type { Position, Side, SquareMove } from "./trainer";
 
@@ -31,6 +32,7 @@
   let dropped: string | null = null;
   let previous: Position | null = null;
 
+  const opponent = $derived<Side>(side === "white" ? "black" : "white");
   const files = $derived(side === "white" ? FILES : [...FILES].reverse());
   const ranks = $derived(side === "white" ? RANKS : [...RANKS].reverse());
   const pieces = $derived(new Map(position.pieces.map((p) => [p.square, p.piece])));
@@ -148,6 +150,16 @@
   });
 </script>
 
+{#snippet takenBy(taker: Side, { taken, lead }: ReturnType<typeof material>)}
+  <div class="taken" role="group" aria-label={text.takenBy(taker)}>
+    {#each taken as piece, index (index)}
+      <img src="/pieces/{piece}.svg" alt={text.pieceKind(piece)} class={{ same: piece === taken[index - 1] }} />
+    {/each}
+    {#if lead > 0}<span>+{lead}</span>{/if}
+  </div>
+{/snippet}
+
+{@render takenBy(opponent, material(position, opponent))}
 <div
   class="board"
   role="group"
@@ -193,8 +205,33 @@
     </svg>
   {/if}
 </div>
+{@render takenBy(side, material(position, side))}
 
 <style>
+  /* As high when it is empty, so the board stays in place. App.svelte leaves room for two. */
+  .taken {
+    display: flex;
+    align-items: center;
+    height: 28px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .taken img {
+    width: 22px;
+    height: 22px;
+    /* A light edge, since the black pieces are nearly as dark as the page. */
+    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
+  }
+
+  .taken .same {
+    margin-left: -10px;
+  }
+
+  .taken span {
+    margin-left: 6px;
+  }
+
   .board {
     --light: #ebecd0;
     --dark: #6f9152;
@@ -286,7 +323,7 @@
     bottom: 4px;
   }
 
-  img {
+  .square img {
     position: absolute;
     inset: 3%;
     width: 94%;
