@@ -28,5 +28,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev
+      - name: Check that the list of third-party licenses is up to date
+        run: |
+          node .github/scripts/third-party-licenses.mjs
+          git diff --exit-code --stat public/third-party-licenses.txt ||
+            { echo "::error::Run node .github/scripts/third-party-licenses.mjs and commit the result"; exit 1; }
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked -p chess-trainer

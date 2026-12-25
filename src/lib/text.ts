@@ -304,6 +304,8 @@ export const text = {
   whatIsNew: "What is new",
   newIn: (version: string) => `New in ${version}`,
   credits: "Credits",
+  thirdPartyLicenses: "Third-party licenses",
+  licensesFailed: "The licenses could not be shown.",
   creditList: [
     {
       what: "Chess pieces",

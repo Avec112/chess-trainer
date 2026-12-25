@@ -157,6 +157,8 @@ Terms are defined in [GLOSSARY.md](GLOSSARY.md), and decisions in [docs/adr](doc
 
 The code is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, change and share it, but not commercially.
 
+The libraries built into the app have their own licenses, listed in [public/third-party-licenses.txt](public/third-party-licenses.txt) and under **Credits** in the app. After changing a dependency, run `node .github/scripts/third-party-licenses.mjs`.
+
 The chess pieces are the Staunty set by sadsnake1, licensed separately under [CC BY-NC-SA 4.0](public/pieces/LICENSE.md).
 
 The sounds of moves and captures come from recordings by simone_ds and el_boss on Freesound (CC0). See [their sources and licences](public/sounds/LICENSE.md).
