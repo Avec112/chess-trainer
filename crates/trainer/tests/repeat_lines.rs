@@ -351,8 +351,8 @@ fn nothing_is_suggested_when_every_line_is_learned() {
             // The app suggests only some of the Lines when asked for a little.
             let suggested = match (amount, opening.id.as_str()) {
                 // Five in all, since they share a place in the course.
-                (Amount::ALittle, "italian-game") => 3,
-                (Amount::ALittle, "e4-other-replies") => 2,
+                (Amount::ALittle, "italian-game") => 4,
+                (Amount::ALittle, "e4-other-replies") => 1,
                 (Amount::ALittle, _) => opening.lines.min(5),
                 _ => opening.lines,
             };

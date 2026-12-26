@@ -53,13 +53,13 @@ fn a_beginner_takes_turns_between_the_course_openings() {
             "e4-scandinavian-qe6",
             "scandinavian-e5",
             "queens-pawn-qgd-nf3-bg5",
-            "italian-giuoco-pianissimo",
+            "italian-petrov-nxe4-d5",
             "scandinavian-nc3-nd5-nf3",
             "queens-pawn-nf3-nc3",
-            "italian-philidor",
+            "italian-giuoco-pianissimo",
             "scandinavian-nf3-ne5-castles",
             "queens-pawn-nc3-nb5",
-            "e4-french-exchange",
+            "italian-philidor",
             "scandinavian-bd2-bc4",
             "queens-pawn-london-bxd6",
         ]
@@ -150,13 +150,17 @@ fn a_completed_line_is_followed_by_the_most_common_one_in_its_opening() {
     );
     assert_eq!(
         next(&mut trainer, "italian-fried-liver"),
+        line("italian-petrov-nxe4-d5", false)
+    );
+    assert_eq!(
+        next(&mut trainer, "italian-petrov-nxe4-d5"),
         line("italian-giuoco-pianissimo", false)
     );
     assert_eq!(next(&mut trainer, "italian-giuoco-pianissimo"), None);
     trainer.set_amount(Amount::Everything).unwrap();
     assert_eq!(
         next(&mut trainer, "italian-giuoco-pianissimo"),
-        line("italian-polerio", false)
+        line("italian-giuoco-d5", false)
     );
 }
 

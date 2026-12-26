@@ -70,6 +70,110 @@ fn the_italian_game_has_its_lines() {
                 "Philidor Defense",
                 "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O O-O",
             ),
+            (
+                "Giuoco Pianissimo, with d5",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d5 exd5 Nxd5 Qb3 Be6 Qxb7",
+            ),
+            (
+                "Italian Game, with d6 and Bb4",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb4+ Nc3 Nf6 O-O Bxc3 bxc3 Nxe4 Re1",
+            ),
+            (
+                "Italian Game, with d6 and Bb6",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb6 Nc3 Nf6 O-O O-O Bb3",
+            ),
+            (
+                "Traxler Counterattack",
+                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Bxf7+ Ke7 Bb3 Rf8 O-O h6 Nf3",
+            ),
+            (
+                "Italian Game, with Ng5 and Nxe4",
+                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Nxe4 Bxf7+ Ke7 d4 h6 Nxe4 Kxf7 d5",
+            ),
+            (
+                "Italian Game, with Ng5 and Qe7",
+                "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Qe7 Bxf7+ Kd8 Bb3 h6 Nf7+ Ke8 Nxh8",
+            ),
+            (
+                "Italian Game, with h6",
+                "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4 Qxd4 d6 O-O Nf6 e5 dxe5 Bxf7+ Kxf7 Qxd8",
+            ),
+            (
+                "Italian Game, with h6 and d6",
+                "e4 e5 Nf3 Nc6 Bc4 h6 d4 d6 dxe5 dxe5 Qxd8+ Nxd8 Nxe5",
+            ),
+            (
+                "Italian Game, with d6 and Bg4",
+                "e4 e5 Nf3 Nc6 Bc4 d6 d4 Bg4 h3 Bxf3 Qxf3 Nf6 d5 Ne7 Nc3",
+            ),
+            (
+                "Blackburne Shilling Gambit",
+                "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 O-O d6 c3 dxc3 Nxc3 Nf6 Qb3",
+            ),
+            (
+                "Rousseau Gambit",
+                "e4 e5 Nf3 Nc6 Bc4 f5 d4 fxe4 Nxe5 d5 Bb5 Qd6 O-O",
+            ),
+            (
+                "Hungarian Defense",
+                "e4 e5 Nf3 Nc6 Bc4 Be7 d4 exd4 Nxd4 Nf6 Nc3 O-O O-O",
+            ),
+            (
+                "Philidor Defense, with Bg4",
+                "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3",
+            ),
+            (
+                "Philidor Defense, with Nc6",
+                "e4 e5 Nf3 d6 d4 Nc6 Bc4 exd4 Nxd4 Nxd4 Qxd4 Nf6 Nc3 Be7 O-O",
+            ),
+            (
+                "Petrov's Defense",
+                "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Bd6 O-O O-O c4",
+            ),
+            (
+                "Petrov's Defense, with Nxe4 and Nf6",
+                "e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6 Nc6+ Be7 Nxd8",
+            ),
+            (
+                "Petrov's Defense, with Nxe4 and d5",
+                "e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 d5 d3 Qe7 dxe4 Qxe5 exd5 Qxe2+ Bxe2",
+            ),
+            (
+                "Stafford Gambit",
+                "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Be2 h5 c3 Ng4 d4",
+            ),
+            (
+                "Petrov's Defense, with Qe7",
+                "e4 e5 Nf3 Nf6 Nxe5 Qe7 Nf3 Nxe4 Be2 d5 O-O",
+            ),
+            (
+                "Busch-Gass Gambit, with Qh4",
+                "e4 e5 Nf3 Bc5 Nxe5 Qh4 d4 Qxe4+ Be3 Bb6 Nd2",
+            ),
+            (
+                "Busch-Gass Gambit, with Nf6",
+                "e4 e5 Nf3 Bc5 Nxe5 Nf6 d4 Bb6 Nc3 d6 Nc4",
+            ),
+            (
+                "Elephant Gambit",
+                "e4 e5 Nf3 d5 exd5 e4 Qe2 Nf6 d3 Qxd5 Nc3 Bb4 Nd2 Bxc3 bxc3 O-O dxe4",
+            ),
+            (
+                "Elephant Gambit, with Qxd5",
+                "e4 e5 Nf3 d5 exd5 Qxd5 Nc3 Qe6 Bb5+ c6 Ba4 e4 O-O exf3 Re1",
+            ),
+            (
+                "Greco Defense, with c6",
+                "e4 e5 Nf3 Qf6 Nc3 c6 d4 exd4 Bg5 Qg6 Qxd4",
+            ),
+            (
+                "Greco Defense, with Bc5",
+                "e4 e5 Nf3 Qf6 Nc3 Bc5 Nd5 Qd6 d4 exd4 Bf4",
+            ),
+            (
+                "Damiano Defense",
+                "e4 e5 Nf3 f6 Nxe5 fxe5 Qh5+ g6 Qxe5+ Qe7 Qxh8",
+            ),
         ],
     );
 }
@@ -2835,6 +2939,35 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
             "Bf5",
             "mistake",
         ),
+        ("italian-game", "italian-giuoco-d5", "d5", "too early"),
+        ("italian-game", "italian-ng5-bc5", "Bc5", "risky"),
+        ("italian-game", "italian-ng5-nxe4", "Nxe4", "mistake"),
+        ("italian-game", "italian-ng5-qe7", "Qe7", "mistake"),
+        ("italian-game", "italian-ng5-qe7", "h6", "mistake"),
+        ("italian-game", "italian-h6-exd4", "Nf6", "mistake"),
+        ("italian-game", "italian-h6-exd4", "Kxf7", "mistake"),
+        ("italian-game", "italian-h6-d6", "dxe5", "mistake"),
+        ("italian-game", "italian-d6-bg4", "Bg4", "mistake"),
+        ("italian-game", "italian-nd4", "Nd4", "mistake"),
+        ("italian-game", "italian-nd4", "Nf6", "mistake"),
+        ("italian-game", "italian-f5", "f5", "risky"),
+        ("italian-game", "italian-philidor-bg4", "Nf6", "mistake"),
+        ("italian-game", "italian-petrov-nxe4-nf6", "Nxe4", "risky"),
+        ("italian-game", "italian-petrov-nxe4-nf6", "Nf6", "mistake"),
+        ("italian-game", "italian-petrov-nxe4-d5", "d5", "mistake"),
+        ("italian-game", "italian-petrov-nc6", "Nc6", "mistake"),
+        ("italian-game", "italian-petrov-nc6", "h5", "mistake"),
+        ("italian-game", "italian-bc5-qh4", "Bc5", "mistake"),
+        ("italian-game", "italian-bc5-qh4", "Qh4", "mistake"),
+        ("italian-game", "italian-elephant-qxd5", "e4", "mistake"),
+        ("italian-game", "italian-elephant-qxd5", "exf3", "mistake"),
+        ("italian-game", "italian-greco-c6", "Qf6", "mistake"),
+        ("italian-game", "italian-greco-c6", "Qg6", "mistake"),
+        ("italian-game", "italian-greco-bc5", "Bc5", "mistake"),
+        ("italian-game", "italian-greco-bc5", "Qd6", "mistake"),
+        ("italian-game", "italian-greco-bc5", "exd4", "mistake"),
+        ("italian-game", "italian-damiano", "f6", "mistake"),
+        ("italian-game", "italian-damiano", "fxe5", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();

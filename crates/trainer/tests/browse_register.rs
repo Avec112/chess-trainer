@@ -61,8 +61,14 @@ fn shared_moves_appear_once_and_the_tree_splits_at_the_opponents_replies() {
     let italian = italian_game();
 
     assert_eq!(replies(&italian, ""), ["e4"]);
-    assert_eq!(replies(&italian, "e4 e5 Nf3"), ["Nc6", "d6"]);
-    assert_eq!(replies(&italian, "e4 e5 Nf3 Nc6 Bc4"), ["Bc5", "Nf6"]);
+    assert_eq!(
+        replies(&italian, "e4 e5 Nf3"),
+        ["Nc6", "d6", "Nf6", "Bc5", "d5", "Qf6", "f6"]
+    );
+    assert_eq!(
+        replies(&italian, "e4 e5 Nf3 Nc6 Bc4"),
+        ["Bc5", "Nf6", "h6", "d6", "Nd4", "f5", "Be7"]
+    );
     assert_eq!(
         replies(&italian, "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5"),
         ["Nxd5", "Na5"]
