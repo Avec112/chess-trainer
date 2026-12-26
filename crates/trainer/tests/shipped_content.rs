@@ -208,7 +208,7 @@ fn the_other_replies_to_e4_have_their_lines() {
             ),
             (
                 "Caro-Kann Defense, Exchange",
-                "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3",
+                "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3 Qb6 Nd2 e6 Ngf3",
             ),
             (
                 "Sicilian Defense, with Nc6",
@@ -298,6 +298,26 @@ fn the_other_replies_to_e4_have_their_lines() {
             (
                 "Pirc Defense, with e5",
                 "e4 d6 d4 Nf6 Nc3 e5 Nf3 Nbd7 Bc4 Be7 O-O O-O Re1",
+            ),
+            (
+                "Caro-Kann Defense, with Nf6 and Bg4",
+                "e4 c6 d4 d5 exd5 cxd5 Bd3 Nf6 c3 Bg4 Qb3 Qc7 h3 Bd7 Nf3",
+            ),
+            (
+                "Caro-Kann Defense, with e6",
+                "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 e6 Nf3 Bd6 Bxd6 Qxd6 O-O",
+            ),
+            (
+                "Caro-Kann Defense, with e5",
+                "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 e5 dxe5 Nxe5 Qe2 Qe7 Bb5+ Nc6 Be3",
+            ),
+            (
+                "Caro-Kann Defense, with g6",
+                "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 g6 Nf3 Bg7 O-O Nf6 Re1 O-O Bf4",
+            ),
+            (
+                "Caro-Kann Defense, with Qxd5",
+                "e4 c6 d4 d5 exd5 Qxd5 Nc3 Qd8 Nf3 Bg4 Be2 e6 O-O",
             ),
         ],
     );

@@ -102,6 +102,10 @@ moves = [
   ["Bf4", "Bring your other bishop out to an active square."],
   ["Bg4", "Black attacks your queen, but the bishop no longer defends b7."],
   ["Qb3", "Move the queen out of the attack and look at b7 and d5."],
+  ["Qb6", "Black defends b7 and offers to trade queens."],
+  ["Nd2", "Develop. If Black trades queens, you take back with the pawn and open the way for your rook, or with the knight."],
+  ["e6", "Black supports d5 and opens the way for the other bishop."],
+  ["Ngf3", "Develop your last knight. You are ready to castle."],
 ]
 
 [[lines]]
@@ -483,4 +487,77 @@ moves = [
   ["O-O", "Castle."],
   ["O-O", "Black castles."],
   ["Re1", "Support e4. You have more space, and Black is cramped."],
+]
+
+[[lines]]
+id = "e4-caro-kann-nf6"
+name = "Caro-Kann Defense, with Nf6 and Bg4"
+moves = [
+  "e4", "c6", "d4", "d5", "exd5", "cxd5", "Bd3",
+  ["Nf6", "Black develops a knight and takes control of e4."],
+  ["c3", "Defend d4 before Black attacks it."],
+  ["Bg4", "Black attacks your queen, but the bishop no longer defends b7."],
+  ["Qb3", "Move the queen out of the attack and look at b7 and d5."],
+  ["Qc7", "Black defends b7 with the queen."],
+  ["h3", "Ask the bishop where it wants to go."],
+  ["Bd7", "Black steps back and has lost time."],
+  ["Nf3", "Develop your knight. Nothing can pin it now, and you are ready to castle."],
+]
+
+[[lines]]
+id = "e4-caro-kann-e6"
+name = "Caro-Kann Defense, with e6"
+moves = [
+  "e4", "c6", "d4", "d5", "exd5", "cxd5", "Bd3", "Nc6", "c3", "Nf6", "Bf4",
+  ["e6", "Black supports d5, but shuts in the bishop on c8."],
+  ["Nf3", "Develop a knight and take control of e5."],
+  ["Bd6", "Black offers to trade bishops."],
+  ["Bxd6", "Trade. Black is left with the bishop that is shut in."],
+  ["Qxd6", "Black takes back."],
+  ["O-O", "Castle. Your bishop on d3 is much better than Black's on c8."],
+]
+
+[[lines]]
+id = "e4-caro-kann-e5"
+name = "Caro-Kann Defense, with e5"
+moves = [
+  "e4", "c6", "d4", "d5", "exd5", "cxd5", "Bd3", "Nc6", "c3",
+  ["e5", "Black opens the center, but the pawn on d5 is left alone."],
+  ["dxe5", "Take the pawn."],
+  ["Nxe5", "Black takes back and attacks your bishop."],
+  ["Qe2", "Pin the knight to the king."],
+  ["Qe7", "Black defends the knight and breaks the pin."],
+  ["Bb5+", "Move the bishop to safety with check."],
+  ["Nc6", "Black blocks the check."],
+  ["Be3", "Develop your other bishop. The pawn on d5 is a lasting target."],
+]
+
+[[lines]]
+id = "e4-caro-kann-g6"
+name = "Caro-Kann Defense, with g6"
+moves = [
+  "e4", "c6", "d4", "d5", "exd5", "cxd5", "Bd3", "Nc6", "c3",
+  ["g6", "Black wants to play Bf5 or put the other bishop on g7."],
+  ["Nf3", "Develop a knight and take control of e5."],
+  ["Bg7", "Black develops the bishop, but your pawns on c3 and d4 block its way."],
+  ["O-O", "Castle."],
+  ["Nf6", "Black develops and gets ready to castle."],
+  ["Re1", "Put your rook on the open e-file."],
+  ["O-O", "Black castles."],
+  ["Bf4", "Bring your last bishop out to an active square. You control e5."],
+]
+
+[[lines]]
+id = "e4-caro-kann-qxd5"
+name = "Caro-Kann Defense, with Qxd5"
+moves = [
+  "e4", "c6", "d4", "d5", "exd5",
+  ["Qxd5", "Black takes back with the queen, which comes out early."],
+  ["Nc3", "Develop and attack the queen."],
+  ["Qd8", "Black moves the queen home and has lost time."],
+  ["Nf3", "Develop your other knight and defend d4."],
+  ["Bg4", "Black pins your knight."],
+  ["Be2", "Break the pin and get ready to castle."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["O-O", "Castle. You have more pieces out, and more space in the center."],
 ]
