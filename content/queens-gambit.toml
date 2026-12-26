@@ -78,3 +78,447 @@ moves = [
   ["e6", "Black opens the way for the other bishop."],
   ["Bxc4", "Win the pawn back. Your bishop is developed, and you are ready to castle."],
 ]
+
+[[lines]]
+id = "queens-gambit-accepted-e6-bb4"
+name = "Queen's Gambit Accepted, with e6 and Bb4"
+moves = [
+  "d4", "d5", "c4", "dxc4", "e3",
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Bxc4", "Win the pawn back and develop your bishop at the same time."],
+  ["Nf6", "Black develops and takes control of e4."],
+  ["Nf3", "Develop a knight and get ready to castle."],
+  ["Bb4+", "Black gives check to trade bishops."],
+  ["Bd2", "Block the check and offer to trade."],
+  ["Bxd2+", "Black trades bishops."],
+  ["Nbxd2", "Take back and develop your other knight. It also controls e4."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. You have more space in the center and can prepare e4."],
+]
+
+[[lines]]
+id = "queens-gambit-accepted-nc6"
+name = "Queen's Gambit Accepted, with Nc6"
+moves = [
+  "d4", "d5", "c4", "dxc4", "e3",
+  ["Nc6", "Black attacks d4 instead of defending the pawn on c4."],
+  ["Bxc4", "Win the pawn back and develop your bishop at the same time."],
+  ["Nf6", "Black develops the other knight."],
+  ["Nf3", "Develop a knight and defend d4 again."],
+  ["Bg4", "Black pins your knight. This is a mistake, because b7 loses its defender."],
+  ["Qb3", "Attack f7 together with your bishop, and b7 at the same time."],
+  ["e6", "Black defends f7, but cannot also defend b7."],
+  ["Qxb7", "Win a pawn and attack the knight on c6."],
+]
+
+[[lines]]
+id = "queens-gambit-accepted-bf5"
+name = "Queen's Gambit Accepted, with Bf5"
+moves = [
+  "d4", "d5", "c4", "dxc4", "e3",
+  ["Bf5", "Black develops the bishop, but it no longer defends b7."],
+  ["Bxc4", "Win the pawn back and develop your bishop at the same time."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["Nc3", "Develop a knight and take control of e4 and d5."],
+  ["Nf6", "Black develops and takes control of e4."],
+  ["Nf3", "Develop your other knight and get ready to castle."],
+  ["Bb4", "Black pins the knight on c3, but the bishop has no defender."],
+  ["Qa4+", "Give check and attack the bishop on b4 at the same time."],
+  ["Nc6", "Black blocks the check and defends the bishop. The knight is now pinned."],
+  ["Ne5", "Attack the pinned knight once more. Black is under pressure."],
+]
+
+[[lines]]
+id = "queens-gambit-accepted-e5"
+name = "Queen's Gambit Accepted, with e5"
+moves = [
+  "d4", "d5", "c4", "dxc4", "e3",
+  ["e5", "Black hits back at d4 at once."],
+  ["Bxc4", "Win the pawn back and point your bishop at f7."],
+  ["exd4", "Black trades a pawn in the center."],
+  ["exd4", "Take back. The way is now open for your bishop on c1."],
+  ["Nf6", "Black develops a knight."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["Bb4+", "Black develops with check."],
+  ["Nc3", "Block the check and develop your other knight."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle. The knight on c3 is no longer pinned."],
+  ["Bg4", "Black pins the knight that defends d4."],
+  ["h3", "Ask the bishop to trade or step back. Your pieces are active and have plenty of space."],
+]
+
+[[lines]]
+id = "queens-gambit-accepted-be6"
+name = "Queen's Gambit Accepted, with Be6"
+moves = [
+  "d4", "d5", "c4", "dxc4", "e3",
+  ["Be6", "Black defends the pawn on c4, but the bishop blocks the e-pawn."],
+  ["Nc3", "Develop a knight. The pawn on c4 will not run away."],
+  ["Nf6", "Black develops a knight."],
+  ["Nf3", "Develop your other knight. It can soon go to g5."],
+  ["Nc6", "Black develops the other knight."],
+  ["Ng5", "Attack the bishop that defends c4."],
+  ["Bg4", "Black saves the bishop and attacks your queen, but gives up the defense of c4."],
+  ["f3", "Block the attack on your queen and chase the bishop again."],
+  ["Bd7", "Black moves the bishop to safety."],
+  ["Bxc4", "Win the pawn back. Your bishop and knight now both attack f7."],
+]
+
+[[lines]]
+id = "queens-gambit-accepted-b5-bd7"
+name = "Queen's Gambit Accepted, with b5 and Bd7"
+moves = [
+  "d4", "d5", "c4", "dxc4", "e3", "b5", "a4",
+  ["Bd7", "Black defends b5 with the bishop. This is a mistake, because the bishop becomes a target."],
+  ["axb5", "Take the pawn and draw the bishop to b5."],
+  ["Bxb5", "Black takes back."],
+  ["Nc3", "Develop and attack the bishop."],
+  ["c6", "Black defends the bishop."],
+  ["b3", "Attack c4, the pawn that shuts in your bishop on f1."],
+  ["cxb3", "A mistake. It opens the way for your bishop on f1."],
+  ["Nxb5", "Take the bishop."],
+  ["cxb5", "Black takes the knight."],
+  ["Bxb5+", "Take the pawn with check."],
+  ["Nd7", "Black blocks the check, but the knight is now pinned."],
+  ["Qxb3", "Win the last pawn back. Black's king is stuck in the center, and a7 is weak."],
+]
+
+[[lines]]
+id = "queens-gambit-marshall"
+name = "Marshall Defense"
+moves = [
+  "d4", "d5", "c4",
+  ["Nf6", "Black defends d5 with the knight. That lets you win the center."],
+  ["cxd5", "Take, so Black has to take back with a piece."],
+  ["Nxd5", "Black takes back, but the knight will soon be chased away."],
+  ["Nf3", "Develop and stop Black from playing e5. Next you want to play e4."],
+  ["e6", "Black supports the knight and opens the way for the bishop on f8."],
+  ["e4", "Chase the knight and take the whole center."],
+  ["Nf6", "Black moves the knight back and attacks e4."],
+  ["Nc3", "Defend e4 and develop."],
+  ["Bb4", "Black pins the knight that defends e4."],
+  ["Bd3", "Defend e4 again and get ready to castle."],
+  ["O-O", "A mistake. Black castles into your attack."],
+  ["e5", "Chase away the knight that defends h7, and open your bishop's way to h7."],
+  ["Nd5", "Black moves the knight to safety, but this is a mistake. Now h7 has only the king to defend it."],
+  ["Bxh7+", "Give up the bishop to pull the king out."],
+  ["Kxh7", "Black takes the bishop."],
+  ["Ng5+", "Bring the knight in with check and open the way for your queen."],
+  ["Kg8", "Black moves the king back."],
+  ["Qh5", "Threaten mate on h7. Your attack is winning."],
+]
+
+[[lines]]
+id = "queens-gambit-marshall-nc6"
+name = "Marshall Defense, with Nc6"
+moves = [
+  "d4", "d5", "c4", "Nf6", "cxd5", "Nxd5", "Nf3",
+  ["Nc6", "Black develops the other knight and attacks d4."],
+  ["e4", "Chase the knight and take the whole center."],
+  ["Nf6", "Black moves the knight back and attacks e4."],
+  ["Nc3", "Defend e4 and develop."],
+  ["Bg4", "Black pins your knight. This is a mistake, because d5 now comes with great force."],
+  ["d5", "Attack the knight on c6."],
+  ["Ne5", "Black trusts the pin, but this is a mistake."],
+  ["Nxe5", "Take the knight and let Black have your queen."],
+  ["Bxd1", "Black takes the queen."],
+  ["Bb5+", "Give check. Black can only block it."],
+  ["c6", "Black blocks with the pawn."],
+  ["dxc6", "Take the pawn and threaten to open your bishop's line to the king."],
+  ["a6", "Black attacks your bishop, but it is too late."],
+  ["c7+", "Your bishop gives check, and the pawn attacks the queen."],
+  ["axb5", "Black takes the bishop."],
+  ["cxd8=Q+", "Win the queen back. Next you take the bishop on d1 and are a piece ahead."],
+]
+
+[[lines]]
+id = "queens-gambit-marshall-qxd5-qd8"
+name = "Marshall Defense, with Qxd5 and Qd8"
+moves = [
+  "d4", "d5", "c4", "Nf6", "cxd5",
+  ["Qxd5", "Black takes back with the queen, which comes out early."],
+  ["Nc3", "Develop and attack the queen."],
+  ["Qd8", "Black moves the queen home and has lost time."],
+  ["Nf3", "Develop your other knight. Next you want to play e4."],
+  ["Bg4", "Black attacks the knight that defends d4."],
+  ["Ne5", "Attack the bishop. It has left b7 and f7 weak."],
+  ["Bh5", "Black keeps the bishop, but this is a mistake."],
+  ["Qb3", "Attack b7 and f7 at the same time. Black cannot defend both well."],
+]
+
+[[lines]]
+id = "queens-gambit-marshall-qxd5-qa5"
+name = "Marshall Defense, with Qxd5 and Qa5"
+moves = [
+  "d4", "d5", "c4", "Nf6", "cxd5", "Qxd5", "Nc3",
+  ["Qa5", "Black moves the queen to the side and pins your knight."],
+  ["Bd2", "Break the pin. When the knight moves, your bishop attacks the queen."],
+  ["Qb6", "Black attacks d4 and b2."],
+  ["Nf3", "Defend d4 and develop. You can let the pawn on b2 go."],
+  ["Qxb2", "A mistake. The queen takes a pawn and gets into trouble."],
+  ["Rb1", "Attack the queen."],
+  ["Qa3", "Black moves the queen away."],
+  ["Nb5", "Attack the queen again, and c7 too."],
+  ["Qxa2", "Black takes another pawn, but leaves c7 open."],
+  ["Nxc7+", "Fork the king and the rook on a8."],
+]
+
+[[lines]]
+id = "queens-gambit-chigorin-e5"
+name = "Chigorin Defense, with e5"
+moves = [
+  "d4", "d5", "c4",
+  ["Nc6", "Black develops a knight and attacks d4, but blocks the c-pawn."],
+  ["cxd5", "Take, so Black has to bring the queen out."],
+  ["Qxd5", "Black takes back and attacks d4 twice."],
+  ["e3", "Defend d4 and open the way for your bishop on f1."],
+  ["e5", "Black attacks d4 again."],
+  ["Nc3", "Develop and attack the queen."],
+  ["Bb4", "Black pins the knight, so the queen can stay."],
+  ["Bd2", "Break the pin. The queen is under attack again."],
+  ["Bxc3", "Black takes the knight to save time for the queen."],
+  ["bxc3", "Take back with the pawn, which now supports d4."],
+  ["Nf6", "Black develops the other knight."],
+  ["c4", "Chase the queen and take more of the center."],
+  ["Qd6", "Black moves the queen away."],
+  ["d5", "Chase the knight too. You have more space and both bishops."],
+]
+
+[[lines]]
+id = "queens-gambit-chigorin-nf6"
+name = "Chigorin Defense, with Nf6"
+moves = [
+  "d4", "d5", "c4", "Nc6", "cxd5", "Qxd5", "e3",
+  ["Nf6", "Black develops the other knight."],
+  ["Nc3", "Develop and attack the queen."],
+  ["Qd8", "Black moves the queen home and has lost time."],
+  ["Nf3", "Develop your other knight and defend d4 again."],
+  ["Bg4", "Black pins your knight. This is a mistake, because the knight on c6 is in danger."],
+  ["d5", "Attack the knight on c6. It has no good square to go to."],
+]
+
+[[lines]]
+id = "queens-gambit-baltic"
+name = "Baltic Defense"
+moves = [
+  "d4", "d5", "c4",
+  ["Bf5", "Black develops the bishop early, but leaves d5 and b7 weak."],
+  ["cxd5", "Take the pawn."],
+  ["Qxd5", "A mistake. The queen comes out where you can attack it."],
+  ["Nc3", "Develop and attack the queen."],
+  ["Qd8", "Black moves the queen home."],
+  ["e4", "Take the center and attack the bishop."],
+  ["Bg6", "Black saves the bishop."],
+  ["Qb3", "Attack b7, which the bishop no longer defends."],
+  ["e6", "Black develops and gives up the pawn."],
+  ["Qxb7", "Win a pawn. You also have the center."],
+]
+
+[[lines]]
+id = "queens-gambit-albin"
+name = "Albin Countergambit"
+moves = [
+  "d4", "d5", "c4",
+  ["e5", "Black offers a pawn to get active pieces."],
+  ["dxe5", "Take the pawn."],
+  ["d4", "Black pushes past. The pawn makes it harder for you to develop."],
+  ["Nf3", "Develop and attack d4. Do not play e3 too soon, because Bb4+ is then a nasty check."],
+  ["Nc6", "Black defends d4 and attacks e5."],
+  ["a3", "Stop Bb4+, and prepare b4."],
+  ["Bg4", "Black attacks the knight that defends e5."],
+  ["Nbd2", "Develop and support your other knight."],
+  ["Nge7", "Black wants to bring the knight to g6 and attack e5."],
+  ["h3", "Ask the bishop to trade or step back."],
+  ["Bxf3", "Black trades the bishop for your knight."],
+  ["Nxf3", "Take back. You are still a pawn ahead, and you have both bishops."],
+]
+
+[[lines]]
+id = "queens-gambit-symmetrical"
+name = "Symmetrical Defense"
+moves = [
+  "d4", "d5", "c4",
+  ["c5", "Black copies your move, but you are the first to take."],
+  ["cxd5", "Take, so Black has to bring the queen out."],
+  ["Qxd5", "Black takes back with the queen."],
+  ["Nf3", "Develop and defend d4. Next you can chase the queen with Nc3."],
+  ["cxd4", "Black takes the pawn."],
+  ["Nc3", "Attack the queen before you take back."],
+  ["Qd8", "Black moves the queen home."],
+  ["Qxd4", "Take the pawn back."],
+  ["Qxd4", "Black trades queens."],
+  ["Nxd4", "Take back. Both your knights are out, and Black has no piece in play."],
+]
+
+[[lines]]
+id = "queens-gambit-declined-bb4"
+name = "Queen's Gambit Declined, with Bb4"
+moves = [
+  "d4", "d5", "c4", "e6", "Nc3",
+  ["Bb4", "Black pins your knight."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["Nf6", "Black develops and gets ready to castle."],
+  ["Nf3", "Develop your other knight."],
+  ["O-O", "Black castles."],
+  ["Bd3", "Develop your bishop and point it at h7."],
+  ["c5", "Black attacks your center."],
+  ["O-O", "Castle. Your center is well defended, and the knight on c3 is no longer pinned."],
+]
+
+[[lines]]
+id = "queens-gambit-declined-c6"
+name = "Queen's Gambit Declined, with c6"
+moves = [
+  "d4", "d5", "c4", "e6", "Nc3",
+  ["c6", "Black defends d5 a second time with a pawn."],
+  ["Nf3", "Develop your other knight and take control of e5."],
+  ["Nf6", "Black develops and defends d5 again."],
+  ["Bg5", "Pin the knight to the queen."],
+  ["Be7", "Black breaks the pin."],
+  ["e3", "Support d4 and open the way for your other bishop."],
+  ["O-O", "Black castles."],
+  ["Bd3", "Develop your bishop and point it at h7."],
+  ["Nbd7", "Black develops the other knight."],
+  ["O-O", "Castle. All your minor pieces are out, and Black's bishop on c8 is still shut in."],
+]
+
+[[lines]]
+id = "queens-gambit-declined-dxc4"
+name = "Queen's Gambit Declined, with dxc4"
+moves = [
+  "d4", "d5", "c4", "e6", "Nc3",
+  ["dxc4", "Black takes the pawn and gives up the center."],
+  ["e4", "Take the whole center. Your bishop now attacks c4."],
+  ["Bb4", "Black pins the knight that defends e4."],
+  ["Bxc4", "Win the pawn back and develop."],
+  ["Bxc3+", "A mistake. Black gives up a good bishop and makes your center stronger."],
+  ["bxc3", "Take back. The pawn now supports d4."],
+  ["Nf6", "Black attacks e4, but this is a mistake. Your pawn can chase the knight."],
+  ["e5", "Chase the knight and take more space."],
+  ["Nd5", "Black puts the knight in the center."],
+  ["Qg4", "Attack g7. The bishop that should defend it is gone."],
+]
+
+[[lines]]
+id = "queens-gambit-tarrasch"
+name = "Tarrasch Defense"
+moves = [
+  "d4", "d5", "c4", "e6", "Nc3",
+  ["c5", "Black attacks your center at once."],
+  ["cxd5", "Take in the center first."],
+  ["exd5", "Black takes back and opens the way for the bishop on c8."],
+  ["Nf3", "Develop and defend d4."],
+  ["Nf6", "Black develops and defends d5."],
+  ["Bg5", "Pin the knight that defends d5."],
+  ["Be7", "Black breaks the pin."],
+  ["dxc5", "Take the pawn, so the pawn on d5 has no pawn to help it."],
+  ["O-O", "Black castles and plans to win the pawn on c5 back."],
+  ["e3", "Open the way for your bishop on f1. The pawn on d5 is a lasting target."],
+]
+
+[[lines]]
+id = "queens-gambit-declined-bg5-bb4"
+name = "Queen's Gambit Declined, with Bg5 and Bb4"
+moves = [
+  "d4", "d5", "c4", "e6", "Nc3", "Nf6", "Bg5",
+  ["Bb4", "Black pins your knight in return."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["h6", "Black asks your bishop what it wants."],
+  ["Bh4", "Step back and keep the pin."],
+  ["g5", "Black breaks the pin, but weakens the squares around the king."],
+  ["Bg3", "Move the bishop to safety. It now has a fine diagonal."],
+  ["Ne4", "Black attacks the knight on c3 once more."],
+  ["Ne2", "Defend the knight on c3 and develop. Next you can chase the knight with f3."],
+]
+
+[[lines]]
+id = "queens-gambit-cambridge-springs"
+name = "Cambridge Springs Defense"
+moves = [
+  "d4", "d5", "c4", "e6", "Nc3", "Nf6", "Bg5",
+  ["Nbd7", "Black defends the knight on f6 and sets a trap."],
+  ["e3", "Build your center. Do not go for the pawn on d5: after cxd5, exd5, Nxd5, Nxd5 you lose a piece."],
+  ["c6", "Black defends d5 and opens a way out for the queen."],
+  ["Nf3", "Develop your other knight."],
+  ["Qa5", "Black pins the knight on c3."],
+  ["Nd2", "Break the pin by putting the knight in between."],
+  ["Bb4", "Black attacks the knight on c3 once more."],
+  ["Qc2", "Defend the knight on c3. Next come the bishop and castling."],
+]
+
+[[lines]]
+id = "queens-gambit-slav-e6"
+name = "Slav Defense, with e6"
+moves = [
+  "d4", "d5", "c4", "c6", "Nf3",
+  ["e6", "Black builds a solid wall, but shuts in the bishop on c8."],
+  ["Nc3", "Develop your other knight and attack d5 once more."],
+  ["Nf6", "Black develops and defends d5 again."],
+  ["Bg5", "Pin the knight to the queen."],
+  ["h6", "Black asks your bishop what it wants."],
+  ["Bxf6", "Take the knight that defends d5. You get to develop faster."],
+  ["Qxf6", "Black takes back with the queen."],
+  ["e3", "Support d4 and open the way for your other bishop."],
+  ["Nd7", "Black develops the other knight."],
+  ["Bd3", "Develop your bishop and get ready to castle."],
+  ["dxc4", "Black takes, so your bishop has to move again."],
+  ["Bxc4", "Take back. You are ready to castle, and have more space."],
+]
+
+[[lines]]
+id = "queens-gambit-slav-bf5"
+name = "Slav Defense, with Bf5"
+moves = [
+  "d4", "d5", "c4", "c6", "Nf3",
+  ["Bf5", "Black brings the bishop out too soon. This is a small mistake, because b7 is left weak."],
+  ["cxd5", "Take first, to open the way for your queen."],
+  ["cxd5", "Black takes back."],
+  ["Qb3", "Attack b7 and d5 at the same time."],
+  ["Qd7", "Black defends both pawns, but this is a mistake."],
+  ["Ne5", "Attack the queen. The knight stands well in the center."],
+  ["Qc8", "Black still defends b7, but now nothing defends d5."],
+  ["Nc3", "Develop and attack d5 twice. Black cannot hold everything."],
+]
+
+[[lines]]
+id = "queens-gambit-slav-bg4"
+name = "Slav Defense, with Bg4"
+moves = [
+  "d4", "d5", "c4", "c6", "Nf3",
+  ["Bg4", "Black brings the bishop out too soon. This is a small mistake, because you can attack it at once."],
+  ["Ne5", "Attack the bishop."],
+  ["Bh5", "A mistake. The bishop is safe here, but far away from b7."],
+  ["Qb3", "Attack b7."],
+  ["Qc7", "Black defends b7 with the queen."],
+  ["cxd5", "Take the pawn. If Black takes back, play Nc3 and attack d5 again."],
+]
+
+[[lines]]
+id = "queens-gambit-slav-nf6-bf5"
+name = "Slav Defense, with Nf6 and Bf5"
+moves = [
+  "d4", "d5", "c4", "c6", "Nf3", "Nf6", "Nc3",
+  ["Bf5", "Black brings the bishop out, but leaves b7 weak."],
+  ["cxd5", "Take first, to open the way for your queen."],
+  ["cxd5", "Black takes back."],
+  ["Qb3", "Attack b7 and d5 at the same time."],
+  ["Qb6", "Black offers to trade queens."],
+  ["Nxd5", "Take the pawn and attack the queen."],
+  ["Qxb3", "Black takes your queen."],
+  ["Nxf6+", "Take the knight with check before you take the queen back."],
+  ["exf6", "Black has to deal with the check first."],
+  ["axb3", "Take the queen back. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "queens-gambit-slav-nf6-bg4"
+name = "Slav Defense, with Nf6 and Bg4"
+moves = [
+  "d4", "d5", "c4", "c6", "Nf3", "Nf6", "Nc3",
+  ["Bg4", "Black attacks your knight, but leaves b7 weak."],
+  ["Ne5", "Move the knight to a strong square and attack the bishop."],
+  ["Bf5", "Black moves the bishop again. This is a mistake, because b7 is still weak."],
+  ["cxd5", "Take first, to open the way for your queen."],
+  ["cxd5", "Black takes back."],
+  ["Qb3", "Attack b7 and d5 at the same time."],
+]

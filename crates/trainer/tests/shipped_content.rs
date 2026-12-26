@@ -251,6 +251,110 @@ fn the_queens_gambit_has_its_lines() {
                 "Slav Defense",
                 "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4",
             ),
+            (
+                "Queen's Gambit Accepted, with e6 and Bb4",
+                "d4 d5 c4 dxc4 e3 e6 Bxc4 Nf6 Nf3 Bb4+ Bd2 Bxd2+ Nbxd2 O-O O-O",
+            ),
+            (
+                "Queen's Gambit Accepted, with Nc6",
+                "d4 d5 c4 dxc4 e3 Nc6 Bxc4 Nf6 Nf3 Bg4 Qb3 e6 Qxb7",
+            ),
+            (
+                "Queen's Gambit Accepted, with Bf5",
+                "d4 d5 c4 dxc4 e3 Bf5 Bxc4 e6 Nc3 Nf6 Nf3 Bb4 Qa4+ Nc6 Ne5",
+            ),
+            (
+                "Queen's Gambit Accepted, with e5",
+                "d4 d5 c4 dxc4 e3 e5 Bxc4 exd4 exd4 Nf6 Nf3 Bb4+ Nc3 O-O O-O Bg4 h3",
+            ),
+            (
+                "Queen's Gambit Accepted, with Be6",
+                "d4 d5 c4 dxc4 e3 Be6 Nc3 Nf6 Nf3 Nc6 Ng5 Bg4 f3 Bd7 Bxc4",
+            ),
+            (
+                "Queen's Gambit Accepted, with b5 and Bd7",
+                "d4 d5 c4 dxc4 e3 b5 a4 Bd7 axb5 Bxb5 Nc3 c6 b3 cxb3 Nxb5 cxb5 Bxb5+ Nd7 Qxb3",
+            ),
+            (
+                "Marshall Defense",
+                "d4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Nf6 Nc3 Bb4 Bd3 O-O e5 Nd5 Bxh7+ Kxh7 Ng5+ Kg8 Qh5",
+            ),
+            (
+                "Marshall Defense, with Nc6",
+                "d4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Nc6 e4 Nf6 Nc3 Bg4 d5 Ne5 Nxe5 Bxd1 Bb5+ c6 dxc6 a6 c7+ axb5 cxd8=Q+",
+            ),
+            (
+                "Marshall Defense, with Qxd5 and Qd8",
+                "d4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qd8 Nf3 Bg4 Ne5 Bh5 Qb3",
+            ),
+            (
+                "Marshall Defense, with Qxd5 and Qa5",
+                "d4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qa5 Bd2 Qb6 Nf3 Qxb2 Rb1 Qa3 Nb5 Qxa2 Nxc7+",
+            ),
+            (
+                "Chigorin Defense, with e5",
+                "d4 d5 c4 Nc6 cxd5 Qxd5 e3 e5 Nc3 Bb4 Bd2 Bxc3 bxc3 Nf6 c4 Qd6 d5",
+            ),
+            (
+                "Chigorin Defense, with Nf6",
+                "d4 d5 c4 Nc6 cxd5 Qxd5 e3 Nf6 Nc3 Qd8 Nf3 Bg4 d5",
+            ),
+            (
+                "Baltic Defense",
+                "d4 d5 c4 Bf5 cxd5 Qxd5 Nc3 Qd8 e4 Bg6 Qb3 e6 Qxb7",
+            ),
+            (
+                "Albin Countergambit",
+                "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 a3 Bg4 Nbd2 Nge7 h3 Bxf3 Nxf3",
+            ),
+            (
+                "Symmetrical Defense",
+                "d4 d5 c4 c5 cxd5 Qxd5 Nf3 cxd4 Nc3 Qd8 Qxd4 Qxd4 Nxd4",
+            ),
+            (
+                "Queen's Gambit Declined, with Bb4",
+                "d4 d5 c4 e6 Nc3 Bb4 e3 Nf6 Nf3 O-O Bd3 c5 O-O",
+            ),
+            (
+                "Queen's Gambit Declined, with c6",
+                "d4 d5 c4 e6 Nc3 c6 Nf3 Nf6 Bg5 Be7 e3 O-O Bd3 Nbd7 O-O",
+            ),
+            (
+                "Queen's Gambit Declined, with dxc4",
+                "d4 d5 c4 e6 Nc3 dxc4 e4 Bb4 Bxc4 Bxc3+ bxc3 Nf6 e5 Nd5 Qg4",
+            ),
+            (
+                "Tarrasch Defense",
+                "d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nf6 Bg5 Be7 dxc5 O-O e3",
+            ),
+            (
+                "Queen's Gambit Declined, with Bg5 and Bb4",
+                "d4 d5 c4 e6 Nc3 Nf6 Bg5 Bb4 e3 h6 Bh4 g5 Bg3 Ne4 Ne2",
+            ),
+            (
+                "Cambridge Springs Defense",
+                "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 e3 c6 Nf3 Qa5 Nd2 Bb4 Qc2",
+            ),
+            (
+                "Slav Defense, with e6",
+                "d4 d5 c4 c6 Nf3 e6 Nc3 Nf6 Bg5 h6 Bxf6 Qxf6 e3 Nd7 Bd3 dxc4 Bxc4",
+            ),
+            (
+                "Slav Defense, with Bf5",
+                "d4 d5 c4 c6 Nf3 Bf5 cxd5 cxd5 Qb3 Qd7 Ne5 Qc8 Nc3",
+            ),
+            (
+                "Slav Defense, with Bg4",
+                "d4 d5 c4 c6 Nf3 Bg4 Ne5 Bh5 Qb3 Qc7 cxd5",
+            ),
+            (
+                "Slav Defense, with Nf6 and Bf5",
+                "d4 d5 c4 c6 Nf3 Nf6 Nc3 Bf5 cxd5 cxd5 Qb3 Qb6 Nxd5 Qxb3 Nxf6+ exf6 axb3",
+            ),
+            (
+                "Slav Defense, with Nf6 and Bg4",
+                "d4 d5 c4 c6 Nf3 Nf6 Nc3 Bg4 Ne5 Bf5 cxd5 cxd5 Qb3",
+            ),
         ],
     );
 }
@@ -2656,6 +2760,79 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
             "scandinavian-defense",
             "scandinavian-f3-bc4",
             "f3",
+            "mistake",
+        ),
+        (
+            "queens-gambit",
+            "queens-gambit-accepted-nc6",
+            "Bg4",
+            "mistake",
+        ),
+        (
+            "queens-gambit",
+            "queens-gambit-accepted-b5-bd7",
+            "Bd7",
+            "mistake",
+        ),
+        (
+            "queens-gambit",
+            "queens-gambit-accepted-b5-bd7",
+            "cxb3",
+            "mistake",
+        ),
+        ("queens-gambit", "queens-gambit-marshall", "O-O", "mistake"),
+        ("queens-gambit", "queens-gambit-marshall", "Nd5", "mistake"),
+        (
+            "queens-gambit",
+            "queens-gambit-marshall-nc6",
+            "Bg4",
+            "mistake",
+        ),
+        (
+            "queens-gambit",
+            "queens-gambit-marshall-nc6",
+            "Ne5",
+            "mistake",
+        ),
+        (
+            "queens-gambit",
+            "queens-gambit-marshall-qxd5-qd8",
+            "Bh5",
+            "mistake",
+        ),
+        (
+            "queens-gambit",
+            "queens-gambit-marshall-qxd5-qa5",
+            "Qxb2",
+            "mistake",
+        ),
+        (
+            "queens-gambit",
+            "queens-gambit-chigorin-nf6",
+            "Bg4",
+            "mistake",
+        ),
+        ("queens-gambit", "queens-gambit-baltic", "Qxd5", "mistake"),
+        (
+            "queens-gambit",
+            "queens-gambit-declined-dxc4",
+            "Bxc3+",
+            "mistake",
+        ),
+        (
+            "queens-gambit",
+            "queens-gambit-declined-dxc4",
+            "Nf6",
+            "mistake",
+        ),
+        ("queens-gambit", "queens-gambit-slav-bf5", "Bf5", "mistake"),
+        ("queens-gambit", "queens-gambit-slav-bf5", "Qd7", "mistake"),
+        ("queens-gambit", "queens-gambit-slav-bg4", "Bg4", "mistake"),
+        ("queens-gambit", "queens-gambit-slav-bg4", "Bh5", "mistake"),
+        (
+            "queens-gambit",
+            "queens-gambit-slav-nf6-bg4",
+            "Bf5",
             "mistake",
         ),
     ] {
