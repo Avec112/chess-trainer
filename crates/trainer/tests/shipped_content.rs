@@ -605,11 +605,319 @@ fn the_scandinavian_defense_has_its_lines() {
             ),
             (
                 "Scandinavian Defense, with Nf3",
-                "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 O-O O-O-O",
+                "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 O-O O-O-O h3 Bh5 Nc3 Qd7 d3 Nf6",
             ),
             (
                 "Scandinavian Defense, with e5",
                 "e4 d5 e5 Bf5 d4 e6 Nf3 c5 c3 Nc6",
+            ),
+            (
+                "Scandinavian Defense, with Bd2 and Bc4",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 d4 c6 Bd2 Bf5 Bc4 Nbd7 Qe2 Qc7 O-O e6",
+            ),
+            (
+                "Scandinavian Defense, with Bd3",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 d4 c6 Bd3 Bg4 O-O e6 h3 Bh5 Bd2 Qc7",
+            ),
+            (
+                "Scandinavian Defense, with Nf3 and Bc4",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 Bc4 Bf5 O-O e6 d3 c6 Bd2 Qc7 Qe2 Bd6",
+            ),
+            (
+                "Scandinavian Defense, with Nf3, Bc4 and d4",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 Bc4 Bf5 O-O e6 d4 c6 Bd2 Qc7 Re1 Bd6",
+            ),
+            (
+                "Scandinavian Defense, with Nf3, Bc4 and d3",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 Bc4 Bf5 d3 c6 Bd2 Qc7 O-O e6",
+            ),
+            (
+                "Scandinavian Defense, with Nf3 and d3",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 d3 c6 Bd2 Bf5 Be2 Qc7 O-O e6",
+            ),
+            (
+                "Scandinavian Defense, with Nf3 and Be2",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 Be2 c6 O-O Bf5 d4 e6 Bd2 Qc7",
+            ),
+            (
+                "Scandinavian Defense, with Bd2 and Ne4",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Bd2 c6 Ne4 Qc7 Nxf6+ exf6 Nf3 Bd6 Be2 O-O",
+            ),
+            (
+                "Scandinavian Defense, with Bd2, Nf3 and Ne4",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Bd2 c6 Nf3 Bf5 Ne4 Qc7 Nxf6+ exf6 Be2 Bd6 O-O O-O",
+            ),
+            (
+                "Scandinavian Defense, with Bd2 before Bc4",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Bd2 c6 Bc4 Bf5 Nf3 Nbd7 O-O e6 Re1 Qc7",
+            ),
+            (
+                "Scandinavian Defense, with Bc4 and d3",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 Bc4 Nf6 d3 c6 Bd2 Qc7 Qe2 Bf5 Nf3 e6 O-O Bd6",
+            ),
+            (
+                "Scandinavian Defense, with d3 and Ne4",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 d3 Nf6 Bd2 c6 Ne4 Qc7 Nxf6+ exf6 Nf3 Bd6 Be2 O-O",
+            ),
+            (
+                "Scandinavian Defense, with b4 and Nb5",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 b4 Qxb4 Nb5 Qa5 Bc4 Nf6 Nf3 a6 Nbd4 c5 Nb3 Qc7",
+            ),
+            (
+                "Scandinavian Defense, with b4 and Rb1",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 b4 Qxb4 Rb1 Qd6 Nf3 Nf6 Bc4 a6 O-O e6",
+            ),
+            (
+                "Scandinavian Defense, with Bb5+",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 Bb5+ c6 Ba4 Nf6 Nf3 Bf5 O-O e6 d3 Be7",
+            ),
+            (
+                "Scandinavian Defense, with a3",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 a3 c6 b4 Qc7 Nf3 Nf6 Bb2 Bf5 Be2 e6",
+            ),
+            (
+                "Scandinavian Defense, with Qf3 after Qa5",
+                "e4 d5 exd5 Qxd5 Nc3 Qa5 Qf3 Nf6 Bc4 Nc6 Nge2 Ne5 Qf4 Nxc4 Qxc4 e5 O-O Be6",
+            ),
+            (
+                "Scandinavian Defense, with Nf3 and c3",
+                "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 O-O O-O-O c3 e5 d4 exd4 cxd4 Bxf3 Bxf3 Qxd4",
+            ),
+            (
+                "Scandinavian Defense, with Nf3 and d3 after Bg4",
+                "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 O-O O-O-O d3 e5 h3 Bf5 Nc3 Qd7",
+            ),
+            (
+                "Scandinavian Defense, with Nf3 and c4",
+                "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 O-O O-O-O c4 Qd7 d3 e5 h3 Be6",
+            ),
+            (
+                "Scandinavian Defense, with Nf3, Be2 and Nc3",
+                "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 Nc3 Qd7 O-O O-O-O d3 e5",
+            ),
+            (
+                "Scandinavian Defense, with Nf3, Be2, Nc3 and d4",
+                "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 Nc3 Qd7 d4 O-O-O Be3 Nf6",
+            ),
+            (
+                "Scandinavian Defense, with Nf3, Be2 and h3",
+                "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 h3 Bxf3 Bxf3 Qe6+ Qe2 Qxe2+ Bxe2 O-O-O",
+            ),
+            (
+                "Scandinavian Defense, with Nf3 and Nc3",
+                "e4 d5 exd5 Qxd5 Nf3 Bg4 Nc3 Qe6+ Be2 Bxf3 gxf3 Nc6 d4 O-O-O Be3 Nf6",
+            ),
+            (
+                "Scandinavian Defense, with Nf3, Nc3 and Qe2",
+                "e4 d5 exd5 Qxd5 Nf3 Bg4 Nc3 Qe6+ Qe2 Nc6 d3 O-O-O",
+            ),
+            (
+                "Scandinavian Defense, with d4 and c3",
+                "e4 d5 exd5 Qxd5 d4 Nc6 Nf3 Bg4 Be2 O-O-O c3 e5 O-O exd4 cxd4 Bxf3 Bxf3 Qxd4",
+            ),
+            (
+                "Scandinavian Defense, with d4 and O-O",
+                "e4 d5 exd5 Qxd5 d4 Nc6 Nf3 Bg4 Be2 O-O-O O-O Bxf3 Bxf3 Qxd4 Qxd4 Nxd4",
+            ),
+            (
+                "Scandinavian Defense, with d4 and c4",
+                "e4 d5 exd5 Qxd5 d4 Nc6 Nf3 Bg4 Be2 O-O-O c4 Qf5 Be3 Bxf3 Bxf3 Nxd4 Bxd4 Qe6+ Be2 c5",
+            ),
+            (
+                "Scandinavian Defense, with d4 and Be3",
+                "e4 d5 exd5 Qxd5 d4 Nc6 Be3 e5 c4 Qa5+ Bd2 Bb4 d5 Nd4",
+            ),
+            (
+                "Scandinavian Defense, with d4, Nf3 and Nc3",
+                "e4 d5 exd5 Qxd5 d4 Nc6 Nf3 Bg4 Nc3 Qh5 Be2 O-O-O Be3 e5",
+            ),
+            (
+                "Scandinavian Defense, with d4, Nf3 and c3",
+                "e4 d5 exd5 Qxd5 d4 Nc6 c3 e5 Nf3 Bg4 Be2 O-O-O",
+            ),
+            (
+                "Scandinavian Defense, with d4, c3 and Be2",
+                "e4 d5 exd5 Qxd5 d4 Nc6 Nf3 Bg4 c3 O-O-O Be2 e5",
+            ),
+            (
+                "Scandinavian Defense, with d4, Nf3 and Be3",
+                "e4 d5 exd5 Qxd5 d4 Nc6 Nf3 Bg4 Be3 O-O-O Be2 e5 c4 Qa5+ Bd2 Bb4",
+            ),
+            (
+                "Scandinavian Defense, with d4 and Nc3",
+                "e4 d5 exd5 Qxd5 d4 Nc6 Nc3 Qxd4 Qxd4 Nxd4 Bd3 Nf6 Be3 Nc6 Nf3 Bg4",
+            ),
+            (
+                "Scandinavian Defense, with c4 and Qe2",
+                "e4 d5 exd5 Qxd5 c4 Qe4+ Qe2 Qxe2+ Bxe2 Nc6 Nf3 e5 d3 Bf5 O-O O-O-O",
+            ),
+            (
+                "Scandinavian Defense, with c4 and Be2",
+                "e4 d5 exd5 Qxd5 c4 Qe4+ Be2 Qxg2 Bf3 Qg6 Nc3 Nc6 Nge2 Ne5",
+            ),
+            (
+                "Scandinavian Defense, with Qf3 on move 3",
+                "e4 d5 exd5 Qxd5 Qf3 Nf6 Qxd5 Nxd5 Bc4 Nb6 Bb3 Nc6 Nf3 Bf5 d3 e6",
+            ),
+            (
+                "Scandinavian Defense, with e5 and Bd3",
+                "e4 d5 e5 Bf5 d4 e6 Bd3 Bxd3 Qxd3 c5 c3 Nc6 Nf3 Nge7 O-O Nf5",
+            ),
+            (
+                "Scandinavian Defense, with e5, Bb5+ and O-O",
+                "e4 d5 e5 Bf5 d4 e6 Nf3 c5 Bb5+ Nc6 O-O Rc8 c3 a6 Bxc6+ Rxc6",
+            ),
+            (
+                "Scandinavian Defense, with e5, Bb5+ and Bxc6+",
+                "e4 d5 e5 Bf5 d4 e6 Nf3 c5 Bb5+ Nc6 Bxc6+ bxc6 c3 cxd4 cxd4 c5",
+            ),
+            (
+                "Scandinavian Defense, with e5, Nf3 and Bd3",
+                "e4 d5 e5 Bf5 d4 e6 Nf3 c5 Bd3 Bxd3 Qxd3 Nc6 c3 Nge7",
+            ),
+            (
+                "Scandinavian Defense, with e5, Nf3 and Be2",
+                "e4 d5 e5 Bf5 Nf3 e6 d4 c5 Be2 Nc6 O-O cxd4 Nxd4 Nxd4 Qxd4 Ne7",
+            ),
+            (
+                "Scandinavian Defense, with e5, c3 and Bb5",
+                "e4 d5 e5 Bf5 d4 e6 c3 c5 Nf3 Nc6 Bb5 Qb6 Bxc6+ bxc6",
+            ),
+            (
+                "Scandinavian Defense, with e5, c3 and Be3",
+                "e4 d5 e5 Bf5 d4 e6 c3 c5 Nf3 Nc6 Be3 Qb6 b3 cxd4 cxd4 Nb4",
+            ),
+            (
+                "Scandinavian Defense, with e5, c3 and Bd3",
+                "e4 d5 e5 Bf5 d4 e6 c3 c5 Nf3 Nc6 Bd3 Bxd3 Qxd3 Nge7",
+            ),
+            (
+                "Scandinavian Defense, with e5 and Nc3",
+                "e4 d5 e5 Bf5 d4 e6 Nc3 c5 Nf3 Nc6 Bb5 Ne7 O-O a6",
+            ),
+            (
+                "Scandinavian Defense, with e5, d4 and f4",
+                "e4 d5 e5 Bf5 d4 e6 f4 c5 c3 Nc6 Nf3 Nh6 Be2 cxd4 cxd4 Qb6",
+            ),
+            (
+                "Scandinavian Defense, with e5 and f4",
+                "e4 d5 e5 Bf5 f4 e6 Nf3 c5 d3 Nc6 Be2 Nh6 O-O Be7",
+            ),
+            (
+                "Tennison Gambit, with Qe2 and Ngxe4",
+                "e4 d5 Nf3 dxe4 Ng5 Bf5 Nc3 Nf6 Qe2 Nc6 Ngxe4 Nd4 Qd3 e5",
+            ),
+            (
+                "Tennison Gambit, with Nc3 and Bc4",
+                "e4 d5 Nf3 dxe4 Ng5 Bf5 Nc3 Nf6 Bc4 e6 O-O h6 Nxf7 Kxf7",
+            ),
+            (
+                "Tennison Gambit, with Bc4",
+                "e4 d5 Nf3 dxe4 Ng5 Bf5 Bc4 e6 Nc3 Qxg5 d4 Qg6",
+            ),
+            (
+                "Tennison Gambit, with Bc4 and d3",
+                "e4 d5 Nf3 dxe4 Ng5 Bf5 Bc4 e6 d3 exd3 cxd3 Be7 Nf3 Nf6",
+            ),
+            (
+                "Tennison Gambit, with d3 and Qxd3",
+                "e4 d5 Nf3 dxe4 Ng5 Bf5 d3 exd3 Bxd3 Bxd3 Qxd3 Qxd3 cxd3 Nc6",
+            ),
+            (
+                "Tennison Gambit, with d3 and cxd3",
+                "e4 d5 Nf3 dxe4 Ng5 Bf5 d3 exd3 Bxd3 Bxd3 cxd3 h6 Nf3 Nf6",
+            ),
+            (
+                "Tennison Gambit, with Ne5 and O-O",
+                "e4 d5 Nf3 dxe4 Ne5 Nf6 Bc4 e6 O-O Qd4 Bb5+ c6 Re1 Qxe5",
+            ),
+            (
+                "Tennison Gambit, with Ne5 and d4",
+                "e4 d5 Nf3 dxe4 Ne5 Nf6 Bc4 e6 d4 exd3 Bxd3 Nbd7 Nxd7 Bxd7",
+            ),
+            (
+                "Tennison Gambit, with Ne5 and Nc3",
+                "e4 d5 Nf3 dxe4 Ne5 Nf6 Nc3 Nbd7 Nxd7 Bxd7 d4 e6",
+            ),
+            (
+                "Scandinavian Defense, with Nc3, d3 and f4",
+                "e4 d5 Nc3 d4 Nce2 e5 d3 c5 f4 Nc6 Nf3 exf4 Bxf4 Nf6",
+            ),
+            (
+                "Scandinavian Defense, with Nc3, d3 and Nf3",
+                "e4 d5 Nc3 d4 Nce2 e5 d3 c5 Nf3 Nc6 g3 Be7 Bg2 Nf6",
+            ),
+            (
+                "Scandinavian Defense, with Nc3 and Ng3",
+                "e4 d5 Nc3 d4 Nce2 e5 Ng3 Be6 Nf3 Nc6 Bb5 f6 O-O Ne7",
+            ),
+            (
+                "Scandinavian Defense, with Nc3 and Nf3",
+                "e4 d5 Nc3 d4 Nce2 e5 Nf3 Nc6 d3 Nf6 g3 Bg4 Bg2 Bd6",
+            ),
+            (
+                "Scandinavian Defense, with Nc3, Nd5 and Nf3",
+                "e4 d5 Nc3 d4 Nd5 e5 Nf3 c6 Nxe5 cxd5 exd5 Qxd5",
+            ),
+            (
+                "Scandinavian Defense, with Nc3, Nd5 and Bc4",
+                "e4 d5 Nc3 d4 Nd5 e5 Bc4 c6 Qh5 cxd5 Bxd5 Qe7",
+            ),
+            (
+                "Scandinavian Defense, with Nc3, Nd5 and d3",
+                "e4 d5 Nc3 d4 Nd5 e5 d3 c6 Nb4 Bxb4+",
+            ),
+            (
+                "Scandinavian Defense, with Nc3 and Nb5",
+                "e4 d5 Nc3 d4 Nb5 a6 Na3 e5 Nf3 Nc6 d3 Bxa3 bxa3 Nf6",
+            ),
+            (
+                "Scandinavian Defense, with Nc3 and Nb1",
+                "e4 d5 Nc3 d4 Nb1 e5 d3 c5 Nf3 Nc6 Be2 Nf6",
+            ),
+            (
+                "Blackmar-Diemer Gambit, with Bd3",
+                "e4 d5 d4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 Bf5 Bd3 Bxd3 Qxd3 e6 O-O c6",
+            ),
+            (
+                "Blackmar Gambit, with f3 and Bc4",
+                "e4 d5 d4 dxe4 f3 exf3 Nxf3 Nf6 Bc4 Bf5 O-O e6 Nc3 c6",
+            ),
+            (
+                "Blackmar-Diemer Gambit, with Qxf3",
+                "e4 d5 d4 dxe4 Nc3 Nf6 f3 exf3 Qxf3 Qxd4 Be3 Qg4 Qf2 e5",
+            ),
+            (
+                "Blackmar-Diemer Gambit, with Bg5",
+                "e4 d5 d4 dxe4 Nc3 Nf6 Bg5 Bf5 f3 Nbd7 fxe4 Nxe4 Nxe4 Bxe4",
+            ),
+            (
+                "Scandinavian Defense, with d3 and dxe4",
+                "e4 d5 d3 dxe4 dxe4 Qxd1+ Kxd1 Nf6 Nc3 e5 Nf3 Nc6 Bg5 Be6",
+            ),
+            (
+                "Scandinavian Defense, with d3 and f3",
+                "e4 d5 d3 dxe4 dxe4 Qxd1+ Kxd1 Nf6 f3 e5 Be3 Be6 Nd2 Nbd7",
+            ),
+            (
+                "Scandinavian Defense, with d3 and Nc3",
+                "e4 d5 d3 dxe4 Nc3 exd3 Bxd3 Nf6 Nf3 Nc6 O-O Bg4 h3 Bh5",
+            ),
+            (
+                "Scandinavian Defense, with f3 and Bc4",
+                "e4 d5 f3 dxe4 fxe4 e5 Nf3 Nc6 Bc4 Nf6 Nc3 Bc5 d3 O-O",
+            ),
+            (
+                "Scandinavian Defense, with f3 and Bb5",
+                "e4 d5 f3 dxe4 fxe4 e5 Nf3 Nc6 Bb5 Bc5 Nxe5 Qh4+ g3 Qxe4+",
+            ),
+            (
+                "Scandinavian Defense, with Qf3 on move 2",
+                "e4 d5 Qf3 dxe4 Qxe4 Nf6 Qf3 e5 Bc4 Nc6 Ne2 Bd6 d3 O-O",
+            ),
+            (
+                "Scandinavian Defense, with Qf3 and Qa4+",
+                "e4 d5 Qf3 dxe4 Qxe4 Nf6 Qa4+ Bd7 Qb3 Nc6 Nf3 e5",
             ),
         ],
     );
@@ -2414,6 +2722,168 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
             "risky",
         ),
         ("queens-pawn-game", "queens-pawn-e4-f3", "f3", "mistake"),
+        (
+            "scandinavian-defense",
+            "scandinavian-b4-nb5",
+            "Nb5",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-qa5-qf3",
+            "Qf3",
+            "too early",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-nf3-castles-c3",
+            "c3",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-d4-castles",
+            "O-O",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-d4-nc3",
+            "Nc3",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-c4-qe2",
+            "c4",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-c4-be2",
+            "Be2",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-e5-c3-be3",
+            "cxd4",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-tennison-qe2",
+            "Nf3",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-tennison-qe2",
+            "Qe2",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-tennison-qe2",
+            "Ngxe4",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-tennison-bc4-nc3",
+            "O-O",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-tennison-bc4",
+            "Bc4",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-tennison-bc4",
+            "Nc3",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-tennison-d3",
+            "Qxd3",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-nf3-ne5-castles",
+            "O-O",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-nc3-d3-f4",
+            "Nc3",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-nc3-nd5-nf3",
+            "Nd5",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-nc3-nd5-nf3",
+            "Nf3",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-nc3-nd5-bc4",
+            "Bc4",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-nc3-nd5-d3",
+            "d3",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-nc3-nb5",
+            "Nb5",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-d4-gambit-bd3",
+            "d4",
+            "risky",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-d4-gambit-qxf3",
+            "Qxf3",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-f3-bc4",
+            "f3",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-f3-bb5",
+            "Nxe5",
+            "mistake",
+        ),
+        (
+            "scandinavian-defense",
+            "scandinavian-qf3-early-bc4",
+            "Qf3",
+            "mistake",
+        ),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();

@@ -39,7 +39,7 @@ fn learn_suggestions(trainer: &mut Trainer, times: usize) -> Vec<String> {
 }
 
 /// How many Lines the course has for a beginner.
-const COURSE_LINES: usize = 13;
+const COURSE_LINES: usize = 15;
 
 #[test]
 fn a_beginner_takes_turns_between_the_course_openings() {
@@ -48,17 +48,19 @@ fn a_beginner_takes_turns_between_the_course_openings() {
         learn_suggestions(&mut trainer, COURSE_LINES),
         [
             "italian-fried-liver",
-            "scandinavian-main-line",
+            "scandinavian-nf3-d4-bd2",
             "queens-pawn-london",
             "e4-scandinavian-qe6",
             "scandinavian-e5",
             "queens-pawn-qgd-nf3-bg5",
             "italian-giuoco-pianissimo",
-            "scandinavian-nf3",
+            "scandinavian-nc3-nd5-nf3",
             "queens-pawn-nf3-nc3",
             "italian-philidor",
+            "scandinavian-nf3-ne5-castles",
             "queens-pawn-nc3-nb5",
             "e4-french-exchange",
+            "scandinavian-main-line",
             "queens-pawn-london-bxd6",
         ]
     );
@@ -71,7 +73,7 @@ fn an_opening_that_is_behind_gets_the_next_turn() {
     learn(&mut trainer, "queens-pawn-colle");
     assert_eq!(
         learn_suggestions(&mut trainer, 2),
-        ["scandinavian-main-line", "italian-fried-liver"]
+        ["scandinavian-nf3-d4-bd2", "italian-fried-liver"]
     );
 }
 
