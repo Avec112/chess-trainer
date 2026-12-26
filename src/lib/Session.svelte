@@ -343,6 +343,12 @@
           </button>
         {/if}
       {/if}
+      <!-- Not among Due Lines, since it would end that session. -->
+      {#if line && session.dueLinesLeft === null && (session.mode === "practice" || session.turn === "complete")}
+        <button onclick={() => onstart({ kind: "learn", openingId: session!.opening, lineId: line.id })}>
+          {text.learnAgain}
+        </button>
+      {/if}
       {#if nextLine}
         <button onclick={() => onstart({ kind: "learn", openingId: nextLine.opening, lineId: nextLine.line })}>
           {text.learnNext(nextLine)}
