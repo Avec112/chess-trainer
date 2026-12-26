@@ -1,11 +1,11 @@
 <script lang="ts">
   import About from "./lib/About.svelte";
   import Browse from "./lib/Browse.svelte";
-  import Credits from "./lib/Credits.svelte";
   import Exercise, { type ExerciseRequest } from "./lib/Exercise.svelte";
   import Exercises from "./lib/Exercises.svelte";
+  import Menu from "./lib/Menu.svelte";
   import { news } from "./lib/news";
-  import Register from "./lib/Register.svelte";
+  import Openings from "./lib/Openings.svelte";
   import Session, { type SessionRequest } from "./lib/Session.svelte";
   import Settings from "./lib/Settings.svelte";
   import { playSound, type Sound } from "./lib/sound";
@@ -14,7 +14,7 @@
   import * as trainer from "./lib/trainer";
   import { checkForUpdate, type NewVersion } from "./lib/updates";
   import UpdateDialog from "./lib/UpdateDialog.svelte";
-  import YourOpenings from "./lib/YourOpenings.svelte";
+  import YourGames from "./lib/YourGames.svelte";
 
   const REFRESH_MS = 60_000;
 
@@ -28,19 +28,17 @@
   let newVersion = $state.raw<NewVersion | null>(null);
   /** The version with news the player has not read, if any. */
   let unreadNews = $state<string | null>(null);
-  /** A page in the list on the left. `accounts` is the place in Settings where they are added. */
-  type Page = "start" | "exercises" | "yourOpenings" | "settings" | "accounts" | "about" | "credits";
+  /** A page without a session. `accounts` is the place in Settings where they are added. */
+  type Page = "start" | "openings" | "yourGames" | "exercises" | "settings" | "accounts" | "about";
   /** What is shown when there is no session. An Opening is being browsed. */
   let place = $state.raw<Page | trainer.Opening>("start");
   const opening = $derived(typeof place === "object" ? place : null);
   const leaveLabel = $derived(
-    opening ? text.backToOpening : place === "yourOpenings" ? text.backToYourOpenings : text.backToStart,
+    opening ? text.backToOpening : place === "yourGames" ? text.backToYourGames : text.backToStart,
   );
   /** The guide to the Opening being browsed. Follows the player's progress. */
   let guide = $state.raw<trainer.Guide | null>(null);
   let lineIndex = $state(0);
-  /** The Side listed in the register. Follows the player, who can also choose it there. */
-  let openSide = $state<trainer.Side | null>("white");
   /** The session asked for last. A new object starts a new session, also for the same Line. */
   let requestedSession = $state.raw<SessionRequest | null>(null);
   /** The session with Exercises, if there is one. */
@@ -81,7 +79,6 @@
       if (!chosen) throw new Error(`Unknown opening: ${id}`);
       place = chosen;
       guide = chosenGuide;
-      openSide = chosen.side;
       lineIndex = line ?? lineToShow(chosen, chosenGuide);
       leaveSession();
     } catch (error) {
@@ -209,23 +206,12 @@
   <p class="failed" role="alert">{text.failures[failure]}</p>
 {:else if screen}
   <main>
-    <div class="register scrolls">
-      <Register
-        {openings}
-        totalDue={screen.dueLines}
-        selected={typeof place === "object" ? { opening: place.id } : place === "accounts" ? "settings" : place}
-        {unreadNews}
-        bind:openSide
-        onselect={openOpening}
-        onfail={fail}
-        onstartscreen={() => open("start")}
-        onexercises={() => open("exercises")}
-        onyouropenings={() => open("yourOpenings")}
-        onsettings={() => open("settings")}
-        onabout={() => open("about")}
-        oncredits={() => open("credits")}
-      />
-    </div>
+    <Menu
+      totalDue={screen.dueLines}
+      selected={typeof place === "object" || place === "yourGames" ? "openings" : place === "accounts" ? "settings" : place}
+      {unreadNews}
+      onopen={open}
+    />
     {#if requestedSession}
       {#key requestedSession}
         <Session
@@ -235,7 +221,6 @@
           onstart={startSession}
           onleave={leaveSession}
           onfail={fail}
-          onbegun={(side) => (openSide = side)}
           onsound={play}
         />
       {/key}
@@ -243,14 +228,17 @@
       <Exercise request={requestedExercises} onleave={leaveSession} onfail={fail} onsound={play} />
     {:else if opening && guide}
       {#key opening}
-        <Browse {opening} {guide} bind:lineIndex onstart={startSession} />
+        <Browse {opening} {guide} bind:lineIndex onstart={startSession} onall={() => open("openings")} />
       {/key}
+    {:else if place === "openings"}
+      <Openings {openings} onselect={openOpening} onyourgames={() => open("yourGames")} onfail={fail} />
     {:else if place === "exercises"}
       <Exercises onstart={(request) => (requestedExercises = request)} onfail={fail} />
-    {:else if place === "yourOpenings"}
-      <YourOpenings
+    {:else if place === "yourGames"}
+      <YourGames
         onstart={startSession}
         onopen={(id) => openOpening(id)}
+        onall={() => open("openings")}
         onaccounts={() => open("accounts")}
         onlookedup={refreshProgress}
         onfail={fail}
@@ -271,8 +259,6 @@
       />
     {:else if place === "about"}
       <About />
-    {:else if place === "credits"}
-      <Credits />
     {:else}
       <Start {screen} onstart={startSession} />
     {/if}
@@ -291,11 +277,6 @@
     gap: 28px;
     height: 100vh;
     padding: 24px;
-  }
-
-  .register {
-    /* Keeps hidden labels inside, so they do not make the page taller than the window. */
-    position: relative;
   }
 
   .failed {

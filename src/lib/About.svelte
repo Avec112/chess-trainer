@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getVersion } from "@tauri-apps/api/app";
+  import Credits from "./Credits.svelte";
   import { news } from "./news";
   import PageLink from "./PageLink.svelte";
   import { text } from "./text";
@@ -23,6 +24,8 @@
       {#each points as point (point)}<li>{point}</li>{/each}
     </ul>
   {/each}
+
+  <Credits />
 </section>
 
 <style>

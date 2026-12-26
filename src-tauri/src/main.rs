@@ -383,7 +383,7 @@ fn main() {
             accounts::add_account,
             accounts::remove_account,
             accounts::find_level,
-            games::your_openings,
+            games::your_games,
             games::count_games,
             games::cancel_counting,
             reset_progress,

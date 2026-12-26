@@ -11,7 +11,7 @@ use reqwest::{Client, header::ACCEPT};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State, ipc::Channel};
 use tokio::{pin, select, sync::Notify};
-use trainer::{Account, Game, GameResult, Side, Site, YourOpenings};
+use trainer::{Account, Game, GameResult, Side, Site, YourGames};
 
 use crate::{
     Failure, SharedTrainer,
@@ -91,8 +91,8 @@ pub struct GameLookup {
 }
 
 #[tauri::command]
-pub fn your_openings(trainer: SharedTrainer) -> Result<YourOpenings, Failure> {
-    with_trainer(&trainer, |trainer| trainer.your_openings())
+pub fn your_games(trainer: SharedTrainer) -> Result<YourGames, Failure> {
+    with_trainer(&trainer, |trainer| trainer.your_games())
 }
 
 /// Fetches and counts the games of every Account, one at a time.

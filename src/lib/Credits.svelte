@@ -17,24 +17,27 @@
   }
 </script>
 
-<section class="page">
-  <h1>{text.credits}</h1>
-  <dl>
-    {#each text.creditList as { what, credit, url } (what)}
-      <dt>{what}</dt>
-      <dd>
-        {credit}
-        <PageLink address={url} />
-      </dd>
-    {/each}
-  </dl>
-  <details ontoggle={loadLicenses}>
-    <summary>{text.thirdPartyLicenses}</summary>
-    <pre>{licenses}</pre>
-  </details>
-</section>
+<h2>{text.credits}</h2>
+<dl>
+  {#each text.creditList as { what, credit, url } (what)}
+    <dt>{what}</dt>
+    <dd>
+      {credit}
+      <PageLink address={url} />
+    </dd>
+  {/each}
+</dl>
+<details ontoggle={loadLicenses}>
+  <summary>{text.thirdPartyLicenses}</summary>
+  <pre>{licenses}</pre>
+</details>
 
 <style>
+  h2 {
+    margin: 32px 0 4px;
+    font-size: 20px;
+  }
+
   dl {
     margin: 0;
   }

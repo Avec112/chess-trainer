@@ -39,7 +39,7 @@ pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
 pub use games::{
     CountedAccount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, Period,
-    Results, UnusedOpening, YourOpenings,
+    Results, UnusedOpening, YourGames,
 };
 use games::{FEWEST_FOR_ADVICE, Training};
 pub use guidance::{Assessment, LearningCurve, Recommendation};
@@ -486,11 +486,11 @@ impl Trainer {
         let opening = self
             .opening(opening_id)
             .ok_or_else(|| TrainerError::UnknownOpening(opening_id.to_owned()))?;
-        let YourOpenings {
+        let YourGames {
             accounts,
             used_period,
             ..
-        } = self.your_openings()?;
+        } = self.your_games()?;
         let since = used_period.since(self.today());
         let departures = self.storage.departures(opening_id, since.as_deref())?;
         Ok(FromGames {
@@ -523,7 +523,7 @@ impl Trainer {
     }
 
     /// What the stored counts of all Accounts tell the player.
-    pub fn your_openings(&self) -> Result<YourOpenings, TrainerError> {
+    pub fn your_games(&self) -> Result<YourGames, TrainerError> {
         let today = self.today();
         let mut all = GameCounts::default();
         let mut accounts = vec![];
@@ -544,7 +544,7 @@ impl Trainer {
             used_period = longer;
             games = all.since(longer.since(today).as_deref());
         }
-        Ok(YourOpenings {
+        Ok(YourGames {
             accounts,
             report: self.game_report(&games)?,
             period,

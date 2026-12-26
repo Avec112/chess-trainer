@@ -72,7 +72,7 @@ fn counts_survive_a_restart_with_their_date() {
     drop(trainer);
 
     calendar.advance(3);
-    let yours = calendar.open(&database).your_openings().unwrap();
+    let yours = calendar.open(&database).your_games().unwrap();
     assert_eq!(yours.report, expected, "also kept by the reset");
     assert_eq!(yours.accounts, [counted(&account, 5, 3)]);
 }
@@ -87,7 +87,7 @@ fn new_counts_replace_those_of_the_same_account() {
         save(&mut trainer, account, &games());
     }
     save(&mut trainer, &lichess("ZOE"), &games()[..2]);
-    let yours = trainer.your_openings().unwrap();
+    let yours = trainer.your_games().unwrap();
     assert_eq!(
         yours.accounts,
         [counted(&first, 2, 0), counted(&second, 5, 0)]
@@ -111,7 +111,7 @@ fn counts_disappear_with_their_account() {
     assert_eq!(rows, 0);
 
     trainer.add_account(&account).unwrap();
-    let yours = trainer.your_openings().unwrap();
+    let yours = trainer.your_games().unwrap();
     assert_eq!(yours.report.games, 0);
     assert_eq!(yours.accounts[0].counted_days_ago, None, "not counted");
 }
@@ -122,7 +122,7 @@ fn counts_are_not_saved_for_an_account_that_was_removed_meanwhile() {
     let account = lichess("zoe");
     save(&mut trainer, &account, &games());
     trainer.add_account(&account).unwrap();
-    assert_eq!(trainer.your_openings().unwrap().report.games, 0);
+    assert_eq!(trainer.your_games().unwrap().report.games, 0);
 }
 
 #[test]
@@ -134,7 +134,7 @@ fn games_from_both_sites_are_added_up() {
         trainer.add_account(account).unwrap();
         save(&mut trainer, account, &games());
     }
-    let yours = trainer.your_openings().unwrap();
+    let yours = trainer.your_games().unwrap();
     assert_eq!(
         yours.accounts,
         accounts.map(|account| counted(&account, 5, 0))
@@ -172,7 +172,7 @@ fn accounts_from_before_there_were_counts_are_kept() {
     trainer.set_games_period(Period::All).unwrap();
     assert!(!trainer.sound_on().unwrap());
     save(&mut trainer, &account, &games());
-    assert_eq!(trainer.your_openings().unwrap().report.games, 5);
+    assert_eq!(trainer.your_games().unwrap().report.games, 5);
 }
 
 /// A game of the month, against an opening the app lacks.
@@ -185,7 +185,7 @@ fn games_on(times: usize, played_on: Option<Date>) -> Vec<Game<'static>> {
 }
 
 fn shown(trainer: &Trainer) -> (u32, Period, u32) {
-    let yours = trainer.your_openings().unwrap();
+    let yours = trainer.your_games().unwrap();
     (
         yours.report.games,
         yours.used_period,
@@ -216,7 +216,7 @@ fn a_period_has_the_whole_months_back_to_the_one_it_starts_in() {
     for (period, games) in [(Period::LastTwelveMonths, 23), (Period::All, 35)] {
         trainer.set_games_period(period).unwrap();
         assert_eq!(shown(&trainer), (games, period, 8));
-        let yours = trainer.your_openings().unwrap();
+        let yours = trainer.your_games().unwrap();
         assert_eq!(yours.accounts, [counted(&account, 35, 0)]);
     }
 }
@@ -255,7 +255,7 @@ fn a_player_who_returns_after_years_gets_all_their_games() {
     let games = |new| [games_on(new, Some(date(2026, 1, 1))), old.clone()].concat();
 
     save(&mut trainer, &account, &games(19));
-    assert!(trainer.your_openings().unwrap().report.has_advice);
+    assert!(trainer.your_games().unwrap().report.has_advice);
     for period in [Period::LastThreeMonths, Period::LastTwelveMonths] {
         trainer.set_games_period(period).unwrap();
         assert_eq!(shown(&trainer), (219, Period::All, 0));

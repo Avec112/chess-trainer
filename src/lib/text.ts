@@ -25,7 +25,9 @@ const countOfGames = (games: number) => (games === 1 ? "1 game" : `${games} game
 
 /** Every text the player sees, except opening content. Translate the app here. */
 export const text = {
-  register: "Openings",
+  menu: "Menu",
+  openings: "Openings",
+  allOpenings: "All openings",
   search: "Search openings",
   searchHint: "Name, ECO code or moves",
   searchCount: (openings: number) => (openings === 1 ? "1 opening found" : `${openings} openings found`),
@@ -49,7 +51,6 @@ export const text = {
     "black-vs-other": "Black vs other moves",
   } satisfies Record<RegisterGroup, string>,
   course: "Starter course",
-  emptyGroup: "No openings yet",
   moves: "Moves",
   mostCommon: "Most common",
   frequency: (percent: number) => (percent === 0 ? "<1%" : `${percent}%`),
@@ -75,7 +76,7 @@ export const text = {
     high: "high",
     "easy-to-start": "easy to start, hard to master",
   } satisfies Record<LearningCurve, string>,
-  /** As short as possible, for the register. */
+  /** As short as possible, for the cards. */
   learningCurvesShort: {
     easy: "Easy",
     "easy-to-medium": "Easy–medium",
@@ -107,7 +108,7 @@ export const text = {
   linesInOpening: "Lines in the order to learn them",
   backToOpening: "Back to the opening",
   backToStart: "Back to today",
-  backToYourOpenings: "Back to your openings",
+  backToYourGames: "Back to your games",
   yourMove: (move: string) => `Your move: ${move}`,
   opponentPlays: (side: Side, move: string) => `${opponentOf(side)} plays ${move}`,
   opponentPlayed: (side: Side, move: string) => `${opponentOf(side)} played ${move}`,
@@ -177,8 +178,8 @@ export const text = {
   allDueDone: "That was the last line due today. Well done!",
   lineLearned: "Line learned",
   lineLearnedHint: "You have played it to the end. It is one of your learned lines.",
-  yourOpenings: "Your openings",
-  yourOpeningsHint:
+  yourGames: "Your games",
+  yourGamesHint:
     "See which openings you play and meet, from your last rated blitz and rapid games: up to 200 of each account on Lichess, and 1000 on Chess.com.",
   fromGames: (positions: number) => `From your games: ${positions} ${positions === 1 ? "position" : "positions"}`,
   lookedUp: (days: number) => `looked up ${daysAgo(days)}`,
@@ -227,7 +228,7 @@ export const text = {
   lessImportant: "Less important now",
   neverPlayed: (opening: string) => `${opening}: not in any of these games.`,
   tooFewGames: "There are too few games to give advice. It takes 20.",
-  allYourOpenings: "All openings in your games",
+  allOpeningsInGames: "All openings in your games",
   leavingHint: "Leaving the lines is a choice, and other moves may be just as good. A draw is half a win in the score, shown from 20 games.",
   opening: "Opening",
   games: "Games",

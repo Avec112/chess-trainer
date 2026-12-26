@@ -397,7 +397,7 @@ pub struct GameReport {
 /// The report on the player's games, and which games it is made from.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct YourOpenings {
+pub struct YourGames {
     pub accounts: Vec<CountedAccount>,
     pub report: GameReport,
     /// The period the player chose.

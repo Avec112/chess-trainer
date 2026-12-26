@@ -32,8 +32,6 @@
     onstart: (request: SessionRequest) => void;
     onleave: () => void;
     onfail: (error: unknown) => void;
-    /** Called when the session has begun, with the Side the player trains as. */
-    onbegun: (side: trainer.Side) => void;
     onsound: (sound: Sound) => void;
   }
 
@@ -44,7 +42,6 @@
     onstart,
     onleave,
     onfail,
-    onbegun,
     onsound,
   }: Props = $props();
 
@@ -206,7 +203,6 @@
       opening = begun.opening;
       guide = begun.guide;
       shownAt = performance.now();
-      if (opening) onbegun(opening.side);
     });
   });
 </script>

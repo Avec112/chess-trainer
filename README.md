@@ -1,6 +1,6 @@
 # Chess Trainer
 
-A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition, and practice finding checkmate and stopping it. It works offline, and only uses the network to [look for new versions](#updating) and, if you ask for it, to [find your level](#finding-your-level) and [look up your games](#your-openings).
+A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition, and practice finding checkmate and stopping it. It works offline, and only uses the network to [look for new versions](#updating) and, if you ask for it, to [find your level](#finding-your-level) and [look up your games](#your-games).
 
 ## Installation
 
@@ -67,9 +67,9 @@ Under **Settings > Level > Which level am I?**, you can add your accounts on Lic
 
 The app contacts the two sites only when you choose **Find my level**. It sends them your usernames, and its own name, version and web address, and they see your IP address. The usernames are stored on your computer, and the ratings are not stored.
 
-### Your openings
+### Your games
 
-**Your openings** shows which openings you play and meet, and where training helps most. The page of an opening shows the positions where you most often leave its lines, and lets you practice those you have learned. It needs an account on Lichess or Chess.com, added as above. You choose whether both use the games of the last 3 months (the default), the last 12 months, or all of them; with too few games in the period, they use the next longer one.
+**Openings > Your games** shows which openings you play and meet, and where training helps most. The page of an opening shows the positions where you most often leave its lines, and lets you practice those you have learned. It needs an account on Lichess or Chess.com, added as above. You choose whether both use the games of the last 3 months (the default), the last 12 months, or all of them; with too few games in the period, they use the next longer one.
 
 The app contacts the two sites only when you choose **Look up my games**. It sends the same as when it finds your level, and fetches the last rated blitz and rapid games of each account: up to 200 on Lichess, and up to 1000 on Chess.com. There it looks through the last 12 months with games, or further if it has fewer than 200 games, but never more than 24. The games are thrown away once they are counted. Only counts are stored, with the month of the games and the date you looked them up, also of the positions where you left the lines and the moves you played there, on your computer, until you look up the games again or remove the account.
 
@@ -169,7 +169,7 @@ Terms are defined in [GLOSSARY.md](GLOSSARY.md), and decisions in [docs/adr](doc
 
 The code is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, change and share it, but not commercially.
 
-The libraries built into the app have their own licenses, listed in [public/third-party-licenses.txt](public/third-party-licenses.txt) and under **Credits** in the app. After changing a dependency, run `node .github/scripts/third-party-licenses.mjs`.
+The libraries built into the app have their own licenses, listed in [public/third-party-licenses.txt](public/third-party-licenses.txt) and under **About** in the app. After changing a dependency, run `node .github/scripts/third-party-licenses.mjs`.
 
 The chess pieces are the Staunty set by sadsnake1, licensed separately under [CC BY-NC-SA 4.0](public/pieces/LICENSE.md).
 

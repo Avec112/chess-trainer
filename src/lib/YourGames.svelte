@@ -22,6 +22,7 @@
 
 <script lang="ts">
   import { tick } from "svelte";
+  import { takeLostFocus } from "./focus";
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
 
@@ -29,6 +30,8 @@
     onstart: (request: SessionRequest) => void;
     /** Called when the player chooses an Opening in the app. */
     onopen: (id: string) => void;
+    /** Called when the player goes back to the page with all Openings. */
+    onall: () => void;
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
     /** Called when a search ends, also after the player left the page. */
@@ -36,9 +39,9 @@
     onfail: (error: unknown) => void;
   }
 
-  let { onstart, onopen, onaccounts, onlookedup, onfail }: Props = $props();
+  let { onstart, onopen, onall, onaccounts, onlookedup, onfail }: Props = $props();
 
-  let yours = $state.raw<trainer.YourOpenings | null>(null);
+  let yours = $state.raw<trainer.YourGames | null>(null);
   let lookUpButton = $state<HTMLButtonElement>();
 
   const isSearching = $derived(progress !== null);
@@ -56,7 +59,7 @@
   // Again when a search ends, also one that was started before the player left and returned.
   $effect(() => {
     void isSearching;
-    trainer.yourOpenings().then((current) => (yours = current), onfail);
+    trainer.yourGames().then((current) => (yours = current), onfail);
   });
 
   function stateOf({ account, games, countedDaysAgo }: trainer.CountedAccount) {
@@ -70,7 +73,7 @@
   async function changePeriod(period: trainer.Period) {
     try {
       await trainer.setGamesPeriod(period);
-      yours = await trainer.yourOpenings();
+      yours = await trainer.yourGames();
     } catch (error) {
       onfail(error);
     }
@@ -97,13 +100,14 @@
 </script>
 
 <section class="page">
-  <h1>{text.yourOpenings}</h1>
+  <button class="link" onclick={onall}><span aria-hidden="true">‹</span> {text.allOpenings}</button>
+  <h1 tabindex="-1" {@attach takeLostFocus}>{text.yourGames}</h1>
   {#if yours}
     {#if yours.accounts.length === 0}
       <p>{text.accountNeeded}</p>
       <button class="primary" onclick={onaccounts}>{text.addAnAccount}</button>
     {:else}
-      <p>{text.yourOpeningsHint}</p>
+      <p>{text.yourGamesHint}</p>
       <ul class="accounts">
         {#each yours.accounts as counted (`${counted.account.site} ${counted.account.username}`)}
           <li><span class="name">{counted.account.username}</span> {text.sites[counted.account.site]}: {stateOf(counted)}</li>
@@ -183,7 +187,7 @@
         <p class="few">{text.tooFewGames}</p>
       {/if}
 
-      <h2>{text.allYourOpenings}</h2>
+      <h2>{text.allOpeningsInGames}</h2>
       <p>{text.leavingHint}</p>
       {#each groups as { group, openings } (group)}
         <table>

@@ -22,7 +22,7 @@ const MOST_POSITIONS: usize = 3;
 pub struct FromGames {
     /// `None` if no games are counted.
     pub looked_up_days_ago: Option<i32>,
-    /// The period of the games, as in `YourOpenings`.
+    /// The period of the games, as in `YourGames`.
     pub used_period: Period,
     /// The most frequent first.
     pub positions: Vec<LeftPosition>,

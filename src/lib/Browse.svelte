@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import Board from "./Board.svelte";
+  import { takeLostFocus } from "./focus";
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
   import type { SessionRequest } from "./Session.svelte";
@@ -12,9 +13,11 @@
     guide: Guide;
     lineIndex: number;
     onstart: (request: SessionRequest) => void;
+    /** Called when the player goes back to the page with all Openings. */
+    onall: () => void;
   }
 
-  let { opening, guide, lineIndex = $bindable(), onstart }: Props = $props();
+  let { opening, guide, lineIndex = $bindable(), onstart, onall }: Props = $props();
 
   // Starts at the Opening's typical position, also when the player comes back from a session.
   let step = $state(untrack(() => Math.min(opening.shows, opening.lines[lineIndex].path.length - 1)));
@@ -110,7 +113,8 @@
 
 <div><Board {position} side={opening.side} /></div>
 <section class="details browse scrolls">
-  <h1>{opening.name} <span class="eco">{opening.eco}</span></h1>
+  <button class="link" onclick={onall}><span aria-hidden="true">‹</span> {text.allOpenings}</button>
+  <h1 tabindex="-1" {@attach takeLostFocus}>{opening.name} <span class="eco">{opening.eco}</span></h1>
   <p class="description">{opening.description}</p>
   {#if games && games.positions.length > 0}
     <details class="games" open={window.innerHeight >= ROOM_FOR_GAMES}>

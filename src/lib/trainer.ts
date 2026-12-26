@@ -63,7 +63,7 @@ export interface CountedAccount {
 export type Period = "last-3-months" | "last-12-months" | "all";
 
 /** The report on the player's games, and which games it is made from. */
-export interface YourOpenings {
+export interface YourGames {
   /** Only Accounts on Lichess, which are the only ones that give games. */
   accounts: CountedAccount[];
   report: GameReport;
@@ -447,7 +447,7 @@ export const findLevel = () => invoke<LevelSearch>("find_level");
 /** Asks no site. */
 export const setGamesPeriod = (period: Period) => invoke<void>("set_games_period", { period });
 /** What the games counted so far say. Asks no site. */
-export const yourOpenings = () => invoke<YourOpenings>("your_openings");
+export const yourGames = () => invoke<YourGames>("your_games");
 /** Fetches and counts the last games of every Account. Those not reached before it is cancelled are left out. */
 export const countGames = (onProgress: (progress: GameProgress) => void) =>
   invoke<GameLookup[]>("count_games", { onProgress: new Channel(onProgress) });

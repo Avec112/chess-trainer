@@ -43,6 +43,11 @@ button[aria-disabled="true"] {
   outline-offset: 2px;
 }
 
+/* Gets the focus when a page opens, but is nothing to press. */
+h1:focus {
+  outline: none;
+}
+
 /* Only for screen readers. */
 .visually-hidden {
   position: absolute;
