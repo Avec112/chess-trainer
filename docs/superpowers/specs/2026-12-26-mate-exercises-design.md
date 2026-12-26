@@ -42,7 +42,7 @@ Mate in two                                20 included
 
 1. **The first time** a motif is opened, the app shows two solved examples with arrows and a short explanation.
 2. **Train** gives 10 exercises with that motif. **Mixed exercises** gives 10 from all motifs the player has started, and does not name the motif until the exercise is solved.
-3. The player sees the board from their own side, with the opponent's last move marked, and plays the move on the board.
+3. The player sees the board from their own side, with the opponent's last move marked when it is known, and plays the move on the board.
 4. A wrong move is taken back, with the same hints as in Snapshots: the second shows which piece to move, the third shows the arrow.
 5. A missed exercise returns at the end of the session until it is right. Then it returns after 1, 3 and 7 days, and is done when it has been right each time. A miss starts this over.
 6. The session ends with "8 of 10 right on the first try".
@@ -51,7 +51,7 @@ Mate in two                                20 included
 
 - **Mate in one:** every move that mates is right.
 - **Mate in two:** the app plays the opponent's stored answer. We leave out exercises where more than one first move forces mate in two, so a good move is never called wrong. Every mating last move is right.
-- **Defend against mate:** the opponent threatens mate in one, and only one move is good. We find these ourselves, since the Lichess theme `defensiveMove` is wider: the player is not in check, and if they could pass, the opponent would have mate in one. The player plays one move, and it must be the only one that stops the mate, checked with the rules. That leaves 41 for Beginner, 169 for Improving and 173 for Experienced, so the one pack at each Level is small. [What we measured](#defending-against-mate-measured).
+- **Defend against mate:** the opponent threatens mate in one, and only one move is good. We find these ourselves, since the Lichess theme `defensiveMove` is wider: the player is not in check, and if they could pass, the opponent would have mate in one. The player plays one move, and it must be the only one that stops the mate, checked with the rules. That gives 579 for Beginner, 583 for Improving and 372 for Experienced, so there is one pack at each Level. [What we measured](#defending-against-mate-measured).
 - **Level:** Lichess rates its puzzles on a scale of their own, not the same as for games. Beginner gets below 1000, Improving 1000 to 1399 and Experienced 1400 to 1799. To be adjusted when we see how many are right.
 
 ## The packs
@@ -72,9 +72,11 @@ Counted in the whole database of December 2026, with the filters above:
 | The opponent threatens mate in one, and the solution stops it (no mate puzzles) | 1615 | 10,436 | 15,450 |
 | The same, and the solution is not a check | 210 | 2055 | 4449 |
 | Only one move stops the mate, also in longer mates (chosen) | 41 | 169 | 173 |
+| Together with the threats that somebody missed (chosen) | 579 | 583 | 372 |
 
 - **The wide rules teach something else.** In most of these puzzles many moves stop the mate, and the solution is the one that also wins material. A player who stops the mate would often be told they are wrong.
-- **A possible source of more:** the position before the mistake that allowed a mate, where only one move stops it: 765, 1277 and 473. Many of those moves are checks that only delay the mate, so this needs an engine. We can run it ourselves when we make the packs, so the player needs none. Lichess has no rating for them either.
+- **Threats that somebody missed:** in a mate in one, we take the position before the mistake that allowed it, when the same mate was already threatened and only one move stops it. Many of those moves only delay the mate, so Stockfish 19 judges them when we make the packs. A move counts when the opponent is at most 2 pawns ahead after it. The player needs no engine.
+- **What is missing in them:** the opponent's last move is not known, so the board cannot mark it. The rating is that of the mate, which is as hard to see. The puzzle's popularity and number of plays are not used, since they are about the mate.
 - **Training that needs an engine on the player's computer** (decided): the app says which engine it needs, and the player chooses whether to download it (#22).
 
 ## Rules for fetching

@@ -55,6 +55,7 @@ fn at_most(rows: &str, most: usize) -> Vec<(Motif, Level, String)> {
 fn picks_each_motif() {
     let rows = [DEFENCE, MATE_IN_TWO, MATE_IN_ONE].map(row).concat();
     let expected = [
+        // Many moves stop this mate, so missing it is no defence.
         (Motif::MateInOne, MATE_IN_ONE, "d4e6 d6h2"),
         (Motif::MateInTwo, MATE_IN_TWO, "h2e2 c7c8 d4d8 c8d8"),
         // Only the defence itself, not what comes after it.
@@ -142,4 +143,27 @@ fn picks_no_position_twice_and_not_more_than_asked_for() {
 fn refuses_a_file_that_is_not_the_puzzle_database() {
     assert!(pick("PuzzleId,Moves,FEN\n".as_bytes(), 1).is_err());
     assert!(pick(format!("{HEADER}\nnot a puzzle\n").as_bytes(), 1).is_err());
+}
+
+/// White missed that the queen mates on h2, and only g3 stops it.
+const MISSED: [&str; 4] = [
+    "gjLgJ",
+    "1b1r1rk1/pp3ppp/2p2nn1/4q3/8/1PN1PB2/PBP2PPP/1R2QRK1 w - - 4 16",
+    "c3e4 e5h2",
+    "mate mateIn1",
+];
+
+#[test]
+fn a_missed_mate_threat_becomes_a_defence_for_the_engine_to_judge() {
+    // How popular the puzzle is says nothing about the defence.
+    let rows = format!("{HEADER}\n{}", rated(MISSED, "900,90,10,20"));
+    let groups = pick(rows.as_bytes(), 100).unwrap();
+    let mut picked = groups
+        .into_iter()
+        .filter(|group| !group.exercises.is_empty());
+    let group = picked.next().unwrap();
+    assert!(picked.next().is_none(), "one puzzle gives one exercise");
+    assert_eq!(group.motif, Motif::DefendAgainstMate);
+    assert_eq!(group.exercises[0].moves, "g2g3");
+    assert!(group.exercises[0].needs_engine);
 }

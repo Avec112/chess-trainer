@@ -1,6 +1,8 @@
 //! Picks exercises for mate from the Lichess puzzle database. Every solution is
 //! checked with the chess rules.
 
+mod engine;
+
 use std::{
     collections::HashSet,
     fmt,
@@ -9,6 +11,8 @@ use std::{
 
 use cozy_chess::{Board, Move, Piece, util};
 use trainer::Level;
+
+pub use engine::Engine;
 
 /// What an exercise trains.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -36,10 +40,14 @@ impl Motif {
 pub struct Exercise {
     /// The id of the Lichess puzzle.
     pub id: String,
-    /// The position before the opponent's last move.
+    /// The position before the first of `moves`.
     pub fen: String,
-    /// The opponent's last move, then the solution, as in `e2e4 e7e5`.
+    /// The opponent's last move, then the solution, as in `e2e4 e7e5`. Only the
+    /// solution when `needs_engine`, since the last move is not known.
     pub moves: String,
+    /// Whether nobody has judged the solution. The rules tell that it is the
+    /// only defence, but it may be hopeless too.
+    pub needs_engine: bool,
 }
 
 /// A row in a pack.
@@ -82,7 +90,15 @@ pub fn pick(csv: impl BufRead, most: usize) -> io::Result<Vec<Exercises>> {
         let Some(level) = puzzle.level() else {
             continue;
         };
-        let motif = puzzle.motif();
+        // A puzzle gives one exercise, so that no id is used twice.
+        let missed = puzzle.missed_defence();
+        let motif = if missed.is_some() {
+            Motif::DefendAgainstMate
+        } else if puzzle.is_popular() {
+            puzzle.motif()
+        } else {
+            continue;
+        };
         let Some(group) = picked
             .iter_mut()
             .find(|group| group.motif == motif && group.level == level)
@@ -90,7 +106,7 @@ pub fn pick(csv: impl BufRead, most: usize) -> io::Result<Vec<Exercises>> {
             continue;
         };
         if group.exercises.len() < most
-            && let Some((exercise, position)) = puzzle.exercise(motif)
+            && let Some((exercise, position)) = missed.or_else(|| puzzle.exercise())
             && positions.insert(position)
         {
             group.exercises.push(exercise);
@@ -132,10 +148,15 @@ impl<'a> Puzzle<'a> {
         })
     }
 
-    /// The Level the puzzle suits. `None` if it is too hard, or too few players
-    /// have shown that it is good.
+    /// Whether enough players have shown that the puzzle is good.
+    fn is_popular(&self) -> bool {
+        self.popularity >= 90 && self.plays >= 500
+    }
+
+    /// The Level the puzzle suits. `None` if it is too hard, or the rating is
+    /// not sure.
     fn level(&self) -> Option<Level> {
-        if self.deviation > 90 || self.popularity < 90 || self.plays < 500 {
+        if self.deviation > 90 {
             return None;
         }
         // Lichess rates puzzles on a scale of their own, not the one for games.
@@ -161,7 +182,8 @@ impl<'a> Puzzle<'a> {
 
     /// The exercise, and a number for the position the player sees. `None` if
     /// the chess rules do not confirm the solution.
-    fn exercise(&self, motif: Motif) -> Option<(Exercise, u64)> {
+    fn exercise(&self) -> Option<(Exercise, u64)> {
+        let motif = self.motif();
         let mut moves: Vec<_> = self.moves.split(' ').collect();
         if motif == Motif::DefendAgainstMate {
             // What comes after the defence is another exercise.
@@ -195,8 +217,38 @@ impl<'a> Puzzle<'a> {
             id: self.id.into(),
             fen: self.fen.into(),
             moves: moves.join(" "),
+            needs_engine: false,
         };
         is_right.then(|| (exercise, position.hash()))
+    }
+
+    /// The position where somebody missed a threat of mate in one, and the only
+    /// move that would have stopped it. The rating of the puzzle fits, since it
+    /// tells how hard the same mate is to see. Its popularity says nothing about
+    /// the defence, which the engine judges instead.
+    fn missed_defence(&self) -> Option<(Exercise, u64)> {
+        if self.motif() != Motif::MateInOne {
+            return None;
+        }
+        let position = Board::from_fen(self.fen, false).ok()?;
+        let (_, mate) = self.moves.split_once(' ')?;
+        if !is_mate(&play(&position.null_move()?, mate)?) {
+            return None;
+        }
+        let mut defences = moves(&position).filter(|(_, after)| !can_mate(after));
+        let (defence, after) = defences.next()?;
+        if defences.next().is_some() || is_mate(&after) {
+            return None;
+        }
+        let defence = util::display_uci_move(&position, defence).to_string();
+        play_as_player(&position, &defence)?;
+        let exercise = Exercise {
+            id: self.id.into(),
+            fen: self.fen.into(),
+            moves: defence,
+            needs_engine: true,
+        };
+        Some((exercise, position.hash()))
     }
 }
 
@@ -218,8 +270,8 @@ fn play_as_player(board: &Board, uci: &str) -> Option<Board> {
         .flatten()
 }
 
-/// The positions after each legal move.
-fn after_moves(board: &Board) -> impl Iterator<Item = Board> {
+/// Each legal move and the position after it.
+fn moves(board: &Board) -> impl Iterator<Item = (Move, Board)> {
     let mut moves = vec![];
     board.generate_moves(|more| {
         moves.extend(more);
@@ -228,8 +280,12 @@ fn after_moves(board: &Board) -> impl Iterator<Item = Board> {
     moves.into_iter().map(|played| {
         let mut after = board.clone();
         after.play_unchecked(played);
-        after
+        (played, after)
     })
+}
+
+fn after_moves(board: &Board) -> impl Iterator<Item = Board> {
+    moves(board).map(|(_, after)| after)
 }
 
 fn is_mate(board: &Board) -> bool {

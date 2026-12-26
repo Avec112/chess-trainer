@@ -117,14 +117,14 @@ The tool also lists the common replies that each opening has no line for.
 
 ### Making packs of exercises
 
-`content/exercises` holds the first 20 exercises for each motif and level. The rest go in packs of up to 1000. Both come from the puzzles in the [Lichess database](https://database.lichess.org/#puzzles), about 310 MB. You need `zstd`, and a folder outside this repository for the packs:
+`content/exercises` holds the first 20 exercises for each motif and level. The rest go in packs of up to 1000. Both come from the puzzles in the [Lichess database](https://database.lichess.org/#puzzles), about 310 MB. You need `zstd`, [Stockfish](https://stockfishchess.org/download/), and a folder outside this repository for the packs:
 
 ```sh
 curl -o ~/puzzles.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
-zstd -dc ~/puzzles.csv.zst | cargo run --release -p make-packs -- content/exercises ~/packs
+zstd -dc ~/puzzles.csv.zst | cargo run --release -p make-packs -- content/exercises ~/packs stockfish
 ```
 
-Each row has the Lichess id, the position before the opponent's last move, and the moves: the opponent's, then the solution. The same database gives the same packs. A newer one gives others, so never use it to replace packs that are published.
+It takes a few minutes. Each row has the Lichess id, a position and the moves from there: the opponent's last move, then the solution. Some defences have only the solution, since the last move is not known. The same database and version of Stockfish give the same packs. The present ones use Stockfish 19. A newer one gives others, so never use it to replace packs that are published.
 
 ### Opening names
 
