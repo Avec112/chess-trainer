@@ -48,7 +48,7 @@ fn a_beginner_takes_turns_between_the_course_openings() {
         learn_suggestions(&mut trainer, COURSE_LINES),
         [
             "italian-fried-liver",
-            "scandinavian-nf3-d4-bd2",
+            "scandinavian-main-line",
             "queens-pawn-london",
             "e4-scandinavian-qe6",
             "scandinavian-e5",
@@ -60,7 +60,7 @@ fn a_beginner_takes_turns_between_the_course_openings() {
             "scandinavian-nf3-ne5-castles",
             "queens-pawn-nc3-nb5",
             "e4-french-exchange",
-            "scandinavian-main-line",
+            "scandinavian-bd2-bc4",
             "queens-pawn-london-bxd6",
         ]
     );
@@ -73,7 +73,7 @@ fn an_opening_that_is_behind_gets_the_next_turn() {
     learn(&mut trainer, "queens-pawn-colle");
     assert_eq!(
         learn_suggestions(&mut trainer, 2),
-        ["scandinavian-nf3-d4-bd2", "italian-fried-liver"]
+        ["scandinavian-main-line", "italian-fried-liver"]
     );
 }
 

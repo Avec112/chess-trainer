@@ -30,9 +30,9 @@ moves = [
   ["Qxd5", "Take back with the queen. White can attack it, but you have good squares for it."],
   ["Nc3", "White develops a knight and attacks your queen."],
   ["Qa5", "Move the queen to safety, where it still keeps an eye on the knight."],
-  ["d4", "White takes space in the center. The knight on c3 is now pinned to the king."],
-  ["Nf6", "Develop a knight and take control of e4 and d5."],
   ["Nf3", "White develops the other knight."],
+  ["Nf6", "Develop a knight and take control of e4 and d5."],
+  ["d4", "White takes space in the center. The knight on c3 is now pinned to the king."],
   ["c6", "Give your queen a way back and take control of d5."],
   ["Bc4", "White develops the bishop and points it at f7."],
   ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
@@ -73,15 +73,15 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-nf3-d4-bd2"
+id = "scandinavian-bd2-bc4"
 name = "Scandinavian Defense, with Bd2 and Bc4"
 moves = [
   "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5",
-  ["Nf3", "White develops the other knight first."],
+  ["d4", "White takes space in the center. The knight on c3 is now pinned to the king."],
   ["Nf6", "Develop a knight and take control of e4 and d5."],
-  ["d4", "White takes space in the center."],
-  ["c6", "Give your queen a way back and take control of d5."],
   ["Bd2", "White puts the bishop behind the knight. If the knight moves, the bishop attacks your queen."],
+  ["c6", "Give your queen a way back and take control of d5."],
+  ["Nf3", "White develops the other knight."],
   ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
   ["Bc4", "White develops the bishop and points it at f7."],
   ["Nbd7", "Develop your other knight. It also backs up the one on f6."],
@@ -92,18 +92,18 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-nf3-d4-bd3"
-name = "Scandinavian Defense, with Bd3"
+id = "scandinavian-bd2-ne4"
+name = "Scandinavian Defense, with Bd2 and Ne4"
 moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5", "Nf3", "Nf6", "d4", "c6",
-  ["Bd3", "White takes the square f5 from your bishop."],
-  ["Bg4", "Go one step further and pin the knight to the queen."],
-  ["O-O", "White castles."],
-  ["e6", "Your bishop is out, so you can build your solid center."],
-  ["h3", "White asks your bishop what it wants."],
-  ["Bh5", "Keep the pin."],
-  ["Bd2", "White prepares to move the knight and attack your queen."],
-  ["Qc7", "Move the queen back to safety. Next you can develop with Nbd7 and Bd6."],
+  "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5", "d4", "Nf6", "Bd2", "c6",
+  ["Ne4", "White moves the knight, so the bishop attacks your queen."],
+  ["Qc7", "Move the queen to safety."],
+  ["Nxf6+", "White trades knights with check."],
+  ["exf6", "Take back with the e-pawn. It opens the way for your bishop, so you can castle quickly."],
+  ["Nf3", "White develops a knight."],
+  ["Bd6", "Develop your bishop. Together with the queen it looks at h2."],
+  ["Be2", "White prepares to castle."],
+  ["O-O", "Castle. The pawns in front of your king keep it safe."],
 ]
 
 [[lines]]
@@ -121,32 +121,6 @@ moves = [
   ["Qc7", "Move the queen back before the knight moves."],
   ["Qe2", "White lines the queen up on the e-file."],
   ["Bd6", "Develop your bishop. Together with the queen it looks at h2."],
-]
-
-[[lines]]
-id = "scandinavian-nf3-bc4-d4"
-name = "Scandinavian Defense, with Nf3, Bc4 and d4"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5", "Nf3", "Nf6", "Bc4", "Bf5", "O-O", "e6",
-  ["d4", "White takes space in the center."],
-  ["c6", "Give your queen a way back and take control of d5."],
-  ["Bd2", "White puts the bishop behind the knight, ready to attack your queen."],
-  ["Qc7", "Move the queen back before the knight moves."],
-  ["Re1", "White puts the rook on the open file."],
-  ["Bd6", "Develop your bishop. Together with the queen it looks at h2, and you can castle next."],
-]
-
-[[lines]]
-id = "scandinavian-nf3-bc4-d3"
-name = "Scandinavian Defense, with Nf3, Bc4 and d3"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5", "Nf3", "Nf6", "Bc4", "Bf5",
-  ["d3", "White opens the way for the bishop on c1 and keeps your pieces off e4."],
-  ["c6", "Give your queen a way back and take control of d5."],
-  ["Bd2", "White puts the bishop behind the knight, ready to attack your queen."],
-  ["Qc7", "Move the queen back before the knight moves."],
-  ["O-O", "White castles."],
-  ["e6", "Shut the bishop's diagonal to f7. You have the same setup as always."],
 ]
 
 [[lines]]
@@ -177,55 +151,6 @@ moves = [
   ["e6", "Open the way for your other bishop."],
   ["Bd2", "White puts the bishop behind the knight, ready to attack your queen."],
   ["Qc7", "Move the queen back before the knight moves. Your setup is ready."],
-]
-
-[[lines]]
-id = "scandinavian-bd2-ne4"
-name = "Scandinavian Defense, with Bd2 and Ne4"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5", "d4", "Nf6",
-  ["Bd2", "White puts the bishop behind the knight. If the knight moves, the bishop attacks your queen."],
-  ["c6", "Give your queen a way back."],
-  ["Ne4", "White moves the knight, so the bishop attacks your queen."],
-  ["Qc7", "Move the queen to safety."],
-  ["Nxf6+", "White trades knights with check."],
-  ["exf6", "Take back with the e-pawn. It opens the way for your bishop, so you can castle quickly."],
-  ["Nf3", "White develops a knight."],
-  ["Bd6", "Develop your bishop. Together with the queen it looks at h2."],
-  ["Be2", "White prepares to castle."],
-  ["O-O", "Castle. The pawns in front of your king keep it safe."],
-]
-
-[[lines]]
-id = "scandinavian-bd2-nf3-ne4"
-name = "Scandinavian Defense, with Bd2, Nf3 and Ne4"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5", "d4", "Nf6", "Bd2", "c6",
-  ["Nf3", "White develops the other knight."],
-  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
-  ["Ne4", "White moves the knight, so the bishop attacks your queen."],
-  ["Qc7", "Move the queen to safety."],
-  ["Nxf6+", "White trades knights with check."],
-  ["exf6", "Take back with the e-pawn and open the way for your other bishop."],
-  ["Be2", "White prepares to castle."],
-  ["Bd6", "Develop your bishop. Together with the queen it looks at h2."],
-  ["O-O", "White castles."],
-  ["O-O", "Castle too. All that is left is to develop your last knight."],
-]
-
-[[lines]]
-id = "scandinavian-bd2-bc4"
-name = "Scandinavian Defense, with Bd2 before Bc4"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5", "d4", "Nf6", "Bd2", "c6",
-  ["Bc4", "White develops the bishop and points it at f7."],
-  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
-  ["Nf3", "White develops the other knight."],
-  ["Nbd7", "Develop your other knight. It also backs up the one on f6."],
-  ["O-O", "White castles."],
-  ["e6", "Shut the bishop's diagonal to f7."],
-  ["Re1", "White puts the rook on the open file."],
-  ["Qc7", "Step out of the way of the bishop on d2. Next you can play Bd6 and castle."],
 ]
 
 [[lines]]
@@ -286,74 +211,6 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-b4-rb1"
-name = "Scandinavian Defense, with b4 and Rb1"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5", "b4", "Qxb4",
-  ["Rb1", "White attacks your queen with the rook."],
-  ["Qd6", "Move the queen back to a safe square, where it defends c7."],
-  ["Nf3", "White develops a knight."],
-  ["Nf6", "Develop a knight too."],
-  ["Bc4", "White develops the bishop and points it at f7."],
-  ["a6", "Stop the knight from coming to b5, where it would attack your queen."],
-  ["O-O", "White castles."],
-  ["e6", "Shut the bishop's diagonal to f7. You are a pawn ahead and your position is solid."],
-]
-
-[[lines]]
-id = "scandinavian-bb5-ba4"
-name = "Scandinavian Defense, with Bb5+"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5",
-  ["Bb5+", "White gives check, but the bishop will be chased away."],
-  ["c6", "Block the check and attack the bishop. You wanted to play this move anyway."],
-  ["Ba4", "White saves the bishop."],
-  ["Nf6", "Develop a knight and take control of e4 and d5."],
-  ["Nf3", "White develops the other knight."],
-  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
-  ["O-O", "White castles."],
-  ["e6", "Open the way for your other bishop."],
-  ["d3", "White opens the way for the bishop on c1."],
-  ["Be7", "Develop the bishop. You are ready to castle."],
-]
-
-[[lines]]
-id = "scandinavian-a3"
-name = "Scandinavian Defense, with a3"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5",
-  ["a3", "White prepares to chase your queen with b4."],
-  ["c6", "Give your queen a way back in good time."],
-  ["b4", "White attacks your queen."],
-  ["Qc7", "Move the queen to safety."],
-  ["Nf3", "White develops a knight."],
-  ["Nf6", "Develop a knight and take control of e4 and d5."],
-  ["Bb2", "White develops the bishop to the long diagonal."],
-  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
-  ["Be2", "White prepares to castle."],
-  ["e6", "Open the way for your other bishop. Your setup is the same as always."],
-]
-
-[[lines]]
-id = "scandinavian-qa5-qf3"
-name = "Scandinavian Defense, with Qf3 after Qa5"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5",
-  ["Qf3", "White brings the queen out and looks at f7. It is too early, because your knights will attack it."],
-  ["Nf6", "Develop a knight and block the way to f7."],
-  ["Bc4", "White points the bishop at f7 too."],
-  ["Nc6", "Develop your other knight, ready to jump to e5 or d4."],
-  ["Nge2", "White stops your knight from going to d4."],
-  ["Ne5", "Attack the queen and the bishop at the same time."],
-  ["Qf4", "White saves the queen and attacks your knight."],
-  ["Nxc4", "Take the bishop."],
-  ["Qxc4", "White takes back."],
-  ["e5", "Take space in the center and open the way for your bishops. You have both of them."],
-  ["O-O", "White castles."],
-  ["Be6", "Develop your bishop and attack the queen."],
-]
-
-[[lines]]
 id = "scandinavian-nf3-castles-c3"
 name = "Scandinavian Defense, with Nf3 and c3"
 moves = [
@@ -382,19 +239,6 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-nf3-castles-c4"
-name = "Scandinavian Defense, with Nf3 and c4"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nf3", "Bg4", "Be2", "Nc6", "O-O", "O-O-O",
-  ["c4", "White attacks your queen, but leaves the square d4 without a pawn to guard it."],
-  ["Qd7", "Move the queen back and keep your rook behind it on the d-file."],
-  ["d3", "White opens the way for the bishop on c1."],
-  ["e5", "Take the center and gain control of d4."],
-  ["h3", "White attacks your bishop."],
-  ["Be6", "Move the bishop to safety. The pawn on d3 is weak, and your rook looks at it."],
-]
-
-[[lines]]
 id = "scandinavian-nf3-be2-nc3"
 name = "Scandinavian Defense, with Nf3, Be2 and Nc3"
 moves = [
@@ -405,32 +249,6 @@ moves = [
   ["O-O-O", "Castle on the queenside. Your rook now stands behind the queen on the d-file."],
   ["d3", "White opens the way for the bishop on c1."],
   ["e5", "Take the center. You have more space than White."],
-]
-
-[[lines]]
-id = "scandinavian-nf3-be2-nc3-d4"
-name = "Scandinavian Defense, with Nf3, Be2, Nc3 and d4"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nf3", "Bg4", "Be2", "Nc6", "Nc3", "Qd7",
-  ["d4", "White takes space in the center."],
-  ["O-O-O", "Castle, and your rook joins the attack on d4."],
-  ["Be3", "White defends d4."],
-  ["Nf6", "Develop your last knight. Next you can open the way for your bishop with e6."],
-]
-
-[[lines]]
-id = "scandinavian-nf3-h3"
-name = "Scandinavian Defense, with Nf3, Be2 and h3"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nf3", "Bg4", "Be2", "Nc6",
-  ["h3", "White asks your bishop what it wants."],
-  ["Bxf3", "Trade the bishop for the knight, so you keep your lead in development."],
-  ["Bxf3", "White takes back and attacks your queen."],
-  ["Qe6+", "Move the queen away with check."],
-  ["Qe2", "White blocks the check."],
-  ["Qxe2+", "Trade queens."],
-  ["Bxe2", "White takes back."],
-  ["O-O-O", "Castle. White has both bishops, but you have more pieces out."],
 ]
 
 [[lines]]
@@ -448,17 +266,6 @@ moves = [
   ["O-O-O", "Castle, and your rook attacks d4."],
   ["Be3", "White defends d4."],
   ["Nf6", "Develop your last knight. Your king is safer than White's."],
-]
-
-[[lines]]
-id = "scandinavian-nf3-nc3-qe2"
-name = "Scandinavian Defense, with Nf3, Nc3 and Qe2"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "Nf3", "Bg4", "Nc3", "Qe6+",
-  ["Qe2", "White blocks the check with the queen. Now the bishop on f1 is shut in."],
-  ["Nc6", "Develop a knight and get ready to castle on the queenside."],
-  ["d3", "White opens the way for the bishop on c1."],
-  ["O-O-O", "Castle. Your king is safe, and your rook stands on the open file."],
 ]
 
 [[lines]]
@@ -483,33 +290,16 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-d4-castles"
-name = "Scandinavian Defense, with d4 and O-O"
+id = "scandinavian-d4-nf3-nc3"
+name = "Scandinavian Defense, with d4, Nf3 and Nc3"
 moves = [
-  "e4", "d5", "exd5", "Qxd5", "d4", "Nc6", "Nf3", "Bg4", "Be2", "O-O-O",
-  ["O-O", "White castles, but this is a mistake. The pawn on d4 is attacked too many times."],
-  ["Bxf3", "Take the knight that defends d4."],
-  ["Bxf3", "White takes back and attacks your queen."],
-  ["Qxd4", "Take the pawn."],
-  ["Qxd4", "White trades queens."],
-  ["Nxd4", "Take back. You are a pawn ahead, and your knight attacks c2 and f3."],
-]
-
-[[lines]]
-id = "scandinavian-d4-c4"
-name = "Scandinavian Defense, with d4 and c4"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "d4", "Nc6", "Nf3", "Bg4", "Be2", "O-O-O",
-  ["c4", "White attacks your queen."],
-  ["Qf5", "Move the queen to safety. Your rook now attacks d4."],
+  "e4", "d5", "exd5", "Qxd5", "d4", "Nc6", "Nf3", "Bg4",
+  ["Nc3", "White attacks your queen."],
+  ["Qh5", "Move the queen to the side, where it backs up your bishop."],
+  ["Be2", "White ends the pin."],
+  ["O-O-O", "Castle, and your rook attacks d4."],
   ["Be3", "White defends d4."],
-  ["Bxf3", "Take the knight that defends d4."],
-  ["Bxf3", "White takes back."],
-  ["Nxd4", "Take the pawn."],
-  ["Bxd4", "White takes your knight, but the king is still in the middle."],
-  ["Qe6+", "Give check first."],
-  ["Be2", "White blocks the check."],
-  ["c5", "Attack the bishop. It is pinned to White's queen by your rook, so you win the piece back."],
+  ["e5", "Attack d4 again while White's king is still in the middle."],
 ]
 
 [[lines]]
@@ -525,58 +315,6 @@ moves = [
   ["Bb4", "Block the bishop's way and develop a piece."],
   ["d5", "White attacks your knight."],
   ["Nd4", "Jump to a strong square in the center."],
-]
-
-[[lines]]
-id = "scandinavian-d4-nf3-nc3"
-name = "Scandinavian Defense, with d4, Nf3 and Nc3"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "d4", "Nc6", "Nf3", "Bg4",
-  ["Nc3", "White attacks your queen."],
-  ["Qh5", "Move the queen to the side, where it backs up your bishop."],
-  ["Be2", "White ends the pin."],
-  ["O-O-O", "Castle, and your rook attacks d4."],
-  ["Be3", "White defends d4."],
-  ["e5", "Attack d4 again while White's king is still in the middle."],
-]
-
-[[lines]]
-id = "scandinavian-d4-nf3-c3"
-name = "Scandinavian Defense, with d4, Nf3 and c3"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "d4", "Nc6",
-  ["c3", "White defends d4 with a pawn."],
-  ["e5", "Attack d4 and open the way for your bishop."],
-  ["Nf3", "White develops and attacks e5."],
-  ["Bg4", "Pin the knight."],
-  ["Be2", "White ends the pin."],
-  ["O-O-O", "Castle, and your rook joins the attack on d4."],
-]
-
-[[lines]]
-id = "scandinavian-d4-nf3-c3-first"
-name = "Scandinavian Defense, with d4, c3 and Be2"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "d4", "Nc6", "Nf3", "Bg4",
-  ["c3", "White defends d4 with a pawn."],
-  ["O-O-O", "Castle, and your rook joins the attack on d4."],
-  ["Be2", "White ends the pin."],
-  ["e5", "Attack d4 once more. White's king is still in the middle."],
-]
-
-[[lines]]
-id = "scandinavian-d4-nf3-be3"
-name = "Scandinavian Defense, with d4, Nf3 and Be3"
-moves = [
-  "e4", "d5", "exd5", "Qxd5", "d4", "Nc6", "Nf3", "Bg4",
-  ["Be3", "White defends d4 once more."],
-  ["O-O-O", "Castle, and your rook joins the attack on d4."],
-  ["Be2", "White ends the pin."],
-  ["e5", "Attack d4 again."],
-  ["c4", "White attacks your queen."],
-  ["Qa5+", "Move the queen with check."],
-  ["Bd2", "White blocks the check and attacks your queen."],
-  ["Bb4", "Block the bishop's way. All your pieces but one are in play."],
 ]
 
 [[lines]]
@@ -682,122 +420,6 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-e5-bb5-bxc6"
-name = "Scandinavian Defense, with e5, Bb5+ and Bxc6+"
-moves = [
-  "e4", "d5", "e5", "Bf5", "d4", "e6", "Nf3", "c5", "Bb5+", "Nc6",
-  ["Bxc6+", "White takes the knight."],
-  ["bxc6", "Take back towards the center."],
-  ["c3", "White defends d4 with a pawn."],
-  ["cxd4", "Trade pawns in the center."],
-  ["cxd4", "White takes back."],
-  ["c5", "Attack d4 again with your other c-pawn. You have both bishops."],
-]
-
-[[lines]]
-id = "scandinavian-e5-nf3-bd3"
-name = "Scandinavian Defense, with e5, Nf3 and Bd3"
-moves = [
-  "e4", "d5", "e5", "Bf5", "d4", "e6", "Nf3", "c5",
-  ["Bd3", "White offers a trade of bishops."],
-  ["Bxd3", "Trade. Your center pawns stand on light squares, so this bishop was the harder one to use."],
-  ["Qxd3", "White takes back."],
-  ["Nc6", "Develop a knight and attack d4."],
-  ["c3", "White defends d4 with a pawn."],
-  ["Nge7", "Develop your other knight. From f5 it can attack d4 too."],
-]
-
-[[lines]]
-id = "scandinavian-e5-nf3-be2"
-name = "Scandinavian Defense, with e5, Nf3 and Be2"
-moves = [
-  "e4", "d5", "e5", "Bf5",
-  ["Nf3", "White develops a knight and defends e5."],
-  ["e6", "Build a solid center and open the way for your other bishop."],
-  ["d4", "White takes more space."],
-  ["c5", "Attack the pawn on d4, which holds White's center together."],
-  ["Be2", "White prepares to castle."],
-  ["Nc6", "Develop a knight and attack d4."],
-  ["O-O", "White castles."],
-  ["cxd4", "Trade pawns, so White has no pawn left on d4."],
-  ["Nxd4", "White takes back."],
-  ["Nxd4", "Trade knights too."],
-  ["Qxd4", "White takes back."],
-  ["Ne7", "Develop your other knight. It can attack the queen from c6."],
-]
-
-[[lines]]
-id = "scandinavian-e5-c3-bb5"
-name = "Scandinavian Defense, with e5, c3 and Bb5"
-moves = [
-  "e4", "d5", "e5", "Bf5", "d4", "e6",
-  ["c3", "White defends d4 before you attack it."],
-  ["c5", "Attack d4 anyway."],
-  ["Nf3", "White develops a knight and defends the center."],
-  ["Nc6", "Develop a knight and attack d4 again."],
-  ["Bb5", "White pins your knight to the king."],
-  ["Qb6", "Attack the bishop and defend your knight."],
-  ["Bxc6+", "White takes the knight."],
-  ["bxc6", "Take back with the pawn. You have both bishops and an open file towards b2."],
-]
-
-[[lines]]
-id = "scandinavian-e5-c3-be3"
-name = "Scandinavian Defense, with e5, c3 and Be3"
-moves = [
-  "e4", "d5", "e5", "Bf5", "d4", "e6", "c3", "c5", "Nf3", "Nc6",
-  ["Be3", "White defends d4, but the bishop no longer guards b2."],
-  ["Qb6", "Attack b2 and d4 at the same time."],
-  ["b3", "White moves the pawn out of danger."],
-  ["cxd4", "Trade pawns in the center."],
-  ["cxd4", "White takes back, but this is a mistake. It gives your knight the square b4."],
-  ["Nb4", "Threaten to jump to c2 with check and win the rook. Your bishop on f5 guards that square."],
-]
-
-[[lines]]
-id = "scandinavian-e5-c3-bd3"
-name = "Scandinavian Defense, with e5, c3 and Bd3"
-moves = [
-  "e4", "d5", "e5", "Bf5", "d4", "e6", "c3", "c5", "Nf3", "Nc6",
-  ["Bd3", "White offers a trade of bishops."],
-  ["Bxd3", "Trade. Your center pawns stand on light squares, so this bishop was the harder one to use."],
-  ["Qxd3", "White takes back."],
-  ["Nge7", "Develop your other knight. From f5 it can attack d4 too."],
-]
-
-[[lines]]
-id = "scandinavian-e5-nc3"
-name = "Scandinavian Defense, with e5 and Nc3"
-moves = [
-  "e4", "d5", "e5", "Bf5", "d4", "e6",
-  ["Nc3", "White develops a knight, but now the c-pawn cannot defend d4."],
-  ["c5", "Attack d4 at once."],
-  ["Nf3", "White defends d4."],
-  ["Nc6", "Develop a knight and attack d4 again."],
-  ["Bb5", "White pins your knight to the king."],
-  ["Ne7", "Develop and defend the knight on c6."],
-  ["O-O", "White castles."],
-  ["a6", "Ask the bishop to take or move away."],
-]
-
-[[lines]]
-id = "scandinavian-e5-d4-f4"
-name = "Scandinavian Defense, with e5, d4 and f4"
-moves = [
-  "e4", "d5", "e5", "Bf5", "d4", "e6",
-  ["f4", "White defends e5, but this shuts in the bishop on c1."],
-  ["c5", "Attack the pawn on d4, which holds White's center together."],
-  ["c3", "White defends d4 with a pawn."],
-  ["Nc6", "Develop a knight and attack d4 again."],
-  ["Nf3", "White defends d4 once more."],
-  ["Nh6", "Develop your other knight. No bishop can take it, because the pawn on f4 is in the way."],
-  ["Be2", "White prepares to castle."],
-  ["cxd4", "Trade pawns in the center."],
-  ["cxd4", "White takes back."],
-  ["Qb6", "Attack b2 and d4. White's bishop on c1 has a hard time helping."],
-]
-
-[[lines]]
 id = "scandinavian-e5-f4"
 name = "Scandinavian Defense, with e5 and f4"
 moves = [
@@ -812,6 +434,23 @@ moves = [
   ["Nh6", "Develop your other knight. No bishop can take it, because the pawn on f4 is in the way."],
   ["O-O", "White castles."],
   ["Be7", "Develop your bishop. You are ready to castle."],
+]
+
+[[lines]]
+id = "scandinavian-e5-nf3-bb5"
+name = "Scandinavian Defense, with e5, Nf3 and c3"
+moves = [
+  "e4", "d5", "e5", "Bf5",
+  ["Nf3", "White develops a knight and defends e5."],
+  ["e6", "Build a solid center and open the way for your other bishop."],
+  ["d4", "White takes more space."],
+  ["c5", "Attack the pawn on d4, which holds White's center together."],
+  ["c3", "White defends d4 with a pawn."],
+  ["Nc6", "Develop a knight and attack d4 again."],
+  ["Bb5", "White pins your knight to the king."],
+  ["Qb6", "Attack the bishop and defend your knight."],
+  ["Bxc6+", "White takes the knight."],
+  ["bxc6", "Take back with the pawn. You have both bishops and an open file towards b2."],
 ]
 
 [[lines]]
@@ -834,19 +473,6 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-tennison-bc4-nc3"
-name = "Tennison Gambit, with Nc3 and Bc4"
-moves = [
-  "e4", "d5", "Nf3", "dxe4", "Ng5", "Bf5", "Nc3", "Nf6",
-  ["Bc4", "White attacks f7 with two pieces."],
-  ["e6", "Shut the bishop's diagonal to f7. You are a pawn ahead."],
-  ["O-O", "White castles, but this is a mistake. The knight on g5 has no good square to go to."],
-  ["h6", "Attack the knight."],
-  ["Nxf7", "White gives up the knight for a pawn."],
-  ["Kxf7", "Take the knight. You are a piece ahead, and your bishop and pawns shield your king."],
-]
-
-[[lines]]
 id = "scandinavian-tennison-bc4"
 name = "Tennison Gambit, with Bc4"
 moves = [
@@ -857,19 +483,6 @@ moves = [
   ["Qxg5", "Take the knight for free."],
   ["d4", "White opens the bishop's way to your queen."],
   ["Qg6", "Move the queen to safety. You are a whole knight ahead."],
-]
-
-[[lines]]
-id = "scandinavian-tennison-bc4-d3"
-name = "Tennison Gambit, with Bc4 and d3"
-moves = [
-  "e4", "d5", "Nf3", "dxe4", "Ng5", "Bf5", "Bc4", "e6",
-  ["d3", "White opens the way for the bishop on c1, so the knight on g5 is defended."],
-  ["exd3", "Take a second pawn."],
-  ["cxd3", "White takes back."],
-  ["Be7", "Develop your bishop and attack the knight."],
-  ["Nf3", "White moves the knight back."],
-  ["Nf6", "Develop your knight. You are a pawn ahead and can castle next."],
 ]
 
 [[lines]]
@@ -888,17 +501,6 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-tennison-d3-cxd3"
-name = "Tennison Gambit, with d3 and cxd3"
-moves = [
-  "e4", "d5", "Nf3", "dxe4", "Ng5", "Bf5", "d3", "exd3", "Bxd3", "Bxd3",
-  ["cxd3", "White takes back with the pawn and keeps the queens on."],
-  ["h6", "Chase the knight away from f7."],
-  ["Nf3", "White moves the knight back."],
-  ["Nf6", "Develop your knight. You are a pawn ahead, and the pawn on d3 is weak."],
-]
-
-[[lines]]
 id = "scandinavian-nf3-ne5-castles"
 name = "Tennison Gambit, with Ne5 and O-O"
 moves = [
@@ -913,32 +515,6 @@ moves = [
   ["c6", "Block the check and attack the bishop."],
   ["Re1", "White gives up a piece to develop."],
   ["Qxe5", "Take the knight. You are a knight and a pawn ahead, and the bishop is attacked too."],
-]
-
-[[lines]]
-id = "scandinavian-nf3-ne5-d4"
-name = "Tennison Gambit, with Ne5 and d4"
-moves = [
-  "e4", "d5", "Nf3", "dxe4", "Ne5", "Nf6", "Bc4", "e6",
-  ["d4", "White defends the knight."],
-  ["exd3", "Take the pawn as it passes your pawn on e4."],
-  ["Bxd3", "White takes back."],
-  ["Nbd7", "Develop and offer to trade White's best piece."],
-  ["Nxd7", "White trades knights."],
-  ["Bxd7", "Take back and develop your bishop. You are a pawn ahead."],
-]
-
-[[lines]]
-id = "scandinavian-nf3-ne5-nc3"
-name = "Tennison Gambit, with Ne5 and Nc3"
-moves = [
-  "e4", "d5", "Nf3", "dxe4", "Ne5", "Nf6",
-  ["Nc3", "White attacks e4."],
-  ["Nbd7", "Develop and offer to trade White's best piece."],
-  ["Nxd7", "White trades knights."],
-  ["Bxd7", "Take back and develop your bishop. If White takes on e4, you trade another pair of knights."],
-  ["d4", "White takes space in the center."],
-  ["e6", "Open the way for your other bishop. You are a pawn ahead."],
 ]
 
 [[lines]]
@@ -961,19 +537,6 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-nc3-d3-nf3"
-name = "Scandinavian Defense, with Nc3, d3 and Nf3"
-moves = [
-  "e4", "d5", "Nc3", "d4", "Nce2", "e5", "d3", "c5",
-  ["Nf3", "White develops the other knight and attacks e5."],
-  ["Nc6", "Develop a knight and defend e5."],
-  ["g3", "White makes room for the bishop."],
-  ["Be7", "Develop your bishop."],
-  ["Bg2", "White develops the bishop."],
-  ["Nf6", "Develop your other knight and get ready to castle. You have more space."],
-]
-
-[[lines]]
 id = "scandinavian-nc3-ng3"
 name = "Scandinavian Defense, with Nc3 and Ng3"
 moves = [
@@ -986,21 +549,6 @@ moves = [
   ["f6", "Defend e5 with a pawn, so the pin does no harm."],
   ["O-O", "White castles."],
   ["Ne7", "Develop your other knight and back up the one on c6. You have more space."],
-]
-
-[[lines]]
-id = "scandinavian-nc3-nf3"
-name = "Scandinavian Defense, with Nc3 and Nf3"
-moves = [
-  "e4", "d5", "Nc3", "d4", "Nce2", "e5",
-  ["Nf3", "White attacks e5."],
-  ["Nc6", "Develop a knight and defend e5."],
-  ["d3", "White opens the way for the bishop on c1."],
-  ["Nf6", "Develop your other knight and attack e4."],
-  ["g3", "White makes room for the bishop."],
-  ["Bg4", "Develop your bishop and pin the knight to the queen."],
-  ["Bg2", "White ends the pin."],
-  ["Bd6", "Develop your other bishop and defend e5. You have more space and can castle next."],
 ]
 
 [[lines]]
@@ -1019,30 +567,6 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-nc3-nd5-bc4"
-name = "Scandinavian Defense, with Nc3, Nd5 and Bc4"
-moves = [
-  "e4", "d5", "Nc3", "d4", "Nd5", "e5",
-  ["Bc4", "White defends the knight, but this is a mistake. A pawn can still win it."],
-  ["c6", "Attack the trapped knight."],
-  ["Qh5", "White threatens mate on f7."],
-  ["cxd5", "Take the knight."],
-  ["Bxd5", "White threatens mate on f7 again."],
-  ["Qe7", "Defend f7 and e5. You are a piece ahead."],
-]
-
-[[lines]]
-id = "scandinavian-nc3-nd5-d3"
-name = "Scandinavian Defense, with Nc3, Nd5 and d3"
-moves = [
-  "e4", "d5", "Nc3", "d4", "Nd5", "e5",
-  ["d3", "White opens the way for the bishop on c1, but this is a mistake. The knight on d5 is lost."],
-  ["c6", "Attack the trapped knight."],
-  ["Nb4", "White moves the knight to the only square left."],
-  ["Bxb4+", "Take it with check. You are a piece ahead."],
-]
-
-[[lines]]
 id = "scandinavian-nc3-nb5"
 name = "Scandinavian Defense, with Nc3 and Nb5"
 moves = [
@@ -1057,21 +581,6 @@ moves = [
   ["Bxa3", "Take the knight and spoil White's pawns."],
   ["bxa3", "White takes back with the pawn."],
   ["Nf6", "Develop your other knight. White has weak pawns on the a-file, and you have a strong center."],
-]
-
-[[lines]]
-id = "scandinavian-nc3-nb1"
-name = "Scandinavian Defense, with Nc3 and Nb1"
-moves = [
-  "e4", "d5", "Nc3", "d4",
-  ["Nb1", "White moves the knight all the way back."],
-  ["e5", "Build a strong center. White has used two moves on nothing."],
-  ["d3", "White opens the way for the bishop on c1."],
-  ["c5", "Defend d4 and take more space."],
-  ["Nf3", "White attacks e5."],
-  ["Nc6", "Develop a knight and defend e5."],
-  ["Be2", "White prepares to castle."],
-  ["Nf6", "Develop your other knight. You have more space and can develop easily."],
 ]
 
 [[lines]]
@@ -1096,51 +605,6 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-d4-gambit-bc4"
-name = "Blackmar Gambit, with f3 and Bc4"
-moves = [
-  "e4", "d5", "d4", "dxe4",
-  ["f3", "White offers another pawn to open lines."],
-  ["exf3", "Take it."],
-  ["Nxf3", "White takes back and develops."],
-  ["Nf6", "Develop a knight."],
-  ["Bc4", "White points the bishop at f7."],
-  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
-  ["O-O", "White castles, and the rook stands on the open f-file."],
-  ["e6", "Shut the bishop's diagonal to f7."],
-  ["Nc3", "White develops the other knight."],
-  ["c6", "Take control of d5. You are a pawn ahead and solid."],
-]
-
-[[lines]]
-id = "scandinavian-d4-gambit-qxf3"
-name = "Blackmar-Diemer Gambit, with Qxf3"
-moves = [
-  "e4", "d5", "d4", "dxe4", "Nc3", "Nf6", "f3", "exf3",
-  ["Qxf3", "White takes back with the queen, but this is a mistake. The pawn on d4 loses its defender."],
-  ["Qxd4", "Take a second pawn."],
-  ["Be3", "White develops and attacks your queen."],
-  ["Qg4", "Move away and offer to trade queens. You are two pawns ahead."],
-  ["Qf2", "White avoids the trade."],
-  ["e5", "Take the center and open the way for your bishop."],
-]
-
-[[lines]]
-id = "scandinavian-d4-gambit-bg5"
-name = "Blackmar-Diemer Gambit, with Bg5"
-moves = [
-  "e4", "d5", "d4", "dxe4", "Nc3", "Nf6",
-  ["Bg5", "White attacks the knight that defends e4."],
-  ["Bf5", "Defend e4 once more and develop your bishop."],
-  ["f3", "White attacks e4 again."],
-  ["Nbd7", "Develop and back up your knight on f6."],
-  ["fxe4", "White wins the pawn back."],
-  ["Nxe4", "Take it again."],
-  ["Nxe4", "White takes your knight."],
-  ["Bxe4", "Take back. You are a pawn ahead, and your bishop stands well in the center."],
-]
-
-[[lines]]
 id = "scandinavian-d3-trade"
 name = "Scandinavian Defense, with d3 and dxe4"
 moves = [
@@ -1160,36 +624,6 @@ moves = [
 ]
 
 [[lines]]
-id = "scandinavian-d3-trade-f3"
-name = "Scandinavian Defense, with d3 and f3"
-moves = [
-  "e4", "d5", "d3", "dxe4", "dxe4", "Qxd1+", "Kxd1", "Nf6",
-  ["f3", "White defends e4 with a pawn."],
-  ["e5", "Take space in the center and open the way for your bishop."],
-  ["Be3", "White develops the bishop."],
-  ["Be6", "Develop your bishop too."],
-  ["Nd2", "White develops a knight."],
-  ["Nbd7", "Develop your other knight. The game is even, and your king can castle while White's cannot."],
-]
-
-[[lines]]
-id = "scandinavian-d3-nc3"
-name = "Scandinavian Defense, with d3 and Nc3"
-moves = [
-  "e4", "d5", "d3", "dxe4",
-  ["Nc3", "White gives up a pawn to develop quickly."],
-  ["exd3", "Take the pawn."],
-  ["Bxd3", "White takes back."],
-  ["Nf6", "Develop a knight."],
-  ["Nf3", "White develops the other knight."],
-  ["Nc6", "Develop your other knight."],
-  ["O-O", "White castles."],
-  ["Bg4", "Pin the knight to the queen."],
-  ["h3", "White asks your bishop what it wants."],
-  ["Bh5", "Keep the pin. You are a pawn ahead."],
-]
-
-[[lines]]
 id = "scandinavian-f3-bc4"
 name = "Scandinavian Defense, with f3 and Bc4"
 moves = [
@@ -1206,49 +640,4 @@ moves = [
   ["Bc5", "Point your bishop at f2 and g1, so White cannot castle."],
   ["d3", "White opens the way for the bishop on c1."],
   ["O-O", "Castle. Your king is safe, while White's is stuck in the middle."],
-]
-
-[[lines]]
-id = "scandinavian-f3-bb5"
-name = "Scandinavian Defense, with f3 and Bb5"
-moves = [
-  "e4", "d5", "f3", "dxe4", "fxe4", "e5", "Nf3", "Nc6",
-  ["Bb5", "White pins your knight, which defends e5."],
-  ["Bc5", "Develop your bishop and let White take on e5."],
-  ["Nxe5", "White takes the pawn, but this is a mistake. The knight no longer guards h4."],
-  ["Qh4+", "Give check. The king has no good answer."],
-  ["g3", "White blocks the check."],
-  ["Qxe4+", "Take the pawn with check. Next you win the knight on e5 or the rook on h1."],
-]
-
-[[lines]]
-id = "scandinavian-qf3-early-bc4"
-name = "Scandinavian Defense, with Qf3 on move 2"
-moves = [
-  "e4", "d5",
-  ["Qf3", "White defends e4 with the queen, but this is a mistake. The queen is easy to attack there."],
-  ["dxe4", "Take the pawn."],
-  ["Qxe4", "White takes back."],
-  ["Nf6", "Develop a knight and attack the queen."],
-  ["Qf3", "White moves the queen again."],
-  ["e5", "Take the center and open the way for your bishops."],
-  ["Bc4", "White points the bishop at f7."],
-  ["Nc6", "Develop your other knight, ready to jump to d4."],
-  ["Ne2", "White guards d4."],
-  ["Bd6", "Develop your bishop and defend e5."],
-  ["d3", "White opens the way for the bishop on c1."],
-  ["O-O", "Castle. You have more pieces out and more space."],
-]
-
-[[lines]]
-id = "scandinavian-qf3-early-qa4"
-name = "Scandinavian Defense, with Qf3 and Qa4+"
-moves = [
-  "e4", "d5", "Qf3", "dxe4", "Qxe4", "Nf6",
-  ["Qa4+", "White moves the queen away with check."],
-  ["Bd7", "Block the check and attack the queen."],
-  ["Qb3", "White moves the queen once more and attacks b7."],
-  ["Nc6", "Develop a knight. The pawn on b7 is not worth White's time."],
-  ["Nf3", "White develops a first piece."],
-  ["e5", "Take the center. You are far ahead in development."],
 ]
