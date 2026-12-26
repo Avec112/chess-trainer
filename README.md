@@ -84,15 +84,16 @@ You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 22 or later, a
 ```sh
 npm install
 npm run tauri dev     # run the app
-cargo test            # test the training rules, opening content, move counting and when to look for updates
+cargo test            # test the training rules, opening content, move counting, picking exercises and when to look for updates
 npm run check         # type-check the UI
 ```
 
 `npm run tauri dev` keeps its own progress, in `progress-dev.sqlite` next to the `progress.sqlite` of the installed app.
 
 - `crates/trainer`: all training rules, tested through the public interface of `Trainer`
-- `content`: the openings, the starter course and how often moves are played, as readable text files built into the app
+- `content`: the openings, the starter course and how often moves are played, as readable text files built into the app. `content/exercises` is not used yet
 - `crates/count-moves`: the tool that [counts how often moves are played](#counting-moves), not part of the app
+- `crates/make-packs`: the tool that [makes packs of exercises](#making-packs-of-exercises), not part of the app
 - `src`: the Svelte UI
 - `src-tauri`: the desktop shell connecting the two, which also updates the app
 
@@ -113,6 +114,17 @@ zstd -dc ~/lichess.pgn.zst | cargo run --release -p count-moves -- "Lichess rate
 `zstd` complains that the file ends too early, which is fine. Do not write straight to `content/frequencies.toml`: that empties the file while the tool, which includes it, is being built.
 
 The tool also lists the common replies that each opening has no line for.
+
+### Making packs of exercises
+
+`content/exercises` holds the first 20 exercises for each motif and level. The rest go in packs of up to 1000. Both come from the puzzles in the [Lichess database](https://database.lichess.org/#puzzles), about 310 MB. You need `zstd`, and a folder outside this repository for the packs:
+
+```sh
+curl -o ~/puzzles.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
+zstd -dc ~/puzzles.csv.zst | cargo run --release -p make-packs -- content/exercises ~/packs
+```
+
+Each row has the Lichess id, the position before the opponent's last move, and the moves: the opponent's, then the solution. The same database gives the same packs. A newer one gives others, so never use it to replace packs that are published.
 
 ### Opening names
 
@@ -165,4 +177,4 @@ The sounds of moves and captures come from recordings by simone_ds and el_boss o
 
 Opening names and ECO codes come from [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0).
 
-How often moves are played is counted in rated games from the [Lichess database](https://database.lichess.org/) (CC0).
+How often moves are played is counted in rated games from the [Lichess database](https://database.lichess.org/) (CC0). The exercises come from its puzzles (CC0).

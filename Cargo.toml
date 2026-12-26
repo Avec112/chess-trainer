@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/count-moves", "crates/trainer", "src-tauri"]
+members = ["crates/count-moves", "crates/make-packs", "crates/trainer", "src-tauri"]
 resolver = "3"
 
 [workspace.package]

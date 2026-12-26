@@ -1,0 +1,12 @@
+[package]
+name = "make-packs"
+description = "Makes packs of exercises from the Lichess puzzles. A maintainer's tool, never shipped"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+# MIT. Do not switch to shakmaty: it is GPL-3.0, which conflicts with our licence.
+cozy-chess = "0.3.4"
+trainer = { path = "../trainer" }

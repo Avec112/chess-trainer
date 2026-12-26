@@ -1,6 +1,6 @@
 # Exercises: mate, and later tactics
 
-Issue: #26. Terms follow `GLOSSARY.md`. "Decided" marks what the owner decided. The rest is a proposal that the owner has not yet approved for building.
+Issue: #26. Terms follow `GLOSSARY.md`. "Decided" marks what the owner decided. The rest is a proposal that the owner approved on 2026-12-26.
 
 ## Why
 
@@ -51,17 +51,30 @@ Mate in two                                20 included
 
 - **Mate in one:** every move that mates is right.
 - **Mate in two:** the app plays the opponent's stored answer. We leave out exercises where more than one first move forces mate in two, so a good move is never called wrong. Every mating last move is right.
-- **Defend against mate:** the opponent threatens mate in one, and only one move is good. We find these ourselves, since the Lichess theme `defensiveMove` is wider: the player is not in check, and if they could pass, the opponent would have mate in one. The player plays one move. How many there are is not measured yet. If there are fewer than 1000 at a Level, the pack is smaller.
+- **Defend against mate:** the opponent threatens mate in one, and only one move is good. We find these ourselves, since the Lichess theme `defensiveMove` is wider: the player is not in check, and if they could pass, the opponent would have mate in one. The player plays one move, and it must be the only one that stops the mate, checked with the rules. That leaves 41 for Beginner, 169 for Improving and 173 for Experienced, so the one pack at each Level is small. [What we measured](#defending-against-mate-measured).
 - **Level:** Lichess rates its puzzles on a scale of their own, not the same as for games. Beginner gets below 1000, Improving 1000 to 1399 and Experienced 1400 to 1799. To be adjusted when we see how many are right.
 
 ## The packs
 
 - **Source:** the [Lichess puzzle database](https://database.lichess.org/), 6.2 million puzzles under CC0. We download it once by hand when making packs. The app never asks Lichess for exercises: its API gives at most 50 at a time and asks not to be used for mass download.
 - **Choice:** rating deviation at most 90, popularity at least 90 and at least 500 plays. In 90 % of the database that leaves 51,851 mates in one and 39,003 mates in two below 1000, 65,667 and 108,493 from 1000 to 1399, and 19,581 and 63,830 from 1400 to 1799.
-- **A pack** has 1000 exercises with one motif at one Level. Compressed, 1000 rows took 38 to 47 kB in a test. No exercise is in two packs.
+- **A pack** has 1000 exercises with one motif at one Level, and there are at most 10 for each. Compressed, 1000 rows took 38 to 47 kB in a test. No exercise is in two packs.
 - **In the app:** 20 exercises per motif and Level, and the solved examples.
 - **Where:** files on a GitHub release of their own, such as `exercises-1`. It must never be marked as the latest release, because installed apps look for updates there. A published pack is never changed.
 - **Known in advance:** the app has a list of the packs with address, size and checksum, so it needs no request to know what exists. A file that does not match its checksum is thrown away.
+
+### Defending against mate, measured
+
+Counted in the whole database of December 2026, with the filters above:
+
+| | Beginner | Improving | Experienced |
+|---|---|---|---|
+| The opponent threatens mate in one, and the solution stops it (no mate puzzles) | 1615 | 10,436 | 15,450 |
+| The same, and the solution is not a check | 210 | 2055 | 4449 |
+| Only one move stops the mate, also in longer mates (chosen) | 41 | 169 | 173 |
+
+- **The wide rules teach something else.** In most of these puzzles many moves stop the mate, and the solution is the one that also wins material. A player who stops the mate would often be told they are wrong.
+- **A possible source of more:** the position before the mistake that allowed a mate, where only one move stops it: 765, 1277 and 473. Many of those moves are checks that only delay the mate, so this needs an engine (#22). Lichess has no rating for them either.
 
 ## Rules for fetching
 
@@ -97,4 +110,3 @@ Stored for each first try: the exercise, the date, whether it was right, and the
 - The tool that makes packs is a small program in `crates/`, like `count-moves`, with the filters above and a check of every solution with the chess rules.
 - New migrations add the tables. Never change a released one.
 - `GLOSSARY.md` gets **Exercise**, **Motif** and **Pack**. Credit Lichess on the credits page.
-- Measure the number of exercises that defend against mate before building anything on it.
