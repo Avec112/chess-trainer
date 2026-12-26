@@ -343,9 +343,9 @@ fn mixed_snapshots_need_two_openings_and_hide_which_it_is() {
     assert!(trainer.start_screen().unwrap().mixed_snapshots);
 
     let view = trainer.start_snapshots(None).unwrap().unwrap();
-    assert!(view.snapshot.as_ref().unwrap().opening_is_secret);
+    assert!(view.snapshot.as_ref().unwrap().origin_is_secret);
     let done = play_right(&mut trainer, &view);
-    assert!(!done.snapshot.unwrap().opening_is_secret);
+    assert!(!done.snapshot.unwrap().origin_is_secret);
 
     let openings: HashSet<_> = play_all(&mut trainer, None)
         .into_iter()
@@ -354,7 +354,7 @@ fn mixed_snapshots_need_two_openings_and_hide_which_it_is() {
     assert_eq!(openings.len(), 2);
 
     let named = trainer.start_snapshots(Some(ITALIAN)).unwrap().unwrap();
-    assert!(!named.snapshot.unwrap().opening_is_secret);
+    assert!(!named.snapshot.unwrap().origin_is_secret);
 }
 
 #[test]

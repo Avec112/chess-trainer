@@ -253,7 +253,7 @@
 <section class="details scrolls">
   {#if session && opening}
     {#if snapshot}
-      <h1>{snapshot.openingIsSecret ? text.mixedSnapshots : opening.name}</h1>
+      <h1>{snapshot.originIsSecret ? text.mixedSnapshots : opening.name}</h1>
       <p class="muted">{text.snapshotNumber(snapshot.number, snapshot.total)}</p>
     {:else}
       <h1>{line?.name ?? opening.name}</h1>
@@ -267,11 +267,11 @@
       {#if !snapshot}{@render reason()}{/if}
       {#if snapshot}
         {#if session.turn === "complete"}
-          <h2 class="success">{text.snapshotRight(lastLabel)}</h2>
+          <h2 class="success">{text.moveIsRight(lastLabel)}</h2>
           <p>{last?.explanation}</p>
-          {#if session.wrongMoves > 0}<p>{text.snapshotReturns}</p>{/if}
+          {#if session.wrongMoves > 0}<p>{text.positionReturns}</p>{/if}
           {#if snapshot.left === 0}
-            <p class="all-done">{text.snapshotsDone(snapshot.rightFirstTry, snapshot.total)}</p>
+            <p class="all-done">{text.rightOnFirstTry(snapshot.rightFirstTry, snapshot.total)}</p>
           {/if}
         {:else}
           <h2>{text.snapshotQuestion}</h2>
@@ -327,7 +327,7 @@
     <div class="controls">
       {#if session.turn === "complete"}
         {#if snapshot?.left}
-          <button class="primary" onclick={() => onstart({ kind: "nextSnapshot" })}>{text.nextSnapshot}</button>
+          <button class="primary" onclick={() => onstart({ kind: "nextSnapshot" })}>{text.next}</button>
         {:else if session.dueLinesLeft}
           <button class="primary" onclick={() => onstart({ kind: "nextDue" })}>
             {text.nextDueLine(session.dueLinesLeft)}

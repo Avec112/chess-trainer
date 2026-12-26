@@ -7,7 +7,7 @@
     /** How many Lines are Due today in all Openings. */
     totalDue: number;
     /** The id of an Opening, or the other screen that is shown. */
-    selected: { opening: string } | "start" | "yourOpenings" | "settings" | "about" | "credits";
+    selected: { opening: string } | "start" | "exercises" | "yourOpenings" | "settings" | "about" | "credits";
     /** The version with news the player has not read, if any. */
     unreadNews: string | null;
     /** The Side whose Openings are listed. The others are folded away. */
@@ -16,6 +16,7 @@
     onselect: (id: string, line?: number) => void;
     onfail: (error: unknown) => void;
     onstartscreen: () => void;
+    onexercises: () => void;
     onyouropenings: () => void;
     onsettings: () => void;
     onabout: () => void;
@@ -31,6 +32,7 @@
     onselect,
     onfail,
     onstartscreen,
+    onexercises,
     onyouropenings,
     onsettings,
     onabout,
@@ -120,6 +122,7 @@
       {#if totalDue > 0}<span class="due">{text.dueShort(totalDue)}</span>{/if}
     </span>
   </button>
+  <button aria-current={selected === "exercises"} onclick={onexercises}>{text.exercises}</button>
   <button aria-current={selected === "yourOpenings"} onclick={onyouropenings}>{text.yourOpenings}</button>
   <button aria-current={selected === "settings"} onclick={onsettings}>{text.settings}</button>
   {#if unreadNews}<button class="news" onclick={onabout}>{text.newIn(unreadNews)}</button>{/if}

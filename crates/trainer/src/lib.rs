@@ -1,9 +1,10 @@
-//! The Trainer owns every training rule and all opening content. The UI only
+//! The Trainer owns every training rule and all content. The UI only
 //! sends player actions here and renders what comes back.
 
 mod account;
 mod content;
 mod course;
+mod exercise;
 mod frequencies;
 mod from_games;
 mod games;
@@ -13,6 +14,7 @@ mod names;
 mod order;
 mod plan;
 mod position;
+mod round;
 mod schedule;
 mod search;
 mod session;
@@ -27,6 +29,8 @@ use serde::Serialize;
 pub use account::{Account, Rating, Site, Speed, Suggestion};
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 use course::Course;
+pub use exercise::{Example, ExerciseFile, ExerciseResult, ExerciseView, Motif, MotifSummary};
+use exercise::{Exercise, ExerciseSession, ExerciseSet};
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
@@ -41,11 +45,12 @@ pub use names::opening_name;
 use plan::Plan;
 pub use plan::{Amount, LineToLearn};
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
+use round::Round;
 use schedule::{Schedule, is_due};
 pub use search::SearchResult;
 use session::Session;
-pub use session::{Mode, MoveOutcome, MoveResult, SessionView, SnapshotProgress, Turn};
-use snapshot::{Snapshot, SnapshotRound};
+pub use session::{Mode, MoveOutcome, MoveResult, Progress, SessionView, Turn};
+use snapshot::Snapshot;
 use storage::Storage;
 
 const SHIPPED_CONTENT: &[&str] = &[
@@ -82,6 +87,25 @@ const SHIPPED_FREQUENCIES: &str = include_str!("../../../content/frequencies.tom
 
 const SHIPPED_COURSE: &str = include_str!("../../../content/course.toml");
 
+const SHIPPED_EXERCISES: &[ExerciseFile] = &[
+    ExerciseFile {
+        motif: Motif::MateInOne,
+        level: Level::Beginner,
+        rows: include_str!("../../../content/exercises/mate-in-one-beginner.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::MateInOne,
+        level: Level::Improving,
+        rows: include_str!("../../../content/exercises/mate-in-one-improving.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::MateInOne,
+        level: Level::Experienced,
+        rows: include_str!("../../../content/exercises/mate-in-one-experienced.csv"),
+    },
+];
+const SHIPPED_EXAMPLES: &str = include_str!("../../../content/exercises/examples.toml");
+
 /// The content files the Trainer teaches from.
 #[derive(Clone, Copy, Default)]
 pub struct Content<'a> {
@@ -91,6 +115,9 @@ pub struct Content<'a> {
     pub frequencies: Option<&'a str>,
     /// `course.toml`. Without it, there is no starter course.
     pub course: Option<&'a str>,
+    pub exercises: &'a [ExerciseFile<'a>],
+    /// `exercises/examples.toml`. Without it, no Motif has examples.
+    pub examples: Option<&'a str>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -126,6 +153,8 @@ pub struct Trainer {
     openings: Vec<Opening>,
     frequencies: Frequencies,
     course: Course,
+    exercise_sets: Vec<ExerciseSet>,
+    examples: Vec<Example>,
     storage: Storage,
     random: fastrand::Rng,
     session: Option<Session>,
@@ -135,7 +164,9 @@ pub struct Trainer {
     /// Whether the current Line returned in the same session after a Wrong Move.
     is_retry: bool,
     /// `None` unless the session has Snapshots.
-    snapshots: Option<SnapshotRound>,
+    snapshots: Option<Round<Snapshot>>,
+    /// `None` unless the session has Exercises. There is no `session` then.
+    exercises: Option<ExerciseSession>,
 }
 
 /// A Line waiting in a session with all Due Lines.
@@ -185,6 +216,8 @@ impl Trainer {
             openings: SHIPPED_CONTENT,
             frequencies: Some(SHIPPED_FREQUENCIES),
             course: Some(SHIPPED_COURSE),
+            exercises: SHIPPED_EXERCISES,
+            examples: Some(SHIPPED_EXAMPLES),
         };
         Self::with_content(environment, content)
     }
@@ -204,6 +237,16 @@ impl Trainer {
                 .map(Frequencies::read)
                 .transpose()?
                 .unwrap_or_default(),
+            exercise_sets: content
+                .exercises
+                .iter()
+                .map(ExerciseSet::read)
+                .collect::<Result<_, _>>()?,
+            examples: content
+                .examples
+                .map(exercise::read_examples)
+                .transpose()?
+                .unwrap_or_default(),
             storage: Storage::open(&environment.database)?,
             random: fastrand::Rng::with_seed(environment.seed),
             environment,
@@ -211,6 +254,7 @@ impl Trainer {
             due_queue: None,
             is_retry: false,
             snapshots: None,
+            exercises: None,
         })
     }
 
@@ -442,7 +486,7 @@ impl Trainer {
             })
             .collect();
         self.random.shuffle(&mut snapshots);
-        self.start_snapshot(SnapshotRound::new(snapshots, false))
+        self.start_snapshot(Round::new(snapshots, false))
     }
 
     /// What the stored counts of all Accounts tell the player.
@@ -477,14 +521,19 @@ impl Trainer {
     }
 
     /// Forgets every Learned Line with its schedule and Wrong Moves, every
-    /// Snapshot tried, and
-    /// ends any session in progress. Settings are kept.
+    /// Snapshot and Exercise tried, and ends any session in progress. Settings are kept.
     pub fn reset_progress(&mut self) -> Result<(), TrainerError> {
         self.storage.remove_progress()?;
+        self.end_session();
+        Ok(())
+    }
+
+    fn end_session(&mut self) {
         self.session = None;
         self.due_queue = None;
+        self.is_retry = false;
         self.snapshots = None;
-        Ok(())
+        self.exercises = None;
     }
 
     /// Starts Learn from the beginning of a Line, replacing any session in
@@ -625,8 +674,12 @@ impl Trainer {
             None => snapshot::find(&self.openings, &plan),
         };
         let last_tries = self.storage.last_snapshot_tries()?;
-        let chosen = snapshot::choose(found, &last_tries, &mut self.random);
-        self.start_snapshot(SnapshotRound::new(chosen, opening_id.is_none()))
+        let last_try = |snapshot: &Snapshot| {
+            let key = (snapshot.opening_id.clone(), snapshot.position.clone());
+            last_tries.get(&key).copied()
+        };
+        let chosen = round::choose(found, last_try, &mut self.random);
+        self.start_snapshot(Round::new(chosen, opening_id.is_none()))
     }
 
     /// Goes on to the next Snapshot. `None` after the last one. Does nothing
@@ -636,13 +689,13 @@ impl Trainer {
         if session.mode == Mode::Snapshot && session.turn() != Turn::Complete {
             return self.view().map(Some);
         }
-        let next = self.snapshots.take().and_then(SnapshotRound::next);
+        let next = self.snapshots.take().and_then(Round::next);
         self.start_snapshot(next)
     }
 
     fn start_snapshot(
         &mut self,
-        round: Option<SnapshotRound>,
+        round: Option<Round<Snapshot>>,
     ) -> Result<Option<SessionView>, TrainerError> {
         let Some(round) = round else {
             return Ok(None);
@@ -659,9 +712,7 @@ impl Trainer {
         if session.mode != Mode::Snapshot {
             self.storage.set_seen(&session.line_id, self.today())?;
         }
-        self.due_queue = None;
-        self.is_retry = false;
-        self.snapshots = None;
+        self.end_session();
         Ok(self.session.insert(session).view())
     }
 
@@ -738,6 +789,89 @@ impl Trainer {
         Ok(MoveResult {
             outcome,
             session: self.view()?,
+        })
+    }
+
+    /// What there is to train besides the Openings, at the player's Level.
+    pub fn motifs(&self) -> Result<Vec<MotifSummary>, TrainerError> {
+        let summary = |motif| {
+            let last_tries = self.storage.last_exercise_tries(motif)?;
+            let exercises = self.exercises(motif)?;
+            let is_solved = |id| last_tries.get(id).is_some_and(|last| last.is_right);
+            Ok(MotifSummary {
+                motif,
+                total: exercises.len(),
+                solved: exercises.iter().filter(|it| is_solved(&it.id)).count(),
+                is_started: !last_tries.is_empty(),
+            })
+        };
+        Motif::ALL.into_iter().map(summary).collect()
+    }
+
+    /// Every Exercise with a Motif at the player's Level.
+    fn exercises(&self, motif: Motif) -> Result<Vec<&Exercise>, TrainerError> {
+        let level = self.level()?;
+        let sets = self.exercise_sets.iter();
+        Ok(sets
+            .filter(|set| set.motif == motif && set.level == level)
+            .flat_map(|set| &set.exercises)
+            .collect())
+    }
+
+    /// Solved Exercises that show how a Motif works.
+    pub fn examples(&self, motif: Motif) -> Vec<&Example> {
+        let examples = self.examples.iter();
+        examples.filter(|example| example.motif == motif).collect()
+    }
+
+    /// Starts a session with Exercises at the player's Level, replacing any
+    /// session in progress. Those never tried come first, then those missed.
+    /// `None` if there are none.
+    pub fn start_exercises(&mut self, motif: Motif) -> Result<Option<ExerciseView>, TrainerError> {
+        let last_tries = self.storage.last_exercise_tries(motif)?;
+        let found: Vec<Exercise> = self.exercises(motif)?.into_iter().cloned().collect();
+        let last_try = |exercise: &Exercise| last_tries.get(&exercise.id).copied();
+        let chosen = round::choose(found, last_try, &mut self.random);
+        self.end_session();
+        self.exercises = Round::new(chosen, false).map(ExerciseSession::new);
+        Ok(self.exercises.as_ref().map(ExerciseSession::view))
+    }
+
+    /// Goes on to the next Exercise. `None` after the last one. Does nothing
+    /// until the player has solved the current one.
+    pub fn next_exercise(&mut self) -> Result<Option<ExerciseView>, TrainerError> {
+        let mut session = self.exercises.take().ok_or(TrainerError::NoSession)?;
+        if session.turn() == Turn::Complete {
+            let Some(round) = session.round.next() else {
+                return Ok(None);
+            };
+            session = ExerciseSession::new(round);
+        }
+        Ok(Some(self.exercises.insert(session).view()))
+    }
+
+    /// Plays a move in an Exercise, `millis` after the player saw the position.
+    /// The first try is saved at once.
+    pub fn play_exercise_move(
+        &mut self,
+        from: &str,
+        to: &str,
+        millis: u32,
+    ) -> Result<ExerciseResult, TrainerError> {
+        let today = self.today();
+        let session = self.exercises.as_mut().ok_or(TrainerError::NoSession)?;
+        let outcome = session.play(from, to);
+        let is_right = outcome == MoveOutcome::Correct;
+        let is_first_try =
+            outcome != MoveOutcome::Illegal && session.wrong_moves == u32::from(!is_right);
+        if is_first_try && !session.round.is_retry() {
+            let exercise = &session.round.current;
+            self.storage
+                .add_exercise_try(exercise, today, is_right, millis)?;
+        }
+        Ok(ExerciseResult {
+            outcome,
+            exercise: session.view(),
         })
     }
 

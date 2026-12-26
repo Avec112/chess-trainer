@@ -35,7 +35,7 @@ pub struct SessionView {
     /// if anything is left.
     pub next_line: Option<LineToLearn>,
     /// Only in a session with Snapshots.
-    pub snapshot: Option<SnapshotProgress>,
+    pub snapshot: Option<Progress>,
     /// Wrong Moves so far in this round of the Line. Always 0 in Learn.
     pub wrong_moves: u32,
     /// When the Line is complete: the days until it is Due. 0 or less if it is
@@ -58,20 +58,20 @@ pub enum Mode {
     Snapshot,
 }
 
-/// How far the player is in a session with Snapshots.
+/// How far the player is in a session with Snapshots or Exercises.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct SnapshotProgress {
-    /// Counted from 1. `None` when the Snapshot has returned after a Wrong Move.
+pub struct Progress {
+    /// Counted from 1. `None` when the task has returned after a Wrong Move.
     pub number: Option<usize>,
-    /// How many different Snapshots the session has.
+    /// How many different tasks the session has.
     pub total: usize,
     /// How many follow after this one, including those that return.
     pub left: usize,
     pub right_first_try: usize,
-    /// Whether the player should not be told which Opening this is, since
-    /// Openings are mixed and the move is not found yet.
-    pub opening_is_secret: bool,
+    /// Whether the player should not be told which Opening or Motif this is,
+    /// since they are mixed and the move is not found yet.
+    pub origin_is_secret: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -82,9 +82,9 @@ pub enum Turn {
     Complete,
 }
 
-/// How many Wrong Moves in one position it takes to get each hint in Practice.
-const WRONG_MOVES_BEFORE_HIGHLIGHT: u32 = 2;
-const WRONG_MOVES_BEFORE_ARROW: u32 = 3;
+/// How many Wrong Moves in one position it takes to get each hint.
+pub(crate) const WRONG_MOVES_BEFORE_HIGHLIGHT: u32 = 2;
+pub(crate) const WRONG_MOVES_BEFORE_ARROW: u32 = 3;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]

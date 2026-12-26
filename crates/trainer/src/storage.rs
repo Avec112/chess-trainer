@@ -6,11 +6,13 @@ use jiff::civil::Date;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
 use crate::{
-    Account, Amount, GameCounts, Level, Period, Site, TrainerError,
+    Account, Amount, GameCounts, Level, Motif, Period, Site, TrainerError,
+    exercise::Exercise,
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
+    round::LastTry,
     schedule::Schedule,
-    snapshot::{LastTry, Snapshot},
+    snapshot::Snapshot,
 };
 
 /// Each entry upgrades the database by one schema version.
@@ -116,6 +118,16 @@ const MIGRATIONS: &[&str] = &[
      ALTER TABLE game_departure ADD COLUMN month TEXT",
     // The version whose news the player read last. Empty if they have read none.
     "ALTER TABLE settings ADD COLUMN news_read TEXT NOT NULL DEFAULT ''",
+    // The player's first try at an Exercise in each session, in order. An id may
+    // be used by several Motifs.
+    "CREATE TABLE exercise_try (
+        id INTEGER PRIMARY KEY,
+        exercise_id TEXT NOT NULL,
+        motif TEXT NOT NULL,
+        tried_on TEXT NOT NULL,
+        is_right INTEGER NOT NULL,
+        millis INTEGER NOT NULL
+     ) STRICT",
 ];
 
 pub(crate) struct Storage {
@@ -278,6 +290,7 @@ impl Storage {
         let transaction = self.connection.unchecked_transaction()?;
         transaction.execute("DELETE FROM learned_line", ())?;
         transaction.execute("DELETE FROM snapshot_try", ())?;
+        transaction.execute("DELETE FROM exercise_try", ())?;
         transaction.execute("UPDATE game_departure SET after_learning = 0", ())?;
         transaction.commit()?;
         Ok(())
@@ -323,6 +336,50 @@ impl Storage {
                     tried_on: read_date(2, &tried_on)?,
                 };
                 Ok(((row.get(0)?, row.get(1)?), last))
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(tries)
+    }
+
+    pub(crate) fn add_exercise_try(
+        &self,
+        exercise: &Exercise,
+        today: Date,
+        is_right: bool,
+        millis: u32,
+    ) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "INSERT INTO exercise_try (exercise_id, motif, tried_on, is_right, millis)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
+            (
+                &exercise.id,
+                exercise.motif.name(),
+                today.to_string(),
+                is_right,
+                millis,
+            ),
+        )?;
+        Ok(())
+    }
+
+    /// The last try at each Exercise with a Motif, by id.
+    pub(crate) fn last_exercise_tries(
+        &self,
+        motif: Motif,
+    ) -> Result<HashMap<String, LastTry>, TrainerError> {
+        let mut query = self.connection.prepare(
+            "SELECT exercise_id, tried_on, is_right FROM exercise_try
+             WHERE id IN
+                 (SELECT max(id) FROM exercise_try WHERE motif = ?1 GROUP BY exercise_id)",
+        )?;
+        let tries = query
+            .query_map([motif.name()], |row| {
+                let tried_on: String = row.get(1)?;
+                let last = LastTry {
+                    is_right: row.get(2)?,
+                    tried_on: read_date(1, &tried_on)?,
+                };
+                Ok((row.get(0)?, last))
             })?
             .collect::<Result<_, _>>()?;
         Ok(tries)

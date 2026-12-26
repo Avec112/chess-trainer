@@ -288,17 +288,17 @@ export interface SquareMove {
 
 export type Mode = "learn" | "practice" | "snapshot";
 
-/** How far the player is in a session with Snapshots. */
-export interface SnapshotProgress {
-  /** Counted from 1. `null` when the Snapshot has returned after a Wrong Move. */
+/** How far the player is in a session with Snapshots or Exercises. */
+export interface Progress {
+  /** Counted from 1. `null` when the task has returned after a Wrong Move. */
   number: number | null;
-  /** How many different Snapshots the session has. */
+  /** How many different tasks the session has. */
   total: number;
   /** How many follow after this one, including those that return. */
   left: number;
   rightFirstTry: number;
-  /** Whether the player should not be told which Opening this is yet. */
-  openingIsSecret: boolean;
+  /** Whether the player should not be told which Opening or Motif this is yet. */
+  originIsSecret: boolean;
 }
 
 export interface SessionView {
@@ -326,7 +326,7 @@ export interface SessionView {
   /** When the Line is complete in Learn: what to learn next in the Opening, if anything is left. */
   nextLine: LineToLearn | null;
   /** Only in a session with Snapshots. */
-  snapshot: SnapshotProgress | null;
+  snapshot: Progress | null;
   /** Wrong Moves so far in this round of the Line. Always 0 in Learn. */
   wrongMoves: number;
   /** When the Line is complete: the days until it is Due. 0 or less if it is Due already. */
@@ -348,6 +348,46 @@ export interface MoveResult {
     | { kind: "wrongMove"; attempted: Position; otherOpenings: string[] }
     | { kind: "illegal" };
   session: SessionView;
+}
+
+/** What an Exercise trains. */
+export type Motif = "mate-in-one";
+
+export interface MotifSummary {
+  motif: Motif;
+  total: number;
+  /** How many were right on the first try the last time they were asked. */
+  solved: number;
+  /** Whether the player has tried an Exercise with the Motif. If not, the examples come first. */
+  isStarted: boolean;
+}
+
+/** A solved Exercise that shows the player how a Motif works. */
+export interface Example {
+  name: string;
+  side: Side;
+  position: Position;
+  /** The solution, with an explanation. */
+  nextMove: PlayedMove;
+}
+
+export interface ExerciseView {
+  motif: Motif;
+  side: Side;
+  position: Position;
+  turn: SessionView["turn"];
+  /** The move the arrow points out. `null` until the player has made enough Wrong Moves. */
+  nextMove: PlayedMove | null;
+  /** The square of the piece to move, as a hint. */
+  highlight: string | null;
+  legalMoves: SquareMove[];
+  wrongMoves: number;
+  progress: Progress;
+}
+
+export interface ExerciseResult {
+  outcome: MoveResult["outcome"];
+  exercise: ExerciseView;
 }
 
 export const openings = () => invoke<OpeningSummary[]>("openings");
@@ -413,5 +453,15 @@ export const nextSnapshot = () => invoke<SessionView | null>("next_snapshot");
 /** `millis` is the time since the player saw the position. */
 export const playSnapshotMove = ({ from, to }: SquareMove, millis: number) =>
   invoke<MoveResult>("play_snapshot_move", { from, to, millis });
+/** What there is to train besides the Openings, at the player's Level. */
+export const motifs = () => invoke<MotifSummary[]>("motifs");
+export const examples = (motif: Motif) => invoke<Example[]>("examples", { motif });
+/** `null` if there are no Exercises. */
+export const startExercises = (motif: Motif) => invoke<ExerciseView | null>("start_exercises", { motif });
+/** Goes on to the next Exercise. `null` after the last one. */
+export const nextExercise = () => invoke<ExerciseView | null>("next_exercise");
+/** `millis` is the time since the player saw the position. */
+export const playExerciseMove = ({ from, to }: SquareMove, millis: number) =>
+  invoke<ExerciseResult>("play_exercise_move", { from, to, millis });
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");

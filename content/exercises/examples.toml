@@ -1,0 +1,16 @@
+# Solved examples, shown the first time a Motif is opened. `moves` starts with
+# the opponent's last move, played from `fen`, and then the solution.
+
+[[examples]]
+motif = "mate-in-one"
+name = "Mate on the back rank"
+fen = "1r4k1/5ppp/8/8/8/8/1P3PPP/3R2K1 b - - 0 1"
+moves = "b8b2 d1d8"
+explanation = "Black's rook left the back rank to take a pawn. Your rook gives check on that rank, and the king's own pawns block its way out."
+
+[[examples]]
+motif = "mate-in-one"
+name = "Mate with a protected queen"
+fen = "r4rk1/ppp2ppp/5n2/8/8/3Q4/PPB2PPP/5RK1 b - - 0 1"
+moves = "f6d5 d3h7"
+explanation = "Black's knight stopped guarding h7. Your queen takes the pawn next to the king, and the king cannot take back because the bishop protects the queen."

@@ -18,8 +18,9 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
-    Amount, Environment, FromGames, Guide, Level, MoveResult, Opening, OpeningSummary, Period,
-    SearchResult, SessionView, StartScreen, Trainer, TrainerError,
+    Amount, Environment, Example, ExerciseResult, ExerciseView, FromGames, Guide, Level, Motif,
+    MotifSummary, MoveResult, Opening, OpeningSummary, Period, SearchResult, SessionView,
+    StartScreen, Trainer, TrainerError,
 };
 
 /// The Trainer, or the reason it could not be opened.
@@ -27,12 +28,13 @@ type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
 
 /// The pages that the texts in the UI link to. It cannot open any others, except
 /// those of an Opening.
-const PAGES: [&str; 8] = [
+const PAGES: [&str; 9] = [
     "https://github.com/Avec112/chess-trainer",
     "https://chessgoals.com/rating-comparison/",
     "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "https://github.com/lichess-org/chess-openings",
     "https://database.lichess.org/",
+    "https://database.lichess.org/#puzzles",
     "https://freesound.org/people/simone_ds/sounds/366065/",
     "https://freesound.org/people/el_boss/sounds/546120/",
     "https://polyformproject.org/licenses/noncommercial/1.0.0",
@@ -278,6 +280,40 @@ fn play_snapshot_move(
 }
 
 #[tauri::command]
+fn motifs(trainer: SharedTrainer) -> Result<Vec<MotifSummary>, Failure> {
+    with_trainer(&trainer, |trainer| trainer.motifs())
+}
+
+#[tauri::command]
+fn examples(trainer: SharedTrainer, motif: Motif) -> Result<Vec<Example>, Failure> {
+    with_trainer(&trainer, |trainer| {
+        Ok(trainer.examples(motif).into_iter().cloned().collect())
+    })
+}
+
+#[tauri::command]
+fn start_exercises(trainer: SharedTrainer, motif: Motif) -> Result<Option<ExerciseView>, Failure> {
+    with_trainer(&trainer, |trainer| trainer.start_exercises(motif))
+}
+
+#[tauri::command]
+fn next_exercise(trainer: SharedTrainer) -> Result<Option<ExerciseView>, Failure> {
+    with_trainer(&trainer, |trainer| trainer.next_exercise())
+}
+
+#[tauri::command]
+fn play_exercise_move(
+    trainer: SharedTrainer,
+    from: &str,
+    to: &str,
+    millis: u32,
+) -> Result<ExerciseResult, Failure> {
+    with_trainer(&trainer, |trainer| {
+        trainer.play_exercise_move(from, to, millis)
+    })
+}
+
+#[tauri::command]
 fn play_move(trainer: SharedTrainer, from: &str, to: &str) -> Result<MoveResult, Failure> {
     with_trainer(&trainer, |trainer| trainer.play_move(from, to))
 }
@@ -353,6 +389,11 @@ fn main() {
             start_snapshots_from_games,
             next_snapshot,
             play_snapshot_move,
+            motifs,
+            examples,
+            start_exercises,
+            next_exercise,
+            play_exercise_move,
             play_move,
             play_opponent_move,
             updates::check_for_update,
@@ -374,7 +415,7 @@ mod tests {
             .split('"')
             .filter(|text| text.starts_with("https://"))
             .collect();
-        assert_eq!(pages.len(), 8);
+        assert_eq!(pages.len(), 9);
         for page in pages {
             assert!(PAGES.contains(&page), "{page}");
         }

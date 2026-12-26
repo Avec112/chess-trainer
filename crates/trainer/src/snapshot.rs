@@ -1,18 +1,14 @@
 //! Snapshots: single positions from the middle of Learned Lines.
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, HashSet};
 
 use cozy_chess::{Board, util};
-use jiff::civil::Date;
 
 use crate::{
-    Line, Opening, SnapshotProgress,
+    Line, Opening,
     content::{position_key, position_text},
     plan::Plan,
 };
-
-/// The most Snapshots in one session.
-const MOST_SNAPSHOTS: usize = 10;
 
 /// A position where the player is to move.
 #[derive(Debug, Clone)]
@@ -24,14 +20,6 @@ pub(crate) struct Snapshot {
     pub(crate) step: usize,
     /// Identifies the position in what is stored.
     pub(crate) position: String,
-}
-
-/// The ordering puts what to ask first at the front: Snapshots missed last time
-/// before others, and then the ones tried longest ago.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) struct LastTry {
-    pub(crate) is_right: bool,
-    pub(crate) tried_on: Date,
 }
 
 /// Every Snapshot in the Learned Lines of these Openings, each position once. It
@@ -109,80 +97,4 @@ pub(crate) fn positions<'a>(
         board.play(played);
     }
     positions
-}
-
-/// The Snapshots for one session, in random order. Those never tried are chosen
-/// first.
-pub(crate) fn choose(
-    mut snapshots: Vec<Snapshot>,
-    last_tries: &HashMap<(String, String), LastTry>,
-    random: &mut fastrand::Rng,
-) -> Vec<Snapshot> {
-    // Sorting keeps the random order of those that are equal.
-    random.shuffle(&mut snapshots);
-    snapshots.sort_by_key(|snapshot| {
-        let key = (snapshot.opening_id.clone(), snapshot.position.clone());
-        last_tries.get(&key).copied()
-    });
-    snapshots.truncate(MOST_SNAPSHOTS);
-    random.shuffle(&mut snapshots);
-    snapshots
-}
-
-/// A session with Snapshots, one of which the player is at.
-pub(crate) struct SnapshotRound {
-    pub(crate) current: Snapshot,
-    /// `None` when the current Snapshot has returned after a Wrong Move.
-    number: Option<usize>,
-    total: usize,
-    /// Those that follow, with their numbers.
-    queue: VecDeque<(Option<usize>, Snapshot)>,
-    right_first_try: usize,
-    is_mixed: bool,
-}
-
-impl SnapshotRound {
-    /// `None` without any Snapshots.
-    pub(crate) fn new(snapshots: Vec<Snapshot>, is_mixed: bool) -> Option<Self> {
-        let total = snapshots.len();
-        let mut queue: VecDeque<_> = (1..).map(Some).zip(snapshots).collect();
-        let (number, current) = queue.pop_front()?;
-        Some(Self {
-            current,
-            number,
-            total,
-            queue,
-            right_first_try: 0,
-            is_mixed,
-        })
-    }
-
-    /// Goes on to the next Snapshot. `None` after the last one.
-    pub(crate) fn next(mut self) -> Option<Self> {
-        (self.number, self.current) = self.queue.pop_front()?;
-        Some(self)
-    }
-
-    pub(crate) fn is_retry(&self) -> bool {
-        self.number.is_none()
-    }
-
-    /// Notes that the player has found the move in the current Snapshot.
-    pub(crate) fn complete(&mut self, wrong_moves: u32) {
-        if wrong_moves > 0 {
-            self.queue.push_back((None, self.current.clone()));
-        } else if !self.is_retry() {
-            self.right_first_try += 1;
-        }
-    }
-
-    pub(crate) fn progress(&self, is_complete: bool) -> SnapshotProgress {
-        SnapshotProgress {
-            number: self.number,
-            total: self.total,
-            left: self.queue.len(),
-            right_first_try: self.right_first_try,
-            opening_is_secret: self.is_mixed && !is_complete,
-        }
-    }
 }

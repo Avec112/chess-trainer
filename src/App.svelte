@@ -2,6 +2,8 @@
   import About from "./lib/About.svelte";
   import Browse from "./lib/Browse.svelte";
   import Credits from "./lib/Credits.svelte";
+  import Exercise, { type ExerciseRequest } from "./lib/Exercise.svelte";
+  import Exercises from "./lib/Exercises.svelte";
   import { news } from "./lib/news";
   import Register from "./lib/Register.svelte";
   import Session, { type SessionRequest } from "./lib/Session.svelte";
@@ -27,7 +29,7 @@
   /** The version with news the player has not read, if any. */
   let unreadNews = $state<string | null>(null);
   /** A page in the list on the left. `accounts` is the place in Settings where they are added. */
-  type Page = "start" | "yourOpenings" | "settings" | "accounts" | "about" | "credits";
+  type Page = "start" | "exercises" | "yourOpenings" | "settings" | "accounts" | "about" | "credits";
   /** What is shown when there is no session. An Opening is being browsed. */
   let place = $state.raw<Page | trainer.Opening>("start");
   const opening = $derived(typeof place === "object" ? place : null);
@@ -41,6 +43,8 @@
   let openSide = $state<trainer.Side | null>("white");
   /** The session asked for last. A new object starts a new session, also for the same Line. */
   let requestedSession = $state.raw<SessionRequest | null>(null);
+  /** The session with Exercises, if there is one. */
+  let requestedExercises = $state.raw<ExerciseRequest | null>(null);
   let failure = $state<trainer.Failure | null>(null);
   /** The Opening asked for last, so a slow reply cannot replace a newer choice. */
   let requestedOpening: string | null = null;
@@ -171,6 +175,7 @@
 
   function leaveSession() {
     requestedSession = null;
+    requestedExercises = null;
     // A Wrong Move changes the schedule even if the Line was not completed.
     refreshProgress();
   }
@@ -214,6 +219,7 @@
         onselect={openOpening}
         onfail={fail}
         onstartscreen={() => open("start")}
+        onexercises={() => open("exercises")}
         onyouropenings={() => open("yourOpenings")}
         onsettings={() => open("settings")}
         onabout={() => open("about")}
@@ -233,10 +239,14 @@
           onsound={play}
         />
       {/key}
+    {:else if requestedExercises}
+      <Exercise request={requestedExercises} onleave={leaveSession} onfail={fail} onsound={play} />
     {:else if opening && guide}
       {#key opening}
         <Browse {opening} {guide} bind:lineIndex onstart={startSession} />
       {/key}
+    {:else if place === "exercises"}
+      <Exercises onstart={(request) => (requestedExercises = request)} onfail={fail} />
     {:else if place === "yourOpenings"}
       <YourOpenings
         onstart={startSession}
@@ -267,7 +277,7 @@
       <Start {screen} onstart={startSession} />
     {/if}
   </main>
-  {#if newVersion && !requestedSession}
+  {#if newVersion && !requestedSession && !requestedExercises}
     <UpdateDialog {...newVersion} onclose={() => (newVersion = null)} />
   {/if}
 {/if}

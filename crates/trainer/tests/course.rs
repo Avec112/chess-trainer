@@ -227,6 +227,7 @@ fn trainer_with_shared_place() -> Trainer {
         openings: &[&open, &others, &black],
         frequencies: Some(frequencies),
         course: Some(course),
+        ..Content::default()
     };
     Trainer::with_content(environment(":memory:"), content).unwrap()
 }
@@ -287,6 +288,7 @@ fn an_opening_whose_lines_are_not_suggested_can_still_be_practised() {
             beginner = { games = 1000, moves = { Nc6 = 5, d6 = 4, Nf6 = 3, Bc5 = 2, Qe7 = 1 } }",
         ),
         course: Some("openings = [['e4 e5 Nf3 Nc6 d4', 'e4 a5 d4']]"),
+        ..Content::default()
     };
     let mut trainer = Trainer::with_content(environment(":memory:"), content).unwrap();
     let suggested = learn_suggestions(&mut trainer, 5);
@@ -321,6 +323,7 @@ fn a_line_that_others_continue_comes_before_them() {
         ],
         frequencies: Some(&frequencies),
         course: Some("openings = [['e4 a6 d4', 'e4', 'e4 c5 d4']]"),
+        ..Content::default()
     };
     let mut trainer = Trainer::with_content(environment(":memory:"), content).unwrap();
     assert_eq!(learn_suggestions(&mut trainer, 3), ["start", "Nh6", "Nf6"]);

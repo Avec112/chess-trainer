@@ -1,6 +1,6 @@
 # Chess Trainer
 
-A desktop trainer that helps beginners memorise common chess openings, as White and as Black, through repetition.
+A desktop trainer that helps beginners memorise common chess openings, as White and as Black, through repetition. It also trains finding the right move in other positions, starting with mate.
 
 ## Language
 
@@ -45,8 +45,16 @@ A position in the middle of a **Learned Line**, shown without the moves before i
 _Avoid_: Puzzle, flashcard
 
 **Wrong Move**:
-A legal move made in **Practice** or in a **Snapshot** that is not the move the **Line** calls for. It is announced and taken back so the player can try again.
+A legal move made in **Practice** or in a **Snapshot** that is not the move the **Line** calls for, or in an **Exercise** that does not solve it. It is announced and taken back so the player can try again.
 _Avoid_: Mistake, blunder, error
+
+**Exercise**:
+A position from outside the **Openings**, where the rules of chess tell whether a move is right. The player finds the solution, such as mate, on the board. A **Wrong Move** makes it return at the end of the session.
+_Avoid_: Puzzle, problem, tactic
+
+**Motif**:
+What an **Exercise** trains, such as mate in one. The player chooses one to train, and sees two solved examples the first time.
+_Avoid_: Theme, category, type
 
 **Learned Line**:
 A **Line** the player has completed in **Learn** at least once. If the **Line** becomes longer in a later version, **Practice** goes as far as the player has learned it, until they learn the rest.

@@ -300,7 +300,7 @@ fn the_shown_learned_positions_are_asked_as_snapshots() {
     let view = trainer.start_snapshots_from_games(LINE).unwrap().unwrap();
     let progress = view.snapshot.unwrap();
     assert_eq!((view.step, view.turn, progress.total), (4, Turn::Player, 1));
-    assert!(!progress.opening_is_secret);
+    assert!(!progress.origin_is_secret);
 }
 
 #[test]
