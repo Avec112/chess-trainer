@@ -103,6 +103,8 @@ export const text = {
   practiceOpeningHint: "React to the opponent. You will see which line it was at the end.",
   learnFirst: "You have not learned any lines in this opening yet. Start with this one.",
   practiceAgain: "Practice again",
+  nextLine: (name: string) => `Next line: ${name}`,
+  linesInOpening: "Lines in this opening",
   backToOpening: "Back to the opening",
   backToStart: "Back to today",
   backToYourOpenings: "Back to your openings",
@@ -201,8 +203,6 @@ export const text = {
     "The games come from Lichess and Chess.com, and are fetched only when you choose Look up my games. Only counts are stored, by the month of the games, also of positions and the moves you played there, on your computer until you remove the account. Chess Trainer is not affiliated with Lichess or Chess.com.",
   settings: "Settings",
   sound: "Play a sound for each move",
-  mute: "Mute",
-  unmute: "Unmute",
   level: "Level",
   levelHint:
     "Shows how opponents at this level usually reply, and teaches and practices the most common replies first.",

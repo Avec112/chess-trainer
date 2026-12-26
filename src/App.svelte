@@ -224,8 +224,6 @@
           onfail={fail}
           onbegun={(side) => (openSide = side)}
           onsound={play}
-          {soundOn}
-          onsoundchange={changeSound}
         />
       {/key}
     {:else if opening && guide}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
+  import { keepVisible } from "./scroll";
   import { text } from "./text";
   import type { Guide, Line, Opening } from "./trainer";
 
@@ -56,18 +57,6 @@
     const reply = guide.replies.find((reply) => reply.node === node);
     if (reply?.mostCommon) return text.mostCommon;
     return reply && reply.percent !== null ? text.frequency(reply.percent) : "";
-  }
-
-  /** Scrolls only the tree. `scrollIntoView` would move the text above it out of sight. */
-  function keepVisible(isCurrent: boolean) {
-    return (button: HTMLElement) => {
-      const tree = button.closest(".tree");
-      if (!isCurrent || !tree) return;
-      const { top, bottom } = button.getBoundingClientRect();
-      const visible = tree.getBoundingClientRect();
-      if (top < visible.top) tree.scrollTop -= visible.top - top;
-      else if (bottom > visible.bottom) tree.scrollTop += bottom - visible.bottom;
-    };
   }
 </script>
 

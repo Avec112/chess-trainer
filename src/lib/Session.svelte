@@ -19,6 +19,7 @@
   import { onDestroy, onMount } from "svelte";
   import Board from "./Board.svelte";
   import { numbered } from "./notation";
+  import { keepVisible } from "./scroll";
   import type { Sound } from "./sound";
   import { text } from "./text";
   import * as trainer from "./trainer";
@@ -26,7 +27,6 @@
   interface Props {
     request: SessionRequest;
     leaveLabel: string;
-    soundOn: boolean;
     /** Called when the Line is complete, which may have changed the player's progress. */
     oncompleted: () => void;
     onstart: (request: SessionRequest) => void;
@@ -35,20 +35,17 @@
     /** Called when the session has begun, with the Side the player trains as. */
     onbegun: (side: trainer.Side) => void;
     onsound: (sound: Sound) => void;
-    onsoundchange: (on: boolean) => void;
   }
 
   let {
     request,
     leaveLabel,
-    soundOn,
     oncompleted,
     onstart,
     onleave,
     onfail,
     onbegun,
     onsound,
-    onsoundchange,
   }: Props = $props();
 
   const OPPONENT_DELAY_MS = 1100;
@@ -56,6 +53,7 @@
 
   let session = $state.raw<trainer.SessionView | null>(null);
   let opening = $state.raw<trainer.Opening | null>(null);
+  let guide = $state.raw<trainer.Guide | null>(null);
   /** The position after a move that is about to be taken back. */
   let attempted = $state.raw<trainer.Position | null>(null);
   /** Why the player's last try in this position was taken back. */
@@ -76,6 +74,9 @@
   const canMove = $derived(session?.turn === "player" && !waiting);
 
   const nextLine = $derived(session?.nextLine);
+  /** The Lines to choose from, in the order of the tree. Not while the Line is a secret, or when Due Lines follow. */
+  const choices = $derived(line && session?.dueLinesLeft === null ? (guide?.lines ?? []) : []);
+  const lineAfter = $derived(choices[choices.findIndex(({ id }) => id === line?.id) + 1]);
   const snapshot = $derived(session?.snapshot);
 
   /** Asks the Trainer, and ignores the answer if the player has left in the meantime. */
@@ -117,7 +118,16 @@
 
   async function begin() {
     const started = await startRequested();
-    return started && { started, opening: await trainer.opening(started.opening) };
+    if (!started) return null;
+    const [opening, guide] = await Promise.all([trainer.opening(started.opening), trainer.guide(started.opening)]);
+    return { started, opening, guide };
+  }
+
+  const nameOf = (lineId: string) => opening?.lines.find(({ id }) => id === lineId)?.name ?? "";
+
+  /** Practices a Line the player has learned. Otherwise teaches it. */
+  function choose({ id, learned, hasRest }: trainer.LineGuide) {
+    onstart({ kind: learned && !hasRest ? "practice" : "learn", openingId: session!.opening, lineId: id });
   }
 
   async function play(move: trainer.SquareMove) {
@@ -132,6 +142,7 @@
     });
     await ask(played, ({ outcome, session: updated }) => {
       session = updated;
+      if (updated.turn === "complete") ask(trainer.guide(updated.opening), (current) => (guide = current));
       switch (outcome.kind) {
         case "takenBack":
           onsound(moveSound(outcome.attempted));
@@ -192,6 +203,7 @@
       if (!begun) return onleave();
       session = begun.started;
       opening = begun.opening;
+      guide = begun.guide;
       shownAt = performance.now();
       if (opening) onbegun(opening.side);
     });
@@ -234,7 +246,7 @@
     />
   {/if}
 </div>
-<section class="details">
+<section class="details scrolls">
   {#if session && opening}
     {#if snapshot}
       <h1>{snapshot.openingIsSecret ? text.mixedSnapshots : opening.name}</h1>
@@ -331,6 +343,8 @@
         <button onclick={() => onstart({ kind: "learn", openingId: nextLine.opening, lineId: nextLine.line })}>
           {text.learnNext(nextLine)}
         </button>
+      {:else if lineAfter}
+        <button onclick={() => choose(lineAfter)}>{text.nextLine(nameOf(lineAfter.id))}</button>
       {/if}
       <button
         class={{ primary: (session.dueLinesLeft === 0 || snapshot?.left === 0) && session.turn === "complete" }}
@@ -338,12 +352,73 @@
       >
         {leaveLabel}
       </button>
-      <button onclick={() => onsoundchange(!soundOn)}>{soundOn ? text.mute : text.unmute}</button>
     </div>
+    {#if choices.length > 1}
+      <h3 class="lines-title" id="lines">{text.linesInOpening}</h3>
+      <ul class="lines scrolls" aria-labelledby="lines">
+        {#each choices as choice (choice.id)}
+          <li>
+            <button
+              aria-current={choice.id === line?.id}
+              onclick={() => choose(choice)}
+              {@attach keepVisible(choice.id === line?.id)}
+            >
+              {nameOf(choice.id)}
+              {#if choice.learned}<span class="learned">✓ {text.learned}</span>{/if}
+              {#if choice.due}<span class="due">{text.due}</span>{/if}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
   {/if}
 </section>
 
 <style>
+  /* When the window is low, the whole pane scrolls instead of hiding the Lines. */
+  .details > * {
+    flex-shrink: 0;
+  }
+
+  .lines-title {
+    margin-top: 20px;
+  }
+
+  .lines {
+    flex: 1;
+    min-height: 7em;
+    margin: 4px -14px 0 0;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .lines button {
+    width: 100%;
+    padding: 4px 8px;
+    font-size: 14px;
+    text-align: left;
+    background: none;
+  }
+
+  .lines button:hover,
+  .lines button[aria-current="true"] {
+    background: var(--surface);
+  }
+
+  .lines button[aria-current="true"] {
+    box-shadow: inset 3px 0 var(--accent);
+  }
+
+  .learned,
+  .due {
+    margin-left: 6px;
+    color: var(--success);
+  }
+
+  .due {
+    color: var(--accent);
+  }
+
   .moves {
     min-height: 17em;
     margin-top: 24px;
