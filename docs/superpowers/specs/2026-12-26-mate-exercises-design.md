@@ -74,7 +74,8 @@ Counted in the whole database of December 2026, with the filters above:
 | Only one move stops the mate, also in longer mates (chosen) | 41 | 169 | 173 |
 
 - **The wide rules teach something else.** In most of these puzzles many moves stop the mate, and the solution is the one that also wins material. A player who stops the mate would often be told they are wrong.
-- **A possible source of more:** the position before the mistake that allowed a mate, where only one move stops it: 765, 1277 and 473. Many of those moves are checks that only delay the mate, so this needs an engine (#22). Lichess has no rating for them either.
+- **A possible source of more:** the position before the mistake that allowed a mate, where only one move stops it: 765, 1277 and 473. Many of those moves are checks that only delay the mate, so this needs an engine. We can run it ourselves when we make the packs, so the player needs none. Lichess has no rating for them either.
+- **Training that needs an engine on the player's computer** (decided): the app says which engine it needs, and the player chooses whether to download it (#22).
 
 ## Rules for fetching
 
