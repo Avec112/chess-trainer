@@ -208,7 +208,7 @@ fn the_other_replies_to_e4_have_their_lines() {
             ),
             (
                 "Caro-Kann Defense, Exchange",
-                "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4",
+                "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3",
             ),
             (
                 "Sicilian Defense, with Nc6",
@@ -219,6 +219,86 @@ fn the_other_replies_to_e4_have_their_lines() {
                 "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2",
             ),
             ("Pirc Defense", "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O"),
+            (
+                "Modern Defense, with Nd7",
+                "e4 g6 d4 Bg7 Nc3 d6 Nf3 Nd7 Bc4 Ngf6 e5 dxe5 dxe5 Ng4 Bxf7+ Kxf7 Ng5+ Ke8 Ne6",
+            ),
+            (
+                "Modern Defense, with e6",
+                "e4 g6 d4 Bg7 Nc3 e6 Nf3 Ne7 Bd3 d5 O-O O-O Re1",
+            ),
+            (
+                "Sicilian Defense, with e6 and Nc6",
+                "e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 a6 Be3 Qc7 Be2 Nf6 O-O",
+            ),
+            (
+                "Sicilian Defense, with e6 and a6",
+                "e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 Bd3 Qc7 O-O Nf6 Qe2",
+            ),
+            (
+                "Sicilian Defense, with g6",
+                "e4 c5 Nf3 g6 d4 cxd4 Nxd4 Bg7 Nc3 Nc6 Be3 Nf6 Bc4 O-O Bb3",
+            ),
+            (
+                "Alekhine Defense",
+                "e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4 Be2 dxe5 Nxe5 Bxe2 Qxe2",
+            ),
+            (
+                "Alekhine Defense, with Ne4",
+                "e4 Nf6 e5 Ne4 d3 Nc5 d4 Ne4 f3 Ng5 Bxg5",
+            ),
+            (
+                "Nimzowitsch Defense, with d5",
+                "e4 Nc6 d4 d5 e5 Bf5 Nf3 e6 Be2 Nge7 O-O",
+            ),
+            (
+                "Nimzowitsch Defense, with e5",
+                "e4 Nc6 d4 e5 d5 Nce7 Nf3 Ng6 h4 h5 Bg5",
+            ),
+            (
+                "Scandinavian Defense, with Nf6",
+                "e4 d5 exd5 Nf6 d4 Nxd5 Nf3 Bg4 Be2 e6 O-O Bd6 c4 Nf6 Nc3",
+            ),
+            (
+                "Scandinavian Defense, with Nf6 and Bg4",
+                "e4 d5 exd5 Nf6 d4 Bg4 f3 Bf5 g4 Bg6 c4 e6 Nc3",
+            ),
+            (
+                "Owen's Defense",
+                "e4 b6 d4 Bb7 Bd3 e6 Nf3 Nf6 Qe2 d5 e5 Nfd7 O-O",
+            ),
+            (
+                "Owen's Defense, with g6",
+                "e4 b6 d4 Bb7 Bd3 g6 Nf3 Bg7 O-O d6 Re1",
+            ),
+            (
+                "French Defense, with Qxd5",
+                "e4 e6 d4 d5 exd5 Qxd5 Nc3 Qd8 Nf3 Nf6 Bd3 Be7 O-O",
+            ),
+            (
+                "French Defense, Exchange with Nc6",
+                "e4 e6 d4 d5 exd5 exd5 Nf3 Nc6 Bb5 Bd7 O-O Nf6 Re1+",
+            ),
+            (
+                "French Defense, Exchange with Bg4",
+                "e4 e6 d4 d5 exd5 exd5 Nf3 Bg4 Bd3 Nf6 O-O Be7 h3 Bh5 Re1",
+            ),
+            (
+                "Scandinavian Defense, with c6",
+                "e4 d5 exd5 c6 dxc6 Nxc6 Nf3 e5 Bb5 Bd6 O-O Ne7 d4",
+            ),
+            (
+                "Scandinavian Defense, with e6",
+                "e4 d5 exd5 e6 dxe6 Bxe6 d4 Nf6 Nf3 Bd6 Be2 O-O O-O",
+            ),
+            (
+                "Scandinavian Defense, with Qd6",
+                "e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Nf6 Nf3 Bg4 h3 Bh5 g4 Bg6 Ne5",
+            ),
+            (
+                "Pirc Defense, with e5",
+                "e4 d6 d4 Nf6 Nc3 e5 Nf3 Nbd7 Bc4 Be7 O-O O-O Re1",
+            ),
         ],
     );
 }
@@ -2968,6 +3048,11 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("italian-game", "italian-greco-bc5", "exd4", "mistake"),
         ("italian-game", "italian-damiano", "f6", "mistake"),
         ("italian-game", "italian-damiano", "fxe5", "mistake"),
+        ("e4-other-replies", "e4-modern-nd7", "Ngf6", "mistake"),
+        ("e4-other-replies", "e4-modern-nd7", "dxe5", "mistake"),
+        ("e4-other-replies", "e4-alekhine-ne4", "Ne4", "risky"),
+        ("e4-other-replies", "e4-alekhine-ne4", "Ne4", "mistake"),
+        ("e4-other-replies", "e4-alekhine-ne4", "Ng5", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
