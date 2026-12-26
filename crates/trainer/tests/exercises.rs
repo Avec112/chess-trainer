@@ -4,16 +4,21 @@ use std::{collections::HashSet, path::Path};
 
 use common::{Calendar, environment, learn, trainer};
 use trainer::{
-    Content, ExerciseFile, ExerciseView, Level, Motif, MotifSummary, MoveOutcome, Side, Trainer,
-    TrainerError, Turn,
+    Content, ExerciseFile, ExerciseView, Level, Motif, MotifSummary, MoveOutcome, Side, StepKind,
+    Trainer, TrainerError, Turn,
 };
 
 const MATE: Motif = Motif::MateInOne;
 const MATE_IN_TWO: Motif = Motif::MateInTwo;
+const DEFEND: Motif = Motif::DefendAgainstMate;
 const ROWS: &str = include_str!("../../../content/exercises/mate-in-one-beginner.csv");
 
 /// Two rooks drive the king to the edge. The first move is Ra7+.
 const TWO_ROOKS: &str = "a,8/5k2/1R6/8/8/8/8/R5K1 b - - 0 1,f7e7 a1a7 e7e8 b6b8";
+
+/// Black threatens Rd1#, and only h3 stops it. The opponent's last move is not
+/// known.
+const BACK_RANK: &str = "a,3r4/Rb3ppk/8/8/7p/2P5/PP3PPP/7K w - - 0 1,h2h3";
 
 fn trainer_with(rows: &str) -> Result<Trainer, TrainerError> {
     trainer_for(MATE, rows)
@@ -121,7 +126,7 @@ fn every_level_has_twenty_exercises_and_two_examples_that_mate() {
     let mut trainer = trainer();
     for level in Level::ALL {
         trainer.set_level(level).unwrap();
-        let expected = [MATE, MATE_IN_TWO].map(|motif| MotifSummary {
+        let expected = [MATE, MATE_IN_TWO, DEFEND].map(|motif| MotifSummary {
             motif,
             total: 20,
             solved: 0,
@@ -129,12 +134,14 @@ fn every_level_has_twenty_exercises_and_two_examples_that_mate() {
         });
         assert_eq!(trainer.motifs().unwrap(), expected);
     }
-    // Opening the Trainer has checked that they are legal and mate.
+    // Opening the Trainer has checked that they are legal and solve the Motif.
     let two_rooks = ["Ra7+", "Ke8", "Rb8#"];
     let queen = ["Qxd8+", "Rxd8", "Rxd8#"];
+    // The threat comes before the defence.
     for (motif, expected) in [
         (MATE, [&["Rd8#"][..], &["Qxh7#"]]),
         (MATE_IN_TWO, [&two_rooks, &queen]),
+        (DEFEND, [&["Rd1#", "h3"], &["Qg2#", "Nxf3"]]),
     ] {
         let examples = trainer.examples(motif);
         assert_eq!(examples.len(), 2);
@@ -147,6 +154,10 @@ fn every_level_has_twenty_exercises_and_two_examples_that_mate() {
             );
             // Each step starts where the one before it ended.
             for steps in example.steps.windows(2) {
+                if steps[0].kind == StepKind::Threat {
+                    assert_eq!(steps[0].position, steps[1].position);
+                    continue;
+                }
                 let last = steps[1].position.last_move.as_ref().unwrap();
                 assert_eq!(last.san, steps[0].next_move.san);
             }
@@ -507,8 +518,7 @@ fn exercises_that_are_illegal_or_do_not_mate_are_rejected() {
         "a".to_owned(),
     ] {
         let error = trainer_with(&row).err().map(|error| error.to_string());
-        let expected =
-            "exercise a: is not a legal move by the opponent and then a solution that mates";
+        let expected = "exercise a: its moves are not legal, or do not solve it";
         assert_eq!(error.as_deref(), Some(expected), "{row}");
     }
 }
@@ -529,6 +539,123 @@ fn mate_in_two_needs_two_moves_that_end_in_mate() {
 }
 
 #[test]
+fn a_defence_starts_with_or_without_the_opponents_last_move() {
+    let known = "a,5r2/Rb3ppk/8/8/7p/2P5/PP3PPP/7K b - - 0 1,f8d8 h2h3";
+    for (rows, last_move) in [(BACK_RANK, None), (known, Some("Rd8"))] {
+        let mut trainer = trainer_for(DEFEND, rows).unwrap();
+        let view = trainer.start_exercises(DEFEND).unwrap().unwrap();
+        assert_eq!((view.side, view.turn), (Side::White, Turn::Player));
+        assert_eq!(view.moves_left, 1);
+        let last = view.position.last_move.as_ref();
+        assert_eq!(last.map(|played| played.san.as_str()), last_move);
+
+        let result = trainer.play_exercise_move("h2", "h3", 0).unwrap();
+        assert_eq!(result.outcome, MoveOutcome::Correct);
+        assert_eq!(result.allowed_mate, None);
+        assert_eq!(result.exercise.turn, Turn::Complete);
+        assert_eq!(result.exercise.position.last_move.unwrap().san, "h3");
+        assert_eq!(result.exercise.progress.right_first_try, 1);
+        assert_eq!(trainer.next_exercise().unwrap(), None);
+    }
+}
+
+#[test]
+fn a_wrong_defence_shows_the_mate_and_is_taken_back() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let content = Content {
+        exercises: &[ExerciseFile {
+            motif: DEFEND,
+            level: Level::Beginner,
+            rows: BACK_RANK,
+        }],
+        ..Content::default()
+    };
+    let mut trainer = Trainer::with_content(environment(&database), content).unwrap();
+    let start = trainer.start_exercises(DEFEND).unwrap().unwrap();
+    for count in 1..=3 {
+        let result = trainer.play_exercise_move("a7", "b7", 700).unwrap();
+        let MoveOutcome::WrongMove { attempted, .. } = result.outcome else {
+            panic!("{:?}", result.outcome);
+        };
+        assert_eq!(attempted.last_move.unwrap().san, "Rxb7");
+        let mate = result.allowed_mate.unwrap();
+        assert_eq!(mate.last_move.unwrap().san, "Rd1#");
+        // The Wrong Move is still on the board, without the bishop.
+        assert_eq!(mate.pieces.len(), start.position.pieces.len() - 1);
+
+        let view = result.exercise;
+        assert_eq!(view.position, start.position);
+        assert_eq!(view.wrong_moves, count);
+        assert_eq!(view.highlight.is_some(), count >= 2);
+        let arrow = view.next_move.map(|next| next.san);
+        assert_eq!(arrow.as_deref(), (count == 3).then_some("h3"));
+    }
+    trainer.play_exercise_move("h2", "h3", 1500).unwrap();
+    let again = trainer.next_exercise().unwrap().unwrap();
+    assert_eq!(again.progress.number, None);
+    trainer.play_exercise_move("h2", "h3", 1500).unwrap();
+    assert_eq!(trainer.next_exercise().unwrap(), None);
+
+    let tries = stored(&database);
+    assert_eq!(tries.len(), 1);
+    assert_eq!(
+        (tries[0].1.as_str(), tries[0].3, tries[0].4),
+        ("defend-against-mate", false, 700)
+    );
+}
+
+#[test]
+fn the_mate_after_a_wrong_defence_can_be_any_promotion() {
+    // White's own pieces shut the king in, so the pawn mates as a knight.
+    let rows = "a,6k1/8/8/8/P7/7P/5pPK/6BR w - - 0 1,g1f2";
+    let mut trainer = trainer_for(DEFEND, rows).unwrap();
+    trainer.start_exercises(DEFEND).unwrap();
+    let result = trainer.play_exercise_move("a4", "a5", 0).unwrap();
+    let mate = result.allowed_mate.unwrap();
+    assert_eq!(mate.last_move.unwrap().san, "f1=N#");
+}
+
+#[test]
+fn a_wrong_defence_without_a_mate_is_only_taken_back() {
+    // Kg1 stops the mate too, so no pack has this row.
+    let rows = "a,3r3k/8/8/8/8/8/6PP/7K w - - 0 1,h2h3";
+    let mut trainer = trainer_for(DEFEND, rows).unwrap();
+    trainer.start_exercises(DEFEND).unwrap();
+    let result = trainer.play_exercise_move("h1", "g1", 0).unwrap();
+    assert!(matches!(result.outcome, MoveOutcome::WrongMove { .. }));
+    assert_eq!(result.allowed_mate, None);
+}
+
+#[test]
+fn only_a_wrong_defence_shows_a_mate() {
+    // White mates with Rd8#. After h3, Black mates with Ra1#.
+    let rows = "a,r5k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1,a8a2 d1d8";
+    let mut trainer = trainer_with(rows).unwrap();
+    trainer.start_exercises(MATE).unwrap();
+    let result = trainer.play_exercise_move("d1", "d2", 0).unwrap();
+    assert!(matches!(result.outcome, MoveOutcome::WrongMove { .. }));
+    assert_eq!(result.allowed_mate, None);
+}
+
+#[test]
+fn defences_need_a_threat_that_the_one_move_stops() {
+    let start = "3r4/Rb3ppk/8/8/7p/2P5/PP3PPP/7K w - - 0 1";
+    for row in [
+        // Does not stop the mate.
+        format!("a,{start},a7b7"),
+        // Goes on after the defence.
+        format!("a,{start},h2h3 d8d1 h1h2"),
+        // There is no threat.
+        "a,8/Rb3ppk/8/8/7p/2P5/PP3PPP/7K w - - 0 1,h2h3".to_owned(),
+        // The player is in check.
+        "a,7k/8/8/8/8/8/6PP/3r3K w - - 0 1,h1g1".to_owned(),
+    ] {
+        assert!(trainer_for(DEFEND, &row).is_err(), "{row}");
+    }
+}
+
+#[test]
 fn an_example_explains_every_move() {
     let examples = r#"
         [[examples]]
@@ -543,7 +670,7 @@ fn an_example_explains_every_move() {
         ..Content::default()
     };
     let error = Trainer::with_content(environment(":memory:"), content).err();
-    let expected = "example Two rooks: must explain each move of its solution";
+    let expected = "example Two rooks: must explain each of its steps";
     assert_eq!(
         error.map(|error| error.to_string()).as_deref(),
         Some(expected)

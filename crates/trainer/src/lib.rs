@@ -30,7 +30,7 @@ pub use account::{Account, Rating, Site, Speed, Suggestion};
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 use course::Course;
 pub use exercise::{
-    Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, Motif, MotifSummary,
+    Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, Motif, MotifSummary, StepKind,
 };
 use exercise::{Exercise, ExerciseSession, ExerciseSet};
 use frequencies::Frequencies;
@@ -119,6 +119,21 @@ const SHIPPED_EXERCISES: &[ExerciseFile] = &[
         motif: Motif::MateInTwo,
         level: Level::Experienced,
         rows: include_str!("../../../content/exercises/mate-in-two-experienced.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::DefendAgainstMate,
+        level: Level::Beginner,
+        rows: include_str!("../../../content/exercises/defend-against-mate-beginner.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::DefendAgainstMate,
+        level: Level::Improving,
+        rows: include_str!("../../../content/exercises/defend-against-mate-improving.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::DefendAgainstMate,
+        level: Level::Experienced,
+        rows: include_str!("../../../content/exercises/defend-against-mate-experienced.csv"),
     },
 ];
 const SHIPPED_EXAMPLES: &str = include_str!("../../../content/exercises/examples.toml");
@@ -877,7 +892,7 @@ impl Trainer {
     ) -> Result<ExerciseResult, TrainerError> {
         let today = self.today();
         let session = self.exercises.as_mut().ok_or(TrainerError::NoSession)?;
-        let outcome = session.play(from, to);
+        let (outcome, allowed_mate) = session.play(from, to);
         let is_right = outcome == MoveOutcome::Correct;
         let is_first_try = match outcome {
             MoveOutcome::Correct => session.turn() == Turn::Complete && session.wrong_moves == 0,
@@ -891,6 +906,7 @@ impl Trainer {
         }
         Ok(ExerciseResult {
             outcome,
+            allowed_mate,
             exercise: session.view(),
         })
     }

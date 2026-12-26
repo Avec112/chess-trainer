@@ -1,6 +1,7 @@
 # Solved examples, shown the first time a Motif is opened. `moves` starts with
 # the opponent's last move, played from `fen`, and then the solution.
-# Each move of the solution has an explanation.
+# Each move of the solution has an explanation. When defending against mate,
+# the first explanation is of the threat, which the app finds itself.
 
 [[examples]]
 motif = "mate-in-one"
@@ -36,4 +37,24 @@ explanations = [
   "Black's king is shut in by its own pawns, and only the rooks guard the back rank. Your queen takes one of them with check.",
   "Black has to take the queen. That was the last rook that could guard the back rank.",
   "Your rook stood behind the queen and takes back. It gives check on the back rank, and nothing can stop it.",
+]
+
+[[examples]]
+motif = "defend-against-mate"
+name = "Make room for the king"
+fen = "5r2/Rb3ppk/8/8/7p/2P5/PP3PPP/7K b - - 0 1"
+moves = "f8d8 h2h3"
+explanations = [
+  "Always ask what the opponent wants to do next. Here the rook wants to give check on the back rank, where your king is shut in.",
+  "Now the king can go to h2 when the rook gives check. The pawn on g2 cannot make room, because the bishop pins it. Taking the bishop does not stop the mate.",
+]
+
+[[examples]]
+motif = "defend-against-mate"
+name = "Take the pawn that helps"
+fen = "5rk1/3q1ppp/2n5/8/8/5pP1/1PPN1P1P/2Q2RK1 b - - 0 1"
+moves = "d7h3 d2f3"
+explanations = [
+  "The queen wants to go right next to your king. The pawn on f3 protects it there, so your king could not take it.",
+  "Your knight takes the pawn. Now nothing protects the queen on g2, and your king can take it there.",
 ]

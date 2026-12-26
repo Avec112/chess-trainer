@@ -26,13 +26,17 @@
 
   const OPPONENT_DELAY_MS = 1100;
   const TAKE_BACK_DELAY_MS = 600;
+  /** Long enough to see why it is mate. */
+  const MATE_DELAY_MS = 3000;
 
   let examples = $state.raw<trainer.Example[]>([]);
   let exampleIndex = $state(0);
   let stepIndex = $state(0);
   let exercise = $state.raw<trainer.ExerciseView | null>(null);
-  /** The position after a Wrong Move that is about to be taken back. */
+  /** The position after a Wrong Move that is about to be taken back, or after the mate it allowed. */
   let attempted = $state.raw<trainer.Position | null>(null);
+  /** The opponent's mate, if the last Wrong Move allowed one. */
+  let allowedMate = $state.raw<trainer.Position | null>(null);
   /** Why the player's last try in this position was taken back. */
   let objection = $state<string | null>(null);
   let waiting = $state(false);
@@ -46,7 +50,6 @@
   /** The example shown, until the Exercises begin. */
   const example = $derived(exercise ? undefined : examples[exampleIndex]);
   const step = $derived(example?.steps[stepIndex]);
-  const stepBy = $derived(stepIndex % 2 === 0 ? "player" : "opponent");
   const isSolved = $derived(exercise?.turn === "complete");
   const isDone = $derived(isSolved && exercise?.progress.left === 0);
 
@@ -69,6 +72,17 @@
     shownAt = performance.now();
   }
 
+  function stepTitle({ kind, nextMove }: trainer.ExampleStep, side: trainer.Side) {
+    if (kind === "threat") return text.opponentThreatens(side, nextMove.san);
+    return kind === "player" ? text.yourMove(nextMove.san) : text.opponentPlays(side, nextMove.san);
+  }
+
+  function objectionTo(mate: trainer.Position | null, { motif, side, movesLeft }: trainer.ExerciseView) {
+    if (mate?.lastMove) return text.opponentMates(side, mate.lastMove.san);
+    if (motif === "defend-against-mate") return text.notTheDefence;
+    return movesLeft > 1 ? text.notMateInTwo : text.notMate;
+  }
+
   const start = () => ask(trainer.startExercises(request.motif), show);
 
   function showNextExample() {
@@ -80,12 +94,13 @@
     waiting = true;
     playedAt = performance.now();
     const millis = Math.round(playedAt - shownAt);
-    await ask(trainer.playExerciseMove(move, millis), ({ outcome, exercise: updated }) => {
+    await ask(trainer.playExerciseMove(move, millis), ({ outcome, allowedMate: mate, exercise: updated }) => {
       exercise = updated;
       if (outcome.kind === "wrongMove") {
         onsound("wrongMove");
         attempted = outcome.attempted;
-        objection = updated.movesLeft > 1 ? text.notMateInTwo : text.notMate;
+        allowedMate = mate;
+        objection = objectionTo(mate, updated);
         return;
       }
       if (outcome.kind === "correct") {
@@ -98,10 +113,19 @@
 
   $effect(() => {
     if (!attempted) return;
-    const timer = setTimeout(() => {
-      attempted = null;
-      waiting = false;
-    }, TAKE_BACK_DELAY_MS);
+    const showsMate = attempted === allowedMate;
+    const timer = setTimeout(
+      () => {
+        if (allowedMate && !showsMate) {
+          attempted = allowedMate;
+          onsound(moveSound(allowedMate));
+          return;
+        }
+        attempted = null;
+        waiting = false;
+      },
+      showsMate ? MATE_DELAY_MS : TAKE_BACK_DELAY_MS,
+    );
     return () => clearTimeout(timer);
   });
 
@@ -139,7 +163,7 @@
 <div>
   {#if example && step}
     {#key example}
-      <Board position={step.position} side={example.side} arrow={{ move: step.nextMove, by: stepBy }} />
+      <Board position={step.position} side={example.side} arrow={{ move: step.nextMove, by: step.kind === "player" ? "player" : "opponent" }} />
     {/key}
   {:else if exercise}
     <!-- Pieces do not slide from one Exercise to the next. -->
@@ -149,7 +173,7 @@
         side={exercise.side}
         arrow={exercise.nextMove && !attempted ? { move: exercise.nextMove, by: "player" } : undefined}
         highlight={attempted ? undefined : (exercise.highlight ?? undefined)}
-        wrong={attempted !== null}
+        wrong={attempted !== null && attempted !== allowedMate}
         legalMoves={exercise.legalMoves}
         onmove={exercise.turn === "player" && !waiting ? play : undefined}
       />
@@ -162,9 +186,7 @@
     <p class="muted">{text.exampleNumber(exampleIndex + 1, examples.length)}</p>
     <div class="moves" aria-live="polite">
       <h2>{example.name}</h2>
-      <h3>
-        {stepBy === "player" ? text.yourMove(step.nextMove.san) : text.opponentPlays(example.side, step.nextMove.san)}
-      </h3>
+      <h3>{stepTitle(step, example.side)}</h3>
       <p>{step.nextMove.explanation}</p>
     </div>
   {:else if exercise}
@@ -180,11 +202,11 @@
         <h2 class="success">{text.moveIsRight(exercise.position.lastMove?.san ?? "")}</h2>
       {:else}
         <h2>{text.exerciseQuestions[exercise.motif](exercise.side, exercise.movesLeft)}</h2>
-        <p>{text.exerciseHint}</p>
+        {#if exercise.position.lastMove}<p>{text.exerciseHint}</p>{/if}
         {#if objection}<p class="objection">{objection}</p>{/if}
-        {#if exercise.nextMove}
+        {#if exercise.nextMove && !attempted}
           <p>{text.hintArrow}</p>
-        {:else if exercise.highlight}
+        {:else if exercise.highlight && !attempted}
           <p>{text.hintPiece}</p>
         {/if}
       {/if}

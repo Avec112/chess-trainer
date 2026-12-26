@@ -30,9 +30,9 @@ pub enum ContentError {
         san: String,
         other: String,
     },
-    #[error("exercise {id}: is not a legal move by the opponent and then a solution that mates")]
+    #[error("exercise {id}: its moves are not legal, or do not solve it")]
     InvalidExercise { id: String },
-    #[error("example {name}: must explain each move of its solution")]
+    #[error("example {name}: must explain each of its steps")]
     UnexplainedExample { name: String },
     #[error("opening {opening}: its side does not match its register group")]
     SideMismatch { opening: String },

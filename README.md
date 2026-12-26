@@ -1,6 +1,6 @@
 # Chess Trainer
 
-A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition, and practice finding checkmate. It works offline, and only uses the network to [look for new versions](#updating) and, if you ask for it, to [find your level](#finding-your-level) and [look up your games](#your-openings).
+A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition, and practice finding checkmate and stopping it. It works offline, and only uses the network to [look for new versions](#updating) and, if you ask for it, to [find your level](#finding-your-level) and [look up your games](#your-openings).
 
 ## Installation
 
@@ -91,7 +91,7 @@ npm run check         # type-check the UI
 `npm run tauri dev` keeps its own progress, in `progress-dev.sqlite` next to the `progress.sqlite` of the installed app.
 
 - `crates/trainer`: all training rules, tested through the public interface of `Trainer`
-- `content`: the openings, the starter course, how often moves are played, and the exercises for mate, as readable text files built into the app. Defending against mate is not used yet
+- `content`: the openings, the starter course, how often moves are played, and the exercises, as readable text files built into the app
 - `crates/count-moves`: the tool that [counts how often moves are played](#counting-moves), not part of the app
 - `crates/make-packs`: the tool that [makes packs of exercises](#making-packs-of-exercises), not part of the app
 - `src`: the Svelte UI

@@ -351,7 +351,7 @@ export interface MoveResult {
 }
 
 /** What an Exercise trains. */
-export type Motif = "mate-in-one" | "mate-in-two";
+export type Motif = "mate-in-one" | "mate-in-two" | "defend-against-mate";
 
 export interface MotifSummary {
   motif: Motif;
@@ -366,13 +366,18 @@ export interface MotifSummary {
 export interface Example {
   name: string;
   side: Side;
-  /** One for each move of the solution, the opponent's replies included. */
+  /**
+   * The opponent's threat, if the Motif is about one, and then one for each move of the solution,
+   * the opponent's replies included.
+   */
   steps: ExampleStep[];
 }
 
 export interface ExampleStep {
   position: Position;
-  /** The next move of the solution, with an explanation. */
+  /** Whose move it is. A threat is a mate by the opponent that the player has to stop. */
+  kind: "player" | "opponent" | "threat";
+  /** The move to point out, with an explanation. */
   nextMove: PlayedMove;
 }
 
@@ -396,6 +401,8 @@ export interface ExerciseView {
 
 export interface ExerciseResult {
   outcome: MoveResult["outcome"];
+  /** The position after the opponent's mate, if a Wrong Move did not stop it. */
+  allowedMate: Position | null;
   exercise: ExerciseView;
 }
 
