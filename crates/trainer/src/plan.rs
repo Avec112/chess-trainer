@@ -162,12 +162,27 @@ impl<'a> Plan<'a> {
             .map(|(_, line)| line)
     }
 
-    /// What to learn next in an Opening, if the app suggests more of it.
-    pub(crate) fn next_line(&self, opening: &'a Opening) -> Option<LineToLearn> {
+    /// An Opening with those that share its place in the course.
+    fn place_of(&self, opening: &'a Opening) -> Vec<&'a Opening> {
         let mut places = self.course.places(self.register);
         let place = places.find(|place| place.iter().any(|other| other.id == opening.id));
-        let place = place.unwrap_or_else(|| vec![opening]);
-        self.suggested_lines(&place)
+        place.unwrap_or_else(|| vec![opening])
+    }
+
+    /// The ids of all Lines in an Opening, in the order that `next_line`
+    /// suggests them.
+    pub(crate) fn learning_order(&self, opening: &'a Opening) -> Vec<&'a str> {
+        let lines = self.in_learning_order(&self.place_of(opening));
+        lines
+            .into_iter()
+            .filter(|l| l.opening.id == opening.id)
+            .map(|l| &l.line.id[..])
+            .collect()
+    }
+
+    /// What to learn next in an Opening, if the app suggests more of it.
+    pub(crate) fn next_line(&self, opening: &'a Opening) -> Option<LineToLearn> {
+        self.suggested_lines(&self.place_of(opening))
             .filter(|l| l.opening.id == opening.id)
             .find(|l| !self.is_finished(l.line))
             .map(|line| self.to_learn(line))

@@ -259,6 +259,8 @@ export interface Guide {
   replies: Reply[];
   /** All Lines, in the order the tree shows them. */
   lines: LineGuide[];
+  /** The ids of all Lines, in the order to learn them. */
+  learningOrder: string[];
 }
 
 /** What the player has done with a Line. */

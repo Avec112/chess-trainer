@@ -19,6 +19,8 @@ pub struct Guide {
     pub replies: Vec<Reply>,
     /// All Lines, in the order the tree shows them.
     pub lines: Vec<LineGuide>,
+    /// The ids of all Lines, in the order to learn them.
+    pub learning_order: Vec<String>,
 }
 
 /// What the player has done with a Line.
@@ -68,6 +70,11 @@ impl Guide {
         let mut guide = Self {
             replies: vec![],
             lines: vec![],
+            learning_order: plan
+                .learning_order(opening)
+                .into_iter()
+                .map(Into::into)
+                .collect(),
         };
         // Positions left to visit, the next one last, with the moves before them.
         let mut waiting = vec![(0, vec![])];

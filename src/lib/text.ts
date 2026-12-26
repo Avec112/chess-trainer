@@ -104,7 +104,7 @@ export const text = {
   learnFirst: "You have not learned any lines in this opening yet. Start with this one.",
   practiceAgain: "Practice again",
   nextLine: (name: string) => `Next line: ${name}`,
-  linesInOpening: "Lines in this opening",
+  linesInOpening: "Lines in the order to learn them",
   backToOpening: "Back to the opening",
   backToStart: "Back to today",
   backToYourOpenings: "Back to your openings",

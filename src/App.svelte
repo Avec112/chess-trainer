@@ -61,8 +61,15 @@
     }
   }
 
+  /** The Line to learn next, or the first one when all are learned. */
+  function lineToShow({ lines }: trainer.Opening, { learningOrder, lines: progress }: trainer.Guide) {
+    const isLeft = (lineId: string) => progress.some(({ id, learned, hasRest }) => id === lineId && (!learned || hasRest));
+    const shown = learningOrder.find(isLeft) ?? learningOrder[0];
+    return lines.findIndex(({ id }) => id === shown);
+  }
+
   /** Shows an Opening, at one of its Lines if the player searched for it. */
-  async function openOpening(id: string, line = 0) {
+  async function openOpening(id: string, line?: number) {
     requestedOpening = id;
     try {
       const [chosen, chosenGuide] = await Promise.all([trainer.opening(id), trainer.guide(id)]);
@@ -71,7 +78,7 @@
       place = chosen;
       guide = chosenGuide;
       openSide = chosen.side;
-      lineIndex = line;
+      lineIndex = line ?? lineToShow(chosen, chosenGuide);
       leaveSession();
     } catch (error) {
       fail(error);

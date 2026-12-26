@@ -231,3 +231,21 @@ fn the_guide_tells_which_lines_are_learned_and_due() {
     assert_eq!(marks(&trainer, fried_liver), (true, true));
     assert_eq!(marks(&trainer, polerio), (false, false));
 }
+
+#[test]
+fn the_guide_lists_the_lines_in_the_order_they_are_suggested() {
+    // The second one shares its place in the course with others.
+    for opening in ["london-system", "italian-game"] {
+        let mut trainer = Calendar::starting_in_january().open(Path::new(":memory:"));
+        let guide = trainer.guide(opening).unwrap();
+        assert_eq!(guide.learning_order.len(), guide.lines.len());
+        let mut line = guide.learning_order[0].clone();
+        let mut suggested = vec![line.clone()];
+        while let Some(next) = learn(&mut trainer, &line).next_line {
+            line = next.line;
+            suggested.push(line.clone());
+        }
+        assert!(suggested.len() > 1);
+        assert!(guide.learning_order.starts_with(&suggested), "{opening}");
+    }
+}

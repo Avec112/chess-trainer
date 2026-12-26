@@ -74,8 +74,12 @@
   const canMove = $derived(session?.turn === "player" && !waiting);
 
   const nextLine = $derived(session?.nextLine);
-  /** The Lines to choose from, in the order of the tree. Not while the Line is a secret, or when Due Lines follow. */
-  const choices = $derived(line && session?.dueLinesLeft === null ? (guide?.lines ?? []) : []);
+  /** The Lines to choose from, in the order to learn them. Not while the Line is a secret, or when Due Lines follow. */
+  const choices = $derived(
+    guide && line && session?.dueLinesLeft === null
+      ? guide.learningOrder.map((lineId) => guide!.lines.find(({ id }) => id === lineId)!)
+      : [],
+  );
   const lineAfter = $derived(choices[choices.findIndex(({ id }) => id === line?.id) + 1]);
   const snapshot = $derived(session?.snapshot);
 
@@ -355,21 +359,21 @@
     </div>
     {#if choices.length > 1}
       <h3 class="lines-title" id="lines">{text.linesInOpening}</h3>
-      <ul class="lines scrolls" aria-labelledby="lines">
-        {#each choices as choice (choice.id)}
+      <ol class="lines scrolls" aria-labelledby="lines">
+        {#each choices as choice, index (choice.id)}
           <li>
             <button
               aria-current={choice.id === line?.id}
               onclick={() => choose(choice)}
               {@attach keepVisible(choice.id === line?.id)}
             >
-              {nameOf(choice.id)}
+              {index + 1}. {nameOf(choice.id)}
               {#if choice.learned}<span class="learned">✓ {text.learned}</span>{/if}
               {#if choice.due}<span class="due">{text.due}</span>{/if}
             </button>
           </li>
         {/each}
-      </ul>
+      </ol>
     {/if}
   {/if}
 </section>
