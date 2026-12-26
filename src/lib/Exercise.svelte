@@ -10,7 +10,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import Board from "./Board.svelte";
-  import type { Sound } from "./sound";
+  import { moveSound, type Sound } from "./sound";
   import { text } from "./text";
   import * as trainer from "./trainer";
   import type { Motif } from "./trainer";
@@ -24,22 +24,29 @@
 
   let { request, onleave, onfail, onsound }: Props = $props();
 
+  const OPPONENT_DELAY_MS = 1100;
   const TAKE_BACK_DELAY_MS = 600;
 
   let examples = $state.raw<trainer.Example[]>([]);
   let exampleIndex = $state(0);
+  let stepIndex = $state(0);
   let exercise = $state.raw<trainer.ExerciseView | null>(null);
   /** The position after a Wrong Move that is about to be taken back. */
   let attempted = $state.raw<trainer.Position | null>(null);
+  /** Why the player's last try in this position was taken back. */
+  let objection = $state<string | null>(null);
   let waiting = $state(false);
   /** How many Exercises have been shown, also those that returned. */
   let shown = $state(0);
   let left = false;
-  /** When the player saw the position. */
+  /** When the player saw the position. Moved ahead by the time spent waiting for the opponent. */
   let shownAt = 0;
+  let playedAt = 0;
 
   /** The example shown, until the Exercises begin. */
   const example = $derived(exercise ? undefined : examples[exampleIndex]);
+  const step = $derived(example?.steps[stepIndex]);
+  const stepBy = $derived(stepIndex % 2 === 0 ? "player" : "opponent");
   const isSolved = $derived(exercise?.turn === "complete");
   const isDone = $derived(isSolved && exercise?.progress.left === 0);
 
@@ -57,24 +64,33 @@
   function show(next: trainer.ExerciseView | null) {
     if (!next) return onleave();
     exercise = next;
+    objection = null;
     shown += 1;
     shownAt = performance.now();
   }
 
   const start = () => ask(trainer.startExercises(request.motif), show);
 
+  function showNextExample() {
+    exampleIndex += 1;
+    stepIndex = 0;
+  }
+
   async function play(move: trainer.SquareMove) {
     waiting = true;
-    const millis = Math.round(performance.now() - shownAt);
+    playedAt = performance.now();
+    const millis = Math.round(playedAt - shownAt);
     await ask(trainer.playExerciseMove(move, millis), ({ outcome, exercise: updated }) => {
       exercise = updated;
       if (outcome.kind === "wrongMove") {
         onsound("wrongMove");
         attempted = outcome.attempted;
+        objection = updated.movesLeft > 1 ? text.notMateInTwo : text.notMate;
         return;
       }
       if (outcome.kind === "correct") {
-        onsound(updated.position.lastMove?.san.includes("x") ? "capture" : "move");
+        onsound(moveSound(updated.position));
+        objection = null;
       }
       waiting = false;
     });
@@ -86,6 +102,20 @@
       attempted = null;
       waiting = false;
     }, TAKE_BACK_DELAY_MS);
+    return () => clearTimeout(timer);
+  });
+
+  $effect(() => {
+    if (exercise?.turn !== "opponent") return;
+    const timer = setTimeout(
+      () =>
+        ask(trainer.playExerciseReply(), (updated) => {
+          exercise = updated;
+          shownAt += performance.now() - playedAt;
+          onsound(moveSound(updated.position));
+        }),
+      OPPONENT_DELAY_MS,
+    );
     return () => clearTimeout(timer);
   });
 
@@ -107,9 +137,9 @@
 <svelte:window {onkeydown} />
 
 <div>
-  {#if example}
+  {#if example && step}
     {#key example}
-      <Board position={example.position} side={example.side} arrow={{ move: example.nextMove, by: "player" }} />
+      <Board position={step.position} side={example.side} arrow={{ move: step.nextMove, by: stepBy }} />
     {/key}
   {:else if exercise}
     <!-- Pieces do not slide from one Exercise to the next. -->
@@ -121,18 +151,21 @@
         highlight={attempted ? undefined : (exercise.highlight ?? undefined)}
         wrong={attempted !== null}
         legalMoves={exercise.legalMoves}
-        onmove={!isSolved && !waiting ? play : undefined}
+        onmove={exercise.turn === "player" && !waiting ? play : undefined}
       />
     {/key}
   {/if}
 </div>
 <section class="details scrolls">
   <h1>{text.motifNames[request.motif]}</h1>
-  {#if example}
+  {#if example && step}
     <p class="muted">{text.exampleNumber(exampleIndex + 1, examples.length)}</p>
     <div class="moves" aria-live="polite">
-      <h2>{example.name}: {example.nextMove.san}</h2>
-      <p>{example.nextMove.explanation}</p>
+      <h2>{example.name}</h2>
+      <h3>
+        {stepBy === "player" ? text.yourMove(step.nextMove.san) : text.opponentPlays(example.side, step.nextMove.san)}
+      </h3>
+      <p>{step.nextMove.explanation}</p>
     </div>
   {:else if exercise}
     <p class="muted">{text.exerciseNumber(exercise.progress.number, exercise.progress.total)}</p>
@@ -143,10 +176,12 @@
         {#if isDone}
           <p class="all-done">{text.rightOnFirstTry(exercise.progress.rightFirstTry, exercise.progress.total)}</p>
         {/if}
+      {:else if exercise.turn === "opponent"}
+        <h2 class="success">{text.moveIsRight(exercise.position.lastMove?.san ?? "")}</h2>
       {:else}
-        <h2>{text.exerciseQuestions[exercise.motif](exercise.side)}</h2>
+        <h2>{text.exerciseQuestions[exercise.motif](exercise.side, exercise.movesLeft)}</h2>
         <p>{text.exerciseHint}</p>
-        {#if exercise.wrongMoves > 0}<p class="objection">{text.notMate}</p>{/if}
+        {#if objection}<p class="objection">{objection}</p>{/if}
         {#if exercise.nextMove}
           <p>{text.hintArrow}</p>
         {:else if exercise.highlight}
@@ -156,8 +191,10 @@
     </div>
   {/if}
   <div class="controls">
-    {#if example && exampleIndex + 1 < examples.length}
-      <button class="primary" onclick={() => (exampleIndex += 1)}>{text.nextExample}</button>
+    {#if example && stepIndex + 1 < example.steps.length}
+      <button class="primary" onclick={() => (stepIndex += 1)}>{text.nextMove}</button>
+    {:else if example && exampleIndex + 1 < examples.length}
+      <button class="primary" onclick={showNextExample}>{text.nextExample}</button>
     {:else if example}
       <button class="primary" onclick={start}>{text.startExercises}</button>
     {:else if isSolved && !isDone}
@@ -169,7 +206,7 @@
 
 <style>
   .moves {
-    min-height: 12em;
+    min-height: 16em;
     margin-top: 24px;
     padding-bottom: 16px;
     box-sizing: border-box;

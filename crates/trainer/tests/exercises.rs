@@ -9,12 +9,20 @@ use trainer::{
 };
 
 const MATE: Motif = Motif::MateInOne;
+const MATE_IN_TWO: Motif = Motif::MateInTwo;
 const ROWS: &str = include_str!("../../../content/exercises/mate-in-one-beginner.csv");
 
+/// Two rooks drive the king to the edge. The first move is Ra7+.
+const TWO_ROOKS: &str = "a,8/5k2/1R6/8/8/8/8/R5K1 b - - 0 1,f7e7 a1a7 e7e8 b6b8";
+
 fn trainer_with(rows: &str) -> Result<Trainer, TrainerError> {
+    trainer_for(MATE, rows)
+}
+
+fn trainer_for(motif: Motif, rows: &str) -> Result<Trainer, TrainerError> {
     let content = Content {
         exercises: &[ExerciseFile {
-            motif: MATE,
+            motif,
             level: Level::Beginner,
             rows,
         }],
@@ -113,23 +121,36 @@ fn every_level_has_twenty_exercises_and_two_examples_that_mate() {
     let mut trainer = trainer();
     for level in Level::ALL {
         trainer.set_level(level).unwrap();
-        let expected = MotifSummary {
-            motif: MATE,
+        let expected = [MATE, MATE_IN_TWO].map(|motif| MotifSummary {
+            motif,
             total: 20,
             solved: 0,
             is_started: false,
-        };
-        assert_eq!(trainer.motifs().unwrap(), [expected]);
+        });
+        assert_eq!(trainer.motifs().unwrap(), expected);
     }
     // Opening the Trainer has checked that they are legal and mate.
-    let examples = trainer.examples(MATE);
-    let moves = examples
-        .iter()
-        .map(|example| example.next_move.san.as_str());
-    assert_eq!(moves.collect::<Vec<_>>(), ["Rd8#", "Qxh7#"]);
-    for example in examples {
-        assert!(!example.next_move.explanation.is_empty());
-        assert!(example.position.last_move.is_some());
+    let two_rooks = ["Ra7+", "Ke8", "Rb8#"];
+    let queen = ["Qxd8+", "Rxd8", "Rxd8#"];
+    for (motif, expected) in [
+        (MATE, [&["Rd8#"][..], &["Qxh7#"]]),
+        (MATE_IN_TWO, [&two_rooks, &queen]),
+    ] {
+        let examples = trainer.examples(motif);
+        assert_eq!(examples.len(), 2);
+        for (example, expected) in examples.into_iter().zip(expected) {
+            let moves = example.steps.iter().map(|step| &step.next_move);
+            assert!(moves.clone().all(|played| !played.explanation.is_empty()));
+            assert_eq!(
+                moves.map(|played| &played.san).collect::<Vec<_>>(),
+                expected
+            );
+            // Each step starts where the one before it ended.
+            for steps in example.steps.windows(2) {
+                let last = steps[1].position.last_move.as_ref().unwrap();
+                assert_eq!(last.san, steps[0].next_move.san);
+            }
+        }
     }
 }
 
@@ -334,6 +355,148 @@ fn without_exercises_no_session_starts() {
 }
 
 #[test]
+fn mate_in_two_goes_on_with_the_opponents_reply() {
+    let mut trainer = trainer_for(MATE_IN_TWO, TWO_ROOKS).unwrap();
+    let start = trainer.start_exercises(MATE_IN_TWO).unwrap().unwrap();
+    assert_eq!((start.turn, start.moves_left), (Turn::Player, 2));
+    // Nothing happens on the player's turn.
+    assert_eq!(trainer.play_exercise_reply().unwrap(), start);
+
+    let result = trainer.play_exercise_move("a1", "a7", 0).unwrap();
+    assert_eq!(result.outcome, MoveOutcome::Correct);
+    let waiting = result.exercise;
+    assert_eq!((waiting.turn, waiting.moves_left), (Turn::Opponent, 1));
+    assert_eq!(waiting.legal_moves, []);
+    // Neither the player's next move nor the next Exercise comes before the reply.
+    let early = trainer.play_exercise_move("e7", "e8", 0).unwrap();
+    assert_eq!(early.outcome, MoveOutcome::Illegal);
+    assert_eq!(trainer.next_exercise().unwrap().unwrap(), waiting);
+
+    let replied = trainer.play_exercise_reply().unwrap();
+    assert_eq!((replied.turn, replied.moves_left), (Turn::Player, 1));
+    assert_eq!(replied.position.last_move.as_ref().unwrap().san, "Ke8");
+    assert_eq!(trainer.play_exercise_reply().unwrap(), replied);
+
+    let done = trainer.play_exercise_move("b6", "b8", 0).unwrap().exercise;
+    assert_eq!((done.turn, done.moves_left), (Turn::Complete, 0));
+    assert_eq!(done.progress.right_first_try, 1);
+    assert_eq!(trainer.next_exercise().unwrap(), None);
+}
+
+#[test]
+fn every_move_that_mates_solves_mate_in_two() {
+    let rows = "a,7k/p5pp/8/8/8/8/4Q1PP/3R2K1 b - - 0 1,a7a6 d1d7 a6a5 d7d8";
+    for last in [("d7", "d8"), ("e2", "e8")] {
+        let mut trainer = trainer_for(MATE_IN_TWO, rows).unwrap();
+        trainer.start_exercises(MATE_IN_TWO).unwrap();
+        trainer.play_exercise_move("d1", "d7", 0).unwrap();
+        trainer.play_exercise_reply().unwrap();
+        let result = trainer.play_exercise_move(last.0, last.1, 0).unwrap();
+        assert_eq!(result.outcome, MoveOutcome::Correct);
+        assert_eq!(result.exercise.turn, Turn::Complete);
+    }
+
+    // Mate one move earlier than the solution is no Wrong Move.
+    let mut trainer = trainer_for(MATE_IN_TWO, rows).unwrap();
+    trainer.start_exercises(MATE_IN_TWO).unwrap();
+    let result = trainer.play_exercise_move("e2", "e8", 0).unwrap();
+    assert_eq!(result.outcome, MoveOutcome::Correct);
+    assert_eq!(result.exercise.turn, Turn::Complete);
+    assert_eq!(result.exercise.progress.right_first_try, 1);
+}
+
+#[test]
+fn a_wrong_move_in_either_step_is_one_miss_and_the_hints_start_over() {
+    let right = [("a1", "a7"), ("b6", "b8")];
+    let wrong = [("b6", "b7"), ("a7", "b7")];
+    for missed_step in 0..2 {
+        let folder = tempfile::tempdir().unwrap();
+        let database = folder.path().join("progress.sqlite");
+        let content = Content {
+            exercises: &[ExerciseFile {
+                motif: MATE_IN_TWO,
+                level: Level::Beginner,
+                rows: TWO_ROOKS,
+            }],
+            ..Content::default()
+        };
+        let mut trainer = Trainer::with_content(environment(&database), content).unwrap();
+        trainer.start_exercises(MATE_IN_TWO).unwrap();
+        for step in 0..2 {
+            if step == missed_step {
+                assert_eq!(stored(&database), []);
+                for count in 1..=3 {
+                    let (from, to) = wrong[step];
+                    let result = trainer.play_exercise_move(from, to, 700).unwrap();
+                    assert!(matches!(result.outcome, MoveOutcome::WrongMove { .. }));
+                    let view = result.exercise;
+                    assert_eq!(view.wrong_moves, count);
+                    assert_eq!(view.highlight.is_some(), count >= 2);
+                    let arrow = view.next_move.map(|next| (next.from, next.to));
+                    let (from, to) = right[step];
+                    let expected = (count == 3).then(|| (from.to_owned(), to.to_owned()));
+                    assert_eq!(arrow, expected);
+                }
+            }
+            let (from, to) = right[step];
+            trainer.play_exercise_move(from, to, 1500).unwrap();
+            let view = trainer.play_exercise_reply().unwrap();
+            assert_eq!((view.next_move, view.highlight), (None, None));
+        }
+        let tries = stored(&database);
+        assert_eq!(tries.len(), 1);
+        assert_eq!((tries[0].3, tries[0].4), (false, 700));
+
+        // It returns, and then being right is not stored.
+        let again = trainer.next_exercise().unwrap().unwrap();
+        assert_eq!((again.progress.number, again.moves_left), (None, 2));
+        for (from, to) in right {
+            trainer.play_exercise_move(from, to, 1500).unwrap();
+            trainer.play_exercise_reply().unwrap();
+        }
+        assert_eq!(trainer.next_exercise().unwrap(), None);
+        assert_eq!(stored(&database).len(), 1);
+    }
+}
+
+#[test]
+fn mate_in_two_is_stored_when_it_is_solved() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let mut trainer = Trainer::open(environment(&database)).unwrap();
+    let rows = include_str!("../../../content/exercises/mate-in-two-beginner.csv");
+    let view = trainer.start_exercises(MATE_IN_TWO).unwrap().unwrap();
+    let last = view.position.last_move.unwrap();
+    let mut rows = rows.lines().map(|row| {
+        let moves = row.rsplit(',').next().unwrap();
+        moves.split(' ').collect::<Vec<_>>()
+    });
+    let is_legal = |uci: &str| {
+        let mut moves = view.legal_moves.iter();
+        moves.any(|m| (m.from.as_str(), m.to.as_str()) == (&uci[..2], &uci[2..4]))
+    };
+    let moves = rows
+        .find(|moves| moves[0][..4] == format!("{}{}", last.from, last.to) && is_legal(moves[1]))
+        .unwrap();
+
+    let mut play = |uci: &str, millis| {
+        let result = trainer.play_exercise_move(&uci[..2], &uci[2..4], millis);
+        assert_eq!(result.unwrap().outcome, MoveOutcome::Correct);
+        trainer.play_exercise_reply().unwrap()
+    };
+    let replied = play(moves[1], 1500);
+    assert_eq!(replied.turn, Turn::Player);
+    assert_eq!(stored(&database), []);
+    play(moves[3], 4000);
+    let tries = stored(&database);
+    assert_eq!(tries.len(), 1);
+    assert_eq!(
+        (tries[0].1.as_str(), tries[0].3, tries[0].4),
+        ("mate-in-two", true, 4000)
+    );
+}
+
+#[test]
 fn exercises_that_are_illegal_or_do_not_mate_are_rejected() {
     let start = "7k/p5pp/8/8/8/8/4Q1PP/3R2K1 b - - 0 1";
     for row in [
@@ -344,7 +507,45 @@ fn exercises_that_are_illegal_or_do_not_mate_are_rejected() {
         "a".to_owned(),
     ] {
         let error = trainer_with(&row).err().map(|error| error.to_string());
-        let expected = "exercise a: is not a legal move by the opponent and then mate";
+        let expected =
+            "exercise a: is not a legal move by the opponent and then a solution that mates";
         assert_eq!(error.as_deref(), Some(expected), "{row}");
     }
+}
+
+#[test]
+fn mate_in_two_needs_two_moves_that_end_in_mate() {
+    for moves in [
+        "f7e7 a1a7",
+        "f7e7 a1a7 e7e8",
+        "f7e7 a1a7 e7e8 b6b7",
+        "f7e7 a1a7 e7e6 b6b8",
+    ] {
+        let row = format!("a,8/5k2/1R6/8/8/8/8/R5K1 b - - 0 1,{moves}");
+        assert!(trainer_for(MATE_IN_TWO, &row).is_err(), "{moves}");
+    }
+    // Mate in one has its own number of moves.
+    assert!(trainer_with(TWO_ROOKS).is_err());
+}
+
+#[test]
+fn an_example_explains_every_move() {
+    let examples = r#"
+        [[examples]]
+        motif = "mate-in-two"
+        name = "Two rooks"
+        fen = "8/5k2/1R6/8/8/8/8/R5K1 b - - 0 1"
+        moves = "f7e7 a1a7 e7e8 b6b8"
+        explanations = ["Check.", "Mate."]
+    "#;
+    let content = Content {
+        examples: Some(examples),
+        ..Content::default()
+    };
+    let error = Trainer::with_content(environment(":memory:"), content).err();
+    let expected = "example Two rooks: must explain each move of its solution";
+    assert_eq!(
+        error.map(|error| error.to_string()).as_deref(),
+        Some(expected)
+    );
 }

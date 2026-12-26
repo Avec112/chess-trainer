@@ -45,7 +45,7 @@ A position in the middle of a **Learned Line**, shown without the moves before i
 _Avoid_: Puzzle, flashcard
 
 **Wrong Move**:
-A legal move made in **Practice** or in a **Snapshot** that is not the move the **Line** calls for, or in an **Exercise** that does not solve it. It is announced and taken back so the player can try again.
+A legal move made in **Practice** or in a **Snapshot** that is not the move the **Line** calls for, or in an **Exercise** that is not part of a solution. It is announced and taken back so the player can try again.
 _Avoid_: Mistake, blunder, error
 
 **Exercise**:

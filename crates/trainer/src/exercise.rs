@@ -16,15 +16,25 @@ use crate::{
 #[serde(rename_all = "kebab-case")]
 pub enum Motif {
     MateInOne,
+    MateInTwo,
 }
 
 impl Motif {
-    pub const ALL: [Self; 1] = [Self::MateInOne];
+    pub const ALL: [Self; 2] = [Self::MateInOne, Self::MateInTwo];
 
     /// The name it is stored under, the same as in files and in the UI.
     pub fn name(self) -> &'static str {
         match self {
             Self::MateInOne => "mate-in-one",
+            Self::MateInTwo => "mate-in-two",
+        }
+    }
+
+    /// How many moves an Exercise has: the opponent's last one and the solution.
+    fn move_count(self) -> usize {
+        match self {
+            Self::MateInOne => 2,
+            Self::MateInTwo => 4,
         }
     }
 }
@@ -82,8 +92,7 @@ impl Exercise {
             board.try_play(next).map_err(|_| invalid())?;
             played.push(next);
         }
-        // The opponent's last move and the mate.
-        if played.len() != 2 || board.status() != GameStatus::Won {
+        if played.len() != motif.move_count() || board.status() != GameStatus::Won {
             return Err(invalid());
         }
         Ok(Self {
@@ -100,11 +109,6 @@ impl Exercise {
             Color::Black => Side::White,
         }
     }
-
-    /// The move the hints point out, when the player is to move on `board`.
-    fn solution(&self, board: &Board) -> PlayedMove {
-        describe(board, self.moves[1])
-    }
 }
 
 /// A solved Exercise that shows the player how a Motif works.
@@ -115,8 +119,15 @@ pub struct Example {
     pub(crate) motif: Motif,
     pub name: String,
     pub side: Side,
+    /// One for each move of the solution, the opponent's replies included.
+    pub steps: Vec<ExampleStep>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExampleStep {
     pub position: Position,
-    /// The solution, with an explanation.
+    /// The next move of the solution, with an explanation.
     pub next_move: PlayedMove,
 }
 
@@ -133,23 +144,37 @@ struct ExampleEntry {
     name: String,
     fen: String,
     moves: String,
-    explanation: String,
+    /// One for each move of the solution.
+    explanations: Vec<String>,
 }
 
 pub(crate) fn read_examples(file: &str) -> Result<Vec<Example>, ContentError> {
     let file: ExampleFile = toml::from_str(file)?;
     let read = |entry: ExampleEntry| {
         let exercise = Exercise::read(entry.motif, &entry.name, &entry.fen, &entry.moves)?;
-        let (board, position) = play(&exercise.start, exercise.moves[0]);
+        let solution = &exercise.moves[1..];
+        if entry.explanations.len() != solution.len() {
+            return Err(ContentError::UnexplainedExample { name: entry.name });
+        }
+        let (mut board, mut position) = play(&exercise.start, exercise.moves[0]);
+        let mut steps = vec![];
+        for (&next, explanation) in solution.iter().zip(entry.explanations) {
+            let next_move = PlayedMove {
+                explanation,
+                ..describe(&board, next)
+            };
+            let (board_after, position_after) = play(&board, next);
+            steps.push(ExampleStep {
+                position,
+                next_move,
+            });
+            (board, position) = (board_after, position_after);
+        }
         Ok(Example {
             motif: entry.motif,
             name: entry.name,
             side: exercise.side(),
-            position,
-            next_move: PlayedMove {
-                explanation: entry.explanation,
-                ..exercise.solution(&board)
-            },
+            steps,
         })
     };
     file.examples.into_iter().map(read).collect()
@@ -181,8 +206,12 @@ pub struct ExerciseView {
     pub next_move: Option<PlayedMove>,
     /// The square of the piece to move, as a hint.
     pub highlight: Option<String>,
+    /// Empty unless it is the player's turn.
     pub legal_moves: Vec<SquareMove>,
+    /// In the whole Exercise.
     pub wrong_moves: u32,
+    /// How many moves the player has left to find.
+    pub moves_left: usize,
     pub progress: Progress,
 }
 
@@ -198,7 +227,11 @@ pub(crate) struct ExerciseSession {
     pub(crate) round: Round<Exercise>,
     board: Board,
     position: Position,
+    /// How many of the Exercise's moves have been played. All after a mate.
+    step: usize,
     pub(crate) wrong_moves: u32,
+    /// Since the last right move. The hints follow these.
+    wrong_moves_here: u32,
 }
 
 impl ExerciseSession {
@@ -209,15 +242,19 @@ impl ExerciseSession {
             round,
             board,
             position,
+            step: 1,
             wrong_moves: 0,
+            wrong_moves_here: 0,
         }
     }
 
     pub(crate) fn turn(&self) -> Turn {
-        if self.board.status() == GameStatus::Won {
+        if self.step == self.round.current.moves.len() {
             Turn::Complete
-        } else {
+        } else if self.step % 2 == 1 {
             Turn::Player
+        } else {
+            Turn::Opponent
         }
     }
 
@@ -225,8 +262,12 @@ impl ExerciseSession {
         let turn = self.turn();
         let exercise = &self.round.current;
         let hint = |wrong_moves| {
-            (turn == Turn::Player && self.wrong_moves >= wrong_moves)
-                .then(|| exercise.solution(&self.board))
+            (turn == Turn::Player && self.wrong_moves_here >= wrong_moves)
+                .then(|| describe(&self.board, exercise.moves[self.step]))
+        };
+        let legal_moves = match turn {
+            Turn::Player => legal_moves(&self.board),
+            Turn::Opponent | Turn::Complete => vec![],
         };
         ExerciseView {
             motif: exercise.motif,
@@ -235,18 +276,22 @@ impl ExerciseSession {
             turn,
             next_move: hint(WRONG_MOVES_BEFORE_ARROW),
             highlight: hint(WRONG_MOVES_BEFORE_HIGHLIGHT).map(|solution| solution.from),
-            // None after mate.
-            legal_moves: legal_moves(&self.board)
+            legal_moves: legal_moves
                 .into_iter()
                 .map(|(squares, _)| squares)
                 .collect(),
             wrong_moves: self.wrong_moves,
+            moves_left: (exercise.moves.len() - self.step).div_ceil(2),
             progress: self.round.progress(turn == Turn::Complete),
         }
     }
 
-    /// Plays a move for the player. Every move that mates is right.
+    /// Plays a move for the player. Every move that mates is right. Before the
+    /// last move, so is the stored one.
     pub(crate) fn play(&mut self, from: &str, to: &str) -> MoveOutcome {
+        if self.turn() != Turn::Player {
+            return MoveOutcome::Illegal;
+        }
         let legal = legal_moves(&self.board);
         let Some((_, played)) = legal
             .into_iter()
@@ -263,14 +308,36 @@ impl ExerciseSession {
         if let Some((board, position)) = mate {
             self.board = board;
             self.position = position;
+            self.step = self.round.current.moves.len();
             self.round.complete(self.wrong_moves);
             return MoveOutcome::Correct;
         }
+        // A stored last move mates, so this one comes before it.
+        let stored = self.round.current.moves[self.step];
+        if (played.from, played.to) == (stored.from, stored.to) {
+            self.play_stored();
+            self.wrong_moves_here = 0;
+            return MoveOutcome::Correct;
+        }
         self.wrong_moves += 1;
+        self.wrong_moves_here += 1;
         MoveOutcome::WrongMove {
             attempted: play(&self.board, played).1,
             other_openings: vec![],
         }
+    }
+
+    /// Plays the opponent's reply. Does nothing unless it is their turn.
+    pub(crate) fn play_reply(&mut self) {
+        if self.turn() == Turn::Opponent {
+            self.play_stored();
+        }
+    }
+
+    fn play_stored(&mut self) {
+        let stored = self.round.current.moves[self.step];
+        (self.board, self.position) = play(&self.board, stored);
+        self.step += 1;
     }
 }
 

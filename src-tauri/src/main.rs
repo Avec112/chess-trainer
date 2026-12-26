@@ -314,6 +314,11 @@ fn play_exercise_move(
 }
 
 #[tauri::command]
+fn play_exercise_reply(trainer: SharedTrainer) -> Result<ExerciseView, Failure> {
+    with_trainer(&trainer, |trainer| trainer.play_exercise_reply())
+}
+
+#[tauri::command]
 fn play_move(trainer: SharedTrainer, from: &str, to: &str) -> Result<MoveResult, Failure> {
     with_trainer(&trainer, |trainer| trainer.play_move(from, to))
 }
@@ -394,6 +399,7 @@ fn main() {
             start_exercises,
             next_exercise,
             play_exercise_move,
+            play_exercise_reply,
             play_move,
             play_opponent_move,
             updates::check_for_update,

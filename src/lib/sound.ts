@@ -1,3 +1,5 @@
+import type { Position } from "./trainer";
+
 /**
  * Plays the app's sounds. Uses Web Audio, because WebKitGTK cannot play an
  * `<audio>` element from Tauri's own protocol.
@@ -9,6 +11,9 @@ const FILES = {
 };
 
 export type Sound = keyof typeof FILES;
+
+/** The sound of the last move. Standard notation marks a capture with an x. */
+export const moveSound = ({ lastMove }: Position): Sound => (lastMove?.san.includes("x") ? "capture" : "move");
 
 let context: AudioContext | undefined;
 const loaded = new Map<Sound, Promise<AudioBuffer>>();

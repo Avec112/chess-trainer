@@ -351,7 +351,7 @@ export interface MoveResult {
 }
 
 /** What an Exercise trains. */
-export type Motif = "mate-in-one";
+export type Motif = "mate-in-one" | "mate-in-two";
 
 export interface MotifSummary {
   motif: Motif;
@@ -366,8 +366,13 @@ export interface MotifSummary {
 export interface Example {
   name: string;
   side: Side;
+  /** One for each move of the solution, the opponent's replies included. */
+  steps: ExampleStep[];
+}
+
+export interface ExampleStep {
   position: Position;
-  /** The solution, with an explanation. */
+  /** The next move of the solution, with an explanation. */
   nextMove: PlayedMove;
 }
 
@@ -380,8 +385,12 @@ export interface ExerciseView {
   nextMove: PlayedMove | null;
   /** The square of the piece to move, as a hint. */
   highlight: string | null;
+  /** Empty unless it is the player's turn. */
   legalMoves: SquareMove[];
+  /** In the whole Exercise. */
   wrongMoves: number;
+  /** How many moves the player has left to find. */
+  movesLeft: number;
   progress: Progress;
 }
 
@@ -460,8 +469,9 @@ export const examples = (motif: Motif) => invoke<Example[]>("examples", { motif 
 export const startExercises = (motif: Motif) => invoke<ExerciseView | null>("start_exercises", { motif });
 /** Goes on to the next Exercise. `null` after the last one. */
 export const nextExercise = () => invoke<ExerciseView | null>("next_exercise");
-/** `millis` is the time since the player saw the position. */
+/** `millis` is how long the player has thought about the whole Exercise. */
 export const playExerciseMove = ({ from, to }: SquareMove, millis: number) =>
   invoke<ExerciseResult>("play_exercise_move", { from, to, millis });
+export const playExerciseReply = () => invoke<ExerciseView>("play_exercise_reply");
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");

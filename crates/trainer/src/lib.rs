@@ -29,7 +29,9 @@ use serde::Serialize;
 pub use account::{Account, Rating, Site, Speed, Suggestion};
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 use course::Course;
-pub use exercise::{Example, ExerciseFile, ExerciseResult, ExerciseView, Motif, MotifSummary};
+pub use exercise::{
+    Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, Motif, MotifSummary,
+};
 use exercise::{Exercise, ExerciseSession, ExerciseSet};
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
@@ -102,6 +104,21 @@ const SHIPPED_EXERCISES: &[ExerciseFile] = &[
         motif: Motif::MateInOne,
         level: Level::Experienced,
         rows: include_str!("../../../content/exercises/mate-in-one-experienced.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::MateInTwo,
+        level: Level::Beginner,
+        rows: include_str!("../../../content/exercises/mate-in-two-beginner.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::MateInTwo,
+        level: Level::Improving,
+        rows: include_str!("../../../content/exercises/mate-in-two-improving.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::MateInTwo,
+        level: Level::Experienced,
+        rows: include_str!("../../../content/exercises/mate-in-two-experienced.csv"),
     },
 ];
 const SHIPPED_EXAMPLES: &str = include_str!("../../../content/exercises/examples.toml");
@@ -850,8 +867,8 @@ impl Trainer {
         Ok(Some(self.exercises.insert(session).view()))
     }
 
-    /// Plays a move in an Exercise, `millis` after the player saw the position.
-    /// The first try is saved at once.
+    /// Plays a move in an Exercise. `millis` is how long the player has thought
+    /// about the whole Exercise. The first try is saved once it is wrong or solved.
     pub fn play_exercise_move(
         &mut self,
         from: &str,
@@ -862,8 +879,11 @@ impl Trainer {
         let session = self.exercises.as_mut().ok_or(TrainerError::NoSession)?;
         let outcome = session.play(from, to);
         let is_right = outcome == MoveOutcome::Correct;
-        let is_first_try =
-            outcome != MoveOutcome::Illegal && session.wrong_moves == u32::from(!is_right);
+        let is_first_try = match outcome {
+            MoveOutcome::Correct => session.turn() == Turn::Complete && session.wrong_moves == 0,
+            MoveOutcome::WrongMove { .. } => session.wrong_moves == 1,
+            MoveOutcome::TakenBack { .. } | MoveOutcome::Illegal => false,
+        };
         if is_first_try && !session.round.is_retry() {
             let exercise = &session.round.current;
             self.storage
@@ -873,6 +893,13 @@ impl Trainer {
             outcome,
             exercise: session.view(),
         })
+    }
+
+    /// Plays the opponent's reply in an Exercise. Does nothing on the player's turn.
+    pub fn play_exercise_reply(&mut self) -> Result<ExerciseView, TrainerError> {
+        let session = self.exercises.as_mut().ok_or(TrainerError::NoSession)?;
+        session.play_reply();
+        Ok(session.view())
     }
 
     /// When the player last saw a Learned Line through the position, outside of

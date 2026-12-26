@@ -20,7 +20,7 @@
   import Board from "./Board.svelte";
   import { numbered } from "./notation";
   import { keepVisible } from "./scroll";
-  import type { Sound } from "./sound";
+  import { moveSound, type Sound } from "./sound";
   import { text } from "./text";
   import * as trainer from "./trainer";
 
@@ -95,9 +95,6 @@
 
   const wrongMoveText = (otherOpenings: string[]) =>
     otherOpenings.length > 0 ? text.otherOpening(otherOpenings) : text.wrongMove;
-
-  /** The sound of the last move. Standard notation marks a capture with an x. */
-  const moveSound = ({ lastMove }: trainer.Position): Sound => (lastMove?.san.includes("x") ? "capture" : "move");
 
   function startRequested() {
     switch (request.kind) {
