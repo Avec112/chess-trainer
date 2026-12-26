@@ -1,6 +1,6 @@
 # Exercises: mate, and later tactics
 
-Terms follow `GLOSSARY.md`. "Decided" marks what the owner decided. The rest is a proposal that the owner has not yet approved for building.
+Issue: #26. Terms follow `GLOSSARY.md`. "Decided" marks what the owner decided. The rest is a proposal that the owner has not yet approved for building.
 
 ## Why
 
