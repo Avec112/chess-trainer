@@ -39,7 +39,7 @@ fn learn_suggestions(trainer: &mut Trainer, times: usize) -> Vec<String> {
 }
 
 /// How many Lines the course has for a beginner.
-const COURSE_LINES: usize = 11;
+const COURSE_LINES: usize = 13;
 
 #[test]
 fn a_beginner_takes_turns_between_the_course_openings() {
@@ -52,12 +52,14 @@ fn a_beginner_takes_turns_between_the_course_openings() {
             "queens-pawn-london",
             "e4-scandinavian-qe6",
             "scandinavian-e5",
-            "queens-pawn-queens-gambit-declined",
+            "queens-pawn-qgd-nf3-bg5",
             "italian-giuoco-pianissimo",
             "scandinavian-nf3",
-            "queens-pawn-colle",
+            "queens-pawn-nf3-nc3",
             "italian-philidor",
+            "queens-pawn-nc3-nb5",
             "e4-french-exchange",
+            "queens-pawn-london-bxd6",
         ]
     );
 }

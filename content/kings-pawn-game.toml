@@ -76,3 +76,744 @@ moves = [
   ["Bc4", "White develops the bishop and defends the pawn on d5."],
   ["Nxd5", "Take the pawn. Your knight stands well in the center and defends the pawn on f4."],
 ]
+
+[[lines]]
+id = "kings-pawn-italian-castles"
+name = "Giuoco Pianissimo, with O-O"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5",
+  ["O-O", "White castles before pushing any more pawns."],
+  ["Nf6", "Develop your other knight and attack the pawn on e4."],
+  ["d3", "White defends e4 and opens the way for the bishop on c1."],
+  ["d6", "Defend e5 and open the way for your other bishop."],
+  ["h3", "White stops your bishop from going to g4 and pinning the knight."],
+  ["O-O", "Castle too. Your king is safe and your rook joins the game."],
+  ["Nc3", "White develops the other knight."],
+  ["Na5", "Attack the bishop on c4. You trade your knight for it, and White's strongest attacker is gone."],
+]
+
+[[lines]]
+id = "kings-pawn-italian-nc3"
+name = "Giuoco Pianissimo, with Nc3"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5",
+  ["Nc3", "White develops the other knight and defends e4."],
+  ["Nf6", "Develop your other knight."],
+  ["d3", "White opens the way for the bishop on c1."],
+  ["d6", "Defend e5 and open the way for your other bishop."],
+  ["Bg5", "White pins your knight to the queen."],
+  ["h6", "Ask the bishop to take or move away."],
+  ["Bxf6", "White takes the knight."],
+  ["Qxf6", "Take back with the queen. It now looks at f2 together with your bishop."],
+  ["Nd5", "White attacks your queen and the pawn on c7."],
+  ["Qd8", "Move the queen back, where it defends c7."],
+  ["c3", "White prepares d4."],
+  ["O-O", "Castle. Next you can chase the knight on d5 away, and you have both bishops."],
+]
+
+[[lines]]
+id = "kings-pawn-italian-d3-bg5"
+name = "Giuoco Pianissimo, with d3 and Bg5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5",
+  ["d3", "White defends e4 and opens the way for the bishop on c1."],
+  ["Nf6", "Develop your other knight."],
+  ["Bg5", "White pins your knight to the queen."],
+  ["h6", "Ask the bishop to take or move away."],
+  ["Bh4", "White keeps the pin."],
+  ["d6", "Defend e5 and open the way for your other bishop."],
+  ["h3", "White stops your bishop from going to g4."],
+  ["g5", "End the pin. Your king has not castled, so these pawn moves do not weaken it yet."],
+  ["Bg3", "White saves the bishop."],
+  ["Qe7", "Defend e5 once more. Next you can play Be6 and castle long, away from the pawns you have moved."],
+]
+
+[[lines]]
+id = "kings-pawn-italian-d3-ng5"
+name = "Giuoco Pianissimo, with d3 and Ng5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "d3", "Nf6",
+  ["Ng5", "White attacks f7 with two pieces, but this is a mistake. You can defend it by castling."],
+  ["O-O", "Castle. Your rook now defends f7 together with your king."],
+  ["Nxf7", "White takes the pawn, but this is a mistake. White gives two pieces for a rook and a pawn."],
+  ["Rxf7", "Take the knight."],
+  ["Bxf7+", "White takes the rook with check."],
+  ["Kxf7", "Take the bishop. You have a bishop and a knight for a rook and a pawn, which is a good trade."],
+  ["O-O", "White castles."],
+  ["d5", "Take space in the center and open the way for your bishop on c8. You have more pieces to attack with."],
+]
+
+[[lines]]
+id = "kings-pawn-italian-center"
+name = "Italian Game, with d4"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "c3", "Nf6",
+  ["d4", "White takes the center and attacks your bishop."],
+  ["exd4", "Take the pawn."],
+  ["cxd4", "White takes back and attacks your bishop."],
+  ["Bb4+", "Move the bishop away with check, so White has no time to push the center pawns."],
+  ["Bd2", "White blocks the check."],
+  ["Bxd2+", "Trade bishops."],
+  ["Nbxd2", "White takes back."],
+  ["d5", "Break up White's center before it can move forward."],
+  ["exd5", "White takes the pawn."],
+  ["Nxd5", "Take back. Your knight stands well in front of White's pawn on d4."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. No other pawn can defend the one on d4, so you can attack it later."],
+]
+
+[[lines]]
+id = "kings-pawn-italian-center-e5"
+name = "Italian Game, with d4 and e5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "c3", "Nf6", "d4", "exd4",
+  ["e5", "White attacks your knight."],
+  ["d5", "Do not move the knight yet. Attack the bishop on c4 instead."],
+  ["Bb5", "White saves the bishop and pins your knight on c6."],
+  ["Ne4", "Now move the knight to a strong square in the center."],
+  ["cxd4", "White takes back and attacks your bishop."],
+  ["Bb6", "Save the bishop. It still attacks d4."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. The pin on your knight is gone, and your knight on e4 is hard to chase away."],
+]
+
+[[lines]]
+id = "kings-pawn-italian-gambit"
+name = "Italian Gambit, with Ng5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5",
+  ["d4", "White offers a pawn to open the center."],
+  ["exd4", "Take with the pawn, and your bishop stays where it is."],
+  ["Ng5", "White attacks f7 with two pieces."],
+  ["Nh6", "Develop the knight and defend f7."],
+  ["Nxf7", "White takes the pawn."],
+  ["Nxf7", "Take the knight."],
+  ["Bxf7+", "White takes back with check."],
+  ["Kxf7", "Take the bishop."],
+  ["Qh5+", "White gives check and attacks your bishop on c5."],
+  ["g6", "Block the check and attack the queen."],
+  ["Qxc5", "White wins the piece back."],
+  ["d5", "Open the way for your bishop and attack e4. The pieces are even, but yours come out faster."],
+]
+
+[[lines]]
+id = "kings-pawn-evans-gambit"
+name = "Evans Gambit"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5",
+  ["b4", "White offers a pawn to win time for the center."],
+  ["Bxb4", "Take the pawn."],
+  ["c3", "White attacks your bishop and prepares d4."],
+  ["Ba5", "Move the bishop back. It still looks at c3."],
+  ["d4", "White takes the center."],
+  ["exd4", "Take another pawn."],
+  ["O-O", "White castles and leaves the pawn for now."],
+  ["Nge7", "Develop toward the center and get ready for d5."],
+  ["cxd4", "White takes a pawn back."],
+  ["d5", "Strike in the center and attack the bishop."],
+  ["exd5", "White takes the pawn."],
+  ["Nxd5", "Take back. You are a pawn ahead, and White's big center is gone."],
+]
+
+[[lines]]
+id = "kings-pawn-italian-ng5"
+name = "Italian Game, with an Early Ng5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5",
+  ["Ng5", "White attacks f7, but this is a mistake. Nothing defends the knight."],
+  ["Qxg5", "Take the knight with your queen."],
+  ["d4", "White attacks your queen and your bishop at once."],
+  ["Qxg2", "Save the queen by taking a pawn, and attack the rook."],
+  ["Rf1", "White saves the rook."],
+  ["Qxe4+", "Take another pawn with check. You have won a knight and two pawns."],
+]
+
+[[lines]]
+id = "kings-pawn-ruy-exchange-nxe5"
+name = "Ruy Lopez Exchange, with Nxe5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bb5", "a6",
+  ["Bxc6", "White takes the knight that defends e5."],
+  ["dxc6", "Take back with this pawn, which opens the way for your queen and your bishop on c8."],
+  ["Nxe5", "White takes the pawn."],
+  ["Qd4", "Attack the knight and the pawn on e4 at once. You win the pawn back."],
+  ["Nf3", "White saves the knight and attacks your queen."],
+  ["Qxe4+", "Take the pawn with check."],
+  ["Qe2", "White offers to trade queens."],
+  ["Qxe2+", "Trade queens."],
+  ["Kxe2", "White takes back with the king and can no longer castle."],
+  ["Bf5", "Develop your bishop and attack c2. You have both bishops and an easy game."],
+]
+
+[[lines]]
+id = "kings-pawn-ruy-exchange-castles"
+name = "Ruy Lopez Exchange, with O-O"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Bxc6", "dxc6",
+  ["O-O", "White castles. Now the threat to take on e5 is real."],
+  ["Bg4", "Pin the knight, so it cannot safely take on e5."],
+  ["h3", "White asks your bishop to move away."],
+  ["h5", "Leave the bishop there. If White takes it, your pawn takes back and opens the h-file for your rook."],
+  ["d3", "White does not take, and defends e4."],
+  ["Qf6", "Attack the knight on f3 once more."],
+  ["Nbd2", "White defends the knight."],
+  ["Ne7", "Develop your knight. It can go to g6, and your king can castle long."],
+]
+
+[[lines]]
+id = "kings-pawn-scotch-nxc6-qf3"
+name = "Scotch Game, with Nxc6 and Qf3"
+moves = [
+  "e4", "e5", "Nf3", "Nc6",
+  ["d4", "White attacks e5 and opens the center."],
+  ["exd4", "Take the pawn."],
+  ["Nxd4", "White takes back."],
+  ["Bc5", "Develop your bishop and attack the knight on d4."],
+  ["Nxc6", "White takes your knight."],
+  ["Qf6", "Do not take back yet. You threaten checkmate with Qxf2, and you can take the knight on the next move."],
+  ["Qf3", "White stops the checkmate and offers to trade queens."],
+  ["Qxf3", "Trade queens."],
+  ["gxf3", "White takes back."],
+  ["bxc6", "Now take the knight."],
+  ["Be3", "White offers to trade bishops."],
+  ["Bxe3", "Trade bishops."],
+  ["fxe3", "White takes back."],
+  ["Nf6", "Develop your knight. White has two pawns on the e-file and a lonely one on h2, which can become weak."],
+]
+
+[[lines]]
+id = "kings-pawn-scotch-nxc6-be3"
+name = "Scotch Game, with Nxc6 and Be3"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Bc5", "Nxc6", "Qf6",
+  ["Be3", "White blocks your bishop, but this is a mistake. It leaves White with weak pawns."],
+  ["Bxe3", "Take the bishop."],
+  ["fxe3", "White takes back and gets two weak pawns on the e-file."],
+  ["dxc6", "Now take the knight, and open the way for your bishop on c8."],
+  ["Nc3", "White develops a knight and defends e4."],
+  ["Qh4+", "Give check. White has to weaken the king's side even more."],
+  ["g3", "White blocks the check."],
+  ["Qe7", "Move the queen back, where it faces the weak pawns. You can develop calmly and attack them."],
+]
+
+[[lines]]
+id = "kings-pawn-scotch-nxc6-f3"
+name = "Scotch Game, with Nxc6 and f3"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Bc5", "Nxc6", "Qf6",
+  ["f3", "White stops the checkmate with a pawn."],
+  ["bxc6", "Now take the knight. Your pawns get more control of the center."],
+  ["Nc3", "White develops a knight."],
+  ["Ne7", "Develop your knight and get ready to castle. Your bishop on c5 stops White from castling short."],
+]
+
+[[lines]]
+id = "kings-pawn-scotch-be3"
+name = "Scotch Game, with Be3"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Bc5",
+  ["Be3", "White defends the knight. Now it threatens to take on c6 and uncover an attack on your bishop."],
+  ["Qf6", "Attack the knight on d4 once more."],
+  ["c3", "White defends the knight with a pawn."],
+  ["Nge7", "Develop your other knight and defend the one on c6."],
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["Ne5", "Attack the bishop."],
+  ["Be2", "White moves the bishop back."],
+  ["Qg6", "Attack the pawns on e4 and g2 at once."],
+  ["O-O", "White castles and defends g2."],
+  ["d6", "Defend your knight and open the way for your bishop on c8. All your pieces have good squares."],
+]
+
+[[lines]]
+id = "kings-pawn-scotch-gambit"
+name = "Scotch Gambit"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4",
+  ["Bc4", "White develops the bishop instead of taking back."],
+  ["Bc5", "Develop your bishop and defend the pawn on d4."],
+  ["c3", "White offers another pawn for quick development."],
+  ["Nf6", "Develop your knight and attack e4 instead of taking more pawns."],
+  ["cxd4", "White takes back and attacks your bishop."],
+  ["Bb4+", "Move the bishop away with check."],
+  ["Nc3", "White blocks the check with a knight."],
+  ["Nxe4", "Take the pawn. The knight on c3 is pinned to the king and cannot take back."],
+  ["O-O", "White castles, which ends the pin."],
+  ["Bxc3", "Take the knight before it can take yours."],
+  ["bxc3", "White takes back."],
+  ["d5", "Defend your knight and attack the bishop. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "kings-pawn-scotch-ng5"
+name = "Scotch Game, with an Early Ng5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4",
+  ["Ng5", "White attacks f7, but this is a mistake. Only one piece attacks it, and you can hit the knight."],
+  ["Be7", "Develop the bishop and attack the knight."],
+  ["Nxf7", "White takes the pawn, but this is a mistake. The attack is not strong enough."],
+  ["Kxf7", "Take the knight."],
+  ["Bc4+", "White gives check."],
+  ["d5", "Block the check with a pawn. It costs a pawn, but opens the way for your pieces."],
+  ["Bxd5+", "White takes the pawn with check."],
+  ["Ke8", "Step back to safety."],
+  ["O-O", "White castles."],
+  ["Nf6", "Develop your knight and attack the bishop. White has too little for the knight you have won."],
+]
+
+[[lines]]
+id = "kings-pawn-four-knights-bc4"
+name = "Four Knights, with Bc4 and Bxd5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6",
+  ["Nc3", "White develops the other knight and defends e4."],
+  ["Nf6", "Develop your other knight too."],
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["Nxe4", "Take the pawn. You win the piece back with a fork."],
+  ["Nxe4", "White takes your knight."],
+  ["d5", "Fork the bishop and the knight with your pawn."],
+  ["Bxd5", "White takes the pawn, but this is a mistake. It gives you both bishops and the center."],
+  ["Qxd5", "Take back. Your queen also attacks the knight on e4."],
+  ["Nc3", "White saves the knight and attacks your queen."],
+  ["Qa5", "Move the queen to a safe square."],
+  ["O-O", "White castles."],
+  ["Bg4", "Pin the knight on f3 to the queen."],
+  ["h3", "White asks the bishop to move away."],
+  ["Bh5", "Keep the pin. You have both bishops, and you can castle long."],
+]
+
+[[lines]]
+id = "kings-pawn-four-knights-d4"
+name = "Scotch Four Knights"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Nc3", "Nf6",
+  ["d4", "White opens the center."],
+  ["exd4", "Take the pawn."],
+  ["Nxd4", "White takes back."],
+  ["Bb4", "Pin the knight that defends e4."],
+  ["Nxc6", "White trades knights."],
+  ["bxc6", "Take back toward the center, so this pawn can support d5."],
+  ["Bd3", "White defends e4."],
+  ["d5", "Attack the center at once."],
+  ["exd5", "White takes the pawn."],
+  ["cxd5", "Take back. You have a pawn in the center, and White has none."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your pieces have open lines."],
+]
+
+[[lines]]
+id = "kings-pawn-four-knights-bb5"
+name = "Four Knights, with Bb5 and Bxc6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Nc3", "Nf6",
+  ["Bb5", "White attacks the knight that defends e5."],
+  ["Bb4", "Do the same to White. Your bishop attacks the knight that defends e4."],
+  ["Bxc6", "White takes the knight."],
+  ["dxc6", "Take back and open the way for your bishop on c8."],
+  ["Nxe5", "White takes the pawn."],
+  ["Nxe4", "Take a pawn too."],
+  ["Nxe4", "White takes your knight."],
+  ["Qd4", "Attack both knights. White can only save one of them."],
+  ["O-O", "White castles and lets one knight go."],
+  ["Qxe5", "Take a knight. The pieces are even, and you have both bishops."],
+]
+
+[[lines]]
+id = "kings-pawn-four-knights-d3"
+name = "Four Knights, with d3"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Nc3", "Nf6",
+  ["d3", "White defends e4 and plays quietly."],
+  ["Bb4", "Pin the knight on c3 to the king."],
+  ["Bd2", "White ends the pin."],
+  ["O-O", "Castle. Your king is safe before the center opens."],
+  ["Be2", "White gets ready to castle."],
+  ["d5", "Take space in the center while White plays quietly."],
+]
+
+[[lines]]
+id = "kings-pawn-ponziani"
+name = "Ponziani Opening"
+moves = [
+  "e4", "e5", "Nf3", "Nc6",
+  ["c3", "White prepares to push a pawn to d4."],
+  ["Nf6", "Develop your knight and attack e4, which White has not defended."],
+  ["d4", "White strikes in the center."],
+  ["exd4", "Take the pawn."],
+  ["e5", "White attacks your knight."],
+  ["Nd5", "Move the knight to a strong square in the center."],
+  ["cxd4", "White takes back and has a big center."],
+  ["d6", "Attack the center before it becomes strong."],
+  ["Bb5", "White pins your knight to the king."],
+  ["a6", "Ask the bishop to take or move away. White has to use time while you attack the center."],
+]
+
+[[lines]]
+id = "kings-pawn-nf3-d3"
+name = "King's Pawn Game, with Nf3 and d3"
+moves = [
+  "e4", "e5", "Nf3", "Nc6",
+  ["d3", "White plays quietly and defends e4."],
+  ["Nf6", "Develop your other knight. You are ready to take the center with d5."],
+  ["Be2", "White gets ready to castle."],
+  ["d5", "Take the center that White has left to you."],
+  ["exd5", "White takes the pawn."],
+  ["Nxd5", "Take back."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Nc3", "White attacks your knight in the center."],
+  ["Nxc3", "Trade knights and give White two pawns on the c-file."],
+  ["bxc3", "White takes back."],
+  ["O-O", "Castle. White's pawns on the c-file are weak, and your pawn on e5 gives you space."],
+]
+
+[[lines]]
+id = "kings-pawn-bishop-nf3"
+name = "Bishop's Opening, with Nf3"
+moves = [
+  "e4", "e5",
+  ["Bc4", "White aims the bishop at f7 before moving a knight."],
+  ["Nc6", "Develop a knight and defend e5."],
+  ["Nf3", "White attacks e5. This is now the Italian Game."],
+  ["Bc5", "Develop your bishop as you do in the Italian Game."],
+  ["O-O", "White castles."],
+  ["Nf6", "Develop your other knight."],
+  ["d3", "White defends e4."],
+  ["d6", "Defend e5 and open the way for your other bishop."],
+  ["c3", "White prepares d4."],
+  ["O-O", "Castle. You have reached the same setup as in the Italian Game."],
+]
+
+[[lines]]
+id = "kings-pawn-bishop-d3"
+name = "Bishop's Opening, with d3"
+moves = [
+  "e4", "e5", "Bc4", "Nc6",
+  ["d3", "White defends e4 and plays quietly."],
+  ["Bc5", "Develop your bishop to an active square."],
+  ["Nf3", "White attacks e5, which your knight defends."],
+  ["Nf6", "Develop your other knight."],
+  ["O-O", "White castles."],
+  ["d6", "Defend e5 and open the way for your other bishop."],
+  ["c3", "White prepares d4."],
+  ["O-O", "Castle. This is the same setup as in the Italian Game."],
+]
+
+[[lines]]
+id = "kings-pawn-bishop-qf3"
+name = "Bishop's Opening, with Qf3"
+moves = [
+  "e4", "e5", "Bc4", "Nc6",
+  ["Qf3", "White threatens checkmate with Qxf7."],
+  ["Nf6", "Block the queen's way to f7 and develop a knight."],
+  ["Ne2", "White develops the knight here, since the queen has taken f3."],
+  ["Bc5", "Develop your bishop to an active square."],
+  ["d3", "White defends e4."],
+  ["d6", "Defend e5 and open the way for your other bishop."],
+  ["Nbc3", "White develops the other knight."],
+  ["Na5", "Attack the bishop on c4, which is part of every attack on f7."],
+  ["Bb3", "White lets you take it."],
+  ["Nxb3", "Trade your knight for the bishop."],
+  ["axb3", "White takes back."],
+  ["c6", "Keep the knight on c3 out of d5. The attack on f7 is over."],
+]
+
+[[lines]]
+id = "kings-pawn-bishop-qh5"
+name = "Bishop's Opening, with Qh5"
+moves = [
+  "e4", "e5", "Bc4", "Nc6",
+  ["Qh5", "White threatens checkmate with Qxf7, but brings the queen out too early."],
+  ["g6", "Stop the checkmate and chase the queen away."],
+  ["Qf3", "White threatens checkmate on f7 again."],
+  ["Nf6", "Block the queen's way to f7 and develop."],
+  ["d3", "White defends e4, but this is a mistake. Your knight can now jump forward."],
+  ["Nd4", "Attack the queen and the pawn on c2 at once."],
+  ["Qd1", "White moves the queen back to defend c2. White has lost a lot of time."],
+  ["d5", "Open the center while you are ahead in development, and attack the bishop."],
+  ["exd5", "White takes the pawn."],
+  ["Nxd5", "Take back. Both your knights stand in the center, and White has only one piece out."],
+]
+
+[[lines]]
+id = "kings-pawn-bishop-nc3"
+name = "Bishop's Opening, with Nc3"
+moves = [
+  "e4", "e5", "Bc4", "Nc6",
+  ["Nc3", "White develops a knight."],
+  ["Nf6", "Develop your other knight."],
+  ["d3", "White defends e4."],
+  ["Na5", "Attack the bishop, so you can trade your knight for it."],
+  ["Bb3", "White lets you take it."],
+  ["Nxb3", "Take the bishop."],
+  ["axb3", "White takes back."],
+  ["d5", "Strike in the center."],
+  ["exd5", "White takes the pawn."],
+  ["Nxd5", "Take back. You have both bishops and a good share of the center."],
+]
+
+[[lines]]
+id = "kings-pawn-bishop-c3"
+name = "Bishop's Opening, with c3"
+moves = [
+  "e4", "e5", "Bc4", "Nc6",
+  ["c3", "White prepares d4."],
+  ["Nf6", "Develop your knight and attack e4."],
+  ["d3", "White defends e4."],
+  ["d5", "Strike in the center and attack the bishop."],
+  ["exd5", "White takes the pawn."],
+  ["Nxd5", "Take back."],
+  ["Nf3", "White develops a knight and attacks e5."],
+  ["Nb6", "Attack the bishop, so White has no time for more threats."],
+  ["Bb5", "White pins your knight, which defends e5."],
+  ["Bd6", "Develop your bishop and defend e5 once more."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. Your center is safe, and White's pawn on d3 can become weak."],
+]
+
+[[lines]]
+id = "kings-pawn-vienna-gambit-qf3"
+name = "Vienna Gambit, with Qf3"
+moves = [
+  "e4", "e5",
+  ["Nc3", "White develops a knight and defends e4."],
+  ["Nf6", "Develop a knight. You are ready to strike with d5."],
+  ["f4", "White offers a pawn. This is the Vienna Gambit."],
+  ["d5", "Do not take the pawn, since e5 would then chase your knight. Strike back in the center."],
+  ["fxe5", "White takes the pawn and attacks your knight."],
+  ["Nxe4", "Take a pawn back. Your knight stands strongly in the center."],
+  ["Qf3", "White attacks your knight with the queen."],
+  ["Nc6", "Develop, and attack the pawn on e5. If White takes your knight, Nd4 attacks the queen."],
+  ["Bb5", "White pins the knight on c6."],
+  ["Nxc3", "Take the knight."],
+  ["bxc3", "White takes back."],
+  ["Qh4+", "Give check, so White has no time to use the pin."],
+  ["g3", "White blocks with a pawn and attacks your queen."],
+  ["Qe4+", "Give check again, and attack the rook on h1. White has to trade queens."],
+  ["Qxe4", "White trades queens."],
+  ["dxe4", "Take back. White's attack is over, and the pawns on e5 and the c-file are weak."],
+]
+
+[[lines]]
+id = "kings-pawn-vienna-gambit-nf3"
+name = "Vienna Gambit, with Nf3"
+moves = [
+  "e4", "e5", "Nc3", "Nf6", "f4", "d5", "fxe5", "Nxe4",
+  ["Nf3", "White develops a knight and stops your queen from coming to h4."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["d4", "White supports the pawn on e5."],
+  ["O-O", "Castle."],
+  ["Bd3", "White attacks your knight on e4."],
+  ["f5", "Defend the knight. It holds the center, and your rook gets work on the f-file."],
+]
+
+[[lines]]
+id = "kings-pawn-vienna-gambit-nxe4"
+name = "Vienna Gambit, with Nxe4"
+moves = [
+  "e4", "e5", "Nc3", "Nf6", "f4", "d5", "fxe5", "Nxe4",
+  ["Nxe4", "White trades knights."],
+  ["dxe4", "Take back. Your pawn on e4 makes it hard for White to develop."],
+  ["d4", "White wants a strong center."],
+  ["exd3", "Take the pawn as it passes yours."],
+  ["Bxd3", "White takes back and develops the bishop."],
+  ["Nc6", "Develop a knight and attack e5."],
+  ["Nf3", "White defends the pawn."],
+  ["Bc5", "Develop your bishop. It stops White from castling short, and the pawn on e5 is weak."],
+]
+
+[[lines]]
+id = "kings-pawn-vienna-bc4"
+name = "Vienna Game, with Bc4"
+moves = [
+  "e4", "e5", "Nc3", "Nf6",
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["Nc6", "Develop your other knight and defend e5."],
+  ["d3", "White defends e4."],
+  ["Na5", "Attack the bishop, so you can trade your knight for it."],
+  ["Nf3", "White develops, and attacks e5."],
+  ["Nxc4", "Take the bishop."],
+  ["dxc4", "White takes back."],
+  ["Bb4", "Pin the knight that defends e4. If White takes e5, you can take on e4."],
+]
+
+[[lines]]
+id = "kings-pawn-vienna-four-knights"
+name = "Vienna Game, with Nf3"
+moves = [
+  "e4", "e5", "Nc3", "Nf6",
+  ["Nf3", "White develops the other knight and attacks e5."],
+  ["Nc6", "Defend e5. This is now the Four Knights."],
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["Nxe4", "Take the pawn. You win the piece back with a fork."],
+  ["Nxe4", "White takes your knight."],
+  ["d5", "Fork the bishop and the knight with your pawn."],
+  ["Bd3", "White saves the bishop and defends the knight."],
+  ["dxe4", "Take the knight. You have your piece back."],
+  ["Bxe4", "White takes the pawn."],
+  ["Bd6", "Develop your bishop and defend e5."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. The game is even, and your pieces come out easily."],
+]
+
+[[lines]]
+id = "kings-pawn-center-qe3"
+name = "Center Game, with Qe3"
+moves = [
+  "e4", "e5",
+  ["d4", "White opens the center at once."],
+  ["exd4", "Take the pawn."],
+  ["Qxd4", "White takes back with the queen, which comes out early."],
+  ["Nc6", "Develop a knight and attack the queen."],
+  ["Qe3", "White moves the queen away."],
+  ["Nf6", "Develop your other knight and attack e4."],
+  ["Nc3", "White defends e4."],
+  ["Bb4", "Pin the knight that defends e4."],
+  ["Bd2", "White ends the pin."],
+  ["O-O", "Castle. Your king is safe, and your rook can come to e8."],
+  ["O-O-O", "White castles long."],
+  ["Re8", "Put the rook on the same file as White's queen. The pawn on e4 is in danger."],
+]
+
+[[lines]]
+id = "kings-pawn-center-qd1"
+name = "Center Game, with Qd1"
+moves = [
+  "e4", "e5", "d4", "exd4", "Qxd4", "Nc6",
+  ["Qd1", "White moves the queen all the way back. You are now ahead in development."],
+  ["Nf6", "Develop your other knight and attack e4."],
+  ["Nc3", "White defends e4."],
+  ["Bb4", "Pin the knight that defends e4."],
+  ["Bd2", "White ends the pin."],
+  ["O-O", "Castle. You have three pieces out and a safe king."],
+  ["Bd3", "White defends e4 once more."],
+  ["d5", "Open the center while White's king is still there."],
+  ["exd5", "White takes the pawn."],
+  ["Nxd5", "Take back."],
+  ["Nxd5", "White trades knights, but this is a mistake. It brings your queen to a strong square."],
+  ["Qxd5", "Take back and attack the pawn on g2."],
+  ["Bxb4", "White takes your bishop."],
+  ["Nxb4", "Take back. You attack the bishop on d3 and the pawn on g2 at once."],
+]
+
+[[lines]]
+id = "kings-pawn-danish-gambit"
+name = "Danish Gambit"
+moves = [
+  "e4", "e5", "d4", "exd4",
+  ["c3", "White offers pawns for quick development."],
+  ["d5", "Do not take more pawns. Open the center for your own pieces instead."],
+  ["exd5", "White takes the pawn."],
+  ["Qxd5", "Take back. Your queen is strong in the center, since White's pawn on c3 stands where the knight belongs."],
+  ["cxd4", "White takes back."],
+  ["Nc6", "Develop a knight and attack d4."],
+  ["Nf3", "White defends the pawn."],
+  ["Bg4", "Pin the knight that defends d4."],
+  ["Be2", "White ends the pin."],
+  ["Bb4+", "Develop your other bishop with check."],
+  ["Nc3", "White blocks the check and attacks your queen, but the knight is pinned."],
+  ["Bxf3", "Take the knight that defends d4."],
+  ["Bxf3", "White takes back and attacks your queen."],
+  ["Qc4", "Stop White from castling, and attack d4 once more."],
+]
+
+[[lines]]
+id = "kings-pawn-center-nf3"
+name = "Center Game, with Nf3"
+moves = [
+  "e4", "e5", "d4", "exd4",
+  ["Nf3", "White develops before taking the pawn back."],
+  ["Nc6", "Develop a knight and defend your pawn. This is now the Scotch Game."],
+  ["Nxd4", "White takes the pawn."],
+  ["Bc5", "Develop your bishop and attack the knight on d4."],
+  ["Be3", "White defends the knight."],
+  ["Qf6", "Attack the knight on d4 once more."],
+  ["c3", "White defends the knight with a pawn."],
+  ["Nge7", "Develop your other knight and defend the one on c6."],
+  ["Bc4", "White develops the bishop and aims at f7."],
+  ["Ne5", "Attack the bishop."],
+  ["Be2", "White moves the bishop back."],
+  ["Qg6", "Attack the pawns on e4 and g2 at once."],
+  ["O-O", "White castles and defends g2."],
+  ["d6", "Defend your knight and open the way for your bishop on c8. All your pieces have good squares."],
+]
+
+[[lines]]
+id = "kings-pawn-d3"
+name = "King's Pawn Game, with d3"
+moves = [
+  "e4", "e5",
+  ["d3", "White plays quietly and defends e4."],
+  ["Nf6", "Develop a knight. You are ready to take the center with d5."],
+  ["Nf3", "White attacks e5."],
+  ["Nc6", "Develop your other knight and defend e5."],
+  ["Be2", "White gets ready to castle."],
+  ["d5", "Take the center that White has left to you."],
+  ["exd5", "White takes the pawn."],
+  ["Nxd5", "Take back."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["h3", "White stops your bishop from going to g4."],
+  ["O-O", "Castle. You have more space, and your pieces have good squares."],
+]
+
+[[lines]]
+id = "kings-pawn-kings-gambit-e5"
+name = "King's Gambit Accepted, with e5"
+moves = [
+  "e4", "e5", "f4", "exf4", "Nf3", "d5",
+  ["e5", "White pushes past, but this is a mistake. Now you can keep the extra pawn."],
+  ["g5", "Defend the pawn on f4."],
+  ["d4", "White takes the center and attacks g5 with the bishop on c1."],
+  ["g4", "Chase the knight that keeps your queen away from h4."],
+  ["Ng1", "White moves the knight all the way back."],
+  ["Qh4+", "Give check. White's king has to move, because g3 only loses more pawns."],
+]
+
+[[lines]]
+id = "kings-pawn-qf3"
+name = "King's Pawn Game, with Qf3"
+moves = [
+  "e4", "e5",
+  ["Qf3", "White brings the queen out too early and takes the best square from the knight."],
+  ["Nc6", "Develop a knight."],
+  ["Bc4", "White threatens checkmate with Qxf7."],
+  ["Nf6", "Block the queen's way to f7 and develop your other knight."],
+  ["Ne2", "White develops the knight here, since the queen has taken f3."],
+  ["Bc5", "Develop your bishop to an active square."],
+  ["c3", "White keeps your knight out of d4."],
+  ["d6", "Defend e5 and open the way for your other bishop."],
+  ["d3", "White opens the way for the bishop on c1."],
+  ["Be6", "Offer to trade the bishop that aims at f7."],
+  ["Bxe6", "White trades bishops."],
+  ["fxe6", "Take back and open the f-file for your rook."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. Your rook now stands on the same file as White's queen."],
+]
+
+[[lines]]
+id = "kings-pawn-italian-castles-nc3"
+name = "Italian Game, with O-O and Nc3"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "O-O", "Nf6",
+  ["Nc3", "White develops the other knight and defends e4."],
+  ["d6", "Defend e5 and open the way for your other bishop."],
+  ["d3", "White opens the way for the bishop on c1."],
+  ["Na5", "Attack the bishop on c4, so you can trade your knight for it."],
+  ["Bb3", "White lets you take it."],
+  ["Nxb3", "Take the bishop that aims at f7."],
+  ["axb3", "White takes back."],
+  ["O-O", "Castle. You have both bishops, and your king is safe."],
+]
+
+[[lines]]
+id = "kings-pawn-italian-center-nc3"
+name = "Italian Game, with d4 and Nc3"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "c3", "Nf6", "d4", "exd4", "cxd4", "Bb4+",
+  ["Nc3", "White blocks the check with a knight and offers the pawn on e4."],
+  ["Nxe4", "Take the pawn. The knight on c3 is pinned to the king and cannot take back. "],
+  ["O-O", "White castles, which ends the pin. "],
+  ["Bxc3", "Take the knight before it can take yours. "],
+  ["bxc3", "White takes back. "],
+  ["d5", "Defend your knight and attack the bishop. You are a pawn ahead. "],
+]

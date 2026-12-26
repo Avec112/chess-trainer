@@ -66,3 +66,579 @@ moves = [
   ["O-O", "White castles."],
   ["Bd6", "Develop your bishop and take control of e5. You are ready to castle."],
 ]
+
+[[lines]]
+id = "queens-pawn-london-nf3"
+name = "London System, with an Early Nf3"
+moves = [
+  "d4", "d5", "Bf4", "Nf6",
+  ["Nf3", "White develops a knight before moving the e-pawn."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["c5", "Attack the pawn on d4 from the side."],
+  ["c3", "White defends d4 with another pawn."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["Nbd2", "White develops the other knight."],
+  ["Bd6", "Offer to trade White's strong bishop on f4."],
+  ["Bg3", "White keeps the bishop. If you take it, White takes back and opens the h-file, so leave it there."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["b6", "Defend c5 and make room for your last bishop on b7."],
+]
+
+[[lines]]
+id = "queens-pawn-london-bxd6"
+name = "London System, with Bxd6"
+moves = [
+  "d4", "d5", "Bf4", "Nf6", "e3", "c5",
+  ["Nf3", "White develops a knight and defends d4."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["c3", "White defends d4 with another pawn."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["Bd6", "Offer to trade White's strong bishop on f4."],
+  ["Bxd6", "White trades bishops."],
+  ["Qxd6", "Take back. Your queen now supports a push to e5."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. Next you can push a pawn to e5 and take over the center."],
+]
+
+[[lines]]
+id = "queens-pawn-london-dxc5"
+name = "London System, with dxc5"
+moves = [
+  "d4", "d5", "Bf4", "Nf6", "e3", "c5",
+  ["dxc5", "White takes the pawn, but it is hard to keep."],
+  ["e6", "Open the way for your bishop, which attacks the pawn on c5."],
+  ["Nf3", "White develops a knight."],
+  ["Bxc5", "Take the pawn back and develop your bishop."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["Nc6", "Develop your other knight."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. You have more pawns in the center, and can prepare a push to e5."],
+]
+
+[[lines]]
+id = "queens-pawn-london-nc3"
+name = "London System, with Nc3"
+moves = [
+  "d4", "d5", "Bf4", "Nf6",
+  ["Nc3", "White develops the knight in front of the c-pawn."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["Bb4", "Pin the knight on c3 to the king."],
+  ["Nf3", "White develops the other knight."],
+  ["Ne4", "Attack the pinned knight a second time."],
+  ["Bd3", "White develops, but this is a mistake. It does not defend the knight on c3 well enough."],
+  ["Nxc3", "Take the knight."],
+  ["bxc3", "White takes back, but this is a mistake. It loses more than a pawn."],
+  ["Bxc3+", "Take the pawn with check, and attack the rook on a1 at the same time."],
+]
+
+[[lines]]
+id = "queens-pawn-nf3-bf4"
+name = "London System, with Nf3 First"
+moves = [
+  "d4", "d5", "Nf3", "Nf6",
+  ["Bf4", "White brings the bishop out. This is the London System again."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["c5", "Attack the pawn on d4 from the side."],
+  ["c3", "White defends d4 with another pawn."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["Bd6", "Offer to trade White's strong bishop on f4."],
+  ["Bg3", "White keeps the bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nbd2", "White develops the other knight."],
+  ["b6", "Defend c5 and make room for your last bishop on b7."],
+]
+
+[[lines]]
+id = "queens-pawn-nf3-bg5"
+name = "Torre Attack"
+moves = [
+  "d4", "d5", "Nf3", "Nf6",
+  ["Bg5", "White brings the bishop out and looks at your knight."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["e3", "White supports d4."],
+  ["Be7", "End the pin on your knight and get ready to castle."],
+  ["Bd3", "White develops the other bishop."],
+  ["c5", "Attack the pawn on d4 from the side."],
+  ["c3", "White defends d4 with another pawn."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["Nbd2", "White develops the other knight."],
+  ["O-O", "Castle. Your king is safe, and you can later put your last bishop on b7."],
+]
+
+[[lines]]
+id = "queens-pawn-nf3-nc3"
+name = "Nf3, with Nc3 and Bg5"
+moves = [
+  "d4", "d5", "Nf3", "Nf6",
+  ["Nc3", "White develops the other knight in front of the c-pawn."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["Bg5", "White pins your knight to the queen."],
+  ["Be7", "End the pin and get ready to castle."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["O-O", "Castle."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["c5", "Attack d4 from the side. White cannot defend it with a pawn on c3, because the knight is in the way."],
+]
+
+[[lines]]
+id = "queens-pawn-nf3-g3"
+name = "Catalan, with Nf3 and g3"
+moves = [
+  "d4", "d5", "Nf3", "Nf6",
+  ["g3", "White wants the bishop on g2, where it aims at the center."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["Bg2", "White develops the bishop."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too."],
+  ["c4", "White attacks d5 from the side."],
+  ["dxc4", "Take the pawn. White has to use time to win it back."],
+  ["Qc2", "White attacks the pawn on c4."],
+  ["a6", "Prepare to push a pawn to b5."],
+  ["Qxc4", "White takes the pawn back."],
+  ["b5", "Attack the queen. Next your bishop goes to b7, where it meets White's bishop."],
+]
+
+[[lines]]
+id = "queens-pawn-nf3-c4"
+name = "Queen's Gambit, with Nf3 First"
+moves = [
+  "d4", "d5", "Nf3", "Nf6",
+  ["c4", "White attacks d5. This is the Queen's Gambit again."],
+  ["e6", "Defend d5 with a pawn."],
+  ["Nc3", "White develops a knight and attacks d5 again."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Bf4", "White brings the bishop out."],
+  ["O-O", "Castle."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["c5", "Attack d4 from the side."],
+  ["dxc5", "White takes the pawn."],
+  ["Bxc5", "Take back. Your bishop has become active, and your king is safe."],
+]
+
+[[lines]]
+id = "queens-pawn-colle-b3"
+name = "Colle System, with b3"
+moves = [
+  "d4", "d5", "Nf3", "Nf6", "e3", "e6", "Bd3", "c5",
+  ["b3", "White wants the bishop on b2 instead of supporting d4 with a pawn."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Bb2", "White points the bishop at the center."],
+  ["O-O", "Castle. You have an equal share of the center and a safe king."],
+]
+
+[[lines]]
+id = "queens-pawn-nc3-bf4"
+name = "Rapport-Jobava System, with Nf3"
+moves = [
+  "d4", "d5",
+  ["Nc3", "White develops the knight in front of the c-pawn, so that pawn cannot help in the center."],
+  ["Nf6", "Develop a knight and make it hard for White to push a pawn to e4."],
+  ["Bf4", "White brings the bishop out. It looks at c7."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["Bb4", "Pin the knight on c3 to the king."],
+  ["Bd3", "White develops the other bishop."],
+  ["c5", "Attack d4 from the side."],
+  ["Nf3", "White develops, but this is a mistake. The bishop on d3 can be chased away."],
+  ["c4", "Push past and attack the bishop."],
+  ["Be2", "White moves the bishop back."],
+  ["Ne4", "Attack the pinned knight a second time."],
+  ["O-O", "White castles and gives up a pawn."],
+  ["Nxc3", "Take the knight."],
+  ["bxc3", "White takes back."],
+  ["Bxc3", "Take the pawn and attack the rook. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "queens-pawn-nc3-bf4-a3"
+name = "Rapport-Jobava System, with a3"
+moves = [
+  "d4", "d5", "Nc3", "Nf6", "Bf4", "e6", "e3", "Bb4",
+  ["a3", "White asks your bishop to take or move away."],
+  ["Bxc3+", "Take the knight and give White two pawns on the c-file."],
+  ["bxc3", "White takes back."],
+  ["c5", "Attack d4 and hold the weak pawns in place."],
+  ["Nf3", "White develops, but this is a mistake. Nothing defends the pawn on c3."],
+  ["Qa5", "Attack the weak pawn on c3."],
+  ["Qd2", "White defends the pawn, but this is a mistake. The queen can be attacked here."],
+  ["Ne4", "Attack the queen. When it moves, the pawn on c3 falls."],
+]
+
+[[lines]]
+id = "queens-pawn-nc3-nb5"
+name = "Rapport-Jobava System, with Nb5"
+moves = [
+  "d4", "d5", "Nc3", "Nf6", "Bf4", "e6",
+  ["Nb5", "White attacks c7 with two pieces."],
+  ["Na6", "Defend c7. The knight stands on the edge, but only for a while."],
+  ["e3", "White opens the way for the other bishop."],
+  ["c6", "Chase the knight away."],
+  ["Nc3", "White moves the knight back, and has lost time."],
+  ["Nc7", "Bring your knight back from the edge."],
+  ["Nf3", "White develops the other knight."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Bd3", "White develops the bishop."],
+  ["O-O", "Castle. White's early attack is over. Next you can play b6 and c5."],
+]
+
+[[lines]]
+id = "queens-pawn-nc3-bg5"
+name = "Veresov Attack"
+moves = [
+  "d4", "d5", "Nc3", "Nf6",
+  ["Bg5", "White attacks the knight that guards e4."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["e3", "White supports d4."],
+  ["Be7", "End the pin and get ready to castle."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["c5", "Attack d4 from the side."],
+  ["dxc5", "White takes the pawn."],
+  ["Bxc5", "Take back. Your bishop is active, and you have more pawns in the center."],
+]
+
+[[lines]]
+id = "queens-pawn-nc3-nf3"
+name = "Nc3, with Nf3 and e3"
+moves = [
+  "d4", "d5", "Nc3", "Nf6",
+  ["Nf3", "White develops the other knight."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["e3", "White supports d4, but shuts in the bishop on c1."],
+  ["c5", "Attack d4 from the side."],
+  ["Bd3", "White develops the bishop."],
+  ["c4", "Push past and attack the bishop. You take space on the queenside."],
+  ["Be2", "White moves the bishop back."],
+  ["Bb4", "Pin the knight on c3 to the king, which makes it harder for White to push a pawn to e4."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. You have more space on the queenside."],
+]
+
+[[lines]]
+id = "queens-pawn-nc3-e4"
+name = "Blackmar-Diemer Gambit, with Bd3"
+moves = [
+  "d4", "d5", "Nc3", "Nf6",
+  ["e4", "White offers a pawn to open lines."],
+  ["dxe4", "Take the pawn."],
+  ["f3", "White offers another way to take, to develop faster."],
+  ["exf3", "Take again."],
+  ["Nxf3", "White takes back with a knight."],
+  ["Bf5", "Develop your bishop before you shut it in with e6."],
+  ["Bd3", "White offers to trade bishops."],
+  ["Bxd3", "Trade. With fewer pieces on the board, White's attack is weaker."],
+  ["Qxd3", "White takes back."],
+  ["e6", "Open the way for your other bishop."],
+  ["O-O", "White castles."],
+  ["c6", "Make your position solid. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "queens-pawn-blackmar-diemer"
+name = "Blackmar-Diemer Gambit"
+moves = [
+  "d4", "d5",
+  ["e4", "White offers a pawn to open lines. This is risky, because it is hard to win back."],
+  ["dxe4", "Take the pawn."],
+  ["Nc3", "White attacks your pawn on e4."],
+  ["Nf6", "Develop a knight and defend the pawn."],
+  ["f3", "White offers another way to take, to develop faster."],
+  ["exf3", "Take again."],
+  ["Nxf3", "White takes back with a knight."],
+  ["Bf5", "Develop your bishop before you shut it in with e6."],
+  ["Bc4", "White aims the bishop at f7."],
+  ["e6", "Block the bishop's way and open the way for your own."],
+  ["O-O", "White castles."],
+  ["c6", "Make your position solid. You are a pawn ahead, and White has to prove the attack."],
+]
+
+[[lines]]
+id = "queens-pawn-e4-f3"
+name = "Blackmar Gambit, with f3"
+moves = [
+  "d4", "d5", "e4", "dxe4",
+  ["f3", "White attacks your pawn on e4 at once, but this is a mistake. White gets too little for the pawn."],
+  ["Nf6", "Develop a knight and defend the pawn."],
+  ["fxe4", "White takes the pawn."],
+  ["Nxe4", "Take back. You are a pawn ahead."],
+  ["Nf3", "White develops a knight."],
+  ["Bf5", "Develop your bishop and defend your knight."],
+  ["Bd3", "White attacks your knight."],
+  ["e6", "Defend the bishop and open the way for the other one."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your bishop and get ready to castle. You have an extra pawn and a solid position."],
+]
+
+[[lines]]
+id = "queens-pawn-e3-nf3"
+name = "e3, with Nf3 and Be2"
+moves = [
+  "d4", "d5",
+  ["e3", "White supports d4, but shuts in the bishop on c1."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["Nf3", "White develops a knight."],
+  ["e6", "Support d5 and open the way for your bishop on f8."],
+  ["Be2", "White gets ready to castle."],
+  ["c5", "Attack the pawn on d4 from the side."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["c3", "White defends d4 with another pawn."],
+  ["Bd6", "Develop your bishop and take control of e5. You are ready to castle."],
+]
+
+[[lines]]
+id = "queens-pawn-stonewall"
+name = "Stonewall Attack"
+moves = [
+  "d4", "d5", "e3", "Nf6",
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["c5", "Attack the pawn on d4 from the side."],
+  ["c3", "White defends d4 with another pawn."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["f4", "White builds a wall of pawns and takes control of e5."],
+  ["Bg4", "Bring this bishop out before you play e6. It attacks the queen."],
+  ["Nf3", "White blocks with a knight, which is now pinned."],
+  ["e6", "Defend d5 and open the way for your other bishop."],
+  ["O-O", "White castles."],
+  ["Bd6", "Develop your bishop. White's bishop on c1 is stuck behind its own pawns, while both of yours are out."],
+]
+
+[[lines]]
+id = "queens-pawn-e3-c4"
+name = "e3, with c4"
+moves = [
+  "d4", "d5", "e3", "Nf6",
+  ["c4", "White attacks d5 from the side."],
+  ["e6", "Defend d5 with a pawn."],
+  ["Nc3", "White develops a knight and attacks d5 again."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle."],
+  ["Bd3", "White develops the bishop."],
+  ["dxc4", "Take now. White's bishop has to move a second time to take back."],
+  ["Bxc4", "White takes back."],
+  ["c5", "Attack d4 from the side. You get an equal share of the center."],
+]
+
+[[lines]]
+id = "queens-pawn-qgd-nf3-bg5"
+name = "Queen's Gambit Declined, with Nf3 and Bg5"
+moves = [
+  "d4", "d5", "c4", "e6", "Nc3", "Nf6",
+  ["Nf3", "White develops the other knight."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Bg5", "White attacks the knight that defends d5."],
+  ["O-O", "Castle."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["Nbd7", "Develop your other knight. It supports the knight on f6 and a push to c5."],
+  ["Bd3", "White develops the bishop."],
+  ["dxc4", "Take now. White's bishop has to move a second time to take back."],
+  ["Bxc4", "White takes back."],
+  ["c5", "Attack d4 from the side. You get an equal share of the center."],
+]
+
+[[lines]]
+id = "queens-pawn-qgd-nf3-bf4"
+name = "Queen's Gambit Declined, with Nf3 and Bf4"
+moves = [
+  "d4", "d5", "c4", "e6", "Nc3", "Nf6", "Nf3", "Be7",
+  ["Bf4", "White brings the bishop out to an open diagonal."],
+  ["O-O", "Castle."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["c5", "Attack d4 from the side."],
+  ["dxc5", "White takes the pawn."],
+  ["Bxc5", "Take back. Your bishop has become active, and your king is safe."],
+]
+
+[[lines]]
+id = "queens-pawn-qgd-bf4"
+name = "Queen's Gambit Declined, with an Early Bf4"
+moves = [
+  "d4", "d5", "c4", "e6", "Nc3", "Nf6",
+  ["Bf4", "White brings the bishop out to an open diagonal."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["O-O", "Castle."],
+  ["Nf3", "White develops the other knight."],
+  ["c5", "Attack d4 from the side."],
+  ["dxc5", "White takes the pawn."],
+  ["Bxc5", "Take back. Your bishop has become active, and your king is safe."],
+]
+
+[[lines]]
+id = "queens-pawn-qgd-e3"
+name = "Queen's Gambit Declined, with e3"
+moves = [
+  "d4", "d5", "c4", "e6", "Nc3", "Nf6",
+  ["e3", "White supports d4 and c4, but shuts in the bishop on c1."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle."],
+  ["Bd3", "White develops the bishop."],
+  ["dxc4", "Take now. White's bishop has to move a second time to take back."],
+  ["Bxc4", "White takes back."],
+  ["c5", "Attack d4 from the side. You get an equal share of the center."],
+]
+
+[[lines]]
+id = "queens-pawn-qgd-exchange-nf3"
+name = "Queen's Gambit Declined, Exchange with Nf3"
+moves = [
+  "d4", "d5", "c4", "e6", "Nc3", "Nf6",
+  ["cxd5", "White trades pawns."],
+  ["exd5", "Take back with the pawn. The way is now open for your bishop on c8."],
+  ["Nf3", "White develops the other knight."],
+  ["c6", "Support d5 with a pawn."],
+  ["Bg5", "White pins your knight to the queen."],
+  ["Be7", "End the pin and get ready to castle."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["Bf5", "Develop your bishop to an active square before White takes that diagonal with Bd3."],
+]
+
+[[lines]]
+id = "queens-pawn-qgd-exchange"
+name = "Queen's Gambit Declined, Exchange"
+moves = [
+  "d4", "d5", "c4", "e6",
+  ["cxd5", "White trades pawns at once."],
+  ["exd5", "Take back with the pawn. The way is now open for your bishop on c8."],
+  ["Nc3", "White develops a knight and attacks d5."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["Bg5", "White pins the knight that defends d5."],
+  ["Be7", "End the pin and get ready to castle."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["O-O", "Castle."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["c6", "Support d5 with a pawn."],
+  ["Nf3", "White develops the other knight."],
+  ["Nbd7", "Develop your other knight and support the one on f6. Your position is solid."],
+]
+
+[[lines]]
+id = "queens-pawn-qgd-catalan"
+name = "Catalan Opening"
+moves = [
+  "d4", "d5", "c4", "e6",
+  ["Nf3", "White develops the knight before the other one."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["g3", "White wants the bishop on g2, where it aims at d5."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Bg2", "White develops the bishop."],
+  ["O-O", "Castle."],
+  ["O-O", "White castles too."],
+  ["dxc4", "Take the pawn. White has to use time to win it back."],
+  ["Qc2", "White attacks the pawn on c4."],
+  ["a6", "Prepare to push a pawn to b5."],
+  ["Qxc4", "White takes the pawn back."],
+  ["b5", "Attack the queen. Next your bishop goes to b7, where it meets White's bishop."],
+]
+
+[[lines]]
+id = "queens-pawn-qgd-nf3-e3"
+name = "Queen's Gambit Declined, with Nf3 and e3"
+moves = [
+  "d4", "d5", "c4", "e6", "Nf3", "Nf6",
+  ["Nc3", "White develops the other knight and attacks d5 again."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["e3", "White supports d4 and c4, but shuts in the bishop on c1."],
+  ["O-O", "Castle."],
+  ["Bd3", "White develops the bishop."],
+  ["dxc4", "Take now. White's bishop has to move a second time to take back."],
+  ["Bxc4", "White takes back."],
+  ["c5", "Attack d4 from the side. You get an equal share of the center."],
+]
+
+[[lines]]
+id = "queens-pawn-qgd-bg5-rc1"
+name = "Queen's Gambit Declined, with Bg5 and Rc1"
+moves = [
+  "d4", "d5", "c4", "e6", "Nf3", "Nf6",
+  ["Bg5", "White pins your knight to the queen."],
+  ["Be7", "End the pin and get ready to castle."],
+  ["e3", "White supports d4 and opens the way for the other bishop."],
+  ["O-O", "Castle."],
+  ["Nc3", "White develops the other knight and attacks d5 again."],
+  ["Nbd7", "Develop your other knight. It supports the knight on f6."],
+  ["Rc1", "White puts the rook on the c-file, which may open."],
+  ["c6", "Make d5 and the c-file solid. Next you can take on c4 when White's bishop has moved."],
+]
+
+[[lines]]
+id = "queens-pawn-qgd-early-e3"
+name = "Queen's Gambit Declined, with an Early e3"
+moves = [
+  "d4", "d5", "c4", "e6",
+  ["e3", "White defends c4, but shuts in the bishop on c1."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["Nf3", "White develops a knight."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Bd3", "White develops the bishop."],
+  ["O-O", "Castle."],
+  ["O-O", "White castles too."],
+  ["dxc4", "Take now. White's bishop has to move a second time to take back."],
+  ["Bxc4", "White takes back."],
+  ["c5", "Attack d4 from the side. You get an equal share of the center."],
+]
+
+[[lines]]
+id = "queens-pawn-qgd-a3"
+name = "Queen's Gambit Declined, with a3"
+moves = [
+  "d4", "d5", "c4", "e6",
+  ["a3", "White keeps your bishop out of b4."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["Nc3", "White develops a knight and attacks d5 again."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle."],
+  ["e3", "White supports d4 and c4, but shuts in the bishop on c1."],
+  ["Nbd7", "Develop your other knight and support a push to c5."],
+  ["Bd3", "White develops the bishop."],
+  ["dxc4", "Take now. White's bishop has to move a second time to take back."],
+  ["Bxc4", "White takes back."],
+  ["c5", "Attack d4 from the side. You get an equal share of the center."],
+]
+
+[[lines]]
+id = "queens-pawn-c3"
+name = "c3, with Bf4"
+moves = [
+  "d4", "d5",
+  ["c3", "White supports d4 with a pawn first."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["Bf4", "White brings the bishop out before a pawn on e3 can shut it in."],
+  ["c5", "Attack the pawn on d4 from the side."],
+  ["e3", "White supports d4 once more. This is now the London System."],
+  ["Nc6", "Develop your other knight and attack d4 once more."],
+  ["Nd2", "White develops a knight."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["Ngf3", "White develops the other knight."],
+  ["Bd6", "Offer to trade White's strong bishop on f4."],
+]
+
+[[lines]]
+id = "queens-pawn-bg5"
+name = "Levitsky Attack"
+moves = [
+  "d4", "d5",
+  ["Bg5", "White brings the bishop out at once."],
+  ["Nf6", "Develop a knight. If White takes it, you get both bishops."],
+  ["e3", "White opens the way for the other bishop."],
+  ["e6", "Defend d5 and open the way for your bishop on f8."],
+  ["Nf3", "White develops a knight."],
+  ["Be7", "End the pin on your knight and get ready to castle."],
+  ["Bd3", "White develops the other bishop."],
+  ["c5", "Attack the pawn on d4 from the side."],
+  ["c3", "White defends d4 with another pawn."],
+  ["Nc6", "Develop your other knight and attack d4 once more. You are ready to castle."],
+]

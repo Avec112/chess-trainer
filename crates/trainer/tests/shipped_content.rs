@@ -415,6 +415,178 @@ fn the_kings_pawn_game_has_its_lines() {
                 "King's Gambit Accepted",
                 "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6 Bc4 Nxd5",
             ),
+            (
+                "Giuoco Pianissimo, with O-O",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 d6 h3 O-O Nc3 Na5",
+            ),
+            (
+                "Giuoco Pianissimo, with Nc3",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 Nc3 Nf6 d3 d6 Bg5 h6 Bxf6 Qxf6 Nd5 Qd8 c3 O-O",
+            ),
+            (
+                "Giuoco Pianissimo, with d3 and Bg5",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 Bg5 h6 Bh4 d6 h3 g5 Bg3 Qe7",
+            ),
+            (
+                "Giuoco Pianissimo, with d3 and Ng5",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 Ng5 O-O Nxf7 Rxf7 Bxf7+ Kxf7 O-O d5",
+            ),
+            (
+                "Italian Game, with d4",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2 d5 exd5 Nxd5 O-O O-O",
+            ),
+            (
+                "Italian Game, with d4 and e5",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 e5 d5 Bb5 Ne4 cxd4 Bb6 O-O O-O",
+            ),
+            (
+                "Italian Gambit, with Ng5",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 d4 exd4 Ng5 Nh6 Nxf7 Nxf7 Bxf7+ Kxf7 Qh5+ g6 Qxc5 d5",
+            ),
+            (
+                "Evans Gambit",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O Nge7 cxd4 d5 exd5 Nxd5",
+            ),
+            (
+                "Italian Game, with an Early Ng5",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 Ng5 Qxg5 d4 Qxg2 Rf1 Qxe4+",
+            ),
+            (
+                "Ruy Lopez Exchange, with Nxe5",
+                "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nf3 Qxe4+ Qe2 Qxe2+ Kxe2 Bf5",
+            ),
+            (
+                "Ruy Lopez Exchange, with O-O",
+                "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O Bg4 h3 h5 d3 Qf6 Nbd2 Ne7",
+            ),
+            (
+                "Scotch Game, with Nxc6 and Qf3",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6 Qf6 Qf3 Qxf3 gxf3 bxc6 Be3 Bxe3 fxe3 Nf6",
+            ),
+            (
+                "Scotch Game, with Nxc6 and Be3",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6 Qf6 Be3 Bxe3 fxe3 dxc6 Nc3 Qh4+ g3 Qe7",
+            ),
+            (
+                "Scotch Game, with Nxc6 and f3",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6 Qf6 f3 bxc6 Nc3 Ne7",
+            ),
+            (
+                "Scotch Game, with Be3",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bc4 Ne5 Be2 Qg6 O-O d6",
+            ),
+            (
+                "Scotch Gambit",
+                "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bc5 c3 Nf6 cxd4 Bb4+ Nc3 Nxe4 O-O Bxc3 bxc3 d5",
+            ),
+            (
+                "Scotch Game, with an Early Ng5",
+                "e4 e5 Nf3 Nc6 d4 exd4 Ng5 Be7 Nxf7 Kxf7 Bc4+ d5 Bxd5+ Ke8 O-O Nf6",
+            ),
+            (
+                "Four Knights, with Bc4 and Bxd5",
+                "e4 e5 Nf3 Nc6 Nc3 Nf6 Bc4 Nxe4 Nxe4 d5 Bxd5 Qxd5 Nc3 Qa5 O-O Bg4 h3 Bh5",
+            ),
+            (
+                "Scotch Four Knights",
+                "e4 e5 Nf3 Nc6 Nc3 Nf6 d4 exd4 Nxd4 Bb4 Nxc6 bxc6 Bd3 d5 exd5 cxd5 O-O O-O",
+            ),
+            (
+                "Four Knights, with Bb5 and Bxc6",
+                "e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 Bxc6 dxc6 Nxe5 Nxe4 Nxe4 Qd4 O-O Qxe5",
+            ),
+            (
+                "Four Knights, with d3",
+                "e4 e5 Nf3 Nc6 Nc3 Nf6 d3 Bb4 Bd2 O-O Be2 d5",
+            ),
+            (
+                "Ponziani Opening",
+                "e4 e5 Nf3 Nc6 c3 Nf6 d4 exd4 e5 Nd5 cxd4 d6 Bb5 a6",
+            ),
+            (
+                "King's Pawn Game, with Nf3 and d3",
+                "e4 e5 Nf3 Nc6 d3 Nf6 Be2 d5 exd5 Nxd5 O-O Be7 Nc3 Nxc3 bxc3 O-O",
+            ),
+            (
+                "Bishop's Opening, with Nf3",
+                "e4 e5 Bc4 Nc6 Nf3 Bc5 O-O Nf6 d3 d6 c3 O-O",
+            ),
+            (
+                "Bishop's Opening, with d3",
+                "e4 e5 Bc4 Nc6 d3 Bc5 Nf3 Nf6 O-O d6 c3 O-O",
+            ),
+            (
+                "Bishop's Opening, with Qf3",
+                "e4 e5 Bc4 Nc6 Qf3 Nf6 Ne2 Bc5 d3 d6 Nbc3 Na5 Bb3 Nxb3 axb3 c6",
+            ),
+            (
+                "Bishop's Opening, with Qh5",
+                "e4 e5 Bc4 Nc6 Qh5 g6 Qf3 Nf6 d3 Nd4 Qd1 d5 exd5 Nxd5",
+            ),
+            (
+                "Bishop's Opening, with Nc3",
+                "e4 e5 Bc4 Nc6 Nc3 Nf6 d3 Na5 Bb3 Nxb3 axb3 d5 exd5 Nxd5",
+            ),
+            (
+                "Bishop's Opening, with c3",
+                "e4 e5 Bc4 Nc6 c3 Nf6 d3 d5 exd5 Nxd5 Nf3 Nb6 Bb5 Bd6 O-O O-O",
+            ),
+            (
+                "Vienna Gambit, with Qf3",
+                "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nc6 Bb5 Nxc3 bxc3 Qh4+ g3 Qe4+ Qxe4 dxe4",
+            ),
+            (
+                "Vienna Gambit, with Nf3",
+                "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7 d4 O-O Bd3 f5",
+            ),
+            (
+                "Vienna Gambit, with Nxe4",
+                "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nxe4 dxe4 d4 exd3 Bxd3 Nc6 Nf3 Bc5",
+            ),
+            (
+                "Vienna Game, with Bc4",
+                "e4 e5 Nc3 Nf6 Bc4 Nc6 d3 Na5 Nf3 Nxc4 dxc4 Bb4",
+            ),
+            (
+                "Vienna Game, with Nf3",
+                "e4 e5 Nc3 Nf6 Nf3 Nc6 Bc4 Nxe4 Nxe4 d5 Bd3 dxe4 Bxe4 Bd6 O-O O-O",
+            ),
+            (
+                "Center Game, with Qe3",
+                "e4 e5 d4 exd4 Qxd4 Nc6 Qe3 Nf6 Nc3 Bb4 Bd2 O-O O-O-O Re8",
+            ),
+            (
+                "Center Game, with Qd1",
+                "e4 e5 d4 exd4 Qxd4 Nc6 Qd1 Nf6 Nc3 Bb4 Bd2 O-O Bd3 d5 exd5 Nxd5 Nxd5 Qxd5 Bxb4 Nxb4",
+            ),
+            (
+                "Danish Gambit",
+                "e4 e5 d4 exd4 c3 d5 exd5 Qxd5 cxd4 Nc6 Nf3 Bg4 Be2 Bb4+ Nc3 Bxf3 Bxf3 Qc4",
+            ),
+            (
+                "Center Game, with Nf3",
+                "e4 e5 d4 exd4 Nf3 Nc6 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bc4 Ne5 Be2 Qg6 O-O d6",
+            ),
+            (
+                "King's Pawn Game, with d3",
+                "e4 e5 d3 Nf6 Nf3 Nc6 Be2 d5 exd5 Nxd5 O-O Be7 h3 O-O",
+            ),
+            (
+                "King's Gambit Accepted, with e5",
+                "e4 e5 f4 exf4 Nf3 d5 e5 g5 d4 g4 Ng1 Qh4+",
+            ),
+            (
+                "King's Pawn Game, with Qf3",
+                "e4 e5 Qf3 Nc6 Bc4 Nf6 Ne2 Bc5 c3 d6 d3 Be6 Bxe6 fxe6 O-O O-O",
+            ),
+            (
+                "Italian Game, with O-O and Nc3",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 Nc3 d6 d3 Na5 Bb3 Nxb3 axb3 O-O",
+            ),
+            (
+                "Italian Game, with d4 and Nc3",
+                "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Bxc3 bxc3 d5",
+            ),
         ],
     );
 }
@@ -566,6 +738,139 @@ fn the_queens_pawn_game_has_its_lines() {
                 "d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3 Bd6",
             ),
             ("Colle System", "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6 O-O Bd6"),
+            (
+                "London System, with an Early Nf3",
+                "d4 d5 Bf4 Nf6 Nf3 e6 e3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 b6",
+            ),
+            (
+                "London System, with Bxd6",
+                "d4 d5 Bf4 Nf6 e3 c5 Nf3 e6 c3 Nc6 Bd3 Bd6 Bxd6 Qxd6 O-O O-O",
+            ),
+            (
+                "London System, with dxc5",
+                "d4 d5 Bf4 Nf6 e3 c5 dxc5 e6 Nf3 Bxc5 Bd3 Nc6 O-O O-O",
+            ),
+            (
+                "London System, with Nc3",
+                "d4 d5 Bf4 Nf6 Nc3 e6 e3 Bb4 Nf3 Ne4 Bd3 Nxc3 bxc3 Bxc3+",
+            ),
+            (
+                "London System, with Nf3 First",
+                "d4 d5 Nf3 Nf6 Bf4 e6 e3 c5 c3 Nc6 Bd3 Bd6 Bg3 O-O Nbd2 b6",
+            ),
+            (
+                "Torre Attack",
+                "d4 d5 Nf3 Nf6 Bg5 e6 e3 Be7 Bd3 c5 c3 Nc6 Nbd2 O-O",
+            ),
+            (
+                "Nf3, with Nc3 and Bg5",
+                "d4 d5 Nf3 Nf6 Nc3 e6 Bg5 Be7 e3 O-O Bd3 c5",
+            ),
+            (
+                "Catalan, with Nf3 and g3",
+                "d4 d5 Nf3 Nf6 g3 e6 Bg2 Be7 O-O O-O c4 dxc4 Qc2 a6 Qxc4 b5",
+            ),
+            (
+                "Queen's Gambit, with Nf3 First",
+                "d4 d5 Nf3 Nf6 c4 e6 Nc3 Be7 Bf4 O-O e3 c5 dxc5 Bxc5",
+            ),
+            (
+                "Colle System, with b3",
+                "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 b3 Nc6 O-O Be7 Bb2 O-O",
+            ),
+            (
+                "Rapport-Jobava System, with Nf3",
+                "d4 d5 Nc3 Nf6 Bf4 e6 e3 Bb4 Bd3 c5 Nf3 c4 Be2 Ne4 O-O Nxc3 bxc3 Bxc3",
+            ),
+            (
+                "Rapport-Jobava System, with a3",
+                "d4 d5 Nc3 Nf6 Bf4 e6 e3 Bb4 a3 Bxc3+ bxc3 c5 Nf3 Qa5 Qd2 Ne4",
+            ),
+            (
+                "Rapport-Jobava System, with Nb5",
+                "d4 d5 Nc3 Nf6 Bf4 e6 Nb5 Na6 e3 c6 Nc3 Nc7 Nf3 Be7 Bd3 O-O",
+            ),
+            (
+                "Veresov Attack",
+                "d4 d5 Nc3 Nf6 Bg5 e6 e3 Be7 Nf3 O-O Bd3 c5 dxc5 Bxc5",
+            ),
+            (
+                "Nc3, with Nf3 and e3",
+                "d4 d5 Nc3 Nf6 Nf3 e6 e3 c5 Bd3 c4 Be2 Bb4 O-O O-O",
+            ),
+            (
+                "Blackmar-Diemer Gambit, with Bd3",
+                "d4 d5 Nc3 Nf6 e4 dxe4 f3 exf3 Nxf3 Bf5 Bd3 Bxd3 Qxd3 e6 O-O c6",
+            ),
+            (
+                "Blackmar-Diemer Gambit",
+                "d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 Bf5 Bc4 e6 O-O c6",
+            ),
+            (
+                "Blackmar Gambit, with f3",
+                "d4 d5 e4 dxe4 f3 Nf6 fxe4 Nxe4 Nf3 Bf5 Bd3 e6 O-O Be7",
+            ),
+            (
+                "e3, with Nf3 and Be2",
+                "d4 d5 e3 Nf6 Nf3 e6 Be2 c5 O-O Nc6 c3 Bd6",
+            ),
+            (
+                "Stonewall Attack",
+                "d4 d5 e3 Nf6 Bd3 c5 c3 Nc6 f4 Bg4 Nf3 e6 O-O Bd6",
+            ),
+            (
+                "e3, with c4",
+                "d4 d5 e3 Nf6 c4 e6 Nc3 Be7 Nf3 O-O Bd3 dxc4 Bxc4 c5",
+            ),
+            (
+                "Queen's Gambit Declined, with Nf3 and Bg5",
+                "d4 d5 c4 e6 Nc3 Nf6 Nf3 Be7 Bg5 O-O e3 Nbd7 Bd3 dxc4 Bxc4 c5",
+            ),
+            (
+                "Queen's Gambit Declined, with Nf3 and Bf4",
+                "d4 d5 c4 e6 Nc3 Nf6 Nf3 Be7 Bf4 O-O e3 c5 dxc5 Bxc5",
+            ),
+            (
+                "Queen's Gambit Declined, with an Early Bf4",
+                "d4 d5 c4 e6 Nc3 Nf6 Bf4 Be7 e3 O-O Nf3 c5 dxc5 Bxc5",
+            ),
+            (
+                "Queen's Gambit Declined, with e3",
+                "d4 d5 c4 e6 Nc3 Nf6 e3 Be7 Nf3 O-O Bd3 dxc4 Bxc4 c5",
+            ),
+            (
+                "Queen's Gambit Declined, Exchange with Nf3",
+                "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Nf3 c6 Bg5 Be7 e3 Bf5",
+            ),
+            (
+                "Queen's Gambit Declined, Exchange",
+                "d4 d5 c4 e6 cxd5 exd5 Nc3 Nf6 Bg5 Be7 e3 O-O Bd3 c6 Nf3 Nbd7",
+            ),
+            (
+                "Catalan Opening",
+                "d4 d5 c4 e6 Nf3 Nf6 g3 Be7 Bg2 O-O O-O dxc4 Qc2 a6 Qxc4 b5",
+            ),
+            (
+                "Queen's Gambit Declined, with Nf3 and e3",
+                "d4 d5 c4 e6 Nf3 Nf6 Nc3 Be7 e3 O-O Bd3 dxc4 Bxc4 c5",
+            ),
+            (
+                "Queen's Gambit Declined, with Bg5 and Rc1",
+                "d4 d5 c4 e6 Nf3 Nf6 Bg5 Be7 e3 O-O Nc3 Nbd7 Rc1 c6",
+            ),
+            (
+                "Queen's Gambit Declined, with an Early e3",
+                "d4 d5 c4 e6 e3 Nf6 Nf3 Be7 Bd3 O-O O-O dxc4 Bxc4 c5",
+            ),
+            (
+                "Queen's Gambit Declined, with a3",
+                "d4 d5 c4 e6 a3 Nf6 Nc3 Be7 Nf3 O-O e3 Nbd7 Bd3 dxc4 Bxc4 c5",
+            ),
+            ("c3, with Bf4", "d4 d5 c3 Nf6 Bf4 c5 e3 Nc6 Nd2 e6 Ngf3 Bd6"),
+            (
+                "Levitsky Attack",
+                "d4 d5 Bg5 Nf6 e3 e6 Nf3 Be7 Bd3 c5 c3 Nc6",
+            ),
         ],
     );
 }
@@ -2020,6 +2325,95 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("caro-kann-defense", "caro-kann-nd2", "Nxf7", "mistake"),
         ("caro-kann-defense", "caro-kann-nd2", "Qh5+", "mistake"),
         ("caro-kann-defense", "caro-kann-nd2", "Nxg6", "mistake"),
+        (
+            "kings-pawn-game",
+            "kings-pawn-italian-d3-ng5",
+            "Ng5",
+            "mistake",
+        ),
+        (
+            "kings-pawn-game",
+            "kings-pawn-italian-d3-ng5",
+            "Nxf7",
+            "mistake",
+        ),
+        (
+            "kings-pawn-game",
+            "kings-pawn-italian-ng5",
+            "Ng5",
+            "mistake",
+        ),
+        (
+            "kings-pawn-game",
+            "kings-pawn-scotch-nxc6-be3",
+            "Be3",
+            "mistake",
+        ),
+        ("kings-pawn-game", "kings-pawn-scotch-ng5", "Ng5", "mistake"),
+        (
+            "kings-pawn-game",
+            "kings-pawn-scotch-ng5",
+            "Nxf7",
+            "mistake",
+        ),
+        (
+            "kings-pawn-game",
+            "kings-pawn-four-knights-bc4",
+            "Bxd5",
+            "mistake",
+        ),
+        (
+            "kings-pawn-game",
+            "kings-pawn-bishop-qh5",
+            "Qh5",
+            "too early",
+        ),
+        ("kings-pawn-game", "kings-pawn-bishop-qh5", "d3", "mistake"),
+        (
+            "kings-pawn-game",
+            "kings-pawn-center-qd1",
+            "Nxd5",
+            "mistake",
+        ),
+        (
+            "kings-pawn-game",
+            "kings-pawn-kings-gambit-e5",
+            "e5",
+            "mistake",
+        ),
+        ("kings-pawn-game", "kings-pawn-qf3", "Qf3", "too early"),
+        (
+            "queens-pawn-game",
+            "queens-pawn-london-nc3",
+            "Bd3",
+            "mistake",
+        ),
+        (
+            "queens-pawn-game",
+            "queens-pawn-london-nc3",
+            "bxc3",
+            "mistake",
+        ),
+        ("queens-pawn-game", "queens-pawn-nc3-bf4", "Nf3", "mistake"),
+        (
+            "queens-pawn-game",
+            "queens-pawn-nc3-bf4-a3",
+            "Nf3",
+            "mistake",
+        ),
+        (
+            "queens-pawn-game",
+            "queens-pawn-nc3-bf4-a3",
+            "Qd2",
+            "mistake",
+        ),
+        (
+            "queens-pawn-game",
+            "queens-pawn-blackmar-diemer",
+            "e4",
+            "risky",
+        ),
+        ("queens-pawn-game", "queens-pawn-e4-f3", "f3", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
