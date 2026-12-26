@@ -30,9 +30,10 @@ pub use account::{Account, Rating, Site, Speed, Suggestion};
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 use course::Course;
 pub use exercise::{
-    Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, Motif, MotifSummary, StepKind,
+    Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, ExercisesScreen, Motif,
+    MotifSummary, StepKind,
 };
-use exercise::{Exercise, ExerciseSession, ExerciseSet};
+use exercise::{Exercise, ExerciseSession, ExerciseSet, Standing};
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
@@ -825,19 +826,30 @@ impl Trainer {
     }
 
     /// What there is to train besides the Openings, at the player's Level.
-    pub fn motifs(&self) -> Result<Vec<MotifSummary>, TrainerError> {
+    pub fn exercises_screen(&self) -> Result<ExercisesScreen, TrainerError> {
+        let today = self.today();
         let summary = |motif| {
-            let last_tries = self.storage.last_exercise_tries(motif)?;
+            let standings = self.storage.exercise_standings(motif)?;
             let exercises = self.exercises(motif)?;
-            let is_solved = |id| last_tries.get(id).is_some_and(|last| last.is_right);
+            let tried = || exercises.iter().map(|it| standings.get(&it.id));
+            let days_left = |standing: &Standing| standing.days_left(today).unwrap_or(0);
+            let next = tried().map(|it| it.map_or(0, days_left)).min();
             Ok(MotifSummary {
                 motif,
                 total: exercises.len(),
-                solved: exercises.iter().filter(|it| is_solved(&it.id)).count(),
-                is_started: !last_tries.is_empty(),
+                solved: tried().flatten().filter(|it| it.is_done()).count(),
+                returns_in_days: next.filter(|&days| !is_due(days)),
+                is_started: !standings.is_empty(),
             })
         };
-        Motif::ALL.into_iter().map(summary).collect()
+        let motifs = Motif::ALL.into_iter().map(summary);
+        let motifs = motifs.collect::<Result<Vec<_>, TrainerError>>()?;
+        let started = || motifs.iter().filter(|it| it.is_started);
+        Ok(ExercisesScreen {
+            mixed_exercises: started().count() > 1
+                && started().any(|it| it.returns_in_days.is_none()),
+            motifs,
+        })
     }
 
     /// Every Exercise with a Motif at the player's Level.
@@ -857,15 +869,24 @@ impl Trainer {
     }
 
     /// Starts a session with Exercises at the player's Level, replacing any
-    /// session in progress. Those never tried come first, then those missed.
-    /// `None` if there are none.
-    pub fn start_exercises(&mut self, motif: Motif) -> Result<Option<ExerciseView>, TrainerError> {
-        let last_tries = self.storage.last_exercise_tries(motif)?;
-        let found: Vec<Exercise> = self.exercises(motif)?.into_iter().cloned().collect();
-        let last_try = |exercise: &Exercise| last_tries.get(&exercise.id).copied();
-        let chosen = round::choose(found, last_try, &mut self.random);
+    /// session in progress. They have one Motif, or without it all the player
+    /// has started. `None` if there is nothing to ask today.
+    pub fn start_exercises(
+        &mut self,
+        motif: Option<Motif>,
+    ) -> Result<Option<ExerciseView>, TrainerError> {
+        let mut found = vec![];
+        for candidate in Motif::ALL {
+            let standings = self.storage.exercise_standings(candidate)?;
+            if motif.map_or(!standings.is_empty(), |motif| motif == candidate) {
+                let exercises = self.exercises(candidate)?.into_iter();
+                let with_standing = |it: &Exercise| (it.clone(), standings.get(&it.id).copied());
+                found.push(exercises.map(with_standing).collect());
+            }
+        }
+        let chosen = exercise::choose(found, self.today(), &mut self.random);
         self.end_session();
-        self.exercises = Round::new(chosen, false).map(ExerciseSession::new);
+        self.exercises = Round::new(chosen, motif.is_none()).map(ExerciseSession::new);
         Ok(self.exercises.as_ref().map(ExerciseSession::view))
     }
 

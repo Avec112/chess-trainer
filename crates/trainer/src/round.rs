@@ -8,7 +8,7 @@ use jiff::civil::Date;
 use crate::Progress;
 
 /// The most tasks in one session.
-const MOST_TASKS: usize = 10;
+pub(crate) const MOST_TASKS: usize = 10;
 
 /// The ordering puts what to ask first at the front: tasks missed last time
 /// before others, and then the ones tried longest ago.

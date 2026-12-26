@@ -1,9 +1,12 @@
 <script module lang="ts">
   /** What the player asked for. */
   export interface ExerciseRequest {
-    motif: Motif;
+    /** `null` mixes all the player has started. */
+    motif: Motif | null;
     /** Whether the solved examples come before the Exercises. */
     showsExamples: boolean;
+    /** Whether there are Exercises to ask today. */
+    canTrain: boolean;
   }
 </script>
 
@@ -51,6 +54,8 @@
   const example = $derived(exercise ? undefined : examples[exampleIndex]);
   const step = $derived(example?.steps[stepIndex]);
   const isSolved = $derived(exercise?.turn === "complete");
+  /** `null` while the player should not be told. */
+  const motif = $derived(exercise ? exercise.motif : request.motif);
   const isDone = $derived(isSolved && exercise?.progress.left === 0);
 
   /** Asks the Trainer, and ignores the answer if the player has left in the meantime. */
@@ -63,7 +68,7 @@
     }
   }
 
-  /** Shows an Exercise from the start. There is none if the Level has no Exercises. */
+  /** Shows an Exercise from the start. There is none if nothing is to be asked today. */
   function show(next: trainer.ExerciseView | null) {
     if (!next) return onleave();
     exercise = next;
@@ -79,6 +84,7 @@
 
   function objectionTo(mate: trainer.Position | null, { motif, side, movesLeft }: trainer.ExerciseView) {
     if (mate?.lastMove) return text.opponentMates(side, mate.lastMove.san);
+    if (!motif) return text.notBestMove;
     if (motif === "defend-against-mate") return text.notTheDefence;
     return movesLeft > 1 ? text.notMateInTwo : text.notMate;
   }
@@ -153,7 +159,7 @@
   onDestroy(() => (left = true));
 
   onMount(() => {
-    if (request.showsExamples) ask(trainer.examples(request.motif), (found) => (examples = found));
+    if (request.motif && request.showsExamples) ask(trainer.examples(request.motif), (found) => (examples = found));
     else start();
   });
 </script>
@@ -181,7 +187,7 @@
   {/if}
 </div>
 <section class="details scrolls">
-  <h1>{text.motifNames[request.motif]}</h1>
+  <h1>{motif ? text.motifNames[motif] : text.mixedExercises}</h1>
   {#if example && step}
     <p class="muted">{text.exampleNumber(exampleIndex + 1, examples.length)}</p>
     <div class="moves" aria-live="polite">
@@ -201,8 +207,11 @@
       {:else if exercise.turn === "opponent"}
         <h2 class="success">{text.moveIsRight(exercise.position.lastMove?.san ?? "")}</h2>
       {:else}
-        <h2>{text.exerciseQuestions[exercise.motif](exercise.side, exercise.movesLeft)}</h2>
-        {#if exercise.position.lastMove}<p>{text.exerciseHint}</p>{/if}
+        <h2>
+          {motif ? text.exerciseQuestions[motif](exercise.side, exercise.movesLeft) : text.mixedQuestion(exercise.side)}
+        </h2>
+        <!-- Only some Motifs lack the last move, so a mixed session does not mention it. -->
+        {#if motif && exercise.position.lastMove}<p>{text.exerciseHint}</p>{/if}
         {#if objection}<p class="objection">{objection}</p>{/if}
         {#if exercise.nextMove && !attempted}
           <p>{text.hintArrow}</p>
@@ -217,7 +226,7 @@
       <button class="primary" onclick={() => (stepIndex += 1)}>{text.nextMove}</button>
     {:else if example && exampleIndex + 1 < examples.length}
       <button class="primary" onclick={showNextExample}>{text.nextExample}</button>
-    {:else if example}
+    {:else if example && request.canTrain}
       <button class="primary" onclick={start}>{text.startExercises}</button>
     {:else if isSolved && !isDone}
       <button class="primary" onclick={() => ask(trainer.nextExercise(), show)}>{text.next}</button>

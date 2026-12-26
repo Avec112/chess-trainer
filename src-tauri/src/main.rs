@@ -18,8 +18,8 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
-    Amount, Environment, Example, ExerciseResult, ExerciseView, FromGames, Guide, Level, Motif,
-    MotifSummary, MoveResult, Opening, OpeningSummary, Period, SearchResult, SessionView,
+    Amount, Environment, Example, ExerciseResult, ExerciseView, ExercisesScreen, FromGames, Guide,
+    Level, Motif, MoveResult, Opening, OpeningSummary, Period, SearchResult, SessionView,
     StartScreen, Trainer, TrainerError,
 };
 
@@ -280,8 +280,8 @@ fn play_snapshot_move(
 }
 
 #[tauri::command]
-fn motifs(trainer: SharedTrainer) -> Result<Vec<MotifSummary>, Failure> {
-    with_trainer(&trainer, |trainer| trainer.motifs())
+fn exercises_screen(trainer: SharedTrainer) -> Result<ExercisesScreen, Failure> {
+    with_trainer(&trainer, |trainer| trainer.exercises_screen())
 }
 
 #[tauri::command]
@@ -292,7 +292,10 @@ fn examples(trainer: SharedTrainer, motif: Motif) -> Result<Vec<Example>, Failur
 }
 
 #[tauri::command]
-fn start_exercises(trainer: SharedTrainer, motif: Motif) -> Result<Option<ExerciseView>, Failure> {
+fn start_exercises(
+    trainer: SharedTrainer,
+    motif: Option<Motif>,
+) -> Result<Option<ExerciseView>, Failure> {
     with_trainer(&trainer, |trainer| trainer.start_exercises(motif))
 }
 
@@ -394,7 +397,7 @@ fn main() {
             start_snapshots_from_games,
             next_snapshot,
             play_snapshot_move,
-            motifs,
+            exercises_screen,
             examples,
             start_exercises,
             next_exercise,

@@ -353,11 +353,19 @@ export interface MoveResult {
 /** What an Exercise trains. */
 export type Motif = "mate-in-one" | "mate-in-two" | "defend-against-mate";
 
+export interface ExercisesScreen {
+  motifs: MotifSummary[];
+  /** Whether several Motifs are started, so that they can be mixed, and one of them has something to ask today. */
+  mixedExercises: boolean;
+}
+
 export interface MotifSummary {
   motif: Motif;
   total: number;
-  /** How many were right on the first try the last time they were asked. */
+  /** How many are done: right on the first try, or each time they returned after a miss. */
   solved: number;
+  /** The days until an Exercise returns, when there is nothing to ask today. */
+  returnsInDays: number | null;
   /** Whether the player has tried an Exercise with the Motif. If not, the examples come first. */
   isStarted: boolean;
 }
@@ -382,7 +390,8 @@ export interface ExampleStep {
 }
 
 export interface ExerciseView {
-  motif: Motif;
+  /** `null` while it is secret, in a session that mixes Motifs. */
+  motif: Motif | null;
   side: Side;
   position: Position;
   turn: SessionView["turn"];
@@ -470,10 +479,10 @@ export const nextSnapshot = () => invoke<SessionView | null>("next_snapshot");
 export const playSnapshotMove = ({ from, to }: SquareMove, millis: number) =>
   invoke<MoveResult>("play_snapshot_move", { from, to, millis });
 /** What there is to train besides the Openings, at the player's Level. */
-export const motifs = () => invoke<MotifSummary[]>("motifs");
+export const exercisesScreen = () => invoke<ExercisesScreen>("exercises_screen");
 export const examples = (motif: Motif) => invoke<Example[]>("examples", { motif });
-/** `null` if there are no Exercises. */
-export const startExercises = (motif: Motif) => invoke<ExerciseView | null>("start_exercises", { motif });
+/** Mixes the Motifs the player has started if `motif` is `null`. `null` if there is nothing to ask today. */
+export const startExercises = (motif: Motif | null) => invoke<ExerciseView | null>("start_exercises", { motif });
 /** Goes on to the next Exercise. `null` after the last one. */
 export const nextExercise = () => invoke<ExerciseView | null>("next_exercise");
 /** `millis` is how long the player has thought about the whole Exercise. */

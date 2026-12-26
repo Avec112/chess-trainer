@@ -2,12 +2,14 @@
 //! tell whether a move is right.
 
 use cozy_chess::{Board, Color, GameStatus, Move, Piece, util};
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 
 use crate::{
     ContentError, Level, MoveOutcome, PlayedMove, Position, Progress, Side, SquareMove, Turn,
     position::legal_moves,
-    round::Round,
+    round::{LastTry, MOST_TASKS, Round},
+    schedule::{Schedule, is_due},
     session::{WRONG_MOVES_BEFORE_ARROW, WRONG_MOVES_BEFORE_HIGHLIGHT},
 };
 
@@ -227,14 +229,97 @@ pub(crate) fn read_examples(file: &str) -> Result<Vec<Example>, ContentError> {
     file.examples.into_iter().map(read).collect()
 }
 
+/// The days a missed Exercise waits before it returns for the last time.
+const LAST_INTERVAL: i32 = 7;
+
+/// What the player's tries at an Exercise have led to.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Standing {
+    tried_on: Date,
+    /// When it returns after a miss. `None` when it is done.
+    returns: Option<Schedule>,
+}
+
+impl Standing {
+    pub(crate) fn after(before: Option<Self>, last_try: LastTry) -> Self {
+        let tried_on = last_try.tried_on;
+        let returns = before.and_then(|standing| standing.returns);
+        Self {
+            tried_on,
+            returns: if last_try.is_right {
+                returns
+                    .filter(|returns| {
+                        returns.interval_days < LAST_INTERVAL
+                            || !is_due(returns.days_left(tried_on))
+                    })
+                    .map(|returns| returns.after_flawless_practice(tried_on))
+            } else {
+                Some(Schedule::first(tried_on))
+            },
+        }
+    }
+
+    pub(crate) fn is_done(&self) -> bool {
+        self.returns.is_none()
+    }
+
+    /// The days until it returns. `None` when it is done.
+    pub(crate) fn days_left(&self, today: Date) -> Option<i32> {
+        self.returns.map(|returns| returns.days_left(today))
+    }
+}
+
+/// The Exercises for one session, in order, from those of each Motif. Those Due
+/// come first. Then the Motifs take turns, each with those never tried before
+/// those done longest ago. Exercises that wait to return are left out.
+pub(crate) fn choose(
+    motifs: Vec<Vec<(Exercise, Option<Standing>)>>,
+    today: Date,
+    random: &mut fastrand::Rng,
+) -> Vec<Exercise> {
+    let mut found = vec![];
+    for mut exercises in motifs {
+        // Sorting keeps the random order of those that are equal.
+        random.shuffle(&mut exercises);
+        exercises.sort_by_key(|(_, standing)| standing.map(|standing| standing.tried_on));
+        let (mut due, mut others) = (0.., 0..);
+        for (exercise, standing) in exercises {
+            let place = match standing.and_then(|standing| standing.days_left(today)) {
+                None => (1, others.next()),
+                Some(days_left) if is_due(days_left) => (0, due.next()),
+                Some(_) => continue,
+            };
+            found.push((place, exercise));
+        }
+    }
+    // The Motifs must not take turns in the same order each time.
+    random.shuffle(&mut found);
+    found.sort_by_key(|&(place, _)| place);
+    found.truncate(MOST_TASKS);
+    found.into_iter().map(|(_, exercise)| exercise).collect()
+}
+
+/// What the page with Exercises shows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExercisesScreen {
+    pub motifs: Vec<MotifSummary>,
+    /// Whether several Motifs are started, so that they can be mixed, and one of
+    /// them has something to ask today.
+    pub mixed_exercises: bool,
+}
+
 /// What the page with Exercises tells about a Motif at the player's Level.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MotifSummary {
     pub motif: Motif,
     pub total: usize,
-    /// How many were right on the first try the last time they were asked.
+    /// How many are done: right on the first try, or each time they returned
+    /// after a miss.
     pub solved: usize,
+    /// The days until an Exercise returns, when there is nothing to ask today.
+    pub returns_in_days: Option<i32>,
     /// Whether the player has tried an Exercise with the Motif, at any Level.
     /// If not, the examples come first.
     pub is_started: bool,
@@ -244,7 +329,8 @@ pub struct MotifSummary {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExerciseView {
-    pub motif: Motif,
+    /// `None` while it is secret, in a session that mixes Motifs.
+    pub motif: Option<Motif>,
     pub side: Side,
     pub position: Position,
     pub turn: Turn,
@@ -316,8 +402,9 @@ impl ExerciseSession {
             Turn::Player => legal_moves(&self.board),
             Turn::Opponent | Turn::Complete => vec![],
         };
+        let progress = self.round.progress(turn == Turn::Complete);
         ExerciseView {
-            motif: exercise.motif,
+            motif: (!progress.origin_is_secret).then_some(exercise.motif),
             side: exercise.side(),
             position: self.position.clone(),
             turn,
@@ -329,7 +416,7 @@ impl ExerciseSession {
                 .collect(),
             wrong_moves: self.wrong_moves,
             moves_left: (exercise.solution.len() - self.step).div_ceil(2),
-            progress: self.round.progress(turn == Turn::Complete),
+            progress,
         }
     }
 

@@ -49,11 +49,11 @@ A legal move made in **Practice** or in a **Snapshot** that is not the move the 
 _Avoid_: Mistake, blunder, error
 
 **Exercise**:
-A position from outside the **Openings**, where the rules of chess tell whether a move is right. The player finds the solution, such as mate, on the board. A **Wrong Move** makes it return at the end of the session.
+A position from outside the **Openings**, where the rules of chess tell whether a move is right. The player finds the solution, such as mate, on the board. A **Wrong Move** makes it return at the end of the session, and then after 1, 3 and 7 days. It is done when it is right on the first try, or each time it returns.
 _Avoid_: Puzzle, problem, tactic
 
 **Motif**:
-What an **Exercise** trains, such as mate in one. The player chooses one to train, and sees two solved examples the first time.
+What an **Exercise** trains, such as mate in one. The player chooses one to train, and sees two solved examples the first time. A mixed session has all those started, and names the **Motif** only when the **Exercise** is solved.
 _Avoid_: Theme, category, type
 
 **Learned Line**:
@@ -61,7 +61,7 @@ A **Line** the player has completed in **Learn** at least once. If the **Line** 
 _Avoid_: Known line, unlocked line, mastered line
 
 **Due**:
-Said of a **Learned Line** whose next scheduled **Practice** date has arrived.
+Said of a **Learned Line** whose next scheduled **Practice** date has arrived, or of a missed **Exercise** whose day to return has arrived.
 _Avoid_: Overdue, pending
 
 **Level**:

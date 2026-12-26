@@ -7,7 +7,7 @@ use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
 use crate::{
     Account, Amount, GameCounts, Level, Motif, Period, Site, TrainerError,
-    exercise::Exercise,
+    exercise::{Exercise, Standing},
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
     round::LastTry,
@@ -362,27 +362,29 @@ impl Storage {
         Ok(())
     }
 
-    /// The last try at each Exercise with a Motif, by id.
-    pub(crate) fn last_exercise_tries(
+    /// Where the player stands with each Exercise they have tried with a Motif,
+    /// by id.
+    pub(crate) fn exercise_standings(
         &self,
         motif: Motif,
-    ) -> Result<HashMap<String, LastTry>, TrainerError> {
+    ) -> Result<HashMap<String, Standing>, TrainerError> {
         let mut query = self.connection.prepare(
             "SELECT exercise_id, tried_on, is_right FROM exercise_try
-             WHERE id IN
-                 (SELECT max(id) FROM exercise_try WHERE motif = ?1 GROUP BY exercise_id)",
+             WHERE motif = ?1 ORDER BY id",
         )?;
-        let tries = query
-            .query_map([motif.name()], |row| {
-                let tried_on: String = row.get(1)?;
-                let last = LastTry {
-                    is_right: row.get(2)?,
-                    tried_on: read_date(1, &tried_on)?,
-                };
-                Ok((row.get(0)?, last))
-            })?
-            .collect::<Result<_, _>>()?;
-        Ok(tries)
+        let mut rows = query.query([motif.name()])?;
+        let mut standings = HashMap::new();
+        while let Some(row) = rows.next()? {
+            let id: String = row.get(0)?;
+            let tried_on: String = row.get(1)?;
+            let last_try = LastTry {
+                is_right: row.get(2)?,
+                tried_on: read_date(1, &tried_on)?,
+            };
+            let standing = Standing::after(standings.get(&id).copied(), last_try);
+            standings.insert(id, standing);
+        }
+        Ok(standings)
     }
 
     pub(crate) fn sound_on(&self) -> Result<bool, TrainerError> {
