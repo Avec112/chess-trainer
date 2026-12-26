@@ -157,15 +157,24 @@
     grid-column: 2 / -1;
   }
 
+  /* The search and the button are in the middle, whatever the width of the heading. */
   header {
-    display: flex;
-    align-items: center;
+    /* Nine cards must still fit in the smallest window. */
+    --air: min(10vh - 8px, 80px);
+    display: grid;
+    grid-template-columns: 1fr auto auto 1fr;
+    align-items: start;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: var(--air);
+  }
+
+  /* Lower than the heading, with room above and below. */
+  header :not(h1) {
+    margin-top: var(--air);
   }
 
   h1 {
-    margin: 0 auto 0 0;
+    margin: 0;
     font-size: 32px;
     line-height: 1.25;
   }
@@ -178,6 +187,7 @@
   input {
     box-sizing: border-box;
     width: 220px;
+    height: 44px;
     padding: 9px 12px;
     font: inherit;
     font-size: 15px;
