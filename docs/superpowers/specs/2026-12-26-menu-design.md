@@ -1,6 +1,6 @@
 # Menu: choose what to train first
 
-Terms follow `GLOSSARY.md`. "Decided" marks what the owner decided. The rest is a proposal, awaiting approval.
+Terms follow `GLOSSARY.md`. "Decided" marks what the owner decided. The rest is a proposal that the owner approved on 2026-12-26, after seeing a draft.
 
 ## Why
 
@@ -42,7 +42,7 @@ About              Black vs 1. e4 ...
 
 ## Approaches
 
-- **Openings as a page of its own, with cards (proposed).** Many openings in sight, and one thing at a time. Changing Opening takes two clicks instead of one. That matters less than it seems, since Today already gathers what is Due in all Openings.
+- **Openings as a page of its own, with cards (chosen).** Many openings in sight, and one thing at a time. Changing Opening takes two clicks instead of one. That matters less than it seems, since Today already gathers what is Due in all Openings.
 - **The list unfolds in the menu, under Openings.** One click to change Opening. Turned down by the owner: in the smallest window the list gets less than half the height.
 - **A narrow menu with icons, and a column for the list.** Takes width from the board in small windows, and icons are harder to understand than words.
 
