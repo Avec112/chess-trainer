@@ -156,7 +156,7 @@ export const text = {
     `Fetch ${exercises} more in ${minutes < 60 ? `${minutes} min` : `${Math.ceil(minutes / 60)} h`}`,
   packFailures: {
     noConnection: "GitHub could not be reached, so nothing was fetched. Try again when the wait is over.",
-    site: "The file from GitHub was not the right one, so it was thrown away. Try again when the wait is over.",
+    site: "GitHub did not have the right file, so nothing was fetched. Try again when the wait is over.",
   } satisfies Record<PackFailure, string>,
   packsPrivacy:
     "More exercises are fetched from GitHub only when you press the button, and are kept on your computer. GitHub sees your IP address. There is a short wait between each fetch.",
