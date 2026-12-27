@@ -338,6 +338,8 @@ export interface SessionView {
    * including Lines that return because of a Wrong Move.
    */
   dueLinesLeft: number | null;
+  /** How many of those return because of a Wrong Move. */
+  dueLinesToRepeat: number;
   /** Whether the completed Line returns later in the same session, because of a Wrong Move. */
   returnsThisSession: boolean;
 }

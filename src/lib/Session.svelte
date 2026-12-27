@@ -328,7 +328,7 @@
           <button class="primary" onclick={() => onstart({ kind: "nextSnapshot" })}>{text.next}</button>
         {:else if session.dueLinesLeft}
           <button class="primary" onclick={() => onstart({ kind: "nextDue" })}>
-            {text.nextDueLine(session.dueLinesLeft)}
+            {text.nextDueLine(session.dueLinesLeft, session.dueLinesToRepeat)}
           </button>
         {:else if session.dueLinesLeft === null && session.mode === "practice"}
           <button class="primary" onclick={() => onstart({ ...request })}>{text.practiceAgain}</button>

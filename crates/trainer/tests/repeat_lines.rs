@@ -233,6 +233,7 @@ fn a_line_with_a_wrong_move_returns_last_until_it_is_flawless() {
     let last = finish_line(&mut trainer);
     let wrong_line = last.line.unwrap();
     assert_eq!(last.due_lines_left, Some(3), "it comes back");
+    assert_eq!(last.due_lines_to_repeat, 1, "two others are left");
 
     for _ in 0..2 {
         let started = trainer.next_due_line().unwrap().unwrap();
@@ -248,7 +249,10 @@ fn a_line_with_a_wrong_move_returns_last_until_it_is_flawless() {
     let started = trainer.next_due_line().unwrap().unwrap();
     let last = play_from_memory(&mut trainer, started).pop().unwrap();
     assert_eq!(last.line, Some(wrong_line));
-    assert_eq!(last.due_lines_left, Some(0));
+    assert_eq!(
+        (last.due_lines_left, last.due_lines_to_repeat),
+        (Some(0), 0)
+    );
     assert_eq!(last.returns_in_days, Some(1), "the retry does not advance");
     assert_eq!(trainer.next_due_line().unwrap(), None);
 }

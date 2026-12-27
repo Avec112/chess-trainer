@@ -44,6 +44,8 @@ pub struct SessionView {
     /// In a session with all Due Lines: how many are left after this one,
     /// including Lines that return because of a Wrong Move.
     pub due_lines_left: Option<usize>,
+    /// How many of those return because of a Wrong Move.
+    pub due_lines_to_repeat: usize,
     /// Whether the completed Line returns later in the same session, because of
     /// a Wrong Move.
     pub returns_this_session: bool,
@@ -201,6 +203,7 @@ impl Session {
             wrong_moves: self.wrong_moves,
             returns_in_days: None,
             due_lines_left: None,
+            due_lines_to_repeat: 0,
             returns_this_session: false,
         }
     }

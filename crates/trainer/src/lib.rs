@@ -1182,7 +1182,10 @@ impl Trainer {
     fn view(&self) -> Result<SessionView, TrainerError> {
         let session = self.session.as_ref().ok_or(TrainerError::NoSession)?;
         let mut view = session.view();
-        view.due_lines_left = self.due_queue.as_ref().map(VecDeque::len);
+        if let Some(queue) = &self.due_queue {
+            view.due_lines_left = Some(queue.len());
+            view.due_lines_to_repeat = queue.iter().filter(|line| line.is_retry).count();
+        }
         if let Some(round) = &self.snapshots {
             view.snapshot = Some(round.progress(view.turn == Turn::Complete));
         } else if view.turn == Turn::Complete {

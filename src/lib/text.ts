@@ -263,7 +263,11 @@ export const text = {
     count === 1 ? "You made 1 wrong move." : `You made ${count} wrong moves.`,
   returns: (days: number) => `It returns ${inDays(days)}.`,
   returnsThisSession: (days: number) => `It comes back later in this session, and again ${inDays(days)}.`,
-  nextDueLine: (left: number) => `Next line (${left} left)`,
+  /** Apart, so the first number goes down for each line, also after a wrong move. */
+  nextDueLine: (left: number, toRepeat: number) => {
+    const counts = [left > toRepeat && `${left - toRepeat} left`, toRepeat > 0 && `${toRepeat} to repeat`];
+    return `Next line (${counts.filter(Boolean).join(", ")})`;
+  },
   allDueDone: "That was the last line due today. Well done!",
   lineLearned: "Line learned",
   lineLearnedHint: "You have played it to the end. It is one of your learned lines.",
