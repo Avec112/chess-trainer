@@ -289,6 +289,20 @@ fn leaves_out_tactics_that_the_rules_do_not_confirm() {
             "b1c3 e5f3 e2f3 d6h2",
             "advantage discoveredAttack kingsideAttack opening short",
         ],
+        // The king has left the square where the bishop ends up, so it takes nothing.
+        [
+            "7iQ7n",
+            "2r5/p4p2/5k1p/3p1Pb1/3P4/1PPR2K1/P1B5/8 b - - 8 38",
+            "f6f5 d3f3 f5e6 c2f5",
+            "crushing discoveredCheck doubleCheck endgame master short",
+        ],
+        // The queen takes a queen, and the player only gets a rook for it.
+        [
+            "133RD",
+            "2r3k1/p4qbp/6p1/5p2/2R1p3/1Q5P/PP3PP1/4R1K1 b - - 0 30",
+            "f7c4 e1c1 c4b3 c1c8",
+            "advantage endgame pin sacrifice short skewer",
+        ],
     ] {
         assert_eq!(picked(&row(puzzle)), [], "{puzzle:?}");
     }

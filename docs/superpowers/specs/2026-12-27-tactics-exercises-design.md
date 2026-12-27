@@ -41,7 +41,7 @@ The player moves, the app plays the stored answer, and the player takes the gain
 | Discovered attack | A piece moves out of the way, and the one behind it gets something to attack | The move leaves the line between an own piece and a target. That piece then takes the target. Or the target is the king, and the piece that moved takes a target of its own |
 
 - **A target** is the king, a piece worth more than the attacker, or a piece that nothing guards.
-- **For all:** Lichess has tagged the puzzle with the motif, and the rule agrees. The tag alone is not enough: for pins the rule rejects more than half. The first move takes at most a pawn, the last move takes a piece, and the player never has a mate in one.
+- **For all:** Lichess has tagged the puzzle with the motif, and the rule agrees. The tag alone is not enough: for pins the rule rejects more than half. The first move takes at most a pawn, the last move takes a piece, the player ends up with more material than before, and there is never a mate in one.
 - **One motif each.** A puzzle that fits several is left out, so a mixed session never has two right names for one exercise. That costs at most 2.2 %.
 - **Seen by eye:** 44 forks, 44 discovered attacks, 45 skewers and 53 pins at random, all right. Claude judged them, so a chess player should look at some too.
 

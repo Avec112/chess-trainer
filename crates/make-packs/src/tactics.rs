@@ -33,8 +33,8 @@ pub fn find(position: &Board, solution: &str) -> Option<Motif> {
 
 impl Line {
     /// `None` also when the player could mate at once, which the app takes as
-    /// right, and when the first move takes a piece, so that the gain comes from
-    /// the tactic.
+    /// right, when the first move takes a piece, so that the gain comes from the
+    /// tactic, and when the player ends up with no gain.
     fn read(start: &Board, solution: &str) -> Option<Self> {
         let moves: Vec<_> = solution.split(' ').collect();
         let [first, reply, last] = moves[..] else {
@@ -42,7 +42,9 @@ impl Line {
         };
         let after_first = play_as_player(start, first)?;
         let after_reply = play(&after_first, reply)?;
-        play_as_player(&after_reply, last)?;
+        let after_last = play_as_player(&after_reply, last)?;
+        let player = start.side_to_move();
+        let gain = ahead(&after_last, player) - ahead(start, player);
         let line = Self {
             start: start.clone(),
             first: util::parse_uci_move(start, first).ok()?,
@@ -53,7 +55,7 @@ impl Line {
         // Castling is written as the king taking its own rook.
         let takes_piece = start.color_on(line.first.to) == Some(!start.side_to_move())
             && worth(start, line.first.to) > 1;
-        (!takes_piece && !can_mate(start) && !can_mate(&after_reply)).then_some(line)
+        (gain > 0 && !takes_piece && !can_mate(start) && !can_mate(&after_reply)).then_some(line)
     }
 
     /// Whether the last move takes a piece that stood there before the reply too.
@@ -62,6 +64,7 @@ impl Line {
             after_first, last, ..
         } = self;
         self.reply.to != last.to
+            && self.reply.from != last.to
             && after_first.color_on(last.to) == Some(after_first.side_to_move())
             && worth(after_first, last.to) > 1
     }
@@ -133,7 +136,16 @@ impl Line {
     }
 }
 
-fn worth(board: &Board, square: Square) -> u32 {
+/// How much more the pieces of a side are worth than those of the other.
+fn ahead(board: &Board, side: Color) -> i32 {
+    let total = |color| -> i32 {
+        let pieces = board.colors(color).into_iter();
+        pieces.map(|square| worth(board, square)).sum()
+    };
+    total(side) - total(!side)
+}
+
+fn worth(board: &Board, square: Square) -> i32 {
     match board.piece_on(square) {
         None => 0,
         Some(Piece::Pawn) => 1,
