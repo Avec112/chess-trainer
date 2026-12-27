@@ -30,6 +30,8 @@
   let unreadNews = $state<string | null>(null);
   /** A page without a session. `accounts` is the place in Settings where they are added. */
   type Page = "start" | "openings" | "yourGames" | "exercises" | "settings" | "accounts" | "about";
+  /** The Motif whose page is open under Exercises. */
+  let motif = $state<trainer.Motif | null>(null);
   /** What is shown when there is no session. An Opening is being browsed. */
   let place = $state.raw<Page | trainer.Opening>("start");
   const opening = $derived(typeof place === "object" ? place : null);
@@ -89,6 +91,7 @@
   function open(screen: Page) {
     requestedOpening = null;
     place = screen;
+    motif = null;
     leaveSession();
     if (screen === "about") markNewsRead();
   }
@@ -227,7 +230,7 @@
     {:else if requestedExercises}
       <Exercise
         request={requestedExercises}
-        leaveLabel={place === "start" ? text.backToStart : text.backToExercises}
+        leaveLabel={place === "start" ? text.backToStart : motif ? text.backToMotif(text.motifNames[motif]) : text.backToExercises}
         onsolved={refreshProgress}
         onleave={leaveSession}
         onfail={fail}
@@ -240,7 +243,7 @@
     {:else if place === "openings"}
       <Openings {openings} onselect={openOpening} onyourgames={() => open("yourGames")} onfail={fail} />
     {:else if place === "exercises"}
-      <Exercises onstart={(request) => (requestedExercises = request)} onfail={fail} />
+      <Exercises bind:motif onstart={(request) => (requestedExercises = request)} onfail={fail} />
     {:else if place === "yourGames"}
       <YourGames
         onstart={startSession}

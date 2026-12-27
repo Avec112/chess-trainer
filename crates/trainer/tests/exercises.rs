@@ -477,7 +477,9 @@ fn a_try_before_an_exercise_is_due_does_not_count() {
     let calendar = Calendar::starting_in_january();
     let mut trainer = trainer_with_copies(&calendar, Path::new(":memory:"), [1, 0, 0]);
     play_copies(&mut trainer, Some(MATE), 1);
+    assert_eq!(summary(&trainer).due, 0);
     calendar.advance(1);
+    assert_eq!(summary(&trainer).due, 1);
     let view = trainer.start_exercises(Some(MATE)).unwrap().unwrap();
     // The player turns the clock back.
     calendar.advance(-1);

@@ -197,58 +197,9 @@
     border-radius: 8px;
   }
 
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-    gap: 8px;
-  }
-
-  .card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 5px;
-    padding: 9px 12px;
-    text-align: left;
-  }
-
-  .card:hover {
-    background: color-mix(in srgb, var(--surface), var(--text) 10%);
-  }
-
   /* The page cuts off what is outside it. */
   .openings :focus-visible {
     outline-offset: -2px;
-  }
-
-  .name {
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  .bar {
-    height: 3px;
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--surface), var(--text) 15%);
-  }
-
-  .bar span {
-    display: block;
-    height: 100%;
-    border-radius: 2px;
-    background: var(--success);
-  }
-
-  .row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  .due {
-    color: var(--accent);
   }
 
   p {

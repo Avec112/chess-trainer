@@ -81,8 +81,11 @@ Each motif and Level has 20 exercises in the app and the rest in packs, at most 
 
 ## The page Exercises
 
-- Seven motifs in two groups, **Mate** and **Tactics**. Each motif takes little height, so that the page is easy to look over in 1000x600.
-- **Mixed exercises** stands at the top, where it can be found without scrolling.
+Chosen by the owner on 2026-12-27 from three proposals, since rows with text and buttons were hard to look over.
+
+- Each motif is a card, as on Openings: the name, a few words, how many are solved, and how many are due. Two groups, **Mate** and **Tactics**, fit in 1000x600.
+- A card opens the page of the motif, with an example on the board, **Train**, **How it works** (**Examples** for mate) and fetching. After a session the player comes back there.
+- **Mixed exercises** stands at the top once two motifs are started. It is the only yellow button on the page.
 
 ## The packs
 

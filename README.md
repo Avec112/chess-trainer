@@ -77,7 +77,7 @@ Use Chess Trainer between your games, never for help during one.
 
 ### More exercises
 
-The app comes with 20 exercises for each motif and level. Under **Exercises**, you can fetch more, up to 1000 at a time. Each file is about 40 kB and comes from a release for exercises, such as [Exercises 1](https://github.com/Avec112/chess-trainer/releases/tag/exercises-1), on GitHub, which sees your IP address. Nothing is fetched unless you press the button. Then there is a wait of 10 minutes before the next, and a longer one if it failed. What you have fetched is kept on your computer, also when you reset your progress.
+The app comes with 20 exercises for each motif and level. On the page of each motif under **Exercises**, you can fetch more, up to 1000 at a time. Each file is about 40 kB and comes from a release for exercises, such as [Exercises 1](https://github.com/Avec112/chess-trainer/releases/tag/exercises-1), on GitHub, which sees your IP address. Nothing is fetched unless you press the button. Then there is a wait of 10 minutes before the next, and a longer one if it failed. What you have fetched is kept on your computer, also when you reset your progress.
 
 Chess Trainer is not affiliated with Lichess or Chess.com.
 

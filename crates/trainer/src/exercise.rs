@@ -359,6 +359,8 @@ pub struct MotifSummary {
     /// How many are done: right on the first try, or each time they returned
     /// after a miss.
     pub solved: usize,
+    /// How many were missed and have returned.
+    pub due: usize,
     /// The days until an Exercise returns, when there is nothing to ask today.
     pub returns_in_days: Option<i32>,
     /// Whether the player has tried an Exercise with the Motif, at any Level.

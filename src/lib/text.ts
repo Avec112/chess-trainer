@@ -140,7 +140,6 @@ export const text = {
   next: "Next",
   rightOnFirstTry: (right: number, total: number) => `${right} of ${total} right on the first try`,
   exercises: "Exercises",
-  exercisesHint: "Find the best move in positions from real games, at your level.",
   mate: "Mate",
   tactics: "Tactics",
   motifNames: {
@@ -151,6 +150,15 @@ export const text = {
     pin: "Pin",
     skewer: "Skewer",
     "discovered-attack": "Discovered attack",
+  } satisfies Record<Motif, string>,
+  motifHintsShort: {
+    "mate-in-one": "Checkmate in one move",
+    "mate-in-two": "You move, they reply, you mate",
+    "defend-against-mate": "Stop the opponent's mate",
+    fork: "Attack two pieces at once",
+    pin: "Win a piece that shields its king",
+    skewer: "Win the piece behind another",
+    "discovered-attack": "Move away and open an attack",
   } satisfies Record<Motif, string>,
   motifHints: {
     "mate-in-one": "You move, and it is checkmate.",
@@ -187,7 +195,6 @@ export const text = {
   lookFor: "Look for",
   seeExamples: "See examples",
   howItWorks: "How it works",
-  howMotifWorks: (motif: string) => `How it works: ${motif.toLowerCase()}`,
   /** Shown when an Exercise is solved. */
   tacticRules: {
     fork: "A fork: one piece attacks two at once, and then takes one of them.",
@@ -195,9 +202,8 @@ export const text = {
     skewer: "A skewer: you attack a valuable piece, it moves away, and you take the one behind it.",
     "discovered-attack": "A discovered attack: a piece moves out of the way, and the one behind it gets something to attack.",
   } satisfies Record<Tactic, string>,
-  exercisesSolved: (solved: number, total: number) => `${solved} solved, ${total - solved} left.`,
+  solvedCount: (solved: number, total: number) => `${solved} of ${total} solved`,
   exercisesFetched: (fetched: number) => (fetched > 0 ? `${fetched} are fetched.` : ""),
-  fetchRecommended: "Recommended: fetch more.",
   fetchPack: (exercises: number, bytes: number) => `Fetch ${exercises} more, about ${Math.round(bytes / 1000)} kB`,
   fetchingPack: "Fetching…",
   fetchOpens: (exercises: number, minutes: number) =>
@@ -207,14 +213,20 @@ export const text = {
     site: "GitHub did not have the right file, so nothing was fetched. Try again when the wait is over.",
   } satisfies Record<PackFailure, string>,
   packsPrivacy:
-    "More exercises are fetched from GitHub only when you press the button, and are kept on your computer. GitHub sees your IP address. There is a short wait between each fetch.",
+    "From GitHub, which sees your IP address, and only when you press the button. They are kept on your computer. There is a short wait between each fetch.",
   exercisesReturn: (days: number) => `Nothing to train now. The next one returns ${inDays(days)}.`,
   mixedExercises: "Mixed exercises",
+  mixedHint: "From what you have started. You find out the motif afterwards.",
+  allExercises: "All exercises",
+  moreExercises: "More exercises",
+  fetchRecommended: "Recommended, since you have few left.",
+  allFetched: "You have fetched them all.",
+  /** On a card with nothing to train until then. */
+  moreIn: (days: number) => `More ${inDays(days)}`,
   repeatExercises: "Repeat exercises",
   trainExercises: "Train",
   trainMotif: (motif: string) => `Train ${motif.toLowerCase()}`,
   examples: "Examples",
-  examplesOf: (motif: string) => `Examples of ${motif.toLowerCase()}`,
   exampleNumber: (number: number, total: number) => `Example ${number} of ${total}`,
   nextMove: "Next move",
   nextExample: "Next example",
@@ -243,6 +255,7 @@ export const text = {
   notTheDefence: "That is not the right defence. Try again.",
   notMateInTwo: "That does not lead to mate in two. Try again.",
   backToExercises: "Back to exercises",
+  backToMotif: (motif: string) => `Back to ${motif.toLowerCase()}`,
   flawless: "Flawless!",
   flawlessHint: "You played every move from memory without a wrong one.",
   lineComplete: "Line complete",

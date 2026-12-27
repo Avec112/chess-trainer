@@ -18,21 +18,28 @@
     }
     fetching = null;
   }
+
+  /** The card that led away from the page. */
+  let left = $state<trainer.Motif | null>(null);
 </script>
 
 <script lang="ts">
   import { onMount } from "svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
+  import { takeLostFocus } from "./focus";
+  import MotifPage from "./MotifPage.svelte";
   import { text } from "./text";
 
   interface Props {
+    /** The Motif whose page is open. Without one, all are shown. */
+    motif: trainer.Motif | null;
     onstart: (request: ExerciseRequest) => void;
     onfail: (error: unknown) => void;
   }
 
   const REFRESH_MS = 60_000;
 
-  let { onstart, onfail }: Props = $props();
+  let { motif: opened = $bindable(), onstart, onfail }: Props = $props();
 
   let screen = $state.raw<trainer.ExercisesScreen | null>(null);
 
@@ -41,6 +48,7 @@
     { name: text.mate, motifs: screen?.motifs.filter(({ motif }) => !trainer.isTactic(motif)) ?? [] },
     { name: text.tactics, motifs: screen?.motifs.filter(({ motif }) => trainer.isTactic(motif)) ?? [] },
   ]);
+  const summary = $derived(screen?.motifs.find(({ motif }) => motif === opened));
   const isClosed = $derived(fetching !== null || wait !== null);
 
   function refresh() {
@@ -68,110 +76,116 @@
 
 <svelte:window onfocus={refresh} />
 
-<section class="page">
-  <h1>{text.exercises}</h1>
-  <p>{text.exercisesHint}</p>
-  {#if screen?.mixedExercises}
-    <button class="mixed" onclick={() => onstart({ motif: null, showsExamples: false, canTrain: true })}>
-      {text.mixedExercises}
-    </button>
-  {/if}
-  {#each groups as { name, motifs } (name)}
-    <h2>{name}</h2>
-    {#each motifs as summary (summary.motif)}
-      {@render motifRow(summary)}
-    {/each}
-  {/each}
-  <p class="notes">{text.packsPrivacy}</p>
-</section>
-
-{#snippet motifRow({ motif, solved, total, fetched, nextPack, returnsInDays, isStarted }: trainer.MotifSummary)}
-  <div class="motif">
-    <h3 id={motif}>{text.motifNames[motif]}</h3>
-    <div class="controls">
-      {#if returnsInDays === null}
+{#if summary}
+  <MotifPage
+    {summary}
+    fetchLabel={summary.nextPack ? fetchLabel(summary.motif, summary.nextPack) : ""}
+    {isClosed}
+    failure={failed?.motif === opened ? failed.failure : null}
+    onfetch={() => fetchPack(summary.motif, onfail)}
+    {onstart}
+    onall={() => (opened = null)}
+    {onfail}
+  />
+{:else if screen}
+  <section class="exercises scrolls">
+    <h1>{text.exercises}</h1>
+    {#if screen.mixedExercises}
+      <div class="mixed">
+        <div>
+          <h2>{text.mixedExercises}</h2>
+          <p>{text.mixedHint}</p>
+        </div>
         <button
           class="primary"
-          aria-label={text.trainMotif(text.motifNames[motif])}
-          onclick={() => onstart({ motif, showsExamples: !isStarted, canTrain: true })}
+          aria-label={text.trainMotif(text.mixedExercises)}
+          onclick={() => onstart({ motif: null, showsExamples: false, canTrain: true })}
         >
           {text.trainExercises}
         </button>
-      {/if}
-      {#if isStarted}
-        <button
-          aria-label={trainer.isTactic(motif) ? text.howMotifWorks(text.motifNames[motif]) : text.examplesOf(text.motifNames[motif])}
-          onclick={() => onstart({ motif, showsExamples: true, canTrain: returnsInDays === null })}
-        >
-          {trainer.isTactic(motif) ? text.howItWorks : text.examples}
-        </button>
-      {/if}
-      {#if nextPack}
-        {@render fetchButton(motif, nextPack)}
-      {/if}
-    </div>
-  </div>
-  <p class="about">
-    {text.motifHints[motif]}
-    {text.exercisesSolved(solved, total)}
-    {text.exercisesFetched(fetched)}
-    {#if returnsInDays !== null}{text.exercisesReturn(returnsInDays)}{/if}
-    {#if nextPack?.isRecommended}{text.fetchRecommended}{/if}
-  </p>
-  <p class="failure" role="status">{failed?.motif === motif ? text.packFailures[failed.failure] : ""}</p>
-{/snippet}
+      </div>
+    {/if}
+    {#each groups as { name, motifs } (name)}
+      <h2>{name}</h2>
+      <div class="cards">
+        {#each motifs as summary (summary.motif)}
+          {@render card(summary)}
+        {/each}
+      </div>
+    {/each}
+  </section>
+{/if}
 
-{#snippet fetchButton(motif: trainer.Motif, pack: trainer.NextPack)}
-  <!-- Not disabled, so it keeps the focus. -->
-  <button aria-disabled={isClosed} aria-describedby={motif} onclick={() => isClosed || fetchPack(motif, onfail)}>
-    {fetchLabel(motif, pack)}
+{#snippet card({ motif, solved, total, due, returnsInDays }: trainer.MotifSummary)}
+  <button
+    class="card"
+    {@attach left === motif && takeLostFocus}
+    onclick={() => {
+      left = motif;
+      opened = motif;
+    }}
+  >
+    <span class="name">{text.motifNames[motif]}</span>
+    <span class="hint">{text.motifHintsShort[motif]}</span>
+    <span class="bar"><span style:width="{(100 * solved) / total}%"></span></span>
+    <span class="row">
+      <span>{text.solvedCount(solved, total)}</span>
+      {#if due > 0}
+        <span class="due">{text.dueShort(due)}</span>
+      {:else if returnsInDays !== null}
+        <span>{text.moreIn(returnsInDays)}</span>
+      {/if}
+    </span>
   </button>
 {/snippet}
 
 <style>
-  h2 {
-    margin: 20px 0 4px;
-    font-size: 20px;
+  .exercises {
+    /* Keeps hidden labels inside, so they do not make the page taller than the window. */
+    position: relative;
+    grid-column: 2 / -1;
   }
 
-  h3 {
+  h1 {
     margin: 0;
+    font-size: 32px;
+    line-height: 1.25;
+  }
+
+  h2 {
+    margin: 20px 0 8px;
     font-size: 16px;
   }
 
-  .motif {
+  .mixed {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-top: 10px;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--surface);
+    border-radius: 8px;
   }
 
-  .motif button {
-    padding: 4px 12px;
-    font-size: 14px;
+  .mixed h2 {
+    margin: 0;
   }
 
   p {
     margin: 0;
+    font-size: 14px;
     color: var(--muted);
   }
 
-  .mixed {
-    margin-top: 12px;
+  .hint {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--muted);
   }
 
-  .about,
-  .failure,
-  .notes {
-    font-size: 14px;
-  }
-
-  .failure {
-    color: var(--accent);
-  }
-
-  .notes {
-    margin-top: 24px;
+  /* The page cuts off what is outside it. */
+  .exercises :focus-visible {
+    outline-offset: -2px;
   }
 </style>

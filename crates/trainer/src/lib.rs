@@ -930,6 +930,7 @@ impl Trainer {
                 fetched: fetched.map(|set| set.exercises.len()).sum(),
                 next_pack,
                 solved,
+                due: tried().flatten().filter(|it| it.is_due(today)).count(),
                 returns_in_days: next.filter(|&days| !is_due(days)),
                 is_started: !standings.is_empty(),
             })

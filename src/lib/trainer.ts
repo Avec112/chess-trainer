@@ -377,6 +377,8 @@ export interface MotifSummary {
   nextPack: NextPack | null;
   /** How many are done: right on the first try, or each time they returned after a miss. */
   solved: number;
+  /** How many were missed and have returned. */
+  due: number;
   /** The days until an Exercise returns, when there is nothing to ask today. */
   returnsInDays: number | null;
   /** Whether the player has tried an Exercise with the Motif. If not, the examples come first. */
