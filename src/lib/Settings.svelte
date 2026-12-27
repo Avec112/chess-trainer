@@ -209,7 +209,7 @@
   .choices {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-    gap: 12px;
+    gap: 11px;
     margin-top: 8px;
     /* The page cuts off the outline of a choice at its edge. */
     padding-left: 5px;
