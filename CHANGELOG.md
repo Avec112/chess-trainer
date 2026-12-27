@@ -2,6 +2,15 @@
 
 The newest version comes first. The app, its update dialog and the page on GitHub Releases all show these points as plain text, so each one is a single line without formatting.
 
+## 0.5.0
+
+- Tactics: find forks, pins, skewers and discovered attacks, each with a short introduction
+- Fetch more exercises for what you want to train
+- Choose between 29 piece sets and 9 board colors under Settings, and see the result at once
+- New sounds, also for check, castling, promotion, and the start and end of a session
+- Missed exercises that have returned are shown in Today
+- When practicing due lines, the number left goes down for each line, and lines to repeat are counted apart
+
 ## 0.4.0
 
 - Exercises: find mate in one, mate in two, and the defense against mate. Those you miss come back later
