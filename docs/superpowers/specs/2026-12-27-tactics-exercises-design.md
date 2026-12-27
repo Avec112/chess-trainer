@@ -6,10 +6,10 @@ Issue: #33. Builds on [the design for mate](2026-12-26-mate-exercises-design.md)
 
 - [x] Investigation: the whole Lichess database counted, and research looked up
 - [x] Design
-- [ ] The tool that makes packs
+- [x] The tool that makes packs
 - [x] Rules in the Trainer, examples and 20 exercises for each motif and Level
 - [x] The page Exercises, README and GLOSSARY
-- [ ] Check against this design
+- [x] Check against this design
 - [ ] Packs published as `exercises-2`, and their rows in `packs.csv`
 - [ ] All checks and CI
 
