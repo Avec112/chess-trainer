@@ -1,10 +1,11 @@
 # Sounds
 
-- `move.wav` is one knock from [chess pieces.wav](https://freesound.org/people/simone_ds/sounds/366065/) by **simone_ds** on
-  Freesound, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
-- `capture.wav` is [Piece Capture.mp3](https://freesound.org/people/el_boss/sounds/546120/) by **el_boss** on Freesound,
-  released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
-- `wrong-move.wav` was made for Chess Trainer from sine waves, and contains no third-party material. It is licensed under the
-  [PolyForm Noncommercial License 1.0.0](../../LICENSE.md), like the rest of this repository.
+The nine chess effects were made for Chess Trainer from three wooden clicks
+generated with OpenAI Sound. The clicks were trimmed, pitch-shifted and layered
+with changes in timing and volume. Check, promotion, start and end also use
+synthesized tones. No third-party recordings were imported.
 
-The Freesound recordings are trimmed and their volume is adjusted. All these licences allow the sounds to be shared free of charge.
+The separate `wrong-move.wav` effect was synthesized from sine waves.
+
+These files are distributed under the project's
+[PolyForm Noncommercial License 1.0.0](../../LICENSE.md).

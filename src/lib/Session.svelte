@@ -20,7 +20,7 @@
   import Board from "./Board.svelte";
   import { numbered } from "./notation";
   import { keepVisible } from "./scroll";
-  import { moveSound, type Sound } from "./sound";
+  import { afterLastMove, moveSound, type Sound } from "./sound";
   import { text } from "./text";
   import * as trainer from "./trainer";
 
@@ -143,7 +143,7 @@
       if (updated.turn === "complete") ask(trainer.guide(updated.opening), (current) => (guide = current));
       switch (outcome.kind) {
         case "takenBack":
-          onsound(moveSound(outcome.attempted));
+          onsound(moveSound(outcome.attempted, "self"));
           attempted = outcome.attempted;
           objection = text.followArrow;
           break;
@@ -153,7 +153,7 @@
           objection = wrongMoveText(outcome.otherOpenings);
           break;
         case "correct":
-          onsound(moveSound(updated.position));
+          onsound(moveSound(updated.position, "self"));
           objection = null;
           ownMove = last ? { label: lastLabel, explanation: last.explanation } : null;
           waiting = false;
@@ -179,7 +179,7 @@
       () =>
         ask(trainer.playOpponentMove(), (updated) => {
           session = updated;
-          onsound(moveSound(updated.position));
+          onsound(moveSound(updated.position, "opponent"));
         }),
       OPPONENT_DELAY_MS,
     );
@@ -193,12 +193,17 @@
     onleave();
   }
 
+  $effect(() => {
+    if (session?.turn === "complete" && !session.dueLinesLeft && !session.snapshot?.left) return afterLastMove(onsound);
+  });
+
   onDestroy(() => (left = true));
 
   onMount(() => {
     ask(begin(), (begun) => {
       // Nothing is Due any more, or there are no Snapshots.
       if (!begun) return onleave();
+      if (request.kind !== "nextDue" && request.kind !== "nextSnapshot") onsound("gameStart");
       session = begun.started;
       opening = begun.opening;
       guide = begun.guide;

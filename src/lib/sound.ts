@@ -5,15 +5,34 @@ import type { Position } from "./trainer";
  * `<audio>` element from Tauri's own protocol.
  */
 const FILES = {
-  move: "/sounds/move.wav",
+  moveSelf: "/sounds/move-self.wav",
+  moveOpponent: "/sounds/move-opponent.wav",
+  moveCheck: "/sounds/move-check.wav",
+  castle: "/sounds/castle.wav",
+  promote: "/sounds/promote.wav",
+  gameStart: "/sounds/game-start.wav",
+  gameEnd: "/sounds/game-end.wav",
   capture: "/sounds/capture.wav",
   wrongMove: "/sounds/wrong-move.wav",
 };
 
 export type Sound = keyof typeof FILES;
 
-/** The sound of the last move. Standard notation marks a capture with an x. */
-export const moveSound = ({ lastMove }: Position): Sound => (lastMove?.san.includes("x") ? "capture" : "move");
+/** Play one cue even when a promotion or check also captures a piece. */
+export function moveSound({ lastMove }: Position, mover: "self" | "opponent"): Sound {
+  const san = lastMove?.san ?? "";
+  if (san.includes("=")) return "promote";
+  if (san.endsWith("+") || san.endsWith("#")) return "moveCheck";
+  if (san.startsWith("O-O")) return "castle";
+  if (san.includes("x")) return "capture";
+  return mover === "self" ? "moveSelf" : "moveOpponent";
+}
+
+/** Leave room for the last move and cancel if the player has already left. */
+export function afterLastMove(onsound: (sound: Sound) => void) {
+  const timer = setTimeout(() => onsound("gameEnd"), 450);
+  return () => clearTimeout(timer);
+}
 
 let context: AudioContext | undefined;
 const loaded = new Map<Sound, Promise<AudioBuffer>>();

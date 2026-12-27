@@ -328,7 +328,7 @@ export const text = {
   gamesPrivacy:
     "The games come from Lichess and Chess.com, and are fetched only when you choose Look up my games. Only counts are stored, by the month of the games, also of positions and the moves you played there, on your computer until you remove the account. Chess Trainer is not affiliated with Lichess or Chess.com.",
   settings: "Settings",
-  sound: "Play a sound for each move",
+  sound: "Play sounds for moves and training sessions",
   boardColors: "Board",
   pieceSet: "Pieces",
   level: "Level",
@@ -449,16 +449,6 @@ export const text = {
       what: "Exercises",
       credit: "Puzzles from Lichess, in the public domain (CC0)",
       url: "https://database.lichess.org/#puzzles",
-    },
-    {
-      what: "Sound of a move",
-      credit: "Recording by simone_ds on Freesound, in the public domain (CC0)",
-      url: "https://freesound.org/people/simone_ds/sounds/366065/",
-    },
-    {
-      what: "Sound of a capture",
-      credit: "Recording by el_boss on Freesound, in the public domain (CC0)",
-      url: "https://freesound.org/people/el_boss/sounds/546120/",
     },
   ],
   board: (side: Side) => `Chess board seen from ${side === "white" ? "White" : "Black"}'s side`,

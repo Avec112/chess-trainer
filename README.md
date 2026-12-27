@@ -199,7 +199,7 @@ The code is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md
 
 The libraries built into the app have their own licenses, listed in [public/third-party-licenses.txt](public/third-party-licenses.txt) and under **About** in the app. After changing a dependency, run `node .github/scripts/third-party-licenses.mjs`.
 
-The sounds of moves and captures come from recordings by simone_ds and el_boss on Freesound (CC0). See [their sources and licences](public/sounds/LICENSE.md).
+See the [origin and licence of the sound effects](public/sounds/LICENSE.md).
 
 Opening names and ECO codes come from [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0).
 

@@ -15,7 +15,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import Board from "./Board.svelte";
-  import { moveSound, type Sound } from "./sound";
+  import { afterLastMove, moveSound, type Sound } from "./sound";
   import { text } from "./text";
   import * as trainer from "./trainer";
   import type { Motif } from "./trainer";
@@ -84,6 +84,7 @@
   /** Shows an Exercise from the start. There is none if nothing is to be asked today. */
   function show(next: trainer.ExerciseView | null) {
     if (!next) return onleave();
+    if (shown === 0) onsound("gameStart");
     exercise = next;
     objection = null;
     shown += 1;
@@ -124,7 +125,7 @@
         return;
       }
       if (outcome.kind === "correct") {
-        onsound(moveSound(updated.position));
+        onsound(moveSound(updated.position, "self"));
         objection = null;
         if (updated.turn === "complete") onsolved();
       }
@@ -139,7 +140,7 @@
       () => {
         if (allowedMate && !showsMate) {
           attempted = allowedMate;
-          onsound(moveSound(allowedMate));
+          onsound(moveSound(allowedMate, "opponent"));
           return;
         }
         attempted = null;
@@ -157,7 +158,7 @@
         ask(trainer.playExerciseReply(), (updated) => {
           exercise = updated;
           shownAt += performance.now() - playedAt;
-          onsound(moveSound(updated.position));
+          onsound(moveSound(updated.position, "opponent"));
         }),
       OPPONENT_DELAY_MS,
     );
@@ -170,6 +171,10 @@
     event.preventDefault();
     onleave();
   }
+
+  $effect(() => {
+    if (isDone) return afterLastMove(onsound);
+  });
 
   onDestroy(() => (left = true));
 
