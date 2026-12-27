@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<g stroke-linejoin="round" stroke-linecap="round">
+<path fill="#343849" opacity="1.00" d="M35.5 50.6 Q37.4 69.3 19.8 80.1 L77.8 78.7 Q60.2 65.8 64.9 47.1Z"/>
+<path fill="none" stroke="#191c29" stroke-width="4.58" opacity="1.00" d="M34.3 46.9 Q38.6 69.2 20.5 80.5"/>
+<path fill="none" stroke="#191c29" stroke-width="3.82" opacity="1.00" d="M65.0 46.2 Q60.6 65.1 77.5 80.5"/>
+<path fill="none" stroke="#fff5d7" stroke-width="3.43" opacity="1.00" d="M41.4 57.0 Q42.9 65.4 34.6 72.1"/>
+<path fill="#343849" opacity="1.00" d="M33.9 52.7 L15.3 21.7 L37.1 34.2 L52.1 11.9 L63.6 31.3 L86.5 16.4 L69.0 50.4Z"/>
+<path fill="none" stroke="#191c29" stroke-width="3.49" opacity="1.00" d="M31.4 51.6 L14.5 20.0 L39.8 36.0"/>
+<path fill="none" stroke="#191c29" stroke-width="3.59" opacity="1.00" d="M37.6 37.5 L52.8 10.3 L63.4 33.2 L86.3 16.6 L67.1 51.8"/>
+<path fill="#343849" opacity="1.00" d="M10.3 19.0 C9.4 11.5 20.5 13.1 19.7 19.5 Q15.7 31.1 9.8 22.0Z"/>
+<path fill="none" stroke="#191c29" stroke-width="2.94" opacity="1.00" d="M10.6 20.5 C9.7 12.6 20.2 14.2 20.5 19.9 Q14.9 29.8 10.4 20.2"/>
+<path fill="#343849" opacity="1.00" d="M46.9 12.1 C48.9 2.7 59.2 2.8 58.3 8.7 Q54.3 19.4 46.0 8.4Z"/>
+<path fill="none" stroke="#191c29" stroke-width="3.59" opacity="1.00" d="M47.5 10.6 C48.1 2.6 58.4 4.3 57.7 10.2 Q53.2 20.1 48.4 9.6"/>
+<path fill="#343849" opacity="1.00" d="M81.0 18.2 C82.3 11.2 91.2 9.5 93.0 16.9 Q87.8 28.8 79.1 18.5Z"/>
+<path fill="none" stroke="#191c29" stroke-width="2.99" opacity="1.00" d="M81.1 17.0 C81.1 9.5 91.1 10.7 90.5 17.5 Q85.4 26.4 80.6 17.2"/>
+<path fill="none" stroke="#191c29" stroke-width="3.34" opacity="1.00" d="M26.9 52.1 L72.5 48.6"/>
+<path fill="none" stroke="#fff5d7" stroke-width="2.79" opacity="1.00" d="M36.5 51.6 L63.6 49.5"/>
+<path fill="#343849" opacity="1.00" d="M19.9 80.0 L78.4 77.9 L87.9 86.2 L12.2 90.5Z"/>
+<path fill="none" stroke="#191c29" stroke-width="3.35" opacity="1.00" d="M15.7 80.5 L80.2 76.6"/>
+<path fill="none" stroke="#fff5d7" stroke-width="2.33" opacity="1.00" d="M28.6 78.8 L71.0 76.3"/>
+<path fill="none" stroke="#191c29" stroke-width="3.66" opacity="1.00" d="M23.6 76.7 L14.4 89.4 L87.0 87.6"/>
+<path fill="none" stroke="#191c29" stroke-width="4.57" opacity="1.00" d="M76.1 75.1 L86.1 89.5"/>
+</g>
+</svg>

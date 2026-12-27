@@ -3,6 +3,7 @@
   import Browse from "./lib/Browse.svelte";
   import Exercise, { type ExerciseRequest } from "./lib/Exercise.svelte";
   import Exercises from "./lib/Exercises.svelte";
+  import { useLook } from "./lib/look.svelte";
   import Menu from "./lib/Menu.svelte";
   import { news } from "./lib/news";
   import Openings from "./lib/Openings.svelte";
@@ -115,6 +116,15 @@
     }
   }
 
+  async function changeLook(chosen: trainer.Look) {
+    try {
+      await trainer.setLook(chosen);
+      useLook(chosen);
+    } catch (error) {
+      fail(error);
+    }
+  }
+
   async function changeLevel(chosen: trainer.Level) {
     try {
       await trainer.setLevel(chosen);
@@ -188,6 +198,7 @@
   refreshProgress();
   lookForUpdate();
   trainer.soundOn().then((on) => (soundOn = on), fail);
+  trainer.look().then(useLook, fail);
   trainer.level().then((current) => (level = current), fail);
   trainer.amount().then((current) => (amount = current), fail);
   trainer.newsRead().then((read) => (unreadNews = read === news[0].version ? null : news[0].version), fail);
@@ -257,6 +268,7 @@
       <Settings
         {soundOn}
         onsoundchange={changeSound}
+        onlookchange={changeLook}
         {level}
         onlevelchange={changeLevel}
         {amount}

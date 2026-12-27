@@ -3,7 +3,7 @@ mod common;
 use std::path::Path;
 
 use common::{Calendar, environment, learn, trainer};
-use trainer::{Amount, Level, Trainer, TrainerError};
+use trainer::{Amount, Level, Look, Trainer, TrainerError};
 
 const PHILIDOR: &str = "italian-philidor";
 const CARO: &str = "caro-kann-advance";
@@ -215,4 +215,22 @@ fn an_amount_this_version_does_not_know_is_an_error() {
         .execute("UPDATE settings SET amount = 'endless'", ())
         .unwrap();
     assert!(matches!(trainer.amount(), Err(TrainerError::Database(_))));
+}
+
+#[test]
+fn the_look_is_not_chosen_until_the_player_does_it() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let open = || Trainer::open(environment(&database)).unwrap();
+    let mut first = open();
+    assert_eq!(first.look().unwrap(), Look::default());
+    let chosen = Look {
+        pieces: "arv".into(),
+        board: "brown".into(),
+    };
+    first.set_look(&chosen).unwrap();
+    first.reset_progress().unwrap();
+    assert_eq!(first.look().unwrap(), chosen, "kept by the reset");
+    drop(first);
+    assert_eq!(open().look().unwrap(), chosen, "remembered");
 }

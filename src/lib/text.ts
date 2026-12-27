@@ -329,6 +329,8 @@ export const text = {
     "The games come from Lichess and Chess.com, and are fetched only when you choose Look up my games. Only counts are stored, by the month of the games, also of positions and the moves you played there, on your computer until you remove the account. Chess Trainer is not affiliated with Lichess or Chess.com.",
   settings: "Settings",
   sound: "Play a sound for each move",
+  boardColors: "Board",
+  pieceSet: "Pieces",
   level: "Level",
   levelHint:
     "Shows how opponents at this level usually reply, and teaches and practices the most common replies first.",
@@ -433,11 +435,6 @@ export const text = {
   thirdPartyLicenses: "Third-party licenses",
   licensesFailed: "The licenses could not be shown.",
   creditList: [
-    {
-      what: "Chess pieces",
-      credit: "Staunty by sadsnake1, licensed under CC BY-NC-SA 4.0",
-      url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-    },
     {
       what: "Opening names and ECO codes",
       credit: "The chess-openings collection by Lichess, in the public domain (CC0)",

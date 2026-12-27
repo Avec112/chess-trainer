@@ -442,6 +442,12 @@ export interface ExerciseResult {
   exercise: ExerciseView;
 }
 
+/** The names of the piece set and the board. Empty until the player chooses. */
+export interface Look {
+  pieces: string;
+  board: string;
+}
+
 export const openings = () => invoke<OpeningSummary[]>("openings");
 /** Finds Openings by name, ECO code, the name of a Line or the first moves. */
 export const search = (query: string) => invoke<SearchResult[]>("search", { query });
@@ -455,6 +461,8 @@ export const openPage = (openingId: string, address: string) =>
 export const openTextPage = (address: string) => invoke<void>("open_text_page", { address });
 export const soundOn = () => invoke<boolean>("sound_on");
 export const setSoundOn = (on: boolean) => invoke<void>("set_sound_on", { on });
+export const look = () => invoke<Look>("look");
+export const setLook = (look: Look) => invoke<void>("set_look", { look });
 /** Whether the app may look for newer versions of itself. */
 export const updateChecksOn = () => invoke<boolean>("update_checks_on");
 export const setUpdateChecksOn = (on: boolean) => invoke<void>("set_update_checks_on", { on });

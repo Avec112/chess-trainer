@@ -6,7 +6,7 @@ use jiff::{Timestamp, civil::Date};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
 use crate::{
-    Account, Amount, GameCounts, Level, Motif, Period, Site, TrainerError,
+    Account, Amount, GameCounts, Level, Look, Motif, Period, Site, TrainerError,
     exercise::{Exercise, Standing},
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
@@ -136,6 +136,9 @@ const MIGRATIONS: &[&str] = &[
      ) STRICT;
      ALTER TABLE settings ADD COLUMN pack_asked_at TEXT;
      ALTER TABLE settings ADD COLUMN pack_failures INTEGER NOT NULL DEFAULT 0",
+    // The names of the piece set and the board. Empty until the player chooses.
+    "ALTER TABLE settings ADD COLUMN pieces TEXT NOT NULL DEFAULT '';
+     ALTER TABLE settings ADD COLUMN board TEXT NOT NULL DEFAULT ''",
 ];
 
 pub(crate) struct Storage {
@@ -448,6 +451,26 @@ impl Storage {
     pub(crate) fn set_sound_on(&self, on: bool) -> Result<(), TrainerError> {
         self.connection
             .execute("UPDATE settings SET sound_on = ?1", [on])?;
+        Ok(())
+    }
+
+    pub(crate) fn look(&self) -> Result<Look, TrainerError> {
+        let look = self
+            .connection
+            .query_row("SELECT pieces, board FROM settings", (), |row| {
+                Ok(Look {
+                    pieces: row.get(0)?,
+                    board: row.get(1)?,
+                })
+            })?;
+        Ok(look)
+    }
+
+    pub(crate) fn set_look(&self, look: &Look) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "UPDATE settings SET pieces = ?1, board = ?2",
+            (&look.pieces, &look.board),
+        )?;
         Ok(())
     }
 

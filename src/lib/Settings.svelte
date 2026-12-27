@@ -1,13 +1,15 @@
 <script lang="ts">
   import { getVersion } from "@tauri-apps/api/app";
   import Accounts from "./Accounts.svelte";
+  import { BOARDS, look, PIECE_SETS } from "./look.svelte";
   import PageLink from "./PageLink.svelte";
   import { text } from "./text";
-  import type { Amount, Level } from "./trainer";
+  import type { Amount, Level, Look } from "./trainer";
 
   interface Props {
     soundOn: boolean;
     onsoundchange: (on: boolean) => void;
+    onlookchange: (look: Look) => void;
     level: Level;
     onlevelchange: (level: Level) => void;
     amount: Amount;
@@ -24,6 +26,7 @@
   let {
     soundOn,
     onsoundchange,
+    onlookchange,
     level,
     onlevelchange,
     amount,
@@ -52,6 +55,24 @@
     wasReset = true;
   }
 </script>
+
+{#snippet choice(group: "board" | "pieces", value: string, name: string, shown: Look & { light: string; dark: string })}
+  <label class="choice" style:--light={shown.light} style:--dark={shown.dark}>
+    <input
+      class="visually-hidden"
+      type="radio"
+      name={group}
+      {value}
+      checked={look[group] === value}
+      onchange={() => onlookchange({ ...look, [group]: value })}
+    />
+    <span class="squares">
+      <img src="/pieces/{shown.pieces}/wK.svg" alt="" />
+      <img src="/pieces/{shown.pieces}/bN.svg" alt="" />
+    </span>
+    {name}
+  </label>
+{/snippet}
 
 <section class="page">
   <h1>{text.settings}</h1>
@@ -97,6 +118,20 @@
       <option {value}>{name}</option>
     {/each}
   </select>
+
+  <h2 id="board">{text.boardColors}</h2>
+  <div class="choices" role="radiogroup" aria-labelledby="board">
+    {#each Object.entries(BOARDS) as [board, { name, light, dark }] (board)}
+      {@render choice("board", board, name, { pieces: look.pieces, board, light, dark })}
+    {/each}
+  </div>
+
+  <h2 id="pieces">{text.pieceSet}</h2>
+  <div class="choices" role="radiogroup" aria-labelledby="pieces">
+    {#each Object.entries(PIECE_SETS) as [pieces, name] (pieces)}
+      {@render choice("pieces", pieces, name, { ...BOARDS[look.board], pieces, board: look.board })}
+    {/each}
+  </div>
 
   <h2>{text.updates}</h2>
   <p>{version && text.currentVersion(version)} {text.updateChecksHint}</p>
@@ -171,7 +206,52 @@
     cursor: pointer;
   }
 
-  input {
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+    /* The page cuts off the outline of a choice at its edge. */
+    padding-left: 5px;
+  }
+
+  .choice {
+    /* Holds the hidden radio button, so focus does not scroll the page away. */
+    position: relative;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+  }
+
+  .squares {
+    display: flex;
+    border-radius: 6px;
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--dark) 50%, var(--light) 50%);
+  }
+
+  .squares img {
+    box-sizing: border-box;
+    width: 48px;
+    height: 48px;
+    padding: 2px;
+  }
+
+  .choice:has(:checked) {
+    font-weight: 600;
+  }
+
+  .choice :checked + .squares {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .choice :focus-visible + .squares {
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"] {
     width: 18px;
     height: 18px;
     margin: 0;

@@ -25,7 +25,7 @@ mod storage;
 use std::{collections::VecDeque, path::PathBuf};
 
 use jiff::civil::Date;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 pub use account::{Account, Rating, Site, Speed, Suggestion};
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
@@ -58,6 +58,14 @@ use session::Session;
 pub use session::{Mode, MoveOutcome, MoveResult, Progress, SessionView, Turn};
 use snapshot::Snapshot;
 use storage::Storage;
+
+/// The names of the piece set and the board. The UI knows which there are.
+/// Empty until the player chooses.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Look {
+    pub pieces: String,
+    pub board: String,
+}
 
 const SHIPPED_CONTENT: &[&str] = &[
     include_str!("../../../content/italian-game.toml"),
@@ -469,6 +477,15 @@ impl Trainer {
 
     pub fn set_sound_on(&mut self, on: bool) -> Result<(), TrainerError> {
         self.storage.set_sound_on(on)
+    }
+
+    /// How the player wants the board to look.
+    pub fn look(&self) -> Result<Look, TrainerError> {
+        self.storage.look()
+    }
+
+    pub fn set_look(&mut self, look: &Look) -> Result<(), TrainerError> {
+        self.storage.set_look(look)
     }
 
     /// The version whose news the player read last. Empty if they have read none.

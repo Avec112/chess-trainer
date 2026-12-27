@@ -20,7 +20,7 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
     Amount, Environment, Example, ExerciseResult, ExerciseView, ExercisesScreen, FromGames, Guide,
-    Level, Motif, MoveResult, Opening, OpeningSummary, Period, SearchResult, SessionView,
+    Level, Look, Motif, MoveResult, Opening, OpeningSummary, Period, SearchResult, SessionView,
     StartScreen, Trainer, TrainerError,
 };
 
@@ -29,10 +29,9 @@ type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
 
 /// The pages that the texts in the UI link to. It cannot open any others, except
 /// those of an Opening.
-const PAGES: [&str; 9] = [
+const PAGES: [&str; 8] = [
     "https://github.com/Avec112/chess-trainer",
     "https://chessgoals.com/rating-comparison/",
-    "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "https://github.com/lichess-org/chess-openings",
     "https://database.lichess.org/",
     "https://database.lichess.org/#puzzles",
@@ -158,6 +157,16 @@ fn sound_on(trainer: SharedTrainer) -> Result<bool, Failure> {
 #[tauri::command]
 fn set_sound_on(trainer: SharedTrainer, on: bool) -> Result<(), Failure> {
     with_trainer(&trainer, |trainer| trainer.set_sound_on(on))
+}
+
+#[tauri::command]
+fn look(trainer: SharedTrainer) -> Result<Look, Failure> {
+    with_trainer(&trainer, |trainer| trainer.look())
+}
+
+#[tauri::command]
+fn set_look(trainer: SharedTrainer, look: Look) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_look(&look))
 }
 
 #[tauri::command]
@@ -376,6 +385,8 @@ fn main() {
             start_screen,
             sound_on,
             set_sound_on,
+            look,
+            set_look,
             news_read,
             set_news_read,
             update_checks_on,
@@ -432,7 +443,7 @@ mod tests {
             .split('"')
             .filter(|text| text.starts_with("https://"))
             .collect();
-        assert_eq!(pages.len(), 9);
+        assert_eq!(pages.len(), 8);
         for page in pages {
             assert!(PAGES.contains(&page), "{page}");
         }

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs><linearGradient id="borgwP"><stop offset="0%" stop-color="#b4b6bb"/><stop offset="13%" stop-color="#fffaf0"/><stop offset="27%" stop-color="#ffffff"/><stop offset="41%" stop-color="#fffaf0"/><stop offset="63%" stop-color="#fffaf0"/><stop offset="86%" stop-color="#b4b6bb"/><stop offset="100%" stop-color="#fffaf0"/></linearGradient></defs><g stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(10 15) scale(.8 .84)">  <path fill="url(#borgwP)" stroke="#20232a" stroke-width="3" d="M16 81 Q16 69 28 67 L42 60 H58 L72 67 Q84 69 84 81Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="2" d="M20 80 Q27 74 35 74 M80 80 Q73 74 65 74"/>
+  <path fill="url(#borgwP)" stroke="#20232a" stroke-width="3" d="M25 39 Q25 17 50 14 Q75 17 75 39 L71 64 50 77 29 64Z"/>
+  <path fill="url(#borgwP)" stroke="#20232a" stroke-width="2.7" d="M23 37 Q50 29 77 37 L72 61 50 73 28 61Z"/>
+  <path fill="#20232a" d="M26 40 Q36 38 48 39 V46 L27 47Z M74 40 Q64 38 52 39 V46 L73 47Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="2.1" d="M50 36 V72 M50 15 V32"/>
+  <path fill="none" stroke="#20232a" stroke-width="2.4" d="M34 52 v7"/>
+  <path fill="#20232a" d="M32.8 62a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="2.4" d="M40 52 v7"/>
+  <path fill="#20232a" d="M38.8 62a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="2.4" d="M60 52 v7"/>
+  <path fill="#20232a" d="M58.8 62a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="2.4" d="M66 52 v7"/>
+  <path fill="#20232a" d="M64.8 62a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z"/>
+  <path fill="url(#borgwP)" stroke="#20232a" stroke-width="2" d="M22 40a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+  <path fill="url(#borgwP)" stroke="#20232a" stroke-width="2" d="M72 40a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="2.7" d="M23 71 L38 80 M77 71 L62 80"/>
+  <path fill="url(#borgwP)" stroke="#20232a" stroke-width="3" d="M20 81 Q50 78 80 81 L85 89 H15Z"/>
+</g></g>
+</svg>

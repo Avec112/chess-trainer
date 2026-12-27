@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<g stroke-linejoin="round" stroke-linecap="round">
+  <path fill="#fffaf0" d="M14 82 L19 67 35 59 H65 L81 67 86 82Z"/>
+  <path fill="#b4b6bb" d="M50 78 L66 60 81 67 86 82 H50Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="3.6" d="M14 82 L19 67 35 59 H65 L81 67 86 82Z"/>
+  <path fill="#20232a" d="M20 70 L42 80 H31Z M80 70 L58 80 H69Z"/>
+  <path fill="#fffaf0" d="M30 34 H70 L72 58 66 72 61 69 50 82 40 70 35 74 27 57Z"/>
+  <path fill="#b4b6bb" d="M54 34 H70 L72 58 66 72 61 69 50 82Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="3.6" d="M30 34 H70 L72 58 66 72 61 69 50 82 40 70 35 74 27 57Z"/>
+  <path fill="#fffaf0" d="M33 35 L36 48 50 54 64 48 67 35Z"/>
+  <path fill="#20232a" d="M33 37 L47 41 45 44 38 43Z M67 37 L53 41 55 44 62 43Z M50 40 L46 49 H53 L50 47Z"/>
+  <path fill="#20232a" d="M50 50 Q41 49 31 61 L45 56 50 55 56 57 69 61 Q59 49 50 50Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="2" d="M43 61 L49 73 M55 61 L53 68 M33 53 L29 45"/>
+  <path fill="#20232a" d="M46 4 H54 V11 H62 V18 H54 V29 H46 V18 H38 V11 H46Z"/>
+  <path fill="#fffaf0" d="M28 35 L23 17 41 26 50 20 59 26 77 17 72 35Z"/>
+  <path fill="#b4b6bb" d="M50 20 L59 26 77 17 72 35 H50Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="3.6" d="M28 35 L23 17 41 26 50 20 59 26 77 17 72 35Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="2" d="M28 31 H72"/>
+  <path fill="#fffaf0" stroke="#20232a" stroke-width="2.5" d="M18 69a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"/>
+  <path fill="#20232a" d="M21 69a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+  <path fill="#fffaf0" stroke="#20232a" stroke-width="2.5" d="M72 69a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"/>
+  <path fill="#20232a" d="M75 69a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+  <path fill="#fffaf0" d="M19 80 H81 L85 89 H15Z"/>
+  <path fill="#b4b6bb" d="M57 80 H81 L85 89 H48Z"/>
+  <path fill="none" stroke="#20232a" stroke-width="3.2" d="M19 80 H81 L85 89 H15Z"/>
+  <path fill="none" stroke="#ffffff" stroke-width="1.6" d="M22 84 H43"/>
+</g>
+</svg>

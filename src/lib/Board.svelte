@@ -1,5 +1,6 @@
 <script lang="ts">
   import { arrowPath, movedPieces } from "./geometry";
+  import { BOARDS, look } from "./look.svelte";
   import { material } from "./material";
   import { text } from "./text";
   import type { Position, Side, SquareMove } from "./trainer";
@@ -154,7 +155,7 @@
   <div class="taken" role="group" aria-label={text.takenBy(taker)}>
     {#each taken as piece, index (index)}
       <img
-        src="/pieces/{piece}.svg"
+        src="/pieces/{look.pieces}/{piece}.svg"
         alt={text.pieceKind(piece)}
         class={{ same: piece === taken[index - 1], black: piece[0] === "b" }}
       />
@@ -168,6 +169,8 @@
   class="board"
   role="group"
   aria-label={text.board(side)}
+  style:--light={BOARDS[look.board].light}
+  style:--dark={BOARDS[look.board].dark}
   bind:this={board}
   {onpointerdown}
   {onpointermove}
@@ -194,7 +197,7 @@
       {#if fileLabel}<span class="file" aria-hidden="true">{fileLabel}</span>{/if}
       {#if piece}
         <img
-          src="/pieces/{piece}.svg"
+          src="/pieces/{look.pieces}/{piece}.svg"
           alt={text.piece(piece, name)}
           draggable="false"
           class={{ movable: isMovable(name), dragging: isDragged(name) }}
@@ -245,10 +248,8 @@
   }
 
   .board {
-    --light: #ebecd0;
-    --dark: #6f9152;
-    --light-last-move: #f5f27a;
-    --dark-last-move: #b9c840;
+    --light-last-move: color-mix(in srgb, var(--light), #fff824);
+    --dark-last-move: color-mix(in srgb, var(--dark), #fff824);
     --hint: #e8912d;
     position: relative;
     container-type: inline-size;
