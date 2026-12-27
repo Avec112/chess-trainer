@@ -142,7 +142,11 @@ for f in {fork,pin,skewer,discovered-attack}-*.csv; do
 done | sort -t, -k1,1 -k2,2 -k3,3n >> <this repository>/content/exercises/packs.csv
 ```
 
-Before you commit, check with `git diff content/exercises` that no row and no exercise that was there has changed. A newer database changes them, and may use a puzzle twice.
+Before you commit, check with `git diff content/exercises` that no row and no exercise that was there has changed. A newer database changes them, and may use a puzzle twice. Then check that the app accepts every pack:
+
+```sh
+PACKS=~/packs cargo test --release -p trainer --test packs -- --ignored
+```
 
 Publish the files before the app that lists them. The release must never be the latest one, since installed apps look for updates there. Never change or remove a file in it:
 

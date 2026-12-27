@@ -11,7 +11,7 @@ Issue: #33. Builds on [the design for mate](2026-12-26-mate-exercises-design.md)
 - [x] The page Exercises, README and GLOSSARY
 - [x] Check against this design
 - [x] Packs published as `exercises-2`, and their rows in `packs.csv`
-- [ ] All checks and CI
+- [x] All checks and CI
 
 ## What is made
 
@@ -84,6 +84,7 @@ Each motif and Level has 20 exercises in the app and the rest in packs, at most 
 
 ## Left out
 
-- Battery, and pins to a queen or rook. A piece pinned to those can still move, so the rule would be harder to explain.
-- Exercises where the tempting fork does not work. A [study](https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0075796&type=printable) found that a familiar move hides a better one, but not that such exercises help.
+- Battery (#37), and pins to a queen or rook. A piece pinned to those can still move, so the rule would be harder to explain.
+- Exercises where the tempting fork does not work. A [study](https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0075796&type=printable) found that a familiar move hides a better one, but not that such exercises help (#39).
+- More variety among the pins (#38). Most are against the queen, which takes the piece that pins her.
 - Longer solutions, trades (#34) and candidate moves (#35).
