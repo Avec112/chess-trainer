@@ -1,4 +1,4 @@
-import type { Account, Amount, Failure, LearningCurve, Level, LineToLearn, LookupFailure, Motif, PackFailure, Period, Piece, RegisterGroup, Side, Site } from "./trainer";
+import type { Account, Amount, Failure, LearningCurve, Level, LineToLearn, LookupFailure, Motif, PackFailure, Period, Piece, RegisterGroup, Side, Site, Tactic } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -140,14 +140,35 @@ export const text = {
   next: "Next",
   rightOnFirstTry: (right: number, total: number) => `${right} of ${total} right on the first try`,
   exercises: "Exercises",
-  exercisesHint: "Find the best move in positions from real games.",
-  motifNames: { "mate-in-one": "Mate in one", "mate-in-two": "Mate in two", "defend-against-mate": "Defend against mate" } satisfies Record<Motif, string>,
+  exercisesHint: "Find the best move in positions from real games, at your level.",
+  mate: "Mate",
+  tactics: "Tactics",
+  motifNames: {
+    "mate-in-one": "Mate in one",
+    "mate-in-two": "Mate in two",
+    "defend-against-mate": "Defend against mate",
+    fork: "Fork",
+    pin: "Pin",
+    skewer: "Skewer",
+    "discovered-attack": "Discovered attack",
+  } satisfies Record<Motif, string>,
   motifHints: {
     "mate-in-one": "You move, and it is checkmate.",
     "mate-in-two": "You move, the opponent answers, and you mate.",
     "defend-against-mate": "The opponent threatens mate, and you stop it.",
+    fork: "You attack two pieces at once, and take one.",
+    pin: "You attack a piece that shields its king, and win it.",
+    skewer: "You attack a piece, and take the one behind it.",
+    "discovered-attack": "You move a piece away, and the one behind it attacks.",
   } satisfies Record<Motif, string>,
-  exercisesSolved: (solved: number, total: number) => `${solved} solved, ${total - solved} left at your level.`,
+  /** Shown when an Exercise is solved. */
+  tacticRules: {
+    fork: "A fork: one piece attacks two at once, and then takes one of them.",
+    pin: "A pin: you attack a piece that cannot get away, because its king is behind it.",
+    skewer: "A skewer: you attack a valuable piece, it moves away, and you take the one behind it.",
+    "discovered-attack": "A discovered attack: a piece moves out of the way, and the one behind it gets something to attack.",
+  } satisfies Record<Tactic, string>,
+  exercisesSolved: (solved: number, total: number) => `${solved} solved, ${total - solved} left.`,
   exercisesFetched: (fetched: number) => (fetched > 0 ? `${fetched} are fetched.` : ""),
   fetchRecommended: "Recommended: fetch more.",
   fetchPack: (exercises: number, bytes: number) => `Fetch ${exercises} more, about ${Math.round(bytes / 1000)} kB`,
@@ -178,6 +199,13 @@ export const text = {
     "mate-in-two": (side, movesLeft) =>
       movesLeft > 1 ? `Find mate in two for ${side === "white" ? "White" : "Black"}` : "Now find the mate",
     "defend-against-mate": (side) => `${opponentOf(side)} threatens mate. Find the only move that stops it.`,
+    fork: (side, movesLeft) => (movesLeft > 1 ? `Find the fork for ${side === "white" ? "White" : "Black"}` : "Now win a piece"),
+    pin: (side, movesLeft) =>
+      movesLeft > 1 ? `Find the pin for ${side === "white" ? "White" : "Black"}` : "Now win the piece you pinned",
+    skewer: (side, movesLeft) =>
+      movesLeft > 1 ? `Find the skewer for ${side === "white" ? "White" : "Black"}` : "Now take the piece behind",
+    "discovered-attack": (side, movesLeft) =>
+      movesLeft > 1 ? `Find the discovered attack for ${side === "white" ? "White" : "Black"}` : "Now win a piece",
   } satisfies Record<Motif, (side: Side, movesLeft: number) => string>,
   mixedQuestion: (side: Side) => `Find the best move for ${side === "white" ? "White" : "Black"}`,
   exerciseHint: "The opponent's last move is marked.",

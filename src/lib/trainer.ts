@@ -353,7 +353,12 @@ export interface MoveResult {
 }
 
 /** What an Exercise trains. */
-export type Motif = "mate-in-one" | "mate-in-two" | "defend-against-mate";
+/** The Motifs where the player wins a piece. The others are about mate. */
+export const TACTICS = ["fork", "pin", "skewer", "discovered-attack"] as const;
+export type Tactic = (typeof TACTICS)[number];
+export type Motif = "mate-in-one" | "mate-in-two" | "defend-against-mate" | Tactic;
+
+export const isTactic = (motif: Motif): motif is Tactic => (TACTICS as readonly Motif[]).includes(motif);
 
 export interface ExercisesScreen {
   motifs: MotifSummary[];

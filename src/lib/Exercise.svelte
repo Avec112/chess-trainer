@@ -90,7 +90,8 @@
 
   function objectionTo(mate: trainer.Position | null, { motif, side, movesLeft }: trainer.ExerciseView) {
     if (mate?.lastMove) return text.opponentMates(side, mate.lastMove.san);
-    if (!motif) return text.notBestMove;
+    // Another move in a tactic may win something too.
+    if (!motif || trainer.isTactic(motif)) return text.notBestMove;
     if (motif === "defend-against-mate") return text.notTheDefence;
     return movesLeft > 1 ? text.notMateInTwo : text.notMate;
   }
@@ -207,6 +208,7 @@
     <div class="moves" aria-live="polite">
       {#if isSolved}
         <h2 class="success">{text.moveIsRight(exercise.position.lastMove?.san ?? "")}</h2>
+        {#if motif && trainer.isTactic(motif)}<p>{text.tacticRules[motif]}</p>{/if}
         {#if exercise.wrongMoves > 0}<p>{text.positionReturns}</p>{/if}
         {#if isDone}
           <p class="all-done">{text.rightOnFirstTry(exercise.progress.rightFirstTry, exercise.progress.total)}</p>
@@ -252,6 +254,10 @@
 
   .success {
     color: var(--success);
+  }
+
+  .details .moves p + p {
+    margin-top: 12px;
   }
 
   .details .all-done {

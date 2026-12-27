@@ -37,6 +37,10 @@
   let screen = $state.raw<trainer.ExercisesScreen | null>(null);
 
   const wait = $derived(screen?.fetchOpensInMinutes ?? null);
+  const groups = $derived([
+    { name: text.mate, motifs: screen?.motifs.filter(({ motif }) => !trainer.isTactic(motif)) ?? [] },
+    { name: text.tactics, motifs: screen?.motifs.filter(({ motif }) => trainer.isTactic(motif)) ?? [] },
+  ]);
   const isClosed = $derived(fetching !== null || wait !== null);
 
   function refresh() {
@@ -67,18 +71,25 @@
 <section class="page">
   <h1>{text.exercises}</h1>
   <p>{text.exercisesHint}</p>
-  {#each screen?.motifs as { motif, solved, total, fetched, nextPack, returnsInDays, isStarted } (motif)}
-    <h2 id={motif}>{text.motifNames[motif]}</h2>
-    <p>
-      {text.motifHints[motif]}
-      {text.exercisesSolved(solved, total)}
-      {text.exercisesFetched(fetched)}
-      {#if nextPack?.isRecommended}{text.fetchRecommended}{/if}
-    </p>
+  {#if screen?.mixedExercises}
+    <button class="mixed" onclick={() => onstart({ motif: null, showsExamples: false, canTrain: true })}>
+      {text.mixedExercises}
+    </button>
+  {/if}
+  {#each groups as { name, motifs } (name)}
+    <h2>{name}</h2>
+    {#each motifs as summary (summary.motif)}
+      {@render motifRow(summary)}
+    {/each}
+  {/each}
+  <p class="notes">{text.packsPrivacy}</p>
+</section>
+
+{#snippet motifRow({ motif, solved, total, fetched, nextPack, returnsInDays, isStarted }: trainer.MotifSummary)}
+  <div class="motif">
+    <h3 id={motif}>{text.motifNames[motif]}</h3>
     <div class="controls">
-      {#if returnsInDays !== null}
-        <span>{text.exercisesReturn(returnsInDays)}</span>
-      {:else}
+      {#if returnsInDays === null}
         <button
           class="primary"
           aria-label={text.trainMotif(text.motifNames[motif])}
@@ -99,15 +110,16 @@
         {@render fetchButton(motif, nextPack)}
       {/if}
     </div>
-    <p class="failure" role="status">{failed?.motif === motif ? text.packFailures[failed.failure] : ""}</p>
-  {/each}
-  {#if screen?.mixedExercises}
-    <div class="controls mixed">
-      <button onclick={() => onstart({ motif: null, showsExamples: false, canTrain: true })}>{text.mixedExercises}</button>
-    </div>
-  {/if}
-  <p class="notes">{text.packsPrivacy}</p>
-</section>
+  </div>
+  <p class="about">
+    {text.motifHints[motif]}
+    {text.exercisesSolved(solved, total)}
+    {text.exercisesFetched(fetched)}
+    {#if returnsInDays !== null}{text.exercisesReturn(returnsInDays)}{/if}
+    {#if nextPack?.isRecommended}{text.fetchRecommended}{/if}
+  </p>
+  <p class="failure" role="status">{failed?.motif === motif ? text.packFailures[failed.failure] : ""}</p>
+{/snippet}
 
 {#snippet fetchButton(motif: trainer.Motif, pack: trainer.NextPack)}
   <!-- Not disabled, so it keeps the focus. -->
@@ -118,34 +130,48 @@
 
 <style>
   h2 {
-    margin: 18px 0 4px;
+    margin: 20px 0 4px;
     font-size: 20px;
   }
 
-  .controls {
-    align-items: center;
+  h3 {
+    margin: 0;
+    font-size: 16px;
   }
 
-  .mixed {
-    margin-top: 24px;
+  .motif {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .motif button {
+    padding: 4px 12px;
+    font-size: 14px;
   }
 
   p {
-    margin: 0 0 12px;
-  }
-
-  p,
-  span {
+    margin: 0;
     color: var(--muted);
   }
 
+  .mixed {
+    margin-top: 12px;
+  }
+
+  .about,
+  .failure,
+  .notes {
+    font-size: 14px;
+  }
+
   .failure {
-    margin: 8px 0 0;
     color: var(--accent);
   }
 
   .notes {
     margin-top: 24px;
-    font-size: 14px;
   }
 </style>
