@@ -29,6 +29,14 @@ Issue: #33. Builds on [the design for mate](2026-12-26-mate-exercises-design.md)
 
 We found no study showing that exercises with these motifs make anybody stronger, and none on skewer, discovered attack or battery. So the app must not promise it, and we measure as for mate.
 
+## The introduction
+
+Asked for by the owner on 2026-12-27: explain the tactic to those who need it, without being in the way of those who do not.
+
+- The first time a tactic is opened, one page tells the idea, why it works and what to look for. The board shows the first example after the player's move.
+- From there the player goes to the examples, or straight to training.
+- It never comes by itself again, and never in mixed sessions or from Today. The button **How it works** opens it, and the examples after it.
+
 ## Rules for the exercises
 
 The player moves, the app plays the stored answer, and the player takes the gain. Every exercise has these two moves.

@@ -53,7 +53,7 @@ A position from outside the **Openings**, with a solution the player finds on th
 _Avoid_: Puzzle, problem, tactic
 
 **Motif**:
-What an **Exercise** trains: mate in one, mate in two, defending against mate, **Fork**, **Pin**, **Skewer** or **Discovered Attack**. The player chooses one to train, and sees two solved examples the first time. A mixed session has all those started, and names the **Motif** only when the **Exercise** is solved.
+What an **Exercise** trains: mate in one, mate in two, defending against mate, **Fork**, **Pin**, **Skewer** or **Discovered Attack**. The player chooses one to train, and sees two solved examples the first time. For tactics, a short introduction comes before them. A mixed session has all those started, and names the **Motif** only when the **Exercise** is solved.
 _Avoid_: Theme, category, type
 
 **Fork**:

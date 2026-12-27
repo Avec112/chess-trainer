@@ -100,10 +100,10 @@
       {/if}
       {#if isStarted}
         <button
-          aria-label={text.examplesOf(text.motifNames[motif])}
+          aria-label={trainer.isTactic(motif) ? text.howMotifWorks(text.motifNames[motif]) : text.examplesOf(text.motifNames[motif])}
           onclick={() => onstart({ motif, showsExamples: true, canTrain: returnsInDays === null })}
         >
-          {text.examples}
+          {trainer.isTactic(motif) ? text.howItWorks : text.examples}
         </button>
       {/if}
       {#if nextPack}

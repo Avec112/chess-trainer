@@ -5,7 +5,7 @@
     motif: Motif | null;
     /** Whether to ask only the missed ones that have returned. */
     onlyDue?: boolean;
-    /** Whether the solved examples come before the Exercises. */
+    /** Whether the solved examples come before the Exercises, and for a tactic the introduction before them. */
     showsExamples: boolean;
     /** Whether there are Exercises to ask today. */
     canTrain: boolean;
@@ -39,6 +39,7 @@
   const MATE_DELAY_MS = 3000;
 
   let examples = $state.raw<trainer.Example[]>([]);
+  let introduced = $state(false);
   let exampleIndex = $state(0);
   let stepIndex = $state(0);
   let exercise = $state.raw<trainer.ExerciseView | null>(null);
@@ -59,9 +60,15 @@
   /** The example shown, until the Exercises begin. */
   const example = $derived(exercise ? undefined : examples[exampleIndex]);
   const step = $derived(example?.steps[stepIndex]);
-  const isSolved = $derived(exercise?.turn === "complete");
   /** `null` while the player should not be told. */
   const motif = $derived(exercise ? exercise.motif : request.motif);
+  /** Until the player goes on from it. The board shows the first example after the player's move. */
+  const intro = $derived(
+    example && !introduced && motif && trainer.isTactic(motif)
+      ? { ...text.tacticIntros[motif], position: example.steps[1].position, side: example.side }
+      : undefined,
+  );
+  const isSolved = $derived(exercise?.turn === "complete");
   const isDone = $derived(isSolved && exercise?.progress.left === 0);
 
   /** Asks the Trainer, and ignores the answer if the player has left in the meantime. */
@@ -175,7 +182,9 @@
 <svelte:window {onkeydown} />
 
 <div>
-  {#if example && step}
+  {#if intro}
+    <Board position={intro.position} side={intro.side} />
+  {:else if example && step}
     {#key example}
       <Board position={step.position} side={example.side} arrow={{ move: step.nextMove, by: step.kind === "player" ? "player" : "opponent" }} />
     {/key}
@@ -196,7 +205,13 @@
 </div>
 <section class="details scrolls">
   <h1>{motif ? text.motifNames[motif] : request.onlyDue ? text.repeatExercises : text.mixedExercises}</h1>
-  {#if example && step}
+  {#if intro}
+    <div class="moves">
+      <p>{intro.idea}</p>
+      <p>{intro.why}</p>
+      <p><strong>{text.lookFor}</strong> {intro.find}</p>
+    </div>
+  {:else if example && step}
     <p class="muted">{text.exampleNumber(exampleIndex + 1, examples.length)}</p>
     <div class="moves" aria-live="polite">
       <h2>{example.name}</h2>
@@ -231,7 +246,10 @@
     </div>
   {/if}
   <div class="controls">
-    {#if example && stepIndex + 1 < example.steps.length}
+    {#if intro}
+      <button class="primary" onclick={() => (introduced = true)}>{text.seeExamples}</button>
+      {#if request.canTrain}<button onclick={start}>{text.startExercises}</button>{/if}
+    {:else if example && stepIndex + 1 < example.steps.length}
       <button class="primary" onclick={() => (stepIndex += 1)}>{text.nextMove}</button>
     {:else if example && exampleIndex + 1 < examples.length}
       <button class="primary" onclick={showNextExample}>{text.nextExample}</button>

@@ -161,6 +161,33 @@ export const text = {
     skewer: "You attack a piece, and take the one behind it.",
     "discovered-attack": "You move a piece away, and the one behind it attacks.",
   } satisfies Record<Motif, string>,
+  /** Shown before the examples: the idea, why it works, and how to find it. */
+  tacticIntros: {
+    fork: {
+      idea: "One of your pieces attacks two of the opponent's at the same time.",
+      why: "The opponent has only one move, so they can rarely save both. You take the one that is left.",
+      find: "pieces that nothing guards, and a square where one move attacks two of them. It is even stronger with check.",
+    },
+    pin: {
+      idea: "You attack a piece that stands between your piece and its own king.",
+      why: "It must not leave the line, since the king would be in check. It may still take the piece that pins it, so make sure that yours is guarded.",
+      find: "a piece in line with its king, along a file, rank or diagonal. Only a bishop, rook or queen can pin.",
+    },
+    skewer: {
+      idea: "You attack a valuable piece that has another one behind it.",
+      why: "The one in front has to move away. Then you take the one behind.",
+      find: "two pieces in line, along a file, rank or diagonal, such as a king and a rook. Only a bishop, rook or queen can skewer.",
+    },
+    "discovered-attack": {
+      idea: "You move a piece out of the way, so that the one behind it attacks.",
+      why: "The piece that moves can make a threat of its own. The opponent has only one move against both.",
+      find: "a bishop, rook or queen with your own piece in the way. Then move that piece to where it does the most, such as giving check.",
+    },
+  } satisfies Record<Tactic, { idea: string; why: string; find: string }>,
+  lookFor: "Look for",
+  seeExamples: "See examples",
+  howItWorks: "How it works",
+  howMotifWorks: (motif: string) => `How it works: ${motif.toLowerCase()}`,
   /** Shown when an Exercise is solved. */
   tacticRules: {
     fork: "A fork: one piece attacks two at once, and then takes one of them.",
