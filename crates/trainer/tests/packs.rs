@@ -162,17 +162,22 @@ fn a_pack_with_invalid_exercises_is_not_saved() {
 }
 
 #[test]
-fn the_shipped_list_has_packs_for_every_motif_and_level() {
+fn the_shipped_list_has_packs_for_every_level() {
+    let list = include_str!("../../../content/exercises/packs.csv");
     let mut trainer = trainer();
     for level in Level::ALL {
         trainer.set_level(level).unwrap();
-        for motif in trainer.exercises_screen().unwrap().motifs {
-            let next = motif.next_pack.unwrap();
+        for it in trainer.exercises_screen().unwrap().motifs {
+            // Those for tactics are not published yet.
+            if !list.contains(it.motif.name()) {
+                assert_eq!(it.next_pack, None);
+                continue;
+            }
+            let next = it.next_pack.unwrap();
             assert!((300..=1000).contains(&next.exercises));
             assert!(next.is_recommended);
         }
     }
-    let list = include_str!("../../../content/exercises/packs.csv");
     let mut last = HashMap::new();
     for row in list.lines() {
         let fields: Vec<_> = row.split(',').collect();

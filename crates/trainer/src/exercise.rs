@@ -1,5 +1,5 @@
-//! Exercises: positions from outside the Openings, where the rules of chess
-//! tell whether a move is right.
+//! Exercises: positions from outside the Openings, with a stored solution. Any
+//! mate is right too.
 
 use cozy_chess::{Board, Color, GameStatus, Move, Piece, util};
 use jiff::civil::Date;
@@ -21,10 +21,22 @@ pub enum Motif {
     MateInOne,
     MateInTwo,
     DefendAgainstMate,
+    Fork,
+    Pin,
+    Skewer,
+    DiscoveredAttack,
 }
 
 impl Motif {
-    pub const ALL: [Self; 3] = [Self::MateInOne, Self::MateInTwo, Self::DefendAgainstMate];
+    pub const ALL: [Self; 7] = [
+        Self::MateInOne,
+        Self::MateInTwo,
+        Self::DefendAgainstMate,
+        Self::Fork,
+        Self::Pin,
+        Self::Skewer,
+        Self::DiscoveredAttack,
+    ];
 
     /// The name it is stored under, the same as in files and in the UI.
     pub fn name(self) -> &'static str {
@@ -32,6 +44,10 @@ impl Motif {
             Self::MateInOne => "mate-in-one",
             Self::MateInTwo => "mate-in-two",
             Self::DefendAgainstMate => "defend-against-mate",
+            Self::Fork => "fork",
+            Self::Pin => "pin",
+            Self::Skewer => "skewer",
+            Self::DiscoveredAttack => "discovered-attack",
         }
     }
 
@@ -39,7 +55,7 @@ impl Motif {
     fn solution_length(self) -> usize {
         match self {
             Self::MateInOne | Self::DefendAgainstMate => 1,
-            Self::MateInTwo => 3,
+            Self::MateInTwo | Self::Fork | Self::Pin | Self::Skewer | Self::DiscoveredAttack => 3,
         }
     }
 }
@@ -108,8 +124,11 @@ impl Exercise {
         }
         let mut board = start.clone();
         let mut solution = vec![];
+        let mut takes_piece = false;
         for uci in moves {
             let next = util::parse_uci_move(&board, uci).map_err(|_| invalid())?;
+            takes_piece = board.color_on(next.to) == Some(!board.side_to_move())
+                && board.piece_on(next.to) != Some(Piece::Pawn);
             board.try_play(next).map_err(|_| invalid())?;
             solution.push(next);
         }
@@ -118,6 +137,10 @@ impl Exercise {
                 has_last_move && board.status() == GameStatus::Won
             }
             Motif::DefendAgainstMate => threat(&start).is_some() && find_mate(&board).is_none(),
+            // Whether the moves are good was judged by an engine when the packs were made.
+            Motif::Fork | Motif::Pin | Motif::Skewer | Motif::DiscoveredAttack => {
+                has_last_move && takes_piece
+            }
         };
         if solution.len() != motif.solution_length() || !is_solved {
             return Err(invalid());

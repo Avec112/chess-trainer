@@ -58,3 +58,91 @@ explanations = [
   "The queen wants to go right next to your king. The pawn on f3 protects it there, so your king could not take it.",
   "Your knight takes the pawn. Now nothing protects the queen on g2, and your king can take it there.",
 ]
+
+[[examples]]
+motif = "fork"
+name = "Fork the king and a rook"
+fen = "r3k3/pp3ppp/3b4/3N4/8/8/PP3PPP/5RK1 b - - 0 1"
+moves = "d6c5 d5c7 e8d7 c7a8"
+explanations = [
+  "Black's bishop left d6 and no longer guards c7. Your knight jumps there, and attacks the king and the rook at the same time.",
+  "The king has to get out of check, so there is no time to save the rook.",
+  "Your knight takes the rook, and nothing can take back.",
+]
+
+[[examples]]
+motif = "fork"
+name = "Fork with a pawn"
+fen = "5bk1/ppp2ppp/5n2/8/4P3/1B3N2/PP3PPP/6K1 b - - 0 1"
+moves = "f8d6 e4e5 d6e7 e5f6"
+explanations = [
+  "Your pawn attacks the bishop and the knight. Both are worth more than a pawn, and your knight guards the pawn.",
+  "The bishop steps back and guards the knight. Black cannot save both.",
+  "Your pawn takes the knight. Black can take back, but only gets a pawn. That is a fork: one piece attacks two at once, and then takes one of them.",
+]
+
+[[examples]]
+motif = "pin"
+name = "Pin the queen"
+fen = "3q2k1/ppp3p1/2n2p1p/8/8/8/PPQ2PPP/5BK1 b - - 0 1"
+moves = "d8d5 f1c4 d5c4 c2c4"
+explanations = [
+  "Black's queen went to the same diagonal as its king. Your bishop pins it there, and your queen guards the bishop.",
+  "The queen must stay on the diagonal, since it shields the king. It is lost, so it takes your bishop first.",
+  "Your queen takes back. You gave a bishop and won a queen.",
+]
+
+[[examples]]
+motif = "pin"
+name = "Pin a knight"
+fen = "r3k3/ppp3p1/2n4p/5p2/8/2P5/PP1N1PPP/5RK1 b - - 0 1"
+moves = "c6e5 f1e1 e8f7 e1e5"
+explanations = [
+  "Black's knight jumped to the same file as its king. Your rook pins it: it cannot move, since that would leave the king in check.",
+  "The king steps out of the pin. But the knight is still attacked, and no move could guard it.",
+  "Your rook takes the knight. That is a pin: you attack a piece that cannot get away, because its king is behind it.",
+]
+
+[[examples]]
+motif = "skewer"
+name = "Skewer the king and a rook"
+fen = "4r3/pp3pp1/3k3p/8/8/6P1/PP3PKP/R7 b - - 0 1"
+moves = "d6e5 a1e1 e5f6 e1e8"
+explanations = [
+  "Black's king stepped in front of its own rook. Your rook gives check on that file.",
+  "The king has to leave the file, and it cannot guard the rook from any square it can reach.",
+  "The way is open, and your rook takes the one that stood behind the king.",
+]
+
+[[examples]]
+motif = "skewer"
+name = "Skewer the queen and a rook"
+fen = "r2q2k1/p4pp1/1p2p2p/2p5/8/8/PPQNBPPP/6K1 b - - 0 1"
+moves = "d8d5 e2f3 d5d8 f3a8"
+explanations = [
+  "Black's queen and rook stand on the same diagonal, with nothing between them. Your bishop attacks the queen, and is well guarded.",
+  "The queen has to move, and goes back to guard the rook.",
+  "Your bishop takes the rook. Black can take back, but a rook is worth more than a bishop. That is a skewer: you attack a valuable piece, it moves away, and you take the one behind it.",
+]
+
+[[examples]]
+motif = "discovered-attack"
+name = "Open the file for your queen"
+fen = "2b3k1/ppp2ppp/1q6/8/3P4/3B4/PP3PPP/3Q2K1 b - - 0 1"
+moves = "b6d4 d3h7 g8h7 d1d4"
+explanations = [
+  "Black's queen took a pawn on d4, and only your bishop stands between it and your queen. The bishop moves away with check.",
+  "The king takes the bishop. Because of the check, there was no time to save the queen.",
+  "Your queen takes Black's queen, which nothing guarded. That was worth a bishop.",
+]
+
+[[examples]]
+motif = "discovered-attack"
+name = "Give check with the piece behind"
+fen = "2b1k3/pp3ppp/r1p5/4N3/8/8/PP3PPP/4R1K1 b - - 0 1"
+moves = "a6b6 e5c4 c8e6 c4b6"
+explanations = [
+  "Your knight leaves the file, so your rook gives check. At the same time, the knight attacks Black's rook.",
+  "The bishop blocks the check. There was no time to move the rook.",
+  "Your knight takes the rook. Black can take back, but a rook is worth more than a knight. That is a discovered attack: a piece moves out of the way, and the one behind it gets something to attack.",
+]

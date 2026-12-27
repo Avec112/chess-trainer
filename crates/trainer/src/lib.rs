@@ -139,6 +139,66 @@ const SHIPPED_EXERCISES: &[ExerciseFile] = &[
         level: Level::Experienced,
         rows: include_str!("../../../content/exercises/defend-against-mate-experienced.csv"),
     },
+    ExerciseFile {
+        motif: Motif::Fork,
+        level: Level::Beginner,
+        rows: include_str!("../../../content/exercises/fork-beginner.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::Fork,
+        level: Level::Improving,
+        rows: include_str!("../../../content/exercises/fork-improving.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::Fork,
+        level: Level::Experienced,
+        rows: include_str!("../../../content/exercises/fork-experienced.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::Pin,
+        level: Level::Beginner,
+        rows: include_str!("../../../content/exercises/pin-beginner.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::Pin,
+        level: Level::Improving,
+        rows: include_str!("../../../content/exercises/pin-improving.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::Pin,
+        level: Level::Experienced,
+        rows: include_str!("../../../content/exercises/pin-experienced.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::Skewer,
+        level: Level::Beginner,
+        rows: include_str!("../../../content/exercises/skewer-beginner.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::Skewer,
+        level: Level::Improving,
+        rows: include_str!("../../../content/exercises/skewer-improving.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::Skewer,
+        level: Level::Experienced,
+        rows: include_str!("../../../content/exercises/skewer-experienced.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::DiscoveredAttack,
+        level: Level::Beginner,
+        rows: include_str!("../../../content/exercises/discovered-attack-beginner.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::DiscoveredAttack,
+        level: Level::Improving,
+        rows: include_str!("../../../content/exercises/discovered-attack-improving.csv"),
+    },
+    ExerciseFile {
+        motif: Motif::DiscoveredAttack,
+        level: Level::Experienced,
+        rows: include_str!("../../../content/exercises/discovered-attack-experienced.csv"),
+    },
 ];
 const SHIPPED_PACKS: &str = include_str!("../../../content/exercises/packs.csv");
 const SHIPPED_EXAMPLES: &str = include_str!("../../../content/exercises/examples.toml");

@@ -11,6 +11,7 @@ use trainer::{
 const MATE: Motif = Motif::MateInOne;
 const MATE_IN_TWO: Motif = Motif::MateInTwo;
 const DEFEND: Motif = Motif::DefendAgainstMate;
+const FORK: Motif = Motif::Fork;
 const ROWS: &str = include_str!("../../../content/exercises/mate-in-one-beginner.csv");
 
 /// Two rooks drive the king to the edge. The first move is Ra7+.
@@ -19,6 +20,9 @@ const TWO_ROOKS: &str = "a,8/5k2/1R6/8/8/8/8/R5K1 b - - 0 1,f7e7 a1a7 e7e8 b6b8"
 /// Black threatens Rd1#, and only h3 stops it. The opponent's last move is not
 /// known.
 const BACK_RANK: &str = "a,3r4/Rb3ppk/8/8/7p/2P5/PP3PPP/7K w - - 0 1,h2h3";
+
+/// A knight forks the king and a rook, and takes the rook.
+const KNIGHT_FORK: &str = "a,r3k3/pp3ppp/3b4/3N4/8/8/PP3PPP/5RK1 b - - 0 1,d6c5 d5c7 e8d7 c7a8";
 
 fn trainer_with(rows: &str) -> Result<Trainer, TrainerError> {
     trainer_for(MATE, rows)
@@ -122,14 +126,14 @@ fn stored(database: &Path) -> Vec<(String, String, String, bool, u32)> {
 }
 
 #[test]
-fn every_level_has_twenty_exercises_and_two_examples_that_mate() {
+fn every_level_has_twenty_exercises_and_two_examples() {
     let mut trainer = trainer();
     for level in Level::ALL {
         trainer.set_level(level).unwrap();
         let motifs = trainer.exercises_screen().unwrap().motifs;
         assert_eq!(
             motifs.iter().map(|it| it.motif).collect::<Vec<_>>(),
-            [MATE, MATE_IN_TWO, DEFEND]
+            Motif::ALL
         );
         for it in motifs {
             assert_eq!((it.total, it.fetched, it.solved), (20, 0, 0));
@@ -144,6 +148,19 @@ fn every_level_has_twenty_exercises_and_two_examples_that_mate() {
         (MATE, [&["Rd8#"][..], &["Qxh7#"]]),
         (MATE_IN_TWO, [&two_rooks, &queen]),
         (DEFEND, [&["Rd1#", "h3"], &["Qg2#", "Nxf3"]]),
+        (FORK, [&["Nc7+", "Kd7", "Nxa8"], &["e5", "Be7", "exf6"]]),
+        (
+            Motif::Pin,
+            [&["Bc4", "Qxc4", "Qxc4+"], &["Re1", "Kf7", "Rxe5"]],
+        ),
+        (
+            Motif::Skewer,
+            [&["Re1+", "Kf6", "Rxe8"], &["Bf3", "Qd8", "Bxa8"]],
+        ),
+        (
+            Motif::DiscoveredAttack,
+            [&["Bxh7+", "Kxh7", "Qxd4"], &["Nc4+", "Be6", "Nxb6"]],
+        ),
     ] {
         let examples = trainer.examples(motif);
         assert_eq!(examples.len(), 2);
@@ -920,6 +937,134 @@ fn defences_need_a_threat_that_the_one_move_stops() {
     ] {
         assert!(trainer_for(DEFEND, &row).is_err(), "{row}");
     }
+}
+
+#[test]
+fn a_tactic_is_solved_with_both_moves_and_is_stored() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let content = Content {
+        exercises: &[ExerciseFile {
+            motif: FORK,
+            level: Level::Beginner,
+            rows: KNIGHT_FORK,
+        }],
+        ..Content::default()
+    };
+    let mut trainer = Trainer::with_content(environment(&database), content).unwrap();
+    let start = trainer.start_exercises(Some(FORK)).unwrap().unwrap();
+    assert_eq!((start.motif, start.side), (Some(FORK), Side::White));
+    assert_eq!((start.turn, start.moves_left), (Turn::Player, 2));
+    assert_eq!(start.position.last_move.as_ref().unwrap().san, "Bc5");
+
+    // This check does not win anything.
+    let result = trainer.play_exercise_move("f1", "e1", 700).unwrap();
+    assert!(matches!(result.outcome, MoveOutcome::WrongMove { .. }));
+    assert_eq!(result.allowed_mate, None);
+    assert_eq!(result.exercise.position, start.position);
+
+    let result = trainer.play_exercise_move("d5", "c7", 900).unwrap();
+    assert_eq!(result.outcome, MoveOutcome::Correct);
+    let replied = trainer.play_exercise_reply().unwrap();
+    assert_eq!((replied.turn, replied.moves_left), (Turn::Player, 1));
+    assert_eq!(replied.position.last_move.unwrap().san, "Kd7");
+    let done = trainer.play_exercise_move("c7", "a8", 1500).unwrap();
+    assert_eq!(done.outcome, MoveOutcome::Correct);
+    assert_eq!(done.exercise.turn, Turn::Complete);
+
+    let again = trainer.next_exercise().unwrap().unwrap();
+    assert_eq!(again.progress.number, None);
+    let tries = stored(&database);
+    assert_eq!(tries.len(), 1);
+    assert_eq!(
+        (tries[0].1.as_str(), tries[0].3, tries[0].4),
+        ("fork", false, 700)
+    );
+}
+
+#[test]
+fn a_mate_solves_a_tactic_too() {
+    // The stored moves win a rook and a knight, but Qd8# is there. No pack has this row.
+    let rows = "a,6k1/p4ppp/8/r6n/8/8/3Q4/3R2K1 b - - 0 1,a7a6 d2a5 g7g6 a5h5";
+    let mut trainer = trainer_for(FORK, rows).unwrap();
+    trainer.start_exercises(Some(FORK)).unwrap();
+    let result = trainer.play_exercise_move("d2", "d8", 0).unwrap();
+    assert_eq!(result.outcome, MoveOutcome::Correct);
+    assert_eq!(result.exercise.turn, Turn::Complete);
+}
+
+#[test]
+fn a_tactic_needs_the_last_move_and_ends_with_taking_a_piece() {
+    let start = "r3k3/pp3ppp/3b4/3N4/8/8/PP3PPP/5RK1 b - - 0 1";
+    for moves in [
+        // The opponent's last move is missing.
+        "d5c7 e8d7 c7a8",
+        "d6c5 d5c7",
+        "d6c5 d5c7 e8d7",
+        "d6c5 d5c7 e8d7 c7a8 a7a6",
+        // Not legal: the king is in check.
+        "d6c5 d5c7 a7a6 c7a8",
+        // Takes nothing.
+        "d6c5 d5c7 e8d7 c7b5",
+        // Takes a pawn.
+        "d6c5 d5f4 g7g6 f4g6",
+    ] {
+        let row = format!("a,{start},{moves}");
+        for motif in Motif::ALL.into_iter().skip(3) {
+            assert!(trainer_for(motif, &row).is_err(), "{moves}");
+        }
+    }
+    assert!(trainer_for(MATE_IN_TWO, KNIGHT_FORK).is_err());
+}
+
+#[test]
+fn tactics_are_mixed_with_mates_and_kept_secret() {
+    let content = Content {
+        exercises: &[
+            ExerciseFile {
+                motif: MATE_IN_TWO,
+                level: Level::Beginner,
+                rows: TWO_ROOKS,
+            },
+            ExerciseFile {
+                motif: FORK,
+                level: Level::Beginner,
+                rows: KNIGHT_FORK,
+            },
+        ],
+        ..Content::default()
+    };
+    let mut trainer = Trainer::with_content(environment(":memory:"), content).unwrap();
+    let mut solve = |motif: Option<Motif>| {
+        let mut solved = vec![];
+        let mut next = trainer.start_exercises(motif).unwrap();
+        while let Some(view) = next {
+            assert_eq!(view.motif, motif);
+            let is_fork = view.legal_moves.iter().any(|m| m.from == "d5");
+            let moves = if is_fork {
+                [("d5", "c7"), ("c7", "a8")]
+            } else {
+                [("a1", "a7"), ("b6", "b8")]
+            };
+            for (from, to) in moves {
+                let result = trainer.play_exercise_move(from, to, 0).unwrap();
+                assert_eq!(result.outcome, MoveOutcome::Correct);
+                let view = trainer.play_exercise_reply().unwrap();
+                if view.turn == Turn::Complete {
+                    solved.push(view.motif.unwrap());
+                } else {
+                    assert_eq!(view.motif, motif);
+                }
+            }
+            next = trainer.next_exercise().unwrap();
+        }
+        solved
+    };
+    assert_eq!(solve(Some(FORK)), [FORK]);
+    assert_eq!(solve(Some(MATE_IN_TWO)), [MATE_IN_TWO]);
+    let mixed = solve(None);
+    assert_eq!(mixed.len(), 2);
+    assert!(mixed.contains(&FORK) && mixed.contains(&MATE_IN_TWO));
 }
 
 #[test]
