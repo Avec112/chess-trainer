@@ -1,6 +1,6 @@
 # Chess Trainer
 
-A desktop trainer that helps beginners memorise common chess openings, as White and as Black, through repetition. It also trains finding the right move in other positions, starting with mate.
+A desktop trainer that helps beginners memorise common chess openings, as White and as Black, through repetition. It also trains finding the right move in other positions, such as mate and tactics.
 
 ## Language
 
@@ -49,12 +49,28 @@ A legal move made in **Practice** or in a **Snapshot** that is not the move the 
 _Avoid_: Mistake, blunder, error
 
 **Exercise**:
-A position from outside the **Openings**, where the rules of chess tell whether a move is right. The player finds the solution, such as mate, on the board. A **Wrong Move** makes it return at the end of the session, and then after 1, 3 and 7 days. It is done when it is right on the first try, or each time it returns.
+A position from outside the **Openings**, with a solution the player finds on the board, such as mate or winning a piece. For mate, the rules of chess tell whether a move is right. For tactics, an engine did when the **Exercise** was made. Any mate is right. A **Wrong Move** makes it return at the end of the session, and then after 1, 3 and 7 days. It is done when it is right on the first try, or each time it returns.
 _Avoid_: Puzzle, problem, tactic
 
 **Motif**:
-What an **Exercise** trains, such as mate in one. The player chooses one to train, and sees two solved examples the first time. A mixed session has all those started, and names the **Motif** only when the **Exercise** is solved.
+What an **Exercise** trains: mate in one, mate in two, defending against mate, **Fork**, **Pin**, **Skewer** or **Discovered Attack**. The player chooses one to train, and sees two solved examples the first time. A mixed session has all those started, and names the **Motif** only when the **Exercise** is solved.
 _Avoid_: Theme, category, type
+
+**Fork**:
+One piece attacks two at once, and then takes one of them.
+_Avoid_: Double attack
+
+**Pin**:
+A piece is attacked and cannot get away, because its king is behind it. Pins to other pieces are not trained.
+_Avoid_: Absolute pin
+
+**Skewer**:
+A valuable piece is attacked and moves away, and the one behind it is taken.
+_Avoid_: X-ray
+
+**Discovered Attack**:
+A piece moves out of the way, and the one behind it gets something to attack, such as the king.
+_Avoid_: Discovery, discovered check
 
 **Pack**:
 Up to 1000 more **Exercises** with one **Motif** at one **Level**, which the player fetches when they want more. It is stored, and never fetched again.

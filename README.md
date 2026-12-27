@@ -1,6 +1,6 @@
 # Chess Trainer
 
-A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition, and practice finding checkmate and stopping it. It works offline, and only uses the network to [look for new versions](#updating) and, if you ask for it, to [find your level](#finding-your-level), [look up your games](#your-games) and [fetch more exercises](#more-exercises).
+A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition, and practice finding checkmate, stopping it, and winning pieces with forks, pins, skewers and discovered attacks. It works offline, and only uses the network to [look for new versions](#updating) and, if you ask for it, to [find your level](#finding-your-level), [look up your games](#your-games) and [fetch more exercises](#more-exercises).
 
 ## Installation
 
@@ -77,7 +77,7 @@ Use Chess Trainer between your games, never for help during one.
 
 ### More exercises
 
-The app comes with 20 exercises for each motif and level. Under **Exercises**, you can fetch more, up to 1000 at a time. Each file is about 40 kB and comes from [a release of its own](https://github.com/Avec112/chess-trainer/releases/tag/exercises-1) on GitHub, which sees your IP address. Nothing is fetched unless you press the button. Then there is a wait of 10 minutes before the next, and a longer one if it failed. What you have fetched is kept on your computer, also when you reset your progress.
+The app comes with 20 exercises for each motif and level. Under **Exercises**, you can fetch more, up to 1000 at a time. Each file is about 40 kB and comes from a release for exercises, such as [Exercises 1](https://github.com/Avec112/chess-trainer/releases/tag/exercises-1), on GitHub, which sees your IP address. Nothing is fetched unless you press the button. Then there is a wait of 10 minutes before the next, and a longer one if it failed. What you have fetched is kept on your computer, also when you reset your progress.
 
 Chess Trainer is not affiliated with Lichess or Chess.com.
 
@@ -128,22 +128,26 @@ curl -o ~/puzzles.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
 zstd -dc ~/puzzles.csv.zst | cargo run --release -p make-packs -- content/exercises ~/packs stockfish
 ```
 
-It takes a few minutes. Each row has the Lichess id, a position and the moves from there: the opponent's last move, then the solution. Some defences have only the solution, since the last move is not known. The same database and version of Stockfish give the same packs. The present ones use Stockfish 19. A newer one gives others, so never use it to replace packs that are published.
+It takes about 1.5 hours on a computer with 24 threads, and uses half of them. Almost all of it is Stockfish, which checks that the solutions of the four motifs for tactics (fork, pin, skewer and discovered attack) are the only good moves. Each row has the Lichess id, a position and the moves from there: the opponent's last move, then the solution. Some defences have only the solution, since the last move is not known. The same database and version of Stockfish give the same packs. The present ones use Stockfish 19. A newer one gives others, so never use it to replace packs that are published.
 
-The app knows the packs from `content/exercises/packs.csv`, with the motif, level, number, exercises, size and checksum of each. To compress the packs and write the list:
+The app knows the packs from `content/exercises/packs.csv`, with the motif, level, number, exercises, size, checksum and release of each. A row without a release is in `exercises-1`, which has the mates.
+
+The tool makes the packs for every motif, but packs that are published must never change. So new motifs get a release of their own, with only their files, and their rows are added after the others. For tactics:
 
 ```sh
-cd ~/packs && mkdir -p exercises-1
-for f in *.csv; do
-  gz=exercises-1/$f.gz; gzip -n9 < $f > $gz
-  echo "$(echo ${f%.csv} | sed -E 's/(.*)-([a-z]+)-([0-9]+)$/\1,\2,\3/'),$(wc -l < $f),$(stat -c %s $gz),$(sha256sum $gz | cut -d' ' -f1)"
-done | sort -t, -k1,1 -k2,2 -k3,3n > <this repository>/content/exercises/packs.csv
+cd ~/packs && release=exercises-2 && mkdir -p $release
+for f in {fork,pin,skewer,discovered-attack}-*.csv; do
+  gz=$release/$f.gz; gzip -n9 < $f > $gz
+  echo "$(echo ${f%.csv} | sed -E 's/(.*)-([a-z]+)-([0-9]+)$/\1,\2,\3/'),$(wc -l < $f),$(stat -c %s $gz),$(sha256sum $gz | cut -d' ' -f1),$release"
+done | sort -t, -k1,1 -k2,2 -k3,3n >> <this repository>/content/exercises/packs.csv
 ```
 
-The files are in a release of their own. It must never be the latest one, since installed apps look for updates there. Never change or remove a file in it:
+Before you commit, check with `git diff content/exercises` that no row and no exercise that was there has changed. A newer database changes them, and may use a puzzle twice.
+
+Publish the files before the app that lists them. The release must never be the latest one, since installed apps look for updates there. Never change or remove a file in it:
 
 ```sh
-gh release create exercises-1 ~/packs/exercises-1/*.gz --prerelease --latest=false --title "Exercises 1" --notes "Packs of exercises that the app fetches. Made from the Lichess puzzle database (CC0)."
+gh release create exercises-2 ~/packs/exercises-2/*.gz --prerelease --latest=false --title "Exercises 2" --notes "Packs of exercises that the app fetches. Made from the Lichess puzzle database (CC0)."
 ```
 
 ### Opening names
