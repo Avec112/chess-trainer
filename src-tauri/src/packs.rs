@@ -161,17 +161,20 @@ mod tests {
     #[test]
     #[ignore = "asks GitHub on the network"]
     fn a_pack_can_be_fetched() {
-        let mut trainer = Trainer::open(Environment {
-            clock: Box::new(jiff::Zoned::now),
-            seed: 1,
-            database: ":memory:".into(),
-        })
-        .unwrap();
-        let pack = trainer.start_fetch(Motif::DefendAgainstMate).unwrap();
-        let pack = pack.unwrap();
-        let client = client_builder("test").timeout(TIME_LIMIT).build().unwrap();
-        let rows = tauri::async_runtime::block_on(fetch(&client, &pack)).unwrap();
-        assert_eq!(rows.lines().count(), pack.exercises);
-        trainer.save_pack(&pack, &rows).unwrap();
+        // One from each release.
+        for motif in [Motif::DefendAgainstMate, Motif::Fork] {
+            let mut trainer = Trainer::open(Environment {
+                clock: Box::new(jiff::Zoned::now),
+                seed: 1,
+                database: ":memory:".into(),
+            })
+            .unwrap();
+            let pack = trainer.start_fetch(motif).unwrap();
+            let pack = pack.unwrap();
+            let client = client_builder("test").timeout(TIME_LIMIT).build().unwrap();
+            let rows = tauri::async_runtime::block_on(fetch(&client, &pack)).unwrap();
+            assert_eq!(rows.lines().count(), pack.exercises);
+            trainer.save_pack(&pack, &rows).unwrap();
+        }
     }
 }

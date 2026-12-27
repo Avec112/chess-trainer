@@ -168,11 +168,6 @@ fn the_shipped_list_has_packs_for_every_level() {
     for level in Level::ALL {
         trainer.set_level(level).unwrap();
         for it in trainer.exercises_screen().unwrap().motifs {
-            // Those for tactics are not published yet.
-            if !list.contains(it.motif.name()) {
-                assert_eq!(it.next_pack, None);
-                continue;
-            }
             let next = it.next_pack.unwrap();
             assert!((300..=1000).contains(&next.exercises));
             assert!(next.is_recommended);

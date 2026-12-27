@@ -10,7 +10,7 @@ Issue: #33. Builds on [the design for mate](2026-12-26-mate-exercises-design.md)
 - [x] Rules in the Trainer, examples and 20 exercises for each motif and Level
 - [x] The page Exercises, README and GLOSSARY
 - [x] Check against this design
-- [ ] Packs published as `exercises-2`, and their rows in `packs.csv`
+- [x] Packs published as `exercises-2`, and their rows in `packs.csv`
 - [ ] All checks and CI
 
 ## What is made
@@ -43,6 +43,7 @@ The player moves, the app plays the stored answer, and the player takes the gain
 - **A target** is the king, a piece worth more than the attacker, or a piece that nothing guards.
 - **For all:** Lichess has tagged the puzzle with the motif, and the rule agrees. The tag alone is not enough: for pins the rule rejects more than half. The first move takes at most a pawn, the last move takes a piece, the player ends up with more material than before, and there is never a mate in one.
 - **One motif each.** A puzzle that fits several is left out, so a mixed session never has two right names for one exercise. That costs at most 2.2 %.
+- **What the check found:** the first version let through 33 exercises where the last move took nothing, and some 230 where the player won no material. The rule was fixed and every pack made again before they were published.
 - **Seen by eye:** 44 forks, 44 discovered attacks, 45 skewers and 53 pins at random, all right. Claude judged them, so a chess player should look at some too.
 
 ### A good move is never called wrong
@@ -50,20 +51,20 @@ The player moves, the app plays the stored answer, and the player takes the gain
 A rule cannot tell which moves are good in tactics, as it can for mate. So Stockfish 19 judges both of the player's positions when we make the packs, with 300,000 nodes:
 
 - **The solution is at least 2 pawns ahead, and every other move at most half a pawn ahead.** Any other exercise is left out.
-- Between 90 and 96 % pass. In a sample of 1100 that passed, searched ten times deeper, no other move was more than 0.86 pawns ahead, and none was as good as the solution.
+- Between 90 and 96 % pass. A separate script searched about 1200 of them seven times deeper. No other move was more than 0.9 pawns ahead, and the solution was always clearly best. The highest we saw, at 20 million nodes, was 0.98.
 - A move that wins less can still be up to about half a pawn ahead. For these motifs the app therefore says that there is a better move, not that the move is bad.
 - Every mate is right, as before. The player needs no engine.
 
 ## How many there are
 
-Estimated, with the filters used for mate. Each motif and Level gets 20 exercises in the app and up to 10 packs.
+Each motif and Level has 20 exercises in the app and the rest in packs, at most 10. That is 90,265 in all, with the filters used for mate. More puzzles than this pass for the ones with 10,020.
 
 | | Beginner | Improving | Experienced |
 |---|---|---|---|
-| Fork | 21,900 | 45,400 | 20,600 |
-| Pin | 2200 | 9400 | 4500 |
-| Skewer | 4600 | 9200 | 4600 |
-| Discovered attack | 5700 | 20,400 | 11,900 |
+| Fork | 10,020 | 10,020 | 10,020 |
+| Pin | 2156 | 9309 | 4528 |
+| Skewer | 4649 | 9185 | 4650 |
+| Discovered attack | 5688 | 10,020 | 10,020 |
 
 ### Battery, left out
 
