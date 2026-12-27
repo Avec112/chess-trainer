@@ -171,6 +171,8 @@ export interface SearchResult {
 /** What the player can do today. */
 export interface StartScreen {
   dueLines: number;
+  /** The missed Exercises that have returned. */
+  dueExercises: number;
   learnedLines: number;
   /** The days until a Line is Due again, when none are Due today. */
   nextDueInDays: number | null;
@@ -483,6 +485,8 @@ export const exercisesScreen = () => invoke<ExercisesScreen>("exercises_screen")
 export const examples = (motif: Motif) => invoke<Example[]>("examples", { motif });
 /** Mixes the Motifs the player has started if `motif` is `null`. `null` if there is nothing to ask today. */
 export const startExercises = (motif: Motif | null) => invoke<ExerciseView | null>("start_exercises", { motif });
+/** Only the missed ones that have returned, from all Motifs. `null` if there are none. */
+export const startDueExercises = () => invoke<ExerciseView | null>("start_due_exercises");
 /** Goes on to the next Exercise. `null` after the last one. */
 export const nextExercise = () => invoke<ExerciseView | null>("next_exercise");
 /** `millis` is how long the player has thought about the whole Exercise. */

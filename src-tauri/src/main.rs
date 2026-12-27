@@ -300,6 +300,11 @@ fn start_exercises(
 }
 
 #[tauri::command]
+fn start_due_exercises(trainer: SharedTrainer) -> Result<Option<ExerciseView>, Failure> {
+    with_trainer(&trainer, |trainer| trainer.start_due_exercises())
+}
+
+#[tauri::command]
 fn next_exercise(trainer: SharedTrainer) -> Result<Option<ExerciseView>, Failure> {
     with_trainer(&trainer, |trainer| trainer.next_exercise())
 }
@@ -400,6 +405,7 @@ fn main() {
             exercises_screen,
             examples,
             start_exercises,
+            start_due_exercises,
             next_exercise,
             play_exercise_move,
             play_exercise_reply,

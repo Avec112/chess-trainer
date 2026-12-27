@@ -29,11 +29,11 @@ use serde::Serialize;
 pub use account::{Account, Rating, Site, Speed, Suggestion};
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 use course::Course;
+use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
     Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, ExercisesScreen, Motif,
     MotifSummary, StepKind,
 };
-use exercise::{Exercise, ExerciseSession, ExerciseSet, Standing};
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
@@ -214,6 +214,8 @@ struct DueLine {
 #[serde(rename_all = "camelCase")]
 pub struct StartScreen {
     pub due_lines: usize,
+    /// The missed Exercises at the player's Level that have returned.
+    pub due_exercises: usize,
     pub learned_lines: usize,
     /// The days until a Line is Due again, when none are Due today.
     pub next_due_in_days: Option<i32>,
@@ -357,6 +359,7 @@ impl Trainer {
         Ok(StartScreen {
             mixed_snapshots: started.count() > 1,
             due_lines,
+            due_exercises: self.due_exercises()?.iter().map(Vec::len).sum(),
             learned_lines: days_left.len(),
             next_due_in_days: next_due.filter(|_| due_lines == 0),
             line_to_learn: plan.line_to_learn(),
@@ -884,10 +887,40 @@ impl Trainer {
                 found.push(exercises.map(with_standing).collect());
             }
         }
-        let chosen = exercise::choose(found, self.today(), &mut self.random);
+        Ok(self.start_exercise_round(found, motif.is_none()))
+    }
+
+    /// Starts a session with only the missed Exercises that have returned, from
+    /// all Motifs, replacing any other. `None` if there are none.
+    pub fn start_due_exercises(&mut self) -> Result<Option<ExerciseView>, TrainerError> {
+        let due = self.due_exercises()?;
+        Ok(self.start_exercise_round(due, true))
+    }
+
+    /// The missed Exercises at the player's Level that have returned, for each Motif.
+    fn due_exercises(&self) -> Result<Vec<Candidates>, TrainerError> {
+        let today = self.today();
+        let due = |motif| {
+            let standings = self.storage.exercise_standings(motif)?;
+            let exercises = self.exercises(motif)?.into_iter();
+            Ok(exercises
+                .filter_map(|it| Some((it, *standings.get(&it.id)?)))
+                .filter(|(_, standing)| standing.is_due(today))
+                .map(|(it, standing)| (it.clone(), Some(standing)))
+                .collect())
+        };
+        Motif::ALL.into_iter().map(due).collect()
+    }
+
+    fn start_exercise_round(
+        &mut self,
+        exercises: Vec<Candidates>,
+        is_mixed: bool,
+    ) -> Option<ExerciseView> {
+        let chosen = exercise::choose(exercises, self.today(), &mut self.random);
         self.end_session();
-        self.exercises = Round::new(chosen, motif.is_none()).map(ExerciseSession::new);
-        Ok(self.exercises.as_ref().map(ExerciseSession::view))
+        self.exercises = Round::new(chosen, is_mixed).map(ExerciseSession::new);
+        self.exercises.as_ref().map(ExerciseSession::view)
     }
 
     /// Goes on to the next Exercise. `None` after the last one. Does nothing

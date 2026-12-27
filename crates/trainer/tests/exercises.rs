@@ -557,6 +557,48 @@ fn mixed_exercises_take_turns_and_keep_the_motif_secret() {
 }
 
 #[test]
+fn today_counts_missed_exercises_that_have_returned_and_asks_only_those() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = trainer_with_copies(&calendar, &database, [30, 5, 5]);
+    let due = |trainer: &Trainer| trainer.start_screen().unwrap().due_exercises;
+    assert_eq!(due(&trainer), 0);
+    assert_eq!(trainer.start_due_exercises().unwrap(), None);
+    play_copies(&mut trainer, Some(MATE), 2);
+    play_copies(&mut trainer, Some(DEFEND), 1);
+    let mut missed: Vec<_> = stored(&database)
+        .into_iter()
+        .filter(|it| !it.3)
+        .map(|it| (it.0, it.1))
+        .collect();
+    // They wait until the next day.
+    assert_eq!(due(&trainer), 0);
+
+    calendar.advance(1);
+    assert_eq!(due(&trainer), 3);
+    let before = stored(&database).len();
+    let mut next = trainer.start_due_exercises().unwrap();
+    assert_eq!(next.as_ref().unwrap().progress.total, 3);
+    while let Some(view) = next {
+        solve(&mut trainer, &view, false, true);
+        next = trainer.next_exercise().unwrap();
+    }
+    let tries = stored(&database).split_off(before).into_iter();
+    let mut asked: Vec<_> = tries.map(|it| (it.0, it.1)).collect();
+    missed.sort();
+    asked.sort();
+    assert_eq!(asked, missed);
+    assert_eq!(due(&trainer), 0);
+
+    // Those at another Level are not asked, so they are not counted.
+    calendar.advance(3);
+    assert_eq!(due(&trainer), 3);
+    trainer.set_level(Level::Experienced).unwrap();
+    assert_eq!(due(&trainer), 0);
+}
+
+#[test]
 fn exercises_follow_the_level() {
     let mut trainer = trainer();
     play_all(&mut trainer, None);

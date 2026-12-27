@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ExerciseRequest } from "./Exercise.svelte";
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
   import type { StartScreen } from "./trainer";
@@ -6,17 +7,19 @@
   interface Props {
     screen: StartScreen;
     onstart: (request: SessionRequest) => void;
+    onexercises: (request: ExerciseRequest) => void;
   }
 
-  let { screen, onstart }: Props = $props();
+  let { screen, onstart, onexercises }: Props = $props();
 
   const suggestion = $derived(screen.lineToLearn);
+  const isDue = $derived(screen.dueLines + screen.dueExercises > 0);
 </script>
 
 <section>
-  {#if screen.dueLines > 0}
-    <h1>{text.dueCount(screen.dueLines)}</h1>
-    <p>{text.dueHint}</p>
+  {#if isDue}
+    <h1>{text.dueCount(screen.dueLines, screen.dueExercises)}</h1>
+    <p>{text.dueHint(screen.dueLines, screen.dueExercises)}</p>
   {:else if screen.learnedLines === 0}
     <h1>{text.welcome}</h1>
     <p>{text.welcomeHint}</p>
@@ -31,9 +34,17 @@
     {#if screen.dueLines > 0}
       <button class="primary" onclick={() => onstart({ kind: "due" })}>{text.practiceDue}</button>
     {/if}
-    {#if suggestion}
+    {#if screen.dueExercises > 0}
       <button
         class={{ primary: screen.dueLines === 0 }}
+        onclick={() => onexercises({ motif: null, onlyDue: true, showsExamples: false, canTrain: true })}
+      >
+        {text.repeatExercises}
+      </button>
+    {/if}
+    {#if suggestion}
+      <button
+        class={{ primary: !isDue }}
         onclick={() => onstart({ kind: "learn", openingId: suggestion.opening, lineId: suggestion.line })}
       >
         {text.learnNext(suggestion)}

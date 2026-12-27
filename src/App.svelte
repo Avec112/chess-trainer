@@ -207,7 +207,7 @@
 {:else if screen}
   <main>
     <Menu
-      totalDue={screen.dueLines}
+      totalDue={screen.dueLines + screen.dueExercises}
       selected={typeof place === "object" || place === "yourGames" ? "openings" : place === "accounts" ? "settings" : place}
       {unreadNews}
       onopen={open}
@@ -225,7 +225,14 @@
         />
       {/key}
     {:else if requestedExercises}
-      <Exercise request={requestedExercises} onleave={leaveSession} onfail={fail} onsound={play} />
+      <Exercise
+        request={requestedExercises}
+        leaveLabel={place === "start" ? text.backToStart : text.backToExercises}
+        onsolved={refreshProgress}
+        onleave={leaveSession}
+        onfail={fail}
+        onsound={play}
+      />
     {:else if opening && guide}
       {#key opening}
         <Browse {opening} {guide} bind:lineIndex onstart={startSession} onall={() => open("openings")} />
@@ -260,7 +267,7 @@
     {:else if place === "about"}
       <About />
     {:else}
-      <Start {screen} onstart={startSession} />
+      <Start {screen} onstart={startSession} onexercises={(request) => (requestedExercises = request)} />
     {/if}
   </main>
   {#if newVersion && !requestedSession && !requestedExercises}

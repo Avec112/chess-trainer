@@ -267,13 +267,21 @@ impl Standing {
     pub(crate) fn days_left(&self, today: Date) -> Option<i32> {
         self.returns.map(|returns| returns.days_left(today))
     }
+
+    /// Whether it was missed and has returned.
+    pub(crate) fn is_due(&self, today: Date) -> bool {
+        self.days_left(today).is_some_and(is_due)
+    }
 }
+
+/// Exercises with one Motif to choose from.
+pub(crate) type Candidates = Vec<(Exercise, Option<Standing>)>;
 
 /// The Exercises for one session, in order, from those of each Motif. Those Due
 /// come first. Then the Motifs take turns, each with those never tried before
 /// those done longest ago. Exercises that wait to return are left out.
 pub(crate) fn choose(
-    motifs: Vec<Vec<(Exercise, Option<Standing>)>>,
+    motifs: Vec<Candidates>,
     today: Date,
     random: &mut fastrand::Rng,
 ) -> Vec<Exercise> {

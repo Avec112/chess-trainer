@@ -3,6 +3,8 @@
   export interface ExerciseRequest {
     /** `null` mixes all the player has started. */
     motif: Motif | null;
+    /** Whether to ask only the missed ones that have returned. */
+    onlyDue?: boolean;
     /** Whether the solved examples come before the Exercises. */
     showsExamples: boolean;
     /** Whether there are Exercises to ask today. */
@@ -20,12 +22,16 @@
 
   interface Props {
     request: ExerciseRequest;
+    /** The label of the button that leaves the session. */
+    leaveLabel: string;
+    /** Called when an Exercise is solved, which may change what is Due. */
+    onsolved: () => void;
     onleave: () => void;
     onfail: (error: unknown) => void;
     onsound: (sound: Sound) => void;
   }
 
-  let { request, onleave, onfail, onsound }: Props = $props();
+  let { request, leaveLabel, onsolved, onleave, onfail, onsound }: Props = $props();
 
   const OPPONENT_DELAY_MS = 1100;
   const TAKE_BACK_DELAY_MS = 600;
@@ -89,7 +95,7 @@
     return movesLeft > 1 ? text.notMateInTwo : text.notMate;
   }
 
-  const start = () => ask(trainer.startExercises(request.motif), show);
+  const start = () => ask(request.onlyDue ? trainer.startDueExercises() : trainer.startExercises(request.motif), show);
 
   function showNextExample() {
     exampleIndex += 1;
@@ -112,6 +118,7 @@
       if (outcome.kind === "correct") {
         onsound(moveSound(updated.position));
         objection = null;
+        if (updated.turn === "complete") onsolved();
       }
       waiting = false;
     });
@@ -187,7 +194,7 @@
   {/if}
 </div>
 <section class="details scrolls">
-  <h1>{motif ? text.motifNames[motif] : text.mixedExercises}</h1>
+  <h1>{motif ? text.motifNames[motif] : request.onlyDue ? text.repeatExercises : text.mixedExercises}</h1>
   {#if example && step}
     <p class="muted">{text.exampleNumber(exampleIndex + 1, examples.length)}</p>
     <div class="moves" aria-live="polite">
@@ -231,7 +238,7 @@
     {:else if isSolved && !isDone}
       <button class="primary" onclick={() => ask(trainer.nextExercise(), show)}>{text.next}</button>
     {/if}
-    <button class={{ primary: isDone }} onclick={onleave}>{text.backToExercises}</button>
+    <button class={{ primary: isDone }} onclick={onleave}>{leaveLabel}</button>
   </div>
 </section>
 

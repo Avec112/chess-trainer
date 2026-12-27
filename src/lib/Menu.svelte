@@ -4,7 +4,7 @@
   type Page = "start" | "openings" | "exercises" | "settings" | "about";
 
   interface Props {
-    /** How many Lines are Due today in all Openings. */
+    /** How many Lines and Exercises are Due today. */
     totalDue: number;
     /** The part of the app that is shown. */
     selected: Page;

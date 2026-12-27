@@ -33,8 +33,16 @@ export const text = {
   searchCount: (openings: number) => (openings === 1 ? "1 opening found" : `${openings} openings found`),
   nothingFound: "No openings found",
   startScreen: "Today",
-  dueCount: (lines: number) => (lines === 1 ? "1 line is due today" : `${lines} lines are due today`),
-  dueHint: "Practice them from memory. A line with a wrong move comes back later in the session.",
+  dueCount: (lines: number, exercises: number) => {
+    const counts = [];
+    if (lines > 0) counts.push(lines === 1 ? "1 line" : `${lines} lines`);
+    if (exercises > 0) counts.push(exercises === 1 ? "1 exercise" : `${exercises} exercises`);
+    return `${counts.join(" and ")} ${lines + exercises === 1 ? "is" : "are"} due today`;
+  },
+  dueHint: (lines: number, exercises: number) => {
+    const fromMemory = `Practice ${exercises > 0 ? "the lines" : "them"} from memory. `;
+    return `${lines > 0 ? fromMemory : ""}What you get wrong comes back later in the session.`;
+  },
   practiceDue: "Practice due lines",
   nothingDue: "Nothing is due today",
   nextDue: (days: number) => `Your next line is due ${inDays(days)}.`,
@@ -142,6 +150,7 @@ export const text = {
   exercisesSolved: (solved: number, total: number) => `${solved} solved, ${total - solved} left at your level.`,
   exercisesReturn: (days: number) => `Nothing to train now. The next one returns ${inDays(days)}.`,
   mixedExercises: "Mixed exercises",
+  repeatExercises: "Repeat exercises",
   trainExercises: "Train",
   trainMotif: (motif: string) => `Train ${motif.toLowerCase()}`,
   examples: "Examples",
