@@ -149,21 +149,21 @@
           {@render choice("pieces", pieces, name, { ...BOARDS[look.board], pieces, board: look.board })}
         {/each}
       </div>
+
+      <h2>{text.updates}</h2>
+      <p>{version && text.currentVersion(version)} {text.updateChecksHint}</p>
+      <label>
+        <input type="checkbox" bind:checked={() => updateChecksOn, onupdatecheckschange} />
+        {text.updateChecks}
+      </label>
+
+      <h2>{text.progress}</h2>
+      <p>{text.resetHint}</p>
+      <button onclick={askToReset}>{text.reset}</button>
+      <p role="status">{wasReset ? text.resetDone : ""}</p>
     </div>
     <div class="preview"><Board position={sample} side="white" /></div>
   </div>
-
-  <h2>{text.updates}</h2>
-  <p>{version && text.currentVersion(version)} {text.updateChecksHint}</p>
-  <label>
-    <input type="checkbox" bind:checked={() => updateChecksOn, onupdatecheckschange} />
-    {text.updateChecks}
-  </label>
-
-  <h2>{text.progress}</h2>
-  <p>{text.resetHint}</p>
-  <button onclick={askToReset}>{text.reset}</button>
-  <p role="status">{wasReset ? text.resetDone : ""}</p>
 </section>
 
 <dialog bind:this={confirmation} aria-labelledby="reset-question">
@@ -183,7 +183,7 @@
     font-size: 20px;
   }
 
-  section > p {
+  section p {
     margin: 0 0 12px;
     color: var(--muted);
   }
@@ -227,7 +227,7 @@
   }
 
   section {
-    max-width: 62em;
+    max-width: none;
   }
 
   section > :not(.look) {
@@ -236,11 +236,12 @@
 
   .look {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(380px, 42%);
+    /* The board is as large as in training, see App.svelte, if there is room. */
+    grid-template-columns: minmax(200px, 1fr) minmax(0, calc(100vh - 48px - 56px));
     gap: 28px;
   }
 
-  /* Stays in view while the player scrolls through the pieces. */
+  /* Stays in view while the player scrolls. */
   .preview {
     position: sticky;
     top: 0;
@@ -249,7 +250,7 @@
 
   .choices {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
     gap: 11px;
     margin-top: 8px;
     /* The page cuts off the outline of a choice at its edge. */
@@ -273,8 +274,8 @@
 
   .squares img {
     box-sizing: border-box;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     padding: 2px;
   }
 
@@ -308,7 +309,7 @@
     border-radius: 8px;
   }
 
-  section > [role="status"] {
+  section [role="status"] {
     min-height: 1.5em;
     margin: 8px 0 0;
     color: var(--success);
