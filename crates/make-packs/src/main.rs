@@ -3,13 +3,17 @@
 
 use std::{env, error::Error, fs, io, path::Path, process::ExitCode, thread};
 
-use make_packs::{Engine, Exercise, pick};
+use make_packs::{Engine, Exercise, Motif, pick};
 
 /// The exercises for each Motif and Level that ship in the app.
 const IN_APP: usize = 20;
 const IN_PACK: usize = 1000;
 /// The most packs for each Motif and Level. More than anyone will train.
 const MOST_PACKS: usize = 10;
+const MOST: usize = IN_APP + MOST_PACKS * IN_PACK;
+/// How many tactics to pick for `MOST` to be left. The engine leaves out up to a
+/// tenth of them, with some room to spare.
+const TACTICS: usize = 12_000;
 
 fn main() -> Result<ExitCode, Box<dyn Error>> {
     let mut arguments = env::args().skip(1);
@@ -25,12 +29,16 @@ fn main() -> Result<ExitCode, Box<dyn Error>> {
         return Ok(ExitCode::FAILURE);
     };
     let (app, packs) = (Path::new(&app), Path::new(&packs));
-    let picked = pick(io::stdin().lock(), IN_APP + MOST_PACKS * IN_PACK)?;
+    let picked = pick(io::stdin().lock(), |motif| match motif {
+        Motif::MateInOne | Motif::MateInTwo | Motif::DefendAgainstMate => MOST,
+        _ => TACTICS,
+    })?;
     fs::create_dir_all(app)?;
     fs::create_dir_all(packs)?;
     for group in picked {
         let name = format!("{}-{}", group.motif.name(), group.level.name());
-        let exercises = without_hopeless(group.exercises, &engine)?;
+        let mut exercises = without_rejected(group.motif, group.exercises, &engine)?;
+        exercises.truncate(MOST);
         eprintln!("{name}: {}", exercises.len());
         let (in_app, to_fetch) = exercises
             .split_at_checked(IN_APP)
@@ -44,8 +52,12 @@ fn main() -> Result<ExitCode, Box<dyn Error>> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// Leaves out the exercises where the engine finds the solution hopeless.
-fn without_hopeless(exercises: Vec<Exercise>, engine: &str) -> io::Result<Vec<Exercise>> {
+/// Leaves out the exercises where the engine does not accept the solution.
+fn without_rejected(
+    motif: Motif,
+    exercises: Vec<Exercise>,
+    engine: &str,
+) -> io::Result<Vec<Exercise>> {
     if !exercises.iter().any(|exercise| exercise.needs_engine) {
         return Ok(exercises);
     }
@@ -53,7 +65,7 @@ fn without_hopeless(exercises: Vec<Exercise>, engine: &str) -> io::Result<Vec<Ex
         let mut engine = Engine::start(engine)?;
         let mut kept = vec![];
         for exercise in part {
-            if !exercise.needs_engine || engine.can_hold(exercise)? {
+            if !exercise.needs_engine || engine.accepts(motif, exercise)? {
                 kept.push(exercise.clone());
             }
         }

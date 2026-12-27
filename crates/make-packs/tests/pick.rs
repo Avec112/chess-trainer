@@ -39,7 +39,7 @@ fn picked(rows: &str) -> Vec<(Motif, Level, String)> {
 }
 
 fn at_most(rows: &str, most: usize) -> Vec<(Motif, Level, String)> {
-    pick(format!("{HEADER}\n{rows}").as_bytes(), most)
+    pick(format!("{HEADER}\n{rows}").as_bytes(), |_| most)
         .unwrap()
         .into_iter()
         .flat_map(|group| {
@@ -141,8 +141,8 @@ fn picks_no_position_twice_and_not_more_than_asked_for() {
 
 #[test]
 fn refuses_a_file_that_is_not_the_puzzle_database() {
-    assert!(pick("PuzzleId,Moves,FEN\n".as_bytes(), 1).is_err());
-    assert!(pick(format!("{HEADER}\nnot a puzzle\n").as_bytes(), 1).is_err());
+    assert!(pick("PuzzleId,Moves,FEN\n".as_bytes(), |_| 1).is_err());
+    assert!(pick(format!("{HEADER}\nnot a puzzle\n").as_bytes(), |_| 1).is_err());
 }
 
 /// White missed that the queen mates on h2, and only g3 stops it.
@@ -157,7 +157,7 @@ const MISSED: [&str; 4] = [
 fn a_missed_mate_threat_becomes_a_defence_for_the_engine_to_judge() {
     // How popular the puzzle is says nothing about the defence.
     let rows = format!("{HEADER}\n{}", rated(MISSED, "900,90,10,20"));
-    let groups = pick(rows.as_bytes(), 100).unwrap();
+    let groups = pick(rows.as_bytes(), |_| 100).unwrap();
     let mut picked = groups
         .into_iter()
         .filter(|group| !group.exercises.is_empty());
@@ -166,4 +166,155 @@ fn a_missed_mate_threat_becomes_a_defence_for_the_engine_to_judge() {
     assert_eq!(group.motif, Motif::DefendAgainstMate);
     assert_eq!(group.exercises[0].moves, "g2g3");
     assert!(group.exercises[0].needs_engine);
+}
+
+/// Puzzles that Lichess has tagged with a tactic, and the rules agree.
+const TACTICS: [(Motif, [&str; 4]); 6] = [
+    // The knight checks the king and attacks a rook.
+    (
+        Motif::Fork,
+        [
+            "00BNd",
+            "1rr3k1/3bppbp/3p1np1/1B1N4/P2BP3/5P2/P2R2PP/R5K1 b - - 0 21",
+            "d7b5 d5e7 g8f8 e7c8",
+            "advantage fork middlegame short",
+        ],
+    ),
+    // The pinned queen cannot get away.
+    (
+        Motif::Pin,
+        [
+            "0KJgY",
+            "rn2kb1r/ppp1n2p/5pq1/3p1b2/3P3Q/8/PPP1BPPP/RNB1R1K1 b kq - 2 10",
+            "b8c6 e2h5 e8c8 h5g6",
+            "advantage opening pin short",
+        ],
+    ),
+    // The pinned queen takes the rook, and is taken back.
+    (
+        Motif::Pin,
+        [
+            "01fG3",
+            "1k2Q3/1qp5/1p3p1p/4p3/8/2P1n3/PP1R2rP/7K b - - 3 31",
+            "b7c8 d2d8 c8d8 e8d8",
+            "advantage endgame master pin short",
+        ],
+    ),
+    // The king steps aside, and the rook behind it falls.
+    (
+        Motif::Skewer,
+        [
+            "00KMV",
+            "1r3k2/1p1q1p2/p2p1np1/2pP2bp/2P1P1n1/1PQ3P1/P3N1K1/3N1R1R b - - 11 28",
+            "f6e4 c3h8 f8e7 h8b8",
+            "crushing middlegame short skewer",
+        ],
+    ),
+    // The bishop opens the line from rook to rook.
+    (
+        Motif::DiscoveredAttack,
+        [
+            "00R2A",
+            "2kr1b1R/p5p1/8/3P1p2/8/4B3/PPPK1P2/8 w - - 1 25",
+            "c2c4 f8b4 d2d3 d8h8",
+            "crushing discoveredAttack endgame short",
+        ],
+    ),
+    // The bishop opens a check, and takes the queen it attacks.
+    (
+        Motif::DiscoveredAttack,
+        [
+            "0EdJt",
+            "r1bqk2r/p1pp1ppp/2p5/8/1b6/2P1B3/P1P1QPPP/R3KB1R b KQkq - 0 9",
+            "b4c3 e3d2 e8f8 d2c3",
+            "advantage discoveredAttack discoveredCheck middlegame short",
+        ],
+    ),
+];
+
+#[test]
+fn picks_tactics_for_the_engine_to_judge() {
+    for (motif, puzzle) in TACTICS {
+        let rows = format!("{HEADER}\n{}", row(puzzle));
+        let mut groups = pick(rows.as_bytes(), |_| 100).unwrap();
+        groups.retain(|group| !group.exercises.is_empty());
+        let [group] = &groups[..] else {
+            panic!("{puzzle:?} gives one exercise");
+        };
+        let [exercise] = &group.exercises[..] else {
+            panic!("{puzzle:?} gives one exercise");
+        };
+        let [id, fen, moves, _] = puzzle;
+        assert_eq!(group.motif, motif, "{id}");
+        assert_eq!(exercise.to_string(), format!("{id},{fen},{moves}"));
+        assert!(exercise.needs_engine, "{id}");
+    }
+}
+
+#[test]
+fn leaves_out_tactics_that_lichess_has_not_tagged() {
+    for (_, [id, fen, moves, _]) in TACTICS {
+        assert_eq!(picked(&row([id, fen, moves, "advantage short"])), []);
+    }
+}
+
+#[test]
+fn leaves_out_tactics_that_the_rules_do_not_confirm() {
+    for puzzle in [
+        // The forking rook is taken, and another piece takes back.
+        [
+            "01miF",
+            "8/pp6/2q1r1kp/P4p2/2p2Q2/2P3P1/5P1K/3R4 b - - 5 35",
+            "e6e4 d1d6 c6d6 f4d6",
+            "advantage endgame fork short",
+        ],
+        // The first move takes a bishop, and nothing is pinned to a king.
+        [
+            "0Ahyx",
+            "B7/8/6p1/4bbk1/8/5R1P/4PPK1/8 w - - 3 45",
+            "a8e4 f5e4 g2g1 e4f3",
+            "crushing endgame hangingPiece pin short",
+        ],
+        // The first move already takes a rook.
+        [
+            "0wHqq",
+            "r3k2r/pppbqpQp/1b6/1B1p4/3Pn3/8/PP3PPP/RNB2RK1 b kq - 0 12",
+            "d7b5 g7h8 e8d7 h8a8",
+            "advantage hangingPiece middlegame short skewer",
+        ],
+        // The bishop behind the knight only gets a pawn.
+        [
+            "09Zcn",
+            "r1b2rk1/ppq2ppp/3b1n2/3pn3/8/4PN1P/PP2BPPB/RN1Q1RK1 w - - 0 12",
+            "b1c3 e5f3 e2f3 d6h2",
+            "advantage discoveredAttack kingsideAttack opening short",
+        ],
+    ] {
+        assert_eq!(picked(&row(puzzle)), [], "{puzzle:?}");
+    }
+}
+
+#[test]
+fn leaves_out_puzzles_with_more_than_one_tactic() {
+    // The knight opens a check from the queen, and also forks the queen and the king.
+    let puzzle = [
+        "0H2EI",
+        "r5q1/pp4pk/2p3Np/5Q2/4r3/8/6PP/R6K b - - 3 28",
+        "g8e6 g6f8 h7g8 f8e6",
+        "crushing discoveredCheck doubleCheck endgame fork short",
+    ];
+    assert_eq!(picked(&row(puzzle)), []);
+}
+
+#[test]
+fn leaves_out_tactics_where_the_player_could_mate() {
+    // With the pawn on h7, the rook could mate on e8 instead of the fork.
+    for (fen, reply, count) in [
+        ("6k1/5pp1/7p/r2N4/2r5/8/8/4R2K b - - 0 30", "g7g6", 1),
+        ("6k1/5ppp/8/r2N4/2r5/8/8/4R2K b - - 0 30", "h7h6", 0),
+    ] {
+        let moves = format!("a5a4 d5b6 {reply} b6c4");
+        let rows = row(["made up", fen, &moves, "fork short"]);
+        assert_eq!(picked(&rows).len(), count, "{fen}");
+    }
 }

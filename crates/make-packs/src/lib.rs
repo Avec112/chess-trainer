@@ -1,7 +1,8 @@
-//! Picks exercises for mate from the Lichess puzzle database. Every solution is
-//! checked with the chess rules.
+//! Picks exercises for mate and tactics from the Lichess puzzle database. Every
+//! solution is checked with the chess rules.
 
 mod engine;
+mod tactics;
 
 use std::{
     collections::HashSet,
@@ -20,10 +21,22 @@ pub enum Motif {
     MateInOne,
     MateInTwo,
     DefendAgainstMate,
+    Fork,
+    Pin,
+    Skewer,
+    DiscoveredAttack,
 }
 
 impl Motif {
-    pub const ALL: [Self; 3] = [Self::MateInOne, Self::MateInTwo, Self::DefendAgainstMate];
+    pub const ALL: [Self; 7] = [
+        Self::MateInOne,
+        Self::MateInTwo,
+        Self::DefendAgainstMate,
+        Self::Fork,
+        Self::Pin,
+        Self::Skewer,
+        Self::DiscoveredAttack,
+    ];
 
     /// The name used in file names.
     pub fn name(self) -> &'static str {
@@ -31,6 +44,10 @@ impl Motif {
             Self::MateInOne => "mate-in-one",
             Self::MateInTwo => "mate-in-two",
             Self::DefendAgainstMate => "defend-against-mate",
+            Self::Fork => "fork",
+            Self::Pin => "pin",
+            Self::Skewer => "skewer",
+            Self::DiscoveredAttack => "discovered-attack",
         }
     }
 }
@@ -43,10 +60,10 @@ pub struct Exercise {
     /// The position before the first of `moves`.
     pub fen: String,
     /// The opponent's last move, then the solution, as in `e2e4 e7e5`. Only the
-    /// solution when `needs_engine`, since the last move is not known.
+    /// solution for a missed defence, since the last move is not known.
     pub moves: String,
-    /// Whether nobody has judged the solution. The rules tell that it is the
-    /// only defence, but it may be hopeless too.
+    /// Whether the rules cannot tell that the solution is right. A missed defence
+    /// may be hopeless, and in tactics other moves may be good too.
     pub needs_engine: bool,
 }
 
@@ -64,9 +81,9 @@ pub struct Exercises {
     pub exercises: Vec<Exercise>,
 }
 
-/// Picks exercises from the puzzle database, at most `most` for each Motif and
+/// Picks exercises from the puzzle database, at most `most` of a Motif at each
 /// Level. The ids of Lichess are random, so the order of the database is a mix.
-pub fn pick(csv: impl BufRead, most: usize) -> io::Result<Vec<Exercises>> {
+pub fn pick(csv: impl BufRead, most: impl Fn(Motif) -> usize) -> io::Result<Vec<Exercises>> {
     let mut picked = vec![];
     for motif in Motif::ALL {
         picked.extend(Level::ALL.map(|level| Exercises {
@@ -91,12 +108,11 @@ pub fn pick(csv: impl BufRead, most: usize) -> io::Result<Vec<Exercises>> {
             continue;
         };
         // A puzzle gives one exercise, so that no id is used twice.
-        let missed = puzzle.missed_defence();
-        let motif = if missed.is_some() {
-            Motif::DefendAgainstMate
-        } else if puzzle.is_popular() {
-            puzzle.motif()
-        } else {
+        let found = puzzle.missed_defence().or_else(|| {
+            let popular = puzzle.is_popular().then_some(&puzzle)?;
+            popular.exercise().or_else(|| popular.tactic())
+        });
+        let Some((motif, exercise, position)) = found else {
             continue;
         };
         let Some(group) = picked
@@ -105,10 +121,7 @@ pub fn pick(csv: impl BufRead, most: usize) -> io::Result<Vec<Exercises>> {
         else {
             continue;
         };
-        if group.exercises.len() < most
-            && let Some((exercise, position)) = missed.or_else(|| puzzle.exercise())
-            && positions.insert(position)
-        {
+        if group.exercises.len() < most(motif) && positions.insert(position) {
             group.exercises.push(exercise);
         }
     }
@@ -168,21 +181,24 @@ impl<'a> Puzzle<'a> {
         }
     }
 
-    /// The Motif to check the puzzle for.
+    fn has_theme(&self, name: &str) -> bool {
+        self.themes.split(' ').any(|theme| theme == name)
+    }
+
+    /// The Motif to check the puzzle for, before any tactic.
     fn motif(&self) -> Motif {
-        let has = |name| self.themes.split(' ').any(|theme| theme == name);
-        if has("mateIn1") {
+        if self.has_theme("mateIn1") {
             Motif::MateInOne
-        } else if has("mateIn2") {
+        } else if self.has_theme("mateIn2") {
             Motif::MateInTwo
         } else {
             Motif::DefendAgainstMate
         }
     }
 
-    /// The exercise, and a number for the position the player sees. `None` if
-    /// the chess rules do not confirm the solution.
-    fn exercise(&self) -> Option<(Exercise, u64)> {
+    /// The exercise for mate, and a number for the position the player sees.
+    /// `None` if the chess rules do not confirm the solution.
+    fn exercise(&self) -> Option<(Motif, Exercise, u64)> {
         let motif = self.motif();
         let mut moves: Vec<_> = self.moves.split(' ').collect();
         if motif == Motif::DefendAgainstMate {
@@ -219,14 +235,40 @@ impl<'a> Puzzle<'a> {
             moves: moves.join(" "),
             needs_engine: false,
         };
-        is_right.then(|| (exercise, position.hash()))
+        is_right.then(|| (motif, exercise, position.hash()))
+    }
+
+    /// The exercise for the tactic that both Lichess and the rules find. `None`
+    /// also for mates, since the app takes every mate as right.
+    fn tactic(&self) -> Option<(Motif, Exercise, u64)> {
+        if self.motif() != Motif::DefendAgainstMate {
+            return None;
+        }
+        let (last, solution) = self.moves.split_once(' ')?;
+        let position = play(&Board::from_fen(self.fen, false).ok()?, last)?;
+        let motif = tactics::find(&position, solution)?;
+        let themes: &[_] = match motif {
+            // An attack on the king has a theme of its own.
+            Motif::DiscoveredAttack => &["discoveredAttack", "discoveredCheck"],
+            _ => &[motif.name()],
+        };
+        let exercise = Exercise {
+            id: self.id.into(),
+            fen: self.fen.into(),
+            moves: self.moves.into(),
+            needs_engine: true,
+        };
+        themes
+            .iter()
+            .any(|theme| self.has_theme(theme))
+            .then(|| (motif, exercise, position.hash()))
     }
 
     /// The position where somebody missed a threat of mate in one, and the only
     /// move that would have stopped it. The rating of the puzzle fits, since it
     /// tells how hard the same mate is to see. Its popularity says nothing about
     /// the defence, which the engine judges instead.
-    fn missed_defence(&self) -> Option<(Exercise, u64)> {
+    fn missed_defence(&self) -> Option<(Motif, Exercise, u64)> {
         if self.motif() != Motif::MateInOne {
             return None;
         }
@@ -248,7 +290,7 @@ impl<'a> Puzzle<'a> {
             moves: defence,
             needs_engine: true,
         };
-        Some((exercise, position.hash()))
+        Some((Motif::DefendAgainstMate, exercise, position.hash()))
     }
 }
 

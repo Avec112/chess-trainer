@@ -1,0 +1,187 @@
+//! Finds the tactic in a line of the player's move, the reply and the player's
+//! next move. The themes of Lichess alone are too wide, most of all for pins.
+
+use cozy_chess::{
+    BitBoard, Board, Color, Move, Piece, Square, get_between_rays, get_bishop_moves,
+    get_king_moves, get_knight_moves, get_pawn_attacks, get_rook_moves, util,
+};
+
+use crate::{Motif, can_mate, play, play_as_player};
+
+struct Line {
+    start: Board,
+    first: Move,
+    after_first: Board,
+    reply: Move,
+    last: Move,
+}
+
+/// The only tactic in the solution. `None` if there are several, since a mixed
+/// session must not have two right names for one exercise.
+pub fn find(position: &Board, solution: &str) -> Option<Motif> {
+    let line = Line::read(position, solution)?;
+    let mut found = [
+        (Motif::Fork, line.is_fork()),
+        (Motif::Pin, line.is_pin()),
+        (Motif::Skewer, line.is_skewer()),
+        (Motif::DiscoveredAttack, line.is_discovered_attack()),
+    ]
+    .into_iter()
+    .filter_map(|(motif, is_found)| is_found.then_some(motif));
+    found.next().filter(|_| found.next().is_none())
+}
+
+impl Line {
+    /// `None` also when the player could mate at once, which the app takes as
+    /// right, and when the first move takes a piece, so that the gain comes from
+    /// the tactic.
+    fn read(start: &Board, solution: &str) -> Option<Self> {
+        let moves: Vec<_> = solution.split(' ').collect();
+        let [first, reply, last] = moves[..] else {
+            return None;
+        };
+        let after_first = play_as_player(start, first)?;
+        let after_reply = play(&after_first, reply)?;
+        play_as_player(&after_reply, last)?;
+        let line = Self {
+            start: start.clone(),
+            first: util::parse_uci_move(start, first).ok()?,
+            reply: util::parse_uci_move(&after_first, reply).ok()?,
+            last: util::parse_uci_move(&after_reply, last).ok()?,
+            after_first,
+        };
+        // Castling is written as the king taking its own rook.
+        let takes_piece = start.color_on(line.first.to) == Some(!start.side_to_move())
+            && worth(start, line.first.to) > 1;
+        (!takes_piece && !can_mate(start) && !can_mate(&after_reply)).then_some(line)
+    }
+
+    /// Whether the last move takes a piece that stood there before the reply too.
+    fn takes_waiting_piece(&self) -> bool {
+        let Self {
+            after_first, last, ..
+        } = self;
+        self.reply.to != last.to
+            && after_first.color_on(last.to) == Some(after_first.side_to_move())
+            && worth(after_first, last.to) > 1
+    }
+
+    /// The moved piece has two targets, and takes one that it did not attack.
+    fn is_fork(&self) -> bool {
+        let targets = targets(&self.after_first, self.first.to);
+        self.takes_waiting_piece()
+            && self.last.from == self.first.to
+            && targets.len() >= 2
+            && targets.has(self.last.to)
+            && !attacks(&self.start, self.first.from).has(self.last.to)
+    }
+
+    /// The moved piece pins a piece to the king, and that piece is taken. Or it
+    /// takes the pinner, is worth more, and is taken back.
+    fn is_pin(&self) -> bool {
+        let board = &self.after_first;
+        let pinner = self.first.to;
+        let king = board.king(board.side_to_move());
+        let pins = |square| {
+            is_slider(board, pinner)
+                && board.pinned().has(square)
+                && attacks(board, pinner).has(square)
+                && get_between_rays(pinner, king).has(square)
+        };
+        let pinned = self.reply.from;
+        let takes_pinner = self.reply.to == pinner
+            && self.last.to == pinner
+            && pins(pinned)
+            && worth(board, pinned) > worth(board, pinner);
+        takes_pinner || (self.takes_waiting_piece() && pins(self.last.to))
+    }
+
+    /// The moved piece has a target with a piece behind it, worth the same or
+    /// less. The front one moves, and the one behind is taken.
+    fn is_skewer(&self) -> bool {
+        let board = &self.after_first;
+        let (attacker, front, back) = (self.first.to, self.reply.from, self.last.to);
+        self.takes_waiting_piece()
+            && self.last.from == attacker
+            && is_slider(board, attacker)
+            && targets(board, attacker).has(front)
+            && get_between_rays(attacker, back) & board.occupied() == front.bitboard()
+            && worth(board, front) >= worth(board, back)
+    }
+
+    /// The move leaves the line between an own piece and a target, which that
+    /// piece takes. Or the target is the king, and the piece that moved takes a
+    /// target of its own.
+    fn is_discovered_attack(&self) -> bool {
+        let board = &self.after_first;
+        let opponent = board.side_to_move();
+        let Move { from, to, .. } = self.last;
+        let is_opened = |behind, target| {
+            behind != self.first.to
+                && is_slider(board, behind)
+                && targets(board, behind).has(target)
+                && get_between_rays(behind, target).has(self.first.from)
+        };
+        let king = board.king(opponent);
+        let opens_check = || {
+            let mut own = board.colors(!opponent).into_iter();
+            own.any(|behind| is_opened(behind, king))
+        };
+        self.takes_waiting_piece()
+            && (is_opened(from, to)
+                || from == self.first.to && targets(board, from).has(to) && opens_check())
+    }
+}
+
+fn worth(board: &Board, square: Square) -> u32 {
+    match board.piece_on(square) {
+        None => 0,
+        Some(Piece::Pawn) => 1,
+        Some(Piece::Knight | Piece::Bishop) => 3,
+        Some(Piece::Rook) => 5,
+        Some(Piece::Queen) => 9,
+        Some(Piece::King) => 100,
+    }
+}
+
+fn is_slider(board: &Board, square: Square) -> bool {
+    let piece = board.piece_on(square);
+    matches!(piece, Some(Piece::Bishop | Piece::Rook | Piece::Queen))
+}
+
+/// The squares that the piece attacks.
+fn attacks(board: &Board, square: Square) -> BitBoard {
+    let occupied = board.occupied();
+    let color = board.color_on(square).unwrap_or(Color::White);
+    match board.piece_on(square) {
+        None => BitBoard::EMPTY,
+        Some(Piece::Pawn) => get_pawn_attacks(square, color),
+        Some(Piece::Knight) => get_knight_moves(square),
+        Some(Piece::Bishop) => get_bishop_moves(square, occupied),
+        Some(Piece::Rook) => get_rook_moves(square, occupied),
+        Some(Piece::Queen) => get_bishop_moves(square, occupied) | get_rook_moves(square, occupied),
+        Some(Piece::King) => get_king_moves(square),
+    }
+}
+
+/// The opponent's pieces that the piece on `from` threatens: the king, one worth
+/// more than itself, or one that nothing guards. Never a pawn.
+fn targets(board: &Board, from: Square) -> BitBoard {
+    // Castling leaves the square it is written as empty.
+    let Some(own) = board.color_on(from) else {
+        return BitBoard::EMPTY;
+    };
+    let enemies = board.colors(!own);
+    let is_target = |&square: &Square| {
+        let is_guarded = || {
+            enemies
+                .into_iter()
+                .any(|guard| attacks(board, guard).has(square))
+        };
+        worth(board, square) > 1 && (worth(board, square) > worth(board, from) || !is_guarded())
+    };
+    (attacks(board, from) & enemies)
+        .into_iter()
+        .filter(is_target)
+        .collect()
+}
