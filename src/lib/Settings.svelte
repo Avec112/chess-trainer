@@ -1,10 +1,11 @@
 <script lang="ts">
   import { getVersion } from "@tauri-apps/api/app";
   import Accounts from "./Accounts.svelte";
+  import Board from "./Board.svelte";
   import { BOARDS, look, PIECE_SETS } from "./look.svelte";
   import PageLink from "./PageLink.svelte";
   import { text } from "./text";
-  import type { Amount, Level, Look } from "./trainer";
+  import type { Amount, Level, Look, Piece, Position } from "./trainer";
 
   interface Props {
     soundOn: boolean;
@@ -37,6 +38,20 @@
     onreset,
     onfail,
   }: Props = $props();
+
+  /** Shows the chosen look: the Italian Game, from a8 to h1, with White's pieces in capitals. */
+  const SAMPLE = "r.bqkbnr" + "pppp.ppp" + "..n....." + "....p..." + "..B.P..." + ".....N.." + "PPPP.PPP" + "RNBQK..R";
+  const sample: Position = {
+    pieces: [...SAMPLE].flatMap((letter, index) =>
+      letter === "."
+        ? []
+        : {
+            piece: ((letter < "a" ? "w" : "b") + letter.toUpperCase()) as Piece,
+            square: "abcdefgh"[index % 8] + (8 - Math.floor(index / 8)),
+          },
+    ),
+    lastMove: { san: "Bc4", from: "f1", to: "c4", explanation: "" },
+  };
 
   let confirmation: HTMLDialogElement;
   let wasReset = $state(false);
@@ -119,18 +134,23 @@
     {/each}
   </select>
 
-  <h2 id="board">{text.boardColors}</h2>
-  <div class="choices" role="radiogroup" aria-labelledby="board">
-    {#each Object.entries(BOARDS) as [board, { name, light, dark }] (board)}
-      {@render choice("board", board, name, { pieces: look.pieces, board, light, dark })}
-    {/each}
-  </div>
+  <div class="look">
+    <div>
+      <h2 id="board">{text.boardColors}</h2>
+      <div class="choices" role="radiogroup" aria-labelledby="board">
+        {#each Object.entries(BOARDS) as [board, { name, light, dark }] (board)}
+          {@render choice("board", board, name, { pieces: look.pieces, board, light, dark })}
+        {/each}
+      </div>
 
-  <h2 id="pieces">{text.pieceSet}</h2>
-  <div class="choices" role="radiogroup" aria-labelledby="pieces">
-    {#each Object.entries(PIECE_SETS) as [pieces, name] (pieces)}
-      {@render choice("pieces", pieces, name, { ...BOARDS[look.board], pieces, board: look.board })}
-    {/each}
+      <h2 id="pieces">{text.pieceSet}</h2>
+      <div class="choices" role="radiogroup" aria-labelledby="pieces">
+        {#each Object.entries(PIECE_SETS) as [pieces, name] (pieces)}
+          {@render choice("pieces", pieces, name, { ...BOARDS[look.board], pieces, board: look.board })}
+        {/each}
+      </div>
+    </div>
+    <div class="preview"><Board position={sample} side="white" /></div>
   </div>
 
   <h2>{text.updates}</h2>
@@ -158,7 +178,7 @@
 
 <style>
   /* The dialog has its own headings and paragraphs. */
-  section > h2 {
+  section h2 {
     margin: 32px 0 4px;
     font-size: 20px;
   }
@@ -204,6 +224,27 @@
     align-items: center;
     gap: 10px;
     cursor: pointer;
+  }
+
+  section {
+    max-width: 62em;
+  }
+
+  section > :not(.look) {
+    max-width: 40em;
+  }
+
+  .look {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(380px, 42%);
+    gap: 28px;
+  }
+
+  /* Stays in view while the player scrolls through the pieces. */
+  .preview {
+    position: sticky;
+    top: 0;
+    align-self: start;
   }
 
   .choices {
