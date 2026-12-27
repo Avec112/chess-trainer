@@ -12,8 +12,8 @@ use trainer::{Motif, Pack};
 
 use crate::{Failure, SharedTrainer, accounts::client_builder, logged_failure, with_trainer};
 
-/// A release of its own. A file there never changes.
-const FOLDER: &str = "https://github.com/Avec112/chess-trainer/releases/download/exercises-1";
+/// The Packs are in releases of their own. A file there never changes.
+const RELEASES: &str = "https://github.com/Avec112/chess-trainer/releases/download";
 
 /// Less than the wait after a fetch, so there is never more than one at a time.
 const TIME_LIMIT: Duration = Duration::from_secs(60);
@@ -52,8 +52,11 @@ pub async fn fetch_pack(
 }
 
 async fn fetch(client: &Client, pack: &Pack) -> Result<String, PackFailure> {
-    let address = format!("{FOLDER}/{}.csv.gz", pack.name());
-    let mut response = client.get(address).send().await.map_err(no_connection)?;
+    let mut response = client
+        .get(address(pack))
+        .send()
+        .await
+        .map_err(no_connection)?;
     if response.status() != StatusCode::OK {
         return Err(unusable(format!("GitHub answered {}", response.status())));
     }
@@ -65,6 +68,10 @@ async fn fetch(client: &Client, pack: &Pack) -> Result<String, PackFailure> {
         }
     }
     unpack(&file, &pack.sha256)
+}
+
+fn address(pack: &Pack) -> String {
+    format!("{RELEASES}/{}/{}.csv.gz", pack.release, pack.name())
 }
 
 /// A file with another checksum is thrown away without being unpacked.
@@ -100,7 +107,7 @@ mod tests {
     use std::io::Write;
 
     use flate2::{Compression, write::GzEncoder};
-    use trainer::{Environment, Trainer};
+    use trainer::{Content, Environment, Trainer};
 
     use super::*;
 
@@ -115,6 +122,39 @@ mod tests {
         assert_eq!(unpack(&file[1..], &sum), Err(PackFailure::Site));
         file[12] ^= 1;
         assert_eq!(unpack(&file, &sum), Err(PackFailure::Site));
+    }
+
+    #[test]
+    fn the_address_has_the_release_of_the_pack() {
+        for (row, expected) in [
+            (
+                "mate-in-one,beginner,1,2,40,aa",
+                "exercises-1/mate-in-one-beginner-1.csv.gz",
+            ),
+            (
+                "fork,beginner,3,2,40,aa,exercises-2",
+                "exercises-2/fork-beginner-3.csv.gz",
+            ),
+        ] {
+            let environment = Environment {
+                clock: Box::new(jiff::Zoned::now),
+                seed: 1,
+                database: ":memory:".into(),
+            };
+            let content = Content {
+                packs: Some(row),
+                ..Content::default()
+            };
+            let mut trainer = Trainer::with_content(environment, content).unwrap();
+            let motif = if row.starts_with("fork") {
+                Motif::Fork
+            } else {
+                Motif::MateInOne
+            };
+            let pack = trainer.start_fetch(motif).unwrap().unwrap();
+            let releases = "https://github.com/Avec112/chess-trainer/releases/download";
+            assert_eq!(address(&pack), format!("{releases}/{expected}"));
+        }
     }
 
     /// Run it by hand: `cargo test -p chess-trainer -- --ignored a_pack`.

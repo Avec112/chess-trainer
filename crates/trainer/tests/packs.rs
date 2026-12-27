@@ -188,6 +188,39 @@ fn the_shipped_list_has_packs_for_every_level() {
     }
 }
 
+#[test]
+fn a_row_may_name_the_release_of_the_pack() {
+    let open = |end: &str| {
+        let row = format!("mate-in-one,beginner,1,2,40,aa{end}");
+        let content = Content {
+            packs: Some(&row),
+            ..Content::default()
+        };
+        let calendar = Calendar::starting_in_january();
+        Trainer::with_content(calendar.environment(Path::new(":memory:")), content)
+    };
+    for (end, release) in [
+        ("", "exercises-1"),
+        (",exercises-1", "exercises-1"),
+        (",exercises-12", "exercises-12"),
+    ] {
+        let pack = open(end).unwrap().start_fetch(MATE).unwrap().unwrap();
+        assert_eq!(pack.release, release);
+    }
+    // It becomes a part of an address.
+    for end in [
+        ",",
+        ",exercises-",
+        ",exercises-2/../x",
+        ",exercises-+2",
+        ",Exercises-2",
+        ",v0.4.0",
+        ",exercises-2,more",
+    ] {
+        assert!(open(end).is_err(), "{end}");
+    }
+}
+
 /// Run it by hand when the list changes, with the unpacked files:
 /// `PACKS=<folder> cargo test --release -p trainer --test packs -- --ignored`.
 #[test]

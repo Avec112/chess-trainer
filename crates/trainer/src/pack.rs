@@ -19,6 +19,8 @@ pub struct Pack {
     pub(crate) motif: Motif,
     pub(crate) level: Level,
     number: u32,
+    /// The release on GitHub that has the file.
+    pub release: String,
     pub exercises: usize,
     /// The size of the compressed file.
     pub bytes: usize,
@@ -27,19 +29,25 @@ pub struct Pack {
 }
 
 impl Pack {
-    /// Reads `packs.csv`, with `motif,level,number,exercises,bytes,sha256` in each row.
+    /// Reads `packs.csv`, with `motif,level,number,exercises,bytes,sha256` in each row,
+    /// and then the release, unless it is the first.
     pub(crate) fn read_all(file: &str) -> Result<Vec<Self>, ContentError> {
         let read = |row: &str| {
             let mut fields = row.split(',');
             let motif = fields.next()?;
-            Some(Self {
+            let pack = Self {
                 motif: Motif::ALL.into_iter().find(|it| it.name() == motif)?,
                 level: Level::from_name(fields.next()?)?,
                 number: fields.next()?.parse().ok()?,
                 exercises: fields.next()?.parse().ok()?,
                 bytes: fields.next()?.parse().ok()?,
                 sha256: fields.next()?.to_owned(),
-            })
+                release: fields.next().unwrap_or("exercises-1").to_owned(),
+            };
+            // It becomes a part of an address.
+            let release = pack.release.strip_prefix("exercises-")?;
+            let is_number = !release.is_empty() && release.bytes().all(|it| it.is_ascii_digit());
+            (is_number && fields.next().is_none()).then_some(pack)
         };
         file.lines()
             .map(|row| {
