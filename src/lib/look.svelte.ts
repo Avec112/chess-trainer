@@ -3,9 +3,9 @@ import type { Look } from "./trainer";
 
 /** The folders in public/pieces, with the name of each set. */
 export const PIECE_SETS = {
+  arv: "Arv",
   fjord: "Fjord",
   "fjord-dark": "Fjord Dark",
-  arv: "Arv",
   saga: "Saga",
   lyng: "Lyng",
   siv: "Siv",
@@ -51,7 +51,7 @@ export type PieceSet = keyof typeof PIECE_SETS;
 export type BoardColors = keyof typeof BOARDS;
 
 /** What every board shows. The defaults stay until the player chooses something else. */
-export const look = $state<{ pieces: PieceSet; board: BoardColors }>({ pieces: "fjord", board: "green" });
+export const look = $state<{ pieces: PieceSet; board: BoardColors }>({ pieces: "arv", board: "green" });
 
 /** Leaves out names this version does not know, such as the empty ones before the player has chosen. */
 export function useLook({ pieces, board }: Look) {
