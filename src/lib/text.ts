@@ -1,4 +1,4 @@
-import type { Account, Amount, Failure, LearningCurve, Level, LineToLearn, LookupFailure, Motif, Period, Piece, RegisterGroup, Side, Site } from "./trainer";
+import type { Account, Amount, Failure, LearningCurve, Level, LineToLearn, LookupFailure, Motif, PackFailure, Period, Piece, RegisterGroup, Side, Site } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -148,6 +148,18 @@ export const text = {
     "defend-against-mate": "The opponent threatens mate, and you stop it.",
   } satisfies Record<Motif, string>,
   exercisesSolved: (solved: number, total: number) => `${solved} solved, ${total - solved} left at your level.`,
+  exercisesFetched: (fetched: number) => (fetched > 0 ? `${fetched} are fetched.` : ""),
+  fetchRecommended: "Recommended: fetch more.",
+  fetchPack: (exercises: number, bytes: number) => `Fetch ${exercises} more, about ${Math.round(bytes / 1000)} kB`,
+  fetchingPack: "Fetching…",
+  fetchOpens: (exercises: number, minutes: number) =>
+    `Fetch ${exercises} more in ${minutes < 60 ? `${minutes} min` : `${Math.ceil(minutes / 60)} h`}`,
+  packFailures: {
+    noConnection: "GitHub could not be reached, so nothing was fetched. Try again when the wait is over.",
+    site: "The file from GitHub was not the right one, so it was thrown away. Try again when the wait is over.",
+  } satisfies Record<PackFailure, string>,
+  packsPrivacy:
+    "More exercises are fetched from GitHub only when you press the button, and are kept on your computer. GitHub sees your IP address. There is a short wait between each fetch.",
   exercisesReturn: (days: number) => `Nothing to train now. The next one returns ${inDays(days)}.`,
   mixedExercises: "Mixed exercises",
   repeatExercises: "Repeat exercises",

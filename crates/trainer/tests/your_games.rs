@@ -155,7 +155,10 @@ fn accounts_from_before_there_were_counts_are_kept() {
     rusqlite::Connection::open(&database)
         .unwrap()
         .execute_batch(
-            "DROP TABLE exercise_try;
+            "DROP TABLE pack;
+             ALTER TABLE settings DROP COLUMN pack_asked_at;
+             ALTER TABLE settings DROP COLUMN pack_failures;
+             DROP TABLE exercise_try;
              DROP TABLE game_departure;
              DROP TABLE snapshot_try;
              ALTER TABLE settings DROP COLUMN games_period;
@@ -302,7 +305,10 @@ fn counts_from_before_there_were_months_are_kept_under_all() {
     rusqlite::Connection::open(&database)
         .unwrap()
         .execute_batch(
-            "DROP TABLE exercise_try;
+            "DROP TABLE pack;
+             ALTER TABLE settings DROP COLUMN pack_asked_at;
+             ALTER TABLE settings DROP COLUMN pack_failures;
+             DROP TABLE exercise_try;
              ALTER TABLE settings DROP COLUMN games_period;
              ALTER TABLE settings DROP COLUMN news_read;
              ALTER TABLE game_count DROP COLUMN month;

@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, fs, path::Path};
 
-use jiff::civil::Date;
+use jiff::{Timestamp, civil::Date};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
 use crate::{
@@ -10,6 +10,7 @@ use crate::{
     exercise::{Exercise, Standing},
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
+    pack::LastFetch,
     round::LastTry,
     schedule::Schedule,
     snapshot::Snapshot,
@@ -128,6 +129,13 @@ const MIGRATIONS: &[&str] = &[
         is_right INTEGER NOT NULL,
         millis INTEGER NOT NULL
      ) STRICT",
+    // The Packs the player has fetched, and when they last asked for one.
+    "CREATE TABLE pack (
+        name TEXT PRIMARY KEY,
+        rows TEXT NOT NULL
+     ) STRICT;
+     ALTER TABLE settings ADD COLUMN pack_asked_at TEXT;
+     ALTER TABLE settings ADD COLUMN pack_failures INTEGER NOT NULL DEFAULT 0",
 ];
 
 pub(crate) struct Storage {
@@ -385,6 +393,49 @@ impl Storage {
             standings.insert(id, standing);
         }
         Ok(standings)
+    }
+
+    /// The rows of each Pack the player has fetched, by name.
+    pub(crate) fn packs(&self) -> Result<Vec<(String, String)>, TrainerError> {
+        let mut query = self
+            .connection
+            .prepare("SELECT name, rows FROM pack ORDER BY name")?;
+        let packs = query
+            .query_map((), |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<Result<_, _>>()?;
+        Ok(packs)
+    }
+
+    pub(crate) fn add_pack(&self, name: &str, rows: &str) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "INSERT OR REPLACE INTO pack (name, rows) VALUES (?1, ?2)",
+            (name, rows),
+        )?;
+        Ok(())
+    }
+
+    /// `None` if the player has never fetched a Pack.
+    pub(crate) fn last_fetch(&self) -> Result<Option<LastFetch>, TrainerError> {
+        let (asked_at, failures): (Option<String>, u32) = self.connection.query_row(
+            "SELECT pack_asked_at, pack_failures FROM settings",
+            (),
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )?;
+        let read = |asked_at: String| {
+            let asked_at = asked_at.parse::<Timestamp>().map_err(|error| {
+                rusqlite::Error::FromSqlConversionFailure(0, Type::Text, Box::new(error))
+            })?;
+            Ok(LastFetch { asked_at, failures })
+        };
+        asked_at.map(read).transpose()
+    }
+
+    pub(crate) fn set_last_fetch(&self, last: LastFetch) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "UPDATE settings SET pack_asked_at = ?1, pack_failures = ?2",
+            (last.asked_at.to_string(), last.failures),
+        )?;
+        Ok(())
     }
 
     pub(crate) fn sound_on(&self) -> Result<bool, TrainerError> {

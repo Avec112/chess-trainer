@@ -32,6 +32,8 @@ pub enum ContentError {
     },
     #[error("exercise {id}: its moves are not legal, or do not solve it")]
     InvalidExercise { id: String },
+    #[error("the list of packs has a row that cannot be read: {row}")]
+    InvalidPack { row: String },
     #[error("example {name}: must explain each of its steps")]
     UnexplainedExample { name: String },
     #[error("opening {opening}: its side does not match its register group")]

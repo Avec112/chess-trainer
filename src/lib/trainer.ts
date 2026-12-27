@@ -359,11 +359,17 @@ export interface ExercisesScreen {
   motifs: MotifSummary[];
   /** Whether several Motifs are started, so that they can be mixed, and one of them has something to ask today. */
   mixedExercises: boolean;
+  /** How long the player has to wait before fetching a Pack. `null` when they may. */
+  fetchOpensInMinutes: number | null;
 }
 
 export interface MotifSummary {
   motif: Motif;
   total: number;
+  /** How many of them came in Packs. */
+  fetched: number;
+  /** `null` when all are fetched. */
+  nextPack: NextPack | null;
   /** How many are done: right on the first try, or each time they returned after a miss. */
   solved: number;
   /** The days until an Exercise returns, when there is nothing to ask today. */
@@ -371,6 +377,18 @@ export interface MotifSummary {
   /** Whether the player has tried an Exercise with the Motif. If not, the examples come first. */
   isStarted: boolean;
 }
+
+/** The Pack of Exercises the player can fetch next. */
+export interface NextPack {
+  exercises: number;
+  /** The size of the file. */
+  bytes: number;
+  /** Whether few Exercises are left to solve. */
+  isRecommended: boolean;
+}
+
+/** Why a Pack was not fetched. `site`: the answer was not the right file. */
+export type PackFailure = "noConnection" | "site";
 
 /** A solved Exercise that shows the player how a Motif works. */
 export interface Example {
@@ -483,6 +501,8 @@ export const playSnapshotMove = ({ from, to }: SquareMove, millis: number) =>
 /** What there is to train besides the Openings, at the player's Level. */
 export const exercisesScreen = () => invoke<ExercisesScreen>("exercises_screen");
 export const examples = (motif: Motif) => invoke<Example[]>("examples", { motif });
+/** Fetches and stores the next Pack. Returns what went wrong, if anything did. */
+export const fetchPack = (motif: Motif) => invoke<PackFailure | null>("fetch_pack", { motif });
 /** Mixes the Motifs the player has started if `motif` is `null`. `null` if there is nothing to ask today. */
 export const startExercises = (motif: Motif | null) => invoke<ExerciseView | null>("start_exercises", { motif });
 /** Only the missed ones that have returned, from all Motifs. `null` if there are none. */

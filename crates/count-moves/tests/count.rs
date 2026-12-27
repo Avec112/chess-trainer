@@ -36,7 +36,7 @@ fn opening_file(side: &str, group: &str, lines: &[&str]) -> String {
 
 fn trainer(file: &str, frequencies: Option<&str>) -> Trainer {
     let environment = Environment {
-        clock: Box::new(|| jiff::civil::date(2026, 1, 1)),
+        clock: Box::new(|| "2026-01-01[UTC]".parse().unwrap()),
         seed: 1,
         database: ":memory:".into(),
     };

@@ -5,13 +5,18 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use jiff::{ToSpan, civil::Date};
+use jiff::{ToSpan, Zoned, tz::TimeZone};
 
 use trainer::{Amount, Content, Environment, SessionView, Trainer, TrainerError, Turn};
 
+fn noon(year: i16, month: i8, day: i8) -> Zoned {
+    let noon = jiff::civil::date(year, month, day).at(12, 0, 0, 0);
+    noon.to_zoned(TimeZone::UTC).unwrap()
+}
+
 pub fn environment(database: impl Into<PathBuf>) -> Environment {
     Environment {
-        clock: Box::new(|| jiff::civil::date(2026, 1, 1)),
+        clock: Box::new(|| noon(2026, 1, 1)),
         seed: 1,
         database: database.into(),
     }
@@ -158,22 +163,27 @@ pub fn play_from_memory(trainer: &mut Trainer, started: SessionView) -> Vec<Sess
 
 /// A calendar the test moves forward by hand.
 #[derive(Clone)]
-pub struct Calendar(Arc<Mutex<Date>>);
+pub struct Calendar(Arc<Mutex<Zoned>>);
 
 impl Calendar {
     pub fn starting_in_january() -> Self {
-        Self(Arc::new(Mutex::new(jiff::civil::date(2026, 1, 30))))
+        Self(Arc::new(Mutex::new(noon(2026, 1, 30))))
     }
 
     pub fn advance(&self, days: i32) {
-        let mut today = self.0.lock().unwrap();
-        *today += days.days();
+        let mut now = self.0.lock().unwrap();
+        *now = &*now + days.days();
+    }
+
+    pub fn advance_minutes(&self, minutes: i64) {
+        let mut now = self.0.lock().unwrap();
+        *now = &*now + minutes.minutes();
     }
 
     pub fn environment(&self, database: &Path) -> Environment {
-        let today = self.0.clone();
+        let now = self.0.clone();
         Environment {
-            clock: Box::new(move || *today.lock().unwrap()),
+            clock: Box::new(move || now.lock().unwrap().clone()),
             ..environment(database)
         }
     }

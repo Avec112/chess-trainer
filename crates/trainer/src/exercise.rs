@@ -6,7 +6,8 @@ use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    ContentError, Level, MoveOutcome, PlayedMove, Position, Progress, Side, SquareMove, Turn,
+    ContentError, Level, MoveOutcome, NextPack, PlayedMove, Position, Progress, Side, SquareMove,
+    Turn,
     position::legal_moves,
     round::{LastTry, MOST_TASKS, Round},
     schedule::{Schedule, is_due},
@@ -71,6 +72,8 @@ pub(crate) struct Exercise {
 pub(crate) struct ExerciseSet {
     pub(crate) motif: Motif,
     pub(crate) level: Level,
+    /// The name of the Pack they came in. `None` for those that ship in the app.
+    pub(crate) pack: Option<String>,
     pub(crate) exercises: Vec<Exercise>,
 }
 
@@ -84,6 +87,7 @@ impl ExerciseSet {
         Ok(Self {
             motif: file.motif,
             level: file.level,
+            pack: None,
             exercises: file.rows.lines().map(read_row).collect::<Result<_, _>>()?,
         })
     }
@@ -315,6 +319,8 @@ pub struct ExercisesScreen {
     /// Whether several Motifs are started, so that they can be mixed, and one of
     /// them has something to ask today.
     pub mixed_exercises: bool,
+    /// How long the player has to wait before fetching a Pack.
+    pub fetch_opens_in_minutes: Option<u32>,
 }
 
 /// What the page with Exercises tells about a Motif at the player's Level.
@@ -323,6 +329,10 @@ pub struct ExercisesScreen {
 pub struct MotifSummary {
     pub motif: Motif,
     pub total: usize,
+    /// How many of them came in Packs.
+    pub fetched: usize,
+    /// `None` when all are fetched.
+    pub next_pack: Option<NextPack>,
     /// How many are done: right on the first try, or each time they returned
     /// after a miss.
     pub solved: usize,

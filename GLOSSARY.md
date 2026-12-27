@@ -56,6 +56,10 @@ _Avoid_: Puzzle, problem, tactic
 What an **Exercise** trains, such as mate in one. The player chooses one to train, and sees two solved examples the first time. A mixed session has all those started, and names the **Motif** only when the **Exercise** is solved.
 _Avoid_: Theme, category, type
 
+**Pack**:
+Up to 1000 more **Exercises** with one **Motif** at one **Level**, which the player fetches when they want more. It is stored, and never fetched again.
+_Avoid_: Bundle, set, download
+
 **Learned Line**:
 A **Line** the player has completed in **Learn** at least once. If the **Line** becomes longer in a later version, **Practice** goes as far as the player has learned it, until they learn the rest.
 _Avoid_: Known line, unlocked line, mastered line

@@ -12,6 +12,7 @@ mod guidance;
 mod guide;
 mod names;
 mod order;
+mod pack;
 mod plan;
 mod position;
 mod round;
@@ -45,6 +46,8 @@ use games::{FEWEST_FOR_ADVICE, Training};
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 pub use names::opening_name;
+use pack::{FEW_UNSOLVED, LastFetch};
+pub use pack::{NextPack, Pack};
 use plan::Plan;
 pub use plan::{Amount, LineToLearn};
 pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
@@ -137,6 +140,7 @@ const SHIPPED_EXERCISES: &[ExerciseFile] = &[
         rows: include_str!("../../../content/exercises/defend-against-mate-experienced.csv"),
     },
 ];
+const SHIPPED_PACKS: &str = include_str!("../../../content/exercises/packs.csv");
 const SHIPPED_EXAMPLES: &str = include_str!("../../../content/exercises/examples.toml");
 
 /// The content files the Trainer teaches from.
@@ -149,6 +153,8 @@ pub struct Content<'a> {
     /// `course.toml`. Without it, there is no starter course.
     pub course: Option<&'a str>,
     pub exercises: &'a [ExerciseFile<'a>],
+    /// `exercises/packs.csv`. Without it, there is nothing to fetch.
+    pub packs: Option<&'a str>,
     /// `exercises/examples.toml`. Without it, no Motif has examples.
     pub examples: Option<&'a str>,
 }
@@ -173,8 +179,8 @@ pub enum TrainerError {
 
 /// Everything the Trainer needs from the outside world.
 pub struct Environment {
-    /// Today's date in the player's time zone.
-    pub clock: Box<dyn Fn() -> jiff::civil::Date + Send + Sync>,
+    /// The time in the player's time zone.
+    pub clock: Box<dyn Fn() -> jiff::Zoned + Send + Sync>,
     /// Seed for every random choice.
     pub seed: u64,
     /// Where progress is stored.
@@ -186,7 +192,9 @@ pub struct Trainer {
     openings: Vec<Opening>,
     frequencies: Frequencies,
     course: Course,
+    /// Those that ship in the app, and those in the Packs the player has fetched.
     exercise_sets: Vec<ExerciseSet>,
+    packs: Vec<Pack>,
     examples: Vec<Example>,
     storage: Storage,
     random: fastrand::Rng,
@@ -252,6 +260,7 @@ impl Trainer {
             frequencies: Some(SHIPPED_FREQUENCIES),
             course: Some(SHIPPED_COURSE),
             exercises: SHIPPED_EXERCISES,
+            packs: Some(SHIPPED_PACKS),
             examples: Some(SHIPPED_EXAMPLES),
         };
         Self::with_content(environment, content)
@@ -260,6 +269,19 @@ impl Trainer {
     /// Opens the Trainer with other content.
     pub fn with_content(environment: Environment, content: Content) -> Result<Self, TrainerError> {
         let openings = content::load(content.openings)?;
+        let storage = Storage::open(&environment.database)?;
+        let packs = content.packs.map(Pack::read_all).transpose()?;
+        let packs = packs.unwrap_or_default();
+        let mut exercise_sets: Vec<_> = content
+            .exercises
+            .iter()
+            .map(ExerciseSet::read)
+            .collect::<Result<_, _>>()?;
+        for (name, rows) in storage.packs()? {
+            // One that cannot be read must not stop the app. It can be fetched again.
+            let pack = packs.iter().find(|pack| pack.name() == name);
+            exercise_sets.extend(pack.and_then(|pack| read_pack(pack, &rows).ok()));
+        }
         Ok(Self {
             course: content
                 .course
@@ -272,17 +294,14 @@ impl Trainer {
                 .map(Frequencies::read)
                 .transpose()?
                 .unwrap_or_default(),
-            exercise_sets: content
-                .exercises
-                .iter()
-                .map(ExerciseSet::read)
-                .collect::<Result<_, _>>()?,
+            exercise_sets,
+            packs,
             examples: content
                 .examples
                 .map(exercise::read_examples)
                 .transpose()?
                 .unwrap_or_default(),
-            storage: Storage::open(&environment.database)?,
+            storage,
             random: fastrand::Rng::with_seed(environment.seed),
             environment,
             session: None,
@@ -831,16 +850,26 @@ impl Trainer {
     /// What there is to train besides the Openings, at the player's Level.
     pub fn exercises_screen(&self) -> Result<ExercisesScreen, TrainerError> {
         let today = self.today();
+        let level = self.level()?;
         let summary = |motif| {
             let standings = self.storage.exercise_standings(motif)?;
             let exercises = self.exercises(motif)?;
             let tried = || exercises.iter().map(|it| standings.get(&it.id));
             let days_left = |standing: &Standing| standing.days_left(today).unwrap_or(0);
             let next = tried().map(|it| it.map_or(0, days_left)).min();
+            let solved = tried().flatten().filter(|it| it.is_done()).count();
+            let fetched = self.sets(motif, level).filter(|set| set.pack.is_some());
+            let next_pack = self.next_pack(motif, level).map(|pack| NextPack {
+                exercises: pack.exercises,
+                bytes: pack.bytes,
+                is_recommended: exercises.len() - solved < FEW_UNSOLVED,
+            });
             Ok(MotifSummary {
                 motif,
                 total: exercises.len(),
-                solved: tried().flatten().filter(|it| it.is_done()).count(),
+                fetched: fetched.map(|set| set.exercises.len()).sum(),
+                next_pack,
+                solved,
                 returns_in_days: next.filter(|&days| !is_due(days)),
                 is_started: !standings.is_empty(),
             })
@@ -852,17 +881,65 @@ impl Trainer {
             mixed_exercises: started().count() > 1
                 && started().any(|it| it.returns_in_days.is_none()),
             motifs,
+            fetch_opens_in_minutes: self.fetch_opens_in_minutes()?,
         })
     }
 
     /// Every Exercise with a Motif at the player's Level.
     fn exercises(&self, motif: Motif) -> Result<Vec<&Exercise>, TrainerError> {
-        let level = self.level()?;
+        let sets = self.sets(motif, self.level()?);
+        Ok(sets.flat_map(|set| &set.exercises).collect())
+    }
+
+    fn sets(&self, motif: Motif, level: Level) -> impl Iterator<Item = &ExerciseSet> {
         let sets = self.exercise_sets.iter();
-        Ok(sets
-            .filter(|set| set.motif == motif && set.level == level)
-            .flat_map(|set| &set.exercises)
-            .collect())
+        sets.filter(move |set| set.motif == motif && set.level == level)
+    }
+
+    /// The first Pack the player has not fetched.
+    fn next_pack(&self, motif: Motif, level: Level) -> Option<&Pack> {
+        let mut packs = self.packs.iter();
+        packs.find(|pack| {
+            let is_fetched = |set: &ExerciseSet| set.pack.as_ref() == Some(&pack.name());
+            (pack.motif, pack.level) == (motif, level) && !self.sets(motif, level).any(is_fetched)
+        })
+    }
+
+    fn fetch_opens_in_minutes(&self) -> Result<Option<u32>, TrainerError> {
+        let now = (self.environment.clock)().timestamp();
+        let last = self.storage.last_fetch()?;
+        Ok(last.and_then(|last| last.minutes_left(now)))
+    }
+
+    /// Returns the Pack to fetch now, at the player's Level. `None` while the
+    /// player has to wait, or when all are fetched. It counts as failed until it
+    /// is saved, so that closing the app does not end the wait.
+    pub fn start_fetch(&mut self, motif: Motif) -> Result<Option<Pack>, TrainerError> {
+        if self.fetch_opens_in_minutes()?.is_some() {
+            return Ok(None);
+        }
+        let Some(pack) = self.next_pack(motif, self.level()?).cloned() else {
+            return Ok(None);
+        };
+        let last = self.storage.last_fetch()?;
+        let failures = last.map_or(0, |last| last.failures);
+        self.set_last_fetch(failures.saturating_add(1))?;
+        Ok(Some(pack))
+    }
+
+    /// Stores a Pack that was fetched, so that it is never fetched again.
+    pub fn save_pack(&mut self, pack: &Pack, rows: &str) -> Result<(), TrainerError> {
+        let set = read_pack(pack, rows)?;
+        self.storage.add_pack(&pack.name(), rows)?;
+        self.exercise_sets.push(set);
+        self.set_last_fetch(0)
+    }
+
+    fn set_last_fetch(&self, failures: u32) -> Result<(), TrainerError> {
+        self.storage.set_last_fetch(LastFetch {
+            asked_at: (self.environment.clock)().timestamp(),
+            failures,
+        })
     }
 
     /// Solved Exercises that show how a Motif works.
@@ -1047,7 +1124,7 @@ impl Trainer {
     }
 
     fn today(&self) -> Date {
-        (self.environment.clock)()
+        (self.environment.clock)().date()
     }
 }
 
@@ -1058,4 +1135,16 @@ fn frequency_factor(share: f64, highest_share: f64) -> u32 {
         return 1;
     }
     1 + (4.0 * share / highest_share).round() as u32
+}
+
+fn read_pack(pack: &Pack, rows: &str) -> Result<ExerciseSet, ContentError> {
+    let set = ExerciseSet::read(&ExerciseFile {
+        motif: pack.motif,
+        level: pack.level,
+        rows,
+    })?;
+    Ok(ExerciseSet {
+        pack: Some(pack.name()),
+        ..set
+    })
 }

@@ -13,7 +13,7 @@ fn main() -> Result<ExitCode, Box<dyn Error>> {
     };
     // Only for its Openings, so nothing here is saved.
     let trainer = Trainer::open(Environment {
-        clock: Box::new(|| jiff::Zoned::now().date()),
+        clock: Box::new(jiff::Zoned::now),
         seed: 0,
         database: ":memory:".into(),
     })?;

@@ -5,6 +5,7 @@ mod accounts;
 mod check_times;
 mod chess_com;
 mod games;
+mod packs;
 mod sites;
 mod updates;
 
@@ -351,7 +352,7 @@ fn main() {
             }
 
             let environment = Environment {
-                clock: Box::new(|| jiff::Zoned::now().date()),
+                clock: Box::new(jiff::Zoned::now),
                 // The standard library seeds each RandomState randomly.
                 seed: RandomState::new().hash_one(0),
                 database: app
@@ -404,6 +405,7 @@ fn main() {
             play_snapshot_move,
             exercises_screen,
             examples,
+            packs::fetch_pack,
             start_exercises,
             start_due_exercises,
             next_exercise,

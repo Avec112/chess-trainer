@@ -126,14 +126,15 @@ fn every_level_has_twenty_exercises_and_two_examples_that_mate() {
     let mut trainer = trainer();
     for level in Level::ALL {
         trainer.set_level(level).unwrap();
-        let expected = [MATE, MATE_IN_TWO, DEFEND].map(|motif| MotifSummary {
-            motif,
-            total: 20,
-            solved: 0,
-            returns_in_days: None,
-            is_started: false,
-        });
-        assert_eq!(trainer.exercises_screen().unwrap().motifs, expected);
+        let motifs = trainer.exercises_screen().unwrap().motifs;
+        assert_eq!(
+            motifs.iter().map(|it| it.motif).collect::<Vec<_>>(),
+            [MATE, MATE_IN_TWO, DEFEND]
+        );
+        for it in motifs {
+            assert_eq!((it.total, it.fetched, it.solved), (20, 0, 0));
+            assert_eq!((it.returns_in_days, it.is_started), (None, false));
+        }
     }
     // Opening the Trainer has checked that they are legal and solve the Motif.
     let two_rooks = ["Ra7+", "Ke8", "Rb8#"];
