@@ -580,7 +580,7 @@ export const text = {
   resetHint: "Start over with no learned lines or solved exercises. Your settings are kept.",
   reset: "Reset progress…",
   resetQuestion: "Reset all progress?",
-  resetWarning: "All learned lines, their schedule, your snapshots and your exercises will be removed. This cannot be undone.",
+  resetWarning: "All learned lines, their schedule, your snapshots and your tries at the exercises will be removed. This cannot be undone.",
   resetConfirm: "Reset progress",
   resetDone: "Your progress has been reset.",
   cancel: "Cancel",
