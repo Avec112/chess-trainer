@@ -21,7 +21,9 @@ export const run = $state<{
   /** How the last run went. */
   result: trainer.GoneThrough | null;
   wasCancelled: boolean;
-}>({ progress: null, result: null, wasCancelled: false });
+  /** Whether the player has been on the page with Turning Points since it ended. Until then the menu tells how it went. */
+  isSeen: boolean;
+}>({ progress: null, result: null, wasCancelled: false, isSeen: true });
 
 export async function refreshEngine(onfail: OnFail) {
   try {
@@ -72,9 +74,12 @@ export async function goThroughGames(onfail: OnFail) {
   run.result = null;
   run.wasCancelled = false;
   try {
-    run.result = await trainer.goThroughGames((current) => {
+    const result = await trainer.goThroughGames((current) => {
       run.progress = current;
     });
+    // First, so that the page with Turning Points can say that it is seen.
+    run.isSeen = false;
+    run.result = result;
   } catch (error) {
     onfail(error);
   }

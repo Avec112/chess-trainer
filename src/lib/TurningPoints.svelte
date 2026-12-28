@@ -165,10 +165,17 @@
     onstart({ motif, showsExamples: motif !== "your-games" && !summaryOf(motif)?.isStarted, canTrain: true });
   }
 
-  function progressLabel({ account, game, games }: trainer.GoingThrough) {
+  function progressLabel({ account, game, games, secondsLeft }: trainer.GoingThrough) {
     if (games === 0) return text.fetchingGames(account);
-    return text.gameNumber(game, games, accounts.length > 1 ? account : null);
+    const label = text.gameNumber(game, games, accounts.length > 1 ? account : null);
+    return secondsLeft === null ? label : `${label} · ${text.timeLeft(secondsLeft)}`;
   }
+
+  // The menu need not tell how a run went when the player is here, or comes here.
+  $effect(() => {
+    void run.result;
+    run.isSeen = true;
+  });
 
   async function cancel() {
     await cancelGoingThrough(onfail);
@@ -339,7 +346,10 @@
       {#if going}
         <div class="working">
           {#if going.games > 0}
-            <progress aria-label={text.goingThroughGamesOf(going.account)} max={going.games} value={going.game - 1}
+            <progress
+              aria-label={text.goingThroughGamesOf(going.account)}
+              max={going.games}
+              value={going.game - 1 + (going.steps > 0 ? going.step / going.steps : 0)}
             ></progress>
           {/if}
           <span aria-hidden="true">{progressLabel(going)}</span>

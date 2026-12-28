@@ -605,6 +605,11 @@ export interface GoingThrough {
   game: number;
   /** 0 while the games of the Account are being fetched. */
   games: number;
+  /** How far the Engine has come within the game: `step` of `steps`. Both are 0 until it has begun on it. */
+  step: number;
+  steps: number;
+  /** For the games of this Account. `null` until one of them is done. */
+  secondsLeft: number | null;
 }
 
 /** How the run through the games went. What was done is stored. */
@@ -615,6 +620,8 @@ export interface GoneThrough {
   engineFailed: boolean;
   /** How many games were gone through. */
   games: number;
+  /** How many Turning Points it found that the page shows at the player's Level. */
+  turningPoints: number;
   /** The Accounts where Chess.com has more months in the period to fetch the next time, with the oldest month fetched. */
   limits: { account: Account; month: string }[];
 }

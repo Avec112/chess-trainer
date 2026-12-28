@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { run } from "./engine.svelte";
   import { text } from "./text";
 
   type Page = "start" | "openings" | "exercises" | "settings" | "about";
@@ -17,6 +18,22 @@
 
   let rest: HTMLElement;
 
+  /** How far a run through the player's games has come. */
+  const going = $derived.by(() => {
+    if (!run.progress) return "";
+    const { game, games } = run.progress === "starting" ? { game: 0, games: 0 } : run.progress;
+    return text.menuGoingThrough(game, games);
+  });
+  /** How the last run went, until the player has seen it on the page with Turning Points. Nothing after their own cancel. */
+  const news = $derived.by(() => {
+    const { result } = run;
+    if (!result || run.progress || run.isSeen || run.wasCancelled) return "";
+    const failed = result.engineFailed || result.lookups.some(({ failure }) => failure);
+    return !failed && result.turningPoints > 0
+      ? text.menuNewTurningPoints(result.turningPoints)
+      : text.menuGamesGoneThrough;
+  });
+
   function openNews() {
     // The button that had the focus is about to disappear.
     rest.querySelector<HTMLElement>("button:last-child")?.focus();
@@ -26,12 +43,21 @@
 
 {#snippet entry(page: Page, label: string)}
   <button aria-current={selected === page} onclick={() => onopen(page)}>
-    {label}
+    {#if page === "exercises" && (going || news)}
+      <span>
+        {label}
+        <span class={{ note: true, news }}>{going || news}</span>
+      </span>
+    {:else}
+      {label}
+    {/if}
     {#if page === "start" && totalDue > 0}<span class="due">{text.dueShort(totalDue)}</span>{/if}
   </button>
 {/snippet}
 
 <nav aria-label={text.menu}>
+  <!-- Said once when a run ends, wherever the player is. The progress of a run is not said. -->
+  <span class="visually-hidden" role="status">{news}</span>
   {@render entry("start", text.startScreen)}
   {@render entry("openings", text.openings)}
   {@render entry("exercises", text.exercises)}
@@ -71,6 +97,17 @@
   .due {
     font-size: 13px;
     font-weight: 400;
+    color: var(--accent);
+  }
+
+  .note {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .note.news {
     color: var(--accent);
   }
 

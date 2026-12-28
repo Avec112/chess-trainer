@@ -435,7 +435,7 @@ export const text = {
   nothingTicked: { accounts: "Tick at least one account.", speeds: "Tick at least one speed." },
   goingThrough: "Going through…",
   goThroughHint:
-    "Takes the 20 newest games of each account that fit your choice and are not gone through. It takes a while, and what is done is kept if you cancel.",
+    "Takes the 20 newest games of each account that fit your choice and are not gone through. Stockfish looks at every move, so it takes some minutes. You can train lines and exercises meanwhile, and the menu tells when it is done. Moves you try at a turning point are not judged until then. What is done is kept if you cancel.",
   goingThroughGamesOf: ({ site, username }: Account): string =>
     `Going through the games of ${username} on ${text.sites[site]}`,
   /** With the Account when the player has several. */
@@ -443,6 +443,13 @@ export const text = {
     account
       ? `${account.username} on ${text.sites[account.site]}: game ${game} of ${games}`
       : `Game ${game} of ${games}`,
+  timeLeft: (seconds: number) =>
+    seconds < 90 ? "about a minute left" : `about ${Math.round(seconds / 60)} minutes left`,
+  /** In the menu, under Exercises. */
+  menuGoingThrough: (game: number, games: number) =>
+    games > 0 ? `going through games, ${game} of ${games}` : "going through games",
+  menuNewTurningPoints: (count: number) => (count === 1 ? "1 new turning point" : `${count} new turning points`),
+  menuGamesGoneThrough: "games gone through",
   wentThrough: (games: number) => `Went through ${countOfGames(games)}.`,
   noNewGames: "All games that fit your choice are gone through.",
   reachedLimit: ({ site, username }: Account, month: string): string =>
