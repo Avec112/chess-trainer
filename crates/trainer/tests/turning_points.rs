@@ -1573,6 +1573,34 @@ fn any_mate_solves_an_exercise_from_a_game() {
 }
 
 #[test]
+fn a_move_that_was_shown_on_request_is_not_one_that_was_found() {
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = open(&calendar, Path::new(":memory:"));
+    let account = lichess("zoe");
+    trainer.add_account(&account).unwrap();
+    trainer
+        .save_gone_through(&account, on(9), Speed::Blitz, &missed())
+        .unwrap();
+    let view = trainer.start_exercises(Some(OWN)).unwrap().unwrap();
+    assert_eq!((view.next_move.as_ref(), view.wrong_moves), (None, 0));
+
+    // The arrow comes at once, and asking again costs nothing more.
+    let shown = trainer.show_exercise_move(0).unwrap();
+    assert_eq!(shown.next_move.as_ref().unwrap().san, "Nxh4");
+    assert_eq!((shown.wrong_moves, shown.turn), (1, Turn::Player));
+    assert_eq!(trainer.show_exercise_move(0).unwrap(), shown);
+
+    // It returns as after a Wrong Move: at the end of the session, and the next day.
+    let solved = solve(&mut trainer, &view);
+    assert_eq!(trainer.show_exercise_move(0).unwrap(), solved);
+    let again = trainer.next_exercise().unwrap().unwrap();
+    solve(&mut trainer, &again);
+    assert_eq!(trainer.next_exercise().unwrap(), None);
+    assert_eq!(own(&trainer).returns_in_days, Some(1));
+    assert!(trainer.show_exercise_move(0).is_err());
+}
+
+#[test]
 fn a_missed_exercise_from_a_game_returns_after_1_3_and_7_days() {
     let folder = tempfile::tempdir().unwrap();
     let database = folder.path().join("progress.sqlite");

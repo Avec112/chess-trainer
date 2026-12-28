@@ -1,6 +1,6 @@
 # Playing on after an Exercise from your own game
 
-**Status: the first part is built on the branch `exercise-play-on` (not merged, not pushed). The second part, "The bar from the start, and the engine when the player asks", is approved by the owner on 2026-12-28 and NOT built.** Written down before the conversation was cleared.
+**Status: both parts are built on the branch `exercise-play-on` (not merged, not pushed).** The second part, "The bar from the start, and the engine when the player asks", was approved by the owner on 2026-12-28 and changes two things written for the first: the bar is there before the Exercise is solved, and the Exercise finds its Turning Point when it is shown.
 
 Follows `2026-12-28-turning-points-design.md`. Terms follow `GLOSSARY.md`.
 
@@ -53,7 +53,7 @@ Neither is about chess. That playing on after your own mistake makes you a bette
 - The arrow keys for Back and The engine's move, which the page has, in the Exercise.
 - Sound when moves are tried, as on the page.
 
-## The bar from the start, and the engine when the player asks (approved, not built)
+## The bar from the start, and the engine when the player asks (built)
 
 The owner tried the first part and expected more: the bar should be there while they look for the move, and they should be able to turn the engine on themselves. The bar tells how the position stands with the best play, so it says how much there is to find and not which move. The page of Turning points already shows it before a move is tried. Holding it back until the answer was wrong.
 
@@ -85,3 +85,11 @@ The owner tried the first part and expected more: the bar should be there while 
 - The tools after the answer are `ExploreTools.svelte`, whose box is `Exploring.showsEngineMove`. The box before the answer is the same words, and must not be two boxes once the Exercise is solved.
 - Checks of the page: there is no test harness in the repository. The scripts used so far drive the page with a made-up backend in a headless Chromium and are in the session's temporary folder, not in the repository. **Start a development server of your own on another port than 1420** (`npx vite --port 1437 --strictPort`): 1420 is the one `npm run tauri dev` uses, and the owner's app was disturbed when a check stopped the server on it.
 - Not checked by anyone in the real window: the first part after an Exercise is solved. The owner has only shown the Exercise before the answer.
+
+### As built
+
+- `Trainer::show_exercise_move` (command `show_exercise_move`) brings the arrow at once and counts as a Wrong Move, once.
+- The box is `ExploreTools.svelte` with `boxOnly` before the answer, so it is the same box and the same `Exploring.showsEngineMove` after it. Unticked, it hides the arrow. The arrow that comes after three Wrong Moves ticks it.
+- `ExploreBoard.svelte` takes the Exercise's own board beside its bar until the Exercise is solved.
+- The board of an Exercise from the player's own game waits for its Turning Point, so the bar does not come after it.
+- Checked with a made-up backend in a headless Chromium, and not in the real window.

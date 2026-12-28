@@ -53,7 +53,7 @@
   /** Why the player's last try in this position was taken back. */
   let objection = $state<string | null>(null);
   let waiting = $state(false);
-  /** The board of the Turning Point a solved Exercise is made from, where the player goes on from the move that solved it. */
+  /** The board of the Turning Point an Exercise is made from: its bar from the start, and where the player goes on once it is solved. */
   let exploring = $state.raw<Exploring | null>(null);
   /** How many Exercises have been shown, also those that returned. */
   let shown = $state(0);
@@ -75,6 +75,10 @@
   );
   const isSolved = $derived(exercise?.turn === "complete");
   const isDone = $derived(isSolved && exercise?.progress.left === 0);
+  /** The move pointed out before the answer. Where the player has the box for the engine's move, only while it is ticked. */
+  const hint = $derived(
+    exercise?.nextMove && !attempted && (exploring?.showsEngineMove ?? true) ? exercise.nextMove : null,
+  );
 
   /** Asks the Trainer, and ignores the answer if the player has left in the meantime. */
   async function ask<T>(call: Promise<T>, use: (answer: T) => void) {
@@ -86,15 +90,40 @@
     }
   }
 
+  /** Finds the board of the Turning Point an Exercise is made from. `null` if it is no longer among those chosen. */
+  const findBoard = ({ turningPoint }: trainer.PlayedInGame, use: (found: Exploring | null) => void) =>
+    // shortcut: reads every Turning Point to find one; give the Trainer a command for one if that gets slow
+    ask(trainer.turningPoints(), ({ turningPoints }) => {
+      const point = turningPoints.find(({ id }) => id === turningPoint);
+      use(point ? new Exploring(point, onfail) : null);
+    });
+
+  /** Takes the board of the Turning Point to where the Exercise is: its start, or the move that solved it. */
+  function follow(board: Exploring, { inGame, position, turn }: trainer.ExerciseView) {
+    if (!inGame) return;
+    if (turn !== "complete" || !position.lastMove) return void board.explore(inGame.before);
+    const { from, to, san } = position.lastMove;
+    // The Trainer makes a pawn a queen unless the move says otherwise.
+    const piece = san.match(/=([RBN])/)?.[1].toLowerCase() ?? "";
+    board.explore([...inGame.before, from + to + piece], position);
+  }
+
   /** Shows an Exercise from the start. There is none if nothing is to be asked today. */
   function show(next: trainer.ExerciseView | null) {
     if (!next) return onleave();
-    if (shown === 0) onsound("gameStart");
-    exercise = next;
-    exploring = null;
-    objection = null;
-    shown += 1;
-    shownAt = performance.now();
+    const present = (board: Exploring | null) => {
+      if (shown === 0) onsound("gameStart");
+      exercise = next;
+      // A new one for each Exercise, with the box unticked: the player tries first.
+      exploring = board;
+      if (board) follow(board, next);
+      objection = null;
+      shown += 1;
+      shownAt = performance.now();
+    };
+    // The bar is there with the board, so the board waits for it.
+    if (next.inGame) findBoard(next.inGame, present);
+    else present(null);
   }
 
   function stepTitle({ kind, nextMove }: trainer.ExampleStep, side: trainer.Side) {
@@ -122,6 +151,8 @@
     playedAt = performance.now();
     const millis = Math.round(playedAt - shownAt);
     await ask(trainer.playExerciseMove(move, millis), ({ outcome, allowedMate: mate, exercise: updated }) => {
+      // The arrow that comes after Wrong Moves is the one the box asks for.
+      if (exploring && updated.nextMove && !exercise?.nextMove) exploring.showsEngineMove = true;
       exercise = updated;
       if (outcome.kind === "wrongMove") {
         onsound("wrongMove");
@@ -133,7 +164,18 @@
       if (outcome.kind === "correct") {
         onsound(moveSound(updated.position, "self"));
         objection = null;
-        if (updated.turn === "complete") onsolved();
+        if (updated.turn === "complete") {
+          onsolved();
+          if (exploring) follow(exploring, updated);
+          // Where it comes from was secret until now, in a session that mixes Motifs.
+          else if (updated.inGame) {
+            findBoard(updated.inGame, (board) => {
+              if (!board || exercise !== updated) return;
+              exploring = board;
+              follow(board, updated);
+            });
+          }
+        }
       }
       waiting = false;
     });
@@ -171,22 +213,10 @@
     return () => clearTimeout(timer);
   });
 
-  // Only when it is solved: before that, the Engine and the bar would give the answer away.
+  // Ticking the box before the answer brings the Trainer's arrow at once, which counts as a Wrong Move.
   $effect(() => {
-    const solved = isSolved ? exercise : null;
-    const { inGame, position } = solved ?? {};
-    if (!solved || !inGame || !position?.lastMove || exploring) return;
-    const { from, to, san } = position.lastMove;
-    // The Trainer makes a pawn a queen unless the move says otherwise.
-    const piece = san.match(/=([RBN])/)?.[1].toLowerCase() ?? "";
-    // shortcut: reads every Turning Point to find one; give the Trainer a command for one if that gets slow
-    ask(trainer.turningPoints(), ({ turningPoints }) => {
-      const point = turningPoints.find(({ id }) => id === inGame.turningPoint);
-      // Not if the player has gone on to the next Exercise, or the Turning Point is no longer among those chosen.
-      if (!point || exercise !== solved) return;
-      exploring = new Exploring(point, onfail);
-      exploring.explore([...inGame.before, from + to + piece], position);
-    });
+    if (!exploring?.showsEngineMove || exercise?.turn !== "player" || exercise.nextMove) return;
+    ask(trainer.showExerciseMove(Math.round(performance.now() - shownAt)), (updated) => (exercise = updated));
   });
 
   function onkeydown(event: KeyboardEvent) {
@@ -217,21 +247,29 @@
     {#key example}
       <Board position={step.position} side={example.side} arrow={{ move: step.nextMove, by: step.kind === "player" ? "player" : "opponent" }} />
     {/key}
-  {:else if exploring && exercise}
+  {:else if exploring && exercise && isSolved}
     <ExploreBoard {exploring} side={exercise.side} />
   {:else if exercise}
-    <!-- Pieces do not slide from one Exercise to the next. -->
-    {#key shown}
-      <Board
-        position={attempted ?? exercise.position}
-        side={exercise.side}
-        arrow={exercise.nextMove && !attempted ? { move: exercise.nextMove, by: "player" } : undefined}
-        highlight={attempted ? undefined : (exercise.highlight ?? undefined)}
-        wrong={attempted !== null && attempted !== allowedMate}
-        legalMoves={exercise.legalMoves}
-        onmove={exercise.turn === "player" && !waiting ? play : undefined}
-      />
-    {/key}
+    {#snippet board(exercise: trainer.ExerciseView)}
+      <!-- Pieces do not slide from one Exercise to the next. -->
+      {#key shown}
+        <Board
+          position={attempted ?? exercise.position}
+          side={exercise.side}
+          arrow={hint ? { move: hint, by: "player" } : undefined}
+          highlight={attempted ? undefined : (exercise.highlight ?? undefined)}
+          wrong={attempted !== null && attempted !== allowedMate}
+          legalMoves={exercise.legalMoves}
+          onmove={exercise.turn === "player" && !waiting ? play : undefined}
+        />
+      {/key}
+    {/snippet}
+    {#if exploring}
+      <!-- The bar tells how much there is to find, not which move. -->
+      <ExploreBoard {exploring} side={exercise.side}>{@render board(exercise)}</ExploreBoard>
+    {:else}
+      {@render board(exercise)}
+    {/if}
   {/if}
 </div>
 <section class="details scrolls">
@@ -251,7 +289,7 @@
     </div>
   {:else if exercise}
     <p class="muted">{text.exerciseNumber(exercise.progress.number, exercise.progress.total)}</p>
-    <div class={["moves", { short: exploring }]} aria-live="polite">
+    <div class={["moves", { short: exploring && isSolved }]} aria-live="polite">
       {#if isSolved}
         <h2 class="success">{text.moveIsRight(exercise.position.lastMove?.san ?? "")}</h2>
         {#if motif && trainer.isTactic(motif)}<p>{text.tacticRules[motif]}</p>{/if}
@@ -268,8 +306,9 @@
         </h2>
         <!-- Only some Motifs lack the last move, so a mixed session does not mention it. -->
         {#if motif && exercise.position.lastMove}<p>{text.exerciseHint}</p>{/if}
+        {#if exploring}<div class="ask"><ExploreTools {exploring} boxOnly /></div>{/if}
         {#if objection}<p class="objection">{objection}</p>{/if}
-        {#if exercise.nextMove && !attempted}
+        {#if hint}
           <p>{text.hintArrow}</p>
         {:else if exercise.highlight && !attempted}
           <p>{text.hintPiece}</p>
@@ -277,7 +316,7 @@
       {/if}
     </div>
     <!-- Not in what is read out when the answer comes. -->
-    {#if exploring}
+    {#if exploring && isSolved}
       <p>{text.playOn}</p>
       <ExploreTools {exploring} />
     {/if}
@@ -318,6 +357,11 @@
 
   .details .moves p + p {
     margin-top: 12px;
+  }
+
+  /* Apart from the question above and the hints below. */
+  .ask {
+    margin-block: 16px;
   }
 
   .details .all-done {

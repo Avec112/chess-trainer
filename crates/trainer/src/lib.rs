@@ -1434,6 +1434,21 @@ impl Trainer {
         })
     }
 
+    /// Points out the move to find at once, when the player asks. It counts as
+    /// a Wrong Move, so a move that was shown is not one that was found. Does
+    /// nothing unless the player is to move and the arrow is not there.
+    pub fn show_exercise_move(&mut self, millis: u32) -> Result<ExerciseView, TrainerError> {
+        let today = self.today();
+        let session = self.exercises.as_mut().ok_or(TrainerError::NoSession)?;
+        let is_first_try = session.show_move() && session.wrong_moves == 1;
+        if is_first_try && !session.round.is_retry() {
+            let exercise = &session.round.current;
+            self.storage
+                .add_exercise_try(exercise, today, false, millis)?;
+        }
+        Ok(session.view())
+    }
+
     /// Plays the opponent's reply in an Exercise. Does nothing on the player's turn.
     pub fn play_exercise_reply(&mut self) -> Result<ExerciseView, TrainerError> {
         let session = self.exercises.as_mut().ok_or(TrainerError::NoSession)?;

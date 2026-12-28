@@ -434,7 +434,7 @@ pub struct ExerciseView {
     pub position: Position,
     pub turn: Turn,
     /// The move the arrow points out. `None` until the player has made enough
-    /// Wrong Moves.
+    /// Wrong Moves, or asks for it.
     pub next_move: Option<PlayedMove>,
     /// The square of the piece to move, as a hint.
     pub highlight: Option<String>,
@@ -565,6 +565,17 @@ impl ExerciseSession {
             self.round.complete(self.wrong_moves);
         }
         (MoveOutcome::Correct, None)
+    }
+
+    /// Brings the arrow at once, as a Wrong Move. Says whether it did: not
+    /// unless the player is to move and the arrow is not there.
+    pub(crate) fn show_move(&mut self) -> bool {
+        let shows = self.turn() == Turn::Player && self.wrong_moves_here < WRONG_MOVES_BEFORE_ARROW;
+        if shows {
+            self.wrong_moves += 1;
+            self.wrong_moves_here = WRONG_MOVES_BEFORE_ARROW;
+        }
+        shows
     }
 
     /// Plays the opponent's reply. Does nothing unless it is their turn.

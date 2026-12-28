@@ -6,56 +6,64 @@
     exploring: Exploring;
     /** Leads to the offer to download the Engine, where the page has one. */
     onengineoffer?: () => void;
+    /** Before an Exercise is solved: the rest would give the answer away. */
+    boxOnly?: boolean;
   }
 
-  let { exploring, onengineoffer }: Props = $props();
+  let { exploring, onengineoffer, boxOnly = false }: Props = $props();
 </script>
 
 <!-- What the player does with the board of a Turning Point, and what the Trainer says about the moves tried. -->
-<div class="views" role="group" aria-label={text.boardShows}>
-  {#each VIEWS as name (name)}
-    <button
-      aria-pressed={exploring.tried.join() === exploring.movesOf(name).join()}
-      onclick={() => exploring.explore(exploring.movesOf(name))}
-    >
-      {text.turningPointViews[name]}
-    </button>
-  {/each}
-</div>
+{#if !boxOnly}
+  <div class="views" role="group" aria-label={text.boardShows}>
+    {#each VIEWS as name (name)}
+      <button
+        aria-pressed={exploring.tried.join() === exploring.movesOf(name).join()}
+        onclick={() => exploring.explore(exploring.movesOf(name))}
+      >
+        {text.turningPointViews[name]}
+      </button>
+    {/each}
+  </div>
+{/if}
 <div class="steps">
-  <!-- Not disabled, so they keep the focus when there is nothing more to step to. -->
-  <button aria-disabled={exploring.tried.length === 0} onclick={exploring.takeBack}>{text.back}</button>
-  <button aria-disabled={exploring.isJudging || !exploring.explored?.next} onclick={exploring.playEngineMove}>
-    {text.engineMove}
-  </button>
+  {#if !boxOnly}
+    <!-- Not disabled, so they keep the focus when there is nothing more to step to. -->
+    <button aria-disabled={exploring.tried.length === 0} onclick={exploring.takeBack}>{text.back}</button>
+    <button aria-disabled={exploring.isJudging || !exploring.explored?.next} onclick={exploring.playEngineMove}>
+      {text.engineMove}
+    </button>
+  {/if}
   <label><input type="checkbox" bind:checked={exploring.showsEngineMove} />{text.showEngineMove}</label>
 </div>
-<div class="says">
-  <p aria-live="polite">
-    {exploring.tried.length === 0
-      ? text.whatWouldYouPlay(exploring.point.side)
-      : exploring.verdict
-        ? text.verdicts[exploring.verdict]
-        : ""}
-  </p>
-  <p class="line">
-    <span aria-live="polite">
-      <span class="moves">
-        {text.movesTried(
-          exploring.steps.map(({ move }) => move.san),
-          exploring.firstStep,
-        )}
+{#if !boxOnly}
+  <div class="says">
+    <p aria-live="polite">
+      {exploring.tried.length === 0
+        ? text.whatWouldYouPlay(exploring.point.side)
+        : exploring.verdict
+          ? text.verdicts[exploring.verdict]
+          : ""}
+    </p>
+    <p class="line">
+      <span aria-live="polite">
+        <span class="moves">
+          {text.movesTried(
+            exploring.steps.map(({ move }) => move.san),
+            exploring.firstStep,
+          )}
+        </span>
+        {exploring.follows}
       </span>
-      {exploring.follows}
-    </span>
-    <span role="status">
-      {exploring.isJudging ? text.engineJudging : exploring.unjudged ? text.notJudged[exploring.unjudged] : ""}
-    </span>
-    {#if exploring.unjudged === "no-engine" && onengineoffer}
-      <button class="link" onclick={onengineoffer}>{text.toEngineOffer}</button>
-    {/if}
-  </p>
-</div>
+      <span role="status">
+        {exploring.isJudging ? text.engineJudging : exploring.unjudged ? text.notJudged[exploring.unjudged] : ""}
+      </span>
+      {#if exploring.unjudged === "no-engine" && onengineoffer}
+        <button class="link" onclick={onengineoffer}>{text.toEngineOffer}</button>
+      {/if}
+    </p>
+  </div>
+{/if}
 
 <style>
   .views,
@@ -87,9 +95,13 @@
     box-shadow: inset 0 -3px var(--accent);
   }
 
+  /* At the end of the row, where it has the buttons before it. */
+  button ~ label {
+    margin-left: auto;
+  }
+
   label {
     display: flex;
-    margin-left: auto;
     align-items: center;
     white-space: nowrap;
     gap: 6px;
