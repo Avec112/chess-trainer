@@ -8,14 +8,14 @@ use std::{
     iter,
 };
 
-use cozy_chess::{Board, Color, GameStatus, util};
+use cozy_chess::{Board, Color, GameStatus, Move, util};
 use jiff::{Timestamp, tz::TimeZone};
 use serde::Serialize;
 
 use crate::{
-    Game, Motif, MotifSummary, PlayedMove, Position, Side,
+    Game, Motif, MotifSummary, PlayedMove, Position, Side, SquareMove,
     exercise::{Exercise, PlayedInGame, describe},
-    position::play_uci,
+    position::{legal_moves, play_uci},
     tactics,
 };
 
@@ -588,6 +588,235 @@ impl TurningPointView {
             after: Outlook::of(point.chance_after),
         })
     }
+}
+
+/// What a move the player tries at a Turning Point is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Verdict {
+    /// The move they played in the game.
+    Played,
+    /// The move the Engine prefers.
+    Best,
+    /// Another move that leaves a much lower chance than the best one.
+    Costs,
+    /// Another move that does not.
+    Holds,
+}
+
+impl Verdict {
+    /// Of a move that is neither of the two that are stored, by the player's
+    /// chance after it. The line is the one for a Turning Point.
+    fn of(chance_before: i32, chance_after: f64) -> Self {
+        if f64::from(chance_before) - chance_after >= THRESHOLD {
+            Self::Costs
+        } else {
+            Self::Holds
+        }
+    }
+}
+
+/// Where the judgement of a position comes from, or why there is none.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Judging {
+    /// What is stored with the Turning Point, or the rules where the game is
+    /// over.
+    Stored,
+    Engine,
+    /// The Engine is not on the computer.
+    NoEngine,
+    /// The Engine is in use, or gave up.
+    Busy,
+}
+
+/// A move as the board shows it, and as it is written to try it: `e2e4`,
+/// `e1g1` for castling, and `e7e8q` for a pawn that becomes a queen.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExploredMove {
+    #[serde(rename = "move")]
+    pub shown: PlayedMove,
+    pub uci: String,
+}
+
+impl ExploredMove {
+    /// `board` is the position before the legal move.
+    fn new(board: &Board, played: Move) -> Self {
+        Self {
+            shown: describe(board, played),
+            uci: util::display_uci_move(board, played).to_string(),
+        }
+    }
+
+    /// `None` if the move is not legal.
+    fn read(board: &Board, uci: &str) -> Option<Self> {
+        play_uci(board, uci).map(|(played, _)| Self::new(board, played))
+    }
+}
+
+/// A move that was tried, with the position after it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExploredStep {
+    #[serde(rename = "move")]
+    pub shown: PlayedMove,
+    pub uci: String,
+    pub position: Position,
+}
+
+/// Where the player has come by trying moves from a Turning Point, as the UI
+/// shows it. Nothing of it is stored.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Explored {
+    /// The moves tried, for both sides in turn.
+    pub steps: Vec<ExploredStep>,
+    /// Who is to move after them.
+    pub turn: Side,
+    /// Empty when the game is over.
+    pub legal_moves: Vec<SquareMove>,
+    /// By mate, stalemate or a draw by the rules.
+    pub ended: bool,
+    /// White's chance of winning, from 0 to 100. `None` when the position is
+    /// not judged.
+    pub white: Option<i32>,
+    /// The Engine's move. `None` when the position is not judged, or the game
+    /// is over.
+    pub next: Option<ExploredMove>,
+    /// What the first move is, while it is the only one. `None` when that
+    /// takes a judgement and there is none.
+    pub verdict: Option<Verdict>,
+    pub judging: Judging,
+}
+
+impl Explored {
+    /// The same with the Engine's judgement of the position that waited for
+    /// it. Only the best of its lines is used. With none, it gave up.
+    pub fn judged(self, unjudged: &Unjudged, lines: &[JudgedLine]) -> Self {
+        let Some(best) = lines.first() else {
+            return Self {
+                judging: Judging::Busy,
+                ..self
+            };
+        };
+        let board = &unjudged.board;
+        let chance = best.score.chance();
+        // The opponent is to move after the one move, so the chance is theirs.
+        let verdict = |before| Verdict::of(before, 100.0 - chance);
+        Self {
+            white: Some(for_white(chance, board.side_to_move())),
+            // The Engine is another program, so what it says is checked.
+            next: best
+                .moves
+                .first()
+                .and_then(|uci| ExploredMove::read(board, uci)),
+            verdict: self.verdict.or(unjudged.chance_before.map(verdict)),
+            judging: Judging::Engine,
+            ..self
+        }
+    }
+}
+
+/// A position the player has come to from a Turning Point that only the Engine
+/// can judge: neither what is stored nor the rules tell.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unjudged {
+    board: Board,
+    /// The player's chance with the best move, when what the one move tried is
+    /// waits for the judgement.
+    chance_before: Option<i32>,
+}
+
+impl Unjudged {
+    /// The position for the Engine, in FEN.
+    pub fn position(&self) -> String {
+        self.board.to_string()
+    }
+}
+
+/// White's chance of winning, from the chance of `side`.
+fn for_white(chance: f64, side: Color) -> i32 {
+    let chance = match side {
+        Color::White => chance,
+        Color::Black => 100.0 - chance,
+    };
+    chance.round() as i32
+}
+
+/// Where the player comes by trying `moves` from the position before their
+/// move at a Turning Point, for both sides in turn, and what is left for the
+/// Engine to judge. Along the two lines that are stored, nothing is. `None` if
+/// a move is not legal.
+pub(crate) fn explore(
+    point: &TurningPoint,
+    moves: &[String],
+) -> Option<(Explored, Option<Unjudged>)> {
+    let scene = Scene::read(point)?;
+    let player = scene.before.side_to_move();
+    let mut board = scene.before;
+    let mut steps = vec![];
+    for uci in moves {
+        // The board in the UI does not say what a pawn becomes.
+        let (played, after) =
+            play_uci(&board, uci).or_else(|| play_uci(&board, &format!("{uci}q")))?;
+        let ExploredMove { shown, uci } = ExploredMove::new(&board, played);
+        steps.push(ExploredStep {
+            position: Position::new(&after, Some(shown.clone())),
+            shown,
+            uci,
+        });
+        board = after;
+    }
+    let tried: Vec<_> = steps.iter().map(|step| step.uci.clone()).collect();
+    let played = iter::once(&point.played).chain(&point.answer_line);
+    let played: Vec<_> = played.cloned().collect();
+    // The best line first: with no move tried, both go on from here.
+    let stored = [
+        (&point.best_line, point.chance_before),
+        (&played, point.chance_after),
+    ];
+    let mut stored = stored.into_iter();
+    let stored = stored.find(|(line, _)| line.starts_with(&tried));
+    // A stored line that has no more moves says nothing about the next.
+    let stored = stored.and_then(|(line, chance)| {
+        let next = ExploredMove::read(&board, line.get(tried.len())?)?;
+        Some((chance, next))
+    });
+    let at_end = chance_at_end(&board);
+    let (white, next) = match (at_end, stored) {
+        (Some(chance), _) => (Some(for_white(chance, board.side_to_move())), None),
+        (None, Some((chance, next))) => (Some(for_white(chance.into(), player)), Some(next)),
+        (None, None) => (None, None),
+    };
+    let verdict = match &tried[..] {
+        [only] if *only == point.played => Some(Verdict::Played),
+        [only] if point.best_line.first() == Some(only) => Some(Verdict::Best),
+        // The opponent is the one to move, so the chance is theirs.
+        [_] => at_end.map(|chance| Verdict::of(point.chance_before, 100.0 - chance)),
+        _ => None,
+    };
+    // A game that is drawn after fifty moves has legal moves all the same.
+    let legal = legal_moves(&board).into_iter().map(|(legal, _)| legal);
+    let explored = Explored {
+        steps,
+        turn: Side::to_move(&board),
+        legal_moves: legal.filter(|_| at_end.is_none()).collect(),
+        ended: at_end.is_some(),
+        white,
+        next,
+        verdict,
+        // The Trainer has no Engine. Whoever has one fills it in.
+        judging: match white {
+            Some(_) => Judging::Stored,
+            None => Judging::NoEngine,
+        },
+    };
+    let unjudged = white.is_none().then(|| Unjudged {
+        chance_before: (tried.len() == 1 && verdict.is_none()).then_some(point.chance_before),
+        board,
+    });
+    Some((explored, unjudged))
 }
 
 /// Something that returns in the player's games, and what to train for it.

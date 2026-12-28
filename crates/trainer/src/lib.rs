@@ -62,8 +62,9 @@ use snapshot::Snapshot;
 use storage::Storage;
 pub use tactics::tactic;
 pub use turning_point::{
-    Advice, Care, ExerciseKind, Gain, Judge, JudgedLine, Outlook, Score, Stopped, TurningPoint,
-    TurningPointView, TurningPointsScreen, turning_points,
+    Advice, Care, ExerciseKind, Explored, ExploredMove, ExploredStep, Gain, Judge, JudgedLine,
+    Judging, Outlook, Score, Stopped, TurningPoint, TurningPointView, TurningPointsScreen,
+    Unjudged, Verdict, turning_points,
 };
 
 /// The names of the piece set and the board. The UI knows which there are.
@@ -620,6 +621,21 @@ impl Trainer {
             shows_unnamed: self.level()? != Level::Beginner,
             exercises: self.motif_summary(Motif::YourGames)?,
         })
+    }
+
+    /// Where the player comes by trying moves from a Turning Point, written as
+    /// `e2e4` for both sides in turn, and what is left for the Engine to judge.
+    /// A pawn that reaches the last rank becomes a queen unless the move says
+    /// otherwise. Nothing is stored. `None` if there is no such Turning Point,
+    /// or a move is not legal.
+    pub fn explore_turning_point(
+        &self,
+        id: i64,
+        moves: &[String],
+    ) -> Result<Option<(Explored, Option<Unjudged>)>, TrainerError> {
+        let stored = self.storage.turning_points()?;
+        let stored = stored.iter().find(|stored| stored.id == id);
+        Ok(stored.and_then(|stored| turning_point::explore(&stored.point, moves)))
     }
 
     /// Counts how games relate to the Openings. Games that cannot be read are
