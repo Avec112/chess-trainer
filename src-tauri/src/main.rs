@@ -4,6 +4,7 @@
 mod accounts;
 mod check_times;
 mod chess_com;
+mod engine;
 mod games;
 mod packs;
 mod sites;
