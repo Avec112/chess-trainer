@@ -356,12 +356,14 @@ async fn from_lichess<F: Future<Output = Result<LichessAnswer, LookupFailure>>>(
     trainer: &Mutex<Result<Trainer, Failure>>,
     account: &Account,
     selection: &Selection,
-    joined: impl Future<Output = Result<Timestamp, LookupFailure>>,
+    joined: impl Future<Output = Result<Option<Timestamp>, LookupFailure>>,
     get_games: impl Fn(LichessAsk) -> F,
 ) -> Result<Found, Failed> {
-    if with_trainer(trainer, |trainer| trainer.first_month(account))?.is_none() {
+    if with_trainer(trainer, |trainer| trainer.first_month(account))?.is_none()
+        && let Some(joined) = joined.await?
+    {
         // The player's month then, as `PlayedGame::as_game` gives the date.
-        let joined = joined.await?.to_zoned(TimeZone::system());
+        let joined = joined.to_zoned(TimeZone::system());
         let month = joined.strftime("%Y-%m").to_string();
         with_trainer(trainer, |trainer| trainer.set_first_month(account, &month))?;
     }
@@ -590,7 +592,7 @@ mod tests {
             let games = (1..=games).map(|at| ended(Some(at))).collect();
             ready(Ok(LichessAnswer { games, lines }))
         };
-        let joined = ready(Ok(Timestamp::UNIX_EPOCH));
+        let joined = ready(Ok(Some(Timestamp::UNIX_EPOCH)));
         let selection = selection(&trainer);
         let found = from_lichess(&trainer, &account, &selection, joined, get_games);
         let found = block_on(found).unwrap();
@@ -621,7 +623,7 @@ mod tests {
         for _ in 0..2 {
             let joined = async {
                 asked.set(asked.get() + 1);
-                Ok(Timestamp::from_second(middle_of("2021-03")).unwrap())
+                Ok(Some(Timestamp::from_second(middle_of("2021-03")).unwrap()))
             };
             let get_games = |_| {
                 let games = vec![];
@@ -635,6 +637,21 @@ mod tests {
             assert_eq!(first.unwrap().as_deref(), Some("2021-03"));
         }
         assert_eq!(asked.get(), 1);
+    }
+
+    #[test]
+    fn a_run_goes_on_when_lichess_does_not_say_when_the_account_was_made() {
+        let (trainer, account) = with_account(Site::Lichess);
+        let selection = selection(&trainer);
+        let get_games = |_| {
+            let games = vec![ended(Some(1))];
+            ready(Ok(LichessAnswer { games, lines: 1 }))
+        };
+        let joined = ready(Ok(None));
+        let found = from_lichess(&trainer, &account, &selection, joined, get_games);
+        assert_eq!(block_on(found).unwrap().games, [fetched(1)]);
+        let first = with_trainer(&trainer, |trainer| trainer.first_month(&account));
+        assert_eq!(first.unwrap(), None);
     }
 
     #[test]
@@ -758,7 +775,7 @@ mod tests {
                 ready(Ok(LichessAnswer { games, lines: 5 }))
             };
             async move {
-                let joined = ready(Ok(Timestamp::UNIX_EPOCH));
+                let joined = ready(Ok(Some(Timestamp::UNIX_EPOCH)));
                 from_lichess(trainer, &account, selection, joined, get_games).await
             }
         });

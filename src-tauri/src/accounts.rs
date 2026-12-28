@@ -225,24 +225,25 @@ fn read_rating(site: Site, status: StatusCode, body: &[u8]) -> Result<Rating, Lo
     Rating::most_played(ratings.into_iter().flatten()).ok_or(LookupFailure::NoRating)
 }
 
-/// When a player on Lichess made the account.
+/// When a player on Lichess made the account. `None` if Lichess does not say.
 pub async fn lichess_joined(
     client: &Client,
     account: &Account,
-) -> Result<Timestamp, LookupFailure> {
+) -> Result<Option<Timestamp>, LookupFailure> {
     let answer = fetch(client, address(account)).await;
     let (status, body) = answer.map_err(no_connection)?;
     read_joined(status, &body)
 }
 
-fn read_joined(status: StatusCode, body: &[u8]) -> Result<Timestamp, LookupFailure> {
+fn read_joined(status: StatusCode, body: &[u8]) -> Result<Option<Timestamp>, LookupFailure> {
     LookupFailure::check(status)?;
-    let user: Option<LichessUser> = serde_json::from_slice(body)
-        .inspect_err(|error| eprintln!("could not read the answer from Lichess: {error}"))
-        .ok();
-    user.and_then(|user| user.created_at)
-        .and_then(|at| Timestamp::from_millisecond(at).ok())
-        .ok_or(LookupFailure::Site)
+    let user: LichessUser = serde_json::from_slice(body).map_err(|error| {
+        eprintln!("could not read the answer from Lichess: {error}");
+        LookupFailure::Site
+    })?;
+    Ok(user
+        .created_at
+        .and_then(|at| Timestamp::from_millisecond(at).ok()))
 }
 
 /// The parts the app uses of a user on Lichess. A closed account has no ratings.
@@ -379,9 +380,12 @@ mod tests {
     #[test]
     fn lichess_says_when_the_account_was_made() {
         let read = |body: &str| read_joined(StatusCode::OK, body.as_bytes());
-        let made = read(r#"{"id":"someone","createdAt":1290415680000}"#).unwrap();
+        let made = read(r#"{"id":"someone","createdAt":1290415680000}"#);
+        let made = made.unwrap().unwrap();
         assert_eq!(made.as_millisecond(), 1_290_415_680_000);
-        assert_eq!(read(r#"{"id":"someone"}"#), Err(LookupFailure::Site));
+        // Not known, which is no failure.
+        assert_eq!(read(r#"{"id":"someone"}"#), Ok(None));
+        assert_eq!(read("<html>"), Err(LookupFailure::Site));
     }
 
     #[test]
@@ -576,7 +580,7 @@ mod tests {
         tauri::async_runtime::block_on(async {
             let client = client("test").unwrap();
             let thibault = account(Site::Lichess, "thibault");
-            let joined = lichess_joined(&client, &thibault).await.unwrap();
+            let joined = lichess_joined(&client, &thibault).await.unwrap().unwrap();
             assert!(joined.to_string().starts_with("2010-"), "{joined}");
         });
     }
