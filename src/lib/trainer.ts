@@ -483,16 +483,11 @@ export interface TurningPointView {
   played: PlayedMove;
   /** The same move as `exploreTurningPoint` takes it. */
   playedUci: string;
-  positionAfter: Position;
   /** The opponent's best answer to it. `null` if the move ended the game. */
   answer: PlayedMove | null;
   /** The move the Engine prefers. */
   best: PlayedMove;
   bestUci: string;
-  /** What the Engine expects from `position`, in standard notation. It starts with `best`. */
-  bestLine: string[];
-  /** What the Engine expects from `positionAfter`. It starts with `answer`. */
-  answerLine: string[];
   /** The player's chance with the best move. */
   before: Outlook;
   /** The same after the move they played. */

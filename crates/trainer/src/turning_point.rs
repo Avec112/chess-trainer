@@ -582,19 +582,12 @@ pub struct TurningPointView {
     pub played: PlayedMove,
     /// The same, written as `e2e4`.
     pub played_uci: String,
-    pub position_after: Position,
     /// The opponent's best answer to it. `None` if the move ended the game.
     pub answer: Option<PlayedMove>,
     /// The move the Engine prefers.
     pub best: PlayedMove,
     /// The same, written as `e2e4`.
     pub best_uci: String,
-    /// What the Engine expects from `position`, in standard notation. It starts
-    /// with `best`, at `move_number` for `side`.
-    pub best_line: Vec<String>,
-    /// What the Engine expects from `position_after`. It starts with `answer`,
-    /// the move after `played`.
-    pub answer_line: Vec<String>,
     /// The player's chance with the best move.
     pub before: Outlook,
     /// The same after the move they played.
@@ -606,10 +599,11 @@ impl TurningPointView {
     pub(crate) fn new(stored: &StoredTurningPoint, zone: &TimeZone) -> Option<Self> {
         let point = &stored.point;
         let scene = Scene::read(point)?;
-        let moves = |board, line| follow(board, line).into_iter().map(|(played, _)| played);
-        let best: Vec<_> = moves(&scene.before, &point.best_line).collect();
-        let answer: Vec<_> = moves(&scene.after, &point.answer_line).collect();
-        let notation = |line: &[PlayedMove]| line.iter().map(|it| it.san.clone()).collect();
+        // The first move of a line, if it is legal.
+        let first = |board: &Board, line: &[String]| {
+            let (played, _) = play_uci(board, line.first()?)?;
+            Some(describe(board, played))
+        };
         Some(Self {
             id: stored.id,
             day: day(stored.ended_at, zone),
@@ -618,13 +612,10 @@ impl TurningPointView {
             missed: point.missed,
             gain: point.gain,
             position: Position::new(&scene.before, scene.opponent_move),
-            position_after: Position::new(&scene.after, Some(scene.played.clone())),
+            answer: first(&scene.after, &point.answer_line),
+            best: first(&scene.before, &point.best_line)?,
             played: scene.played,
             played_uci: point.played.clone(),
-            best_line: notation(&best),
-            answer_line: notation(&answer),
-            answer: answer.into_iter().next(),
-            best: best.into_iter().next()?,
             best_uci: point.best_line.first()?.clone(),
             before: Outlook::of(point.chance_before),
             after: Outlook::of(point.chance_after),

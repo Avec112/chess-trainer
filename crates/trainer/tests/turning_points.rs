@@ -689,15 +689,12 @@ fn turning_points_are_kept_and_shown_with_the_newest_game_first() {
         (cost.played.san.as_str(), cost.played.to.as_str()),
         ("Nf6", "f6")
     );
-    assert_eq!(cost.position_after.last_move.as_ref(), Some(&cost.played));
     assert_eq!(
         (cost.played_uci.as_str(), cost.best_uci.as_str()),
         ("g8f6", "g7g6")
     );
     assert_eq!(cost.answer.as_ref().unwrap().san, "Qxf7#");
     assert_eq!(cost.best.san, "g6");
-    assert_eq!(cost.best_line, ["g6", "Qf3", "Nf6"]);
-    assert_eq!(cost.answer_line, ["Qxf7#"]);
     assert_eq!((cost.before, cost.after), (Outlook::Even, Outlook::Losing));
 
     assert_eq!(
@@ -710,7 +707,7 @@ fn turning_points_are_kept_and_shown_with_the_newest_game_first() {
         (missed.played.san.as_str(), missed.best.san.as_str()),
         ("Nc3", "Nxh4")
     );
-    assert_eq!(missed.answer_line, ["Qe7", "d4"]);
+    assert_eq!(missed.answer.as_ref().unwrap().san, "Qe7");
     assert_eq!(
         (missed.before, missed.after),
         (Outlook::Winning, Outlook::Even)
@@ -1000,7 +997,7 @@ fn the_move_played_and_the_best_move_are_known_without_the_engine() {
         panic!("one move was tried");
     };
     assert_eq!((&step.shown, step.uci.as_str()), (&shown.played, "g8f6"));
-    assert_eq!(step.position, shown.position_after);
+    assert_eq!(step.position.last_move.as_ref(), Some(&shown.played));
 
     let best = known(&trainer, &shown.best_uci);
     assert_eq!(best.verdict, Some(Verdict::Best));
