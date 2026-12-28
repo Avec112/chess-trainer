@@ -462,6 +462,10 @@ fn lichess_is_asked_for_twenty_more_than_are_gone_through() {
         ..expected
     };
     assert_eq!(trainer.lichess_ask(&zoe, &january).unwrap(), expected);
+
+    // Gone through, but it ended after the end of the period.
+    gone_through(&mut trainer, &zoe, Speed::Blitz, "2026-02-01T00:00:00Z");
+    assert_eq!(trainer.lichess_ask(&zoe, &january).unwrap(), expected);
 }
 
 #[test]
@@ -637,4 +641,28 @@ fn removing_the_account_removes_what_is_kept() {
     let next = next_month(&trainer, &adam, &chosen, &listed, &[]);
     assert_eq!(next.as_deref(), Some("2026-01"));
     assert_eq!(trainer.first_month(&adam).unwrap(), None);
+}
+
+#[test]
+fn chess_com_is_asked_for_no_month_of_an_account_that_is_removed() {
+    let adam = chess_com("adam");
+    let (_, mut trainer) = with_account(&adam);
+    let chosen = starting(&adam);
+    trainer.remove_account(&adam).unwrap();
+    let listed = months(&FOUR_MONTHS);
+    assert_eq!(next_month(&trainer, &adam, &chosen, &listed, &[]), None);
+}
+
+#[test]
+fn chess_com_is_asked_for_no_month_when_it_has_no_speed_that_is_ticked() {
+    let adam = chess_com("adam");
+    let (_, trainer) = with_account(&adam);
+    let listed = months(&FOUR_MONTHS);
+    let next = |speeds: &[Speed]| {
+        let chosen = selection(std::slice::from_ref(&adam), speeds);
+        next_month(&trainer, &adam, &chosen, &listed, &[])
+    };
+    assert_eq!(next(&[Speed::Classical]), None);
+    let both = next(&[Speed::Classical, Speed::Daily]);
+    assert_eq!(both.as_deref(), Some("2026-01"));
 }

@@ -28,7 +28,8 @@ const MOST_GAMES: usize = 200;
 /// How long a site may be silent. All the games may take longer.
 const SILENCE_LIMIT: Duration = Duration::from_secs(30);
 
-/// Far more than `MOST_GAMES` take, which is about 1 kB each.
+/// Far more than `MOST_GAMES` take, which is about 1 kB each. Turning Points can
+/// ask for more games than that, see `Trainer::lichess_ask`.
 const SIZE_LIMIT: usize = 4 * 1024 * 1024;
 
 /// Whether games are being fetched, and how to stop it.

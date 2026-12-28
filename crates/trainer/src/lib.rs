@@ -625,17 +625,17 @@ impl Trainer {
     ) -> Result<LichessAsk, TrainerError> {
         let now = (self.environment.clock)();
         let zone = now.time_zone();
-        // Those of this Account from the start of the period, also after its end.
-        let from_start = Selection {
+        // Those of this Account that ended inside the period.
+        let of_account = Selection {
             accounts: vec![account.clone()],
-            to_month: None,
             ..selection.clone()
         };
         let mut gone_through = self.storage.games_gone_through()?;
         gone_through
-            .retain(|game| from_start.holds(&game.account, game.speed, game.ended_at, zone));
+            .retain(|game| of_account.holds(&game.account, game.speed, game.ended_at, zone));
         let since = selection.from_month.as_deref();
         let until = selection.to_month.as_deref();
+        // shortcut: an answer is at most 4 MB (`games::SIZE_LIMIT`), about 4000 games, so an Account with that many gone through in the period fails every run; page through them by time (`until`) when a player comes close
         Ok(LichessAsk {
             speeds: selection.speeds.clone(),
             since: since.and_then(|month| month_start(month, zone)),
@@ -686,6 +686,14 @@ impl Trainer {
         months: &[String],
         fetched: &[String],
     ) -> Result<Option<String>, TrainerError> {
+        // Chess.com has every Speed but Classical.
+        let has_speed = selection
+            .speeds
+            .iter()
+            .any(|&speed| speed != Speed::Classical);
+        if !has_speed || !self.storage.accounts()?.contains(account) {
+            return Ok(None);
+        }
         let mut months: Vec<_> = months
             .iter()
             .filter(|month| selection.has_month(month))
