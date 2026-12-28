@@ -11,7 +11,8 @@ use jiff::{Timestamp, ToSpan};
 use trainer::{
     Account, Advice, Care, Content, ExerciseFile, ExerciseKind, ExerciseView, Explored, Gain, Game,
     GameResult, Judge, JudgedLine, Judging, Level, Motif, MotifSummary, MoveOutcome, Outlook,
-    Score, Side, Site, Stopped, Trainer, Turn, TurningPoint, Unjudged, Verdict, turning_points,
+    Score, Side, Site, Speed, Stopped, Trainer, Turn, TurningPoint, Unjudged, Verdict,
+    turning_points,
 };
 
 const OWN: Motif = Motif::YourGames;
@@ -619,10 +620,10 @@ fn with_two_games(calendar: &Calendar, database: &Path) -> (Trainer, Account) {
     let account = lichess("zoe");
     trainer.add_account(&account).unwrap();
     trainer
-        .save_gone_through(&account, on(9), &missed())
+        .save_gone_through(&account, on(9), Speed::Blitz, &missed())
         .unwrap();
     trainer
-        .save_gone_through(&account, on(12), &cost())
+        .save_gone_through(&account, on(12), Speed::Blitz, &cost())
         .unwrap();
     (trainer, account)
 }
@@ -722,41 +723,6 @@ fn turning_points_are_kept_and_shown_with_the_newest_game_first() {
     assert_eq!(scores, [Some(Score::Pawns(30)), Some(Score::Mate(1))]);
 }
 
-/// The database as it was before the scores were kept.
-#[test]
-fn turning_points_from_before_the_scores_were_kept_are_kept() {
-    let folder = tempfile::tempdir().unwrap();
-    let database = folder.path().join("progress.sqlite");
-    let calendar = Calendar::starting_in_january();
-    let (trainer, account) = with_two_games(&calendar, &database);
-    let screen = trainer.turning_points().unwrap();
-    drop(trainer);
-    rusqlite::Connection::open(&database)
-        .unwrap()
-        .execute_batch(
-            "ALTER TABLE turning_point DROP COLUMN pawns_before;
-             ALTER TABLE turning_point DROP COLUMN mate_before;
-             ALTER TABLE turning_point DROP COLUMN pawns_after;
-             ALTER TABLE turning_point DROP COLUMN mate_after;
-             PRAGMA user_version = 20;",
-        )
-        .unwrap();
-
-    let mut trainer = open(&calendar, &database);
-    assert_eq!(trainer.turning_points().unwrap(), screen);
-    // The chance is there as before, with no score beside it.
-    for (moves, white) in [("", 53), ("g8f6", 100), ("g7g6", 53)] {
-        let explored = known(&trainer, moves);
-        assert_eq!((explored.white, explored.score), (Some(white), None));
-    }
-    // A game that is gone through now is stored with its scores.
-    trainer
-        .save_gone_through(&account, on(20), &cost())
-        .unwrap();
-    assert_eq!(trainer.turning_points().unwrap().turning_points.len(), 3);
-    assert_eq!(known(&trainer, "").score, Some(Score::Pawns(30)));
-}
-
 #[test]
 fn the_words_for_a_chance_change_at_20_40_60_and_80() {
     let folder = tempfile::tempdir().unwrap();
@@ -773,7 +739,7 @@ fn the_words_for_a_chance_change_at_20_40_60_and_80() {
         };
         let ended_at = on(1) + minute.minutes();
         trainer
-            .save_gone_through(&account, ended_at, &[point])
+            .save_gone_through(&account, ended_at, Speed::Blitz, &[point])
             .unwrap();
     }
     let mut shown = trainer.turning_points().unwrap().turning_points;
@@ -799,15 +765,19 @@ fn the_newest_game_gone_through_is_known_for_each_account() {
     assert_eq!(trainer.games_gone_through_to(&zoe).unwrap(), Some(on(12)));
     assert_eq!(trainer.games_gone_through_to(&other).unwrap(), None);
     // A game without Turning Points is gone through too.
-    trainer.save_gone_through(&other, on(20), &[]).unwrap();
+    trainer
+        .save_gone_through(&other, on(20), Speed::Blitz, &[])
+        .unwrap();
     assert_eq!(trainer.games_gone_through_to(&other).unwrap(), Some(on(20)));
     assert_eq!(trainer.games_gone_through_to(&zoe).unwrap(), Some(on(12)));
 
     // The same game again changes nothing, and neither does an unknown Account.
-    trainer.save_gone_through(&zoe, on(12), &cost()).unwrap();
+    trainer
+        .save_gone_through(&zoe, on(12), Speed::Blitz, &cost())
+        .unwrap();
     let unknown = lichess("unknown");
     trainer
-        .save_gone_through(&unknown, on(25), &cost())
+        .save_gone_through(&unknown, on(25), Speed::Blitz, &cost())
         .unwrap();
     assert_eq!(trainer.games_gone_through_to(&unknown).unwrap(), None);
     let screen = trainer.turning_points().unwrap();
@@ -824,7 +794,7 @@ fn removing_the_account_removes_its_games_and_the_tries() {
     let other = lichess("other");
     trainer.add_account(&other).unwrap();
     trainer
-        .save_gone_through(&other, on(20), &missed())
+        .save_gone_through(&other, on(20), Speed::Blitz, &missed())
         .unwrap();
     let first = trainer.start_exercises(Some(OWN)).unwrap();
     assert_eq!(solve_all(&mut trainer, first).len(), 3);
@@ -872,7 +842,9 @@ fn a_new_turning_point_never_gets_the_tries_of_a_removed_one() {
     let before = ids(&trainer);
     trainer.remove_account(&zoe).unwrap();
     trainer.add_account(&zoe).unwrap();
-    trainer.save_gone_through(&zoe, on(9), &missed()).unwrap();
+    trainer
+        .save_gone_through(&zoe, on(9), Speed::Blitz, &missed())
+        .unwrap();
     assert!(ids(&trainer).iter().all(|id| !before.contains(id)));
 }
 
@@ -910,7 +882,7 @@ fn with_games(games: &[&[TurningPoint]]) -> Trainer {
     for (minute, points) in (0..).zip(games) {
         let ended_at = on(1) + minute.minutes();
         trainer
-            .save_gone_through(&account, ended_at, points)
+            .save_gone_through(&account, ended_at, Speed::Blitz, points)
             .unwrap();
     }
     trainer
@@ -1464,7 +1436,7 @@ fn the_better_move_is_found_after_the_opponents_last_move() {
     let account = lichess("zoe");
     trainer.add_account(&account).unwrap();
     trainer
-        .save_gone_through(&account, on(9), &missed())
+        .save_gone_through(&account, on(9), Speed::Blitz, &missed())
         .unwrap();
     let view = trainer.start_exercises(Some(OWN)).unwrap().unwrap();
     assert_eq!((view.motif, view.side), (Some(OWN), Side::White));
@@ -1493,7 +1465,7 @@ fn the_answer_is_found_from_the_opponents_side() {
     let account = lichess("zoe");
     trainer.add_account(&account).unwrap();
     trainer
-        .save_gone_through(&account, on(12), &cost())
+        .save_gone_through(&account, on(12), Speed::Blitz, &cost())
         .unwrap();
     let view = trainer.start_exercises(Some(OWN)).unwrap().unwrap();
     // The player had Black, and their own move is the last one.
@@ -1525,7 +1497,7 @@ fn any_mate_solves_an_exercise_from_a_game() {
     let account = lichess("zoe");
     trainer.add_account(&account).unwrap();
     trainer
-        .save_gone_through(&account, on(12), &points)
+        .save_gone_through(&account, on(12), Speed::Blitz, &points)
         .unwrap();
     let view = trainer.start_exercises(Some(OWN)).unwrap().unwrap();
     solve(&mut trainer, &view);
@@ -1540,7 +1512,7 @@ fn a_missed_exercise_from_a_game_returns_after_1_3_and_7_days() {
     let account = lichess("zoe");
     trainer.add_account(&account).unwrap();
     trainer
-        .save_gone_through(&account, on(9), &missed())
+        .save_gone_through(&account, on(9), Speed::Blitz, &missed())
         .unwrap();
     let due = |trainer: &Trainer| trainer.start_screen().unwrap().due_exercises;
 
@@ -1586,7 +1558,7 @@ fn mixed_exercises_have_those_from_games_once_they_are_started() {
 
     // With Exercises, but none tried.
     trainer
-        .save_gone_through(&account, on(9), &missed())
+        .save_gone_through(&account, on(9), Speed::Blitz, &missed())
         .unwrap();
     assert!(!offered(&trainer));
     let first = trainer.start_exercises(None).unwrap();

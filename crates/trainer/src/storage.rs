@@ -6,8 +6,8 @@ use jiff::{Timestamp, civil::Date};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
 use crate::{
-    Account, Amount, ExerciseKind, Gain, GameCounts, Level, Look, Motif, Period, Score, Site,
-    TrainerError, TurningPoint,
+    Account, Amount, ExerciseKind, Gain, GameCounts, Level, Look, Motif, Period, Score, Selection,
+    Site, Speed, TrainerError, TurningPoint,
     exercise::{Exercise, Standing},
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
@@ -178,6 +178,59 @@ const MIGRATIONS: &[&str] = &[
      ALTER TABLE turning_point ADD COLUMN mate_before INTEGER;
      ALTER TABLE turning_point ADD COLUMN pawns_after INTEGER;
      ALTER TABLE turning_point ADD COLUMN mate_after INTEGER",
+    // Which games Turning Points uses. Games gone through before they had a
+    // Speed were in no release, and are removed with the tries at their
+    // Exercises. `first_month` is for Chess.com, as are the months in
+    // `kept_month`, which are never fetched again. `kept_game` has their games.
+    "DELETE FROM exercise_try WHERE motif = 'your-games';
+     DROP TABLE turning_point;
+     DROP TABLE game_gone_through;
+     CREATE TABLE game_gone_through (
+        id INTEGER PRIMARY KEY,
+        account_id INTEGER NOT NULL REFERENCES account (id),
+        ended_at INTEGER NOT NULL,
+        speed TEXT NOT NULL,
+        UNIQUE (account_id, ended_at)
+     ) STRICT;
+     CREATE TABLE turning_point (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        game_id INTEGER NOT NULL REFERENCES game_gone_through (id),
+        move_number INTEGER NOT NULL,
+        start TEXT NOT NULL,
+        opponent_move TEXT,
+        played TEXT NOT NULL,
+        best_line TEXT NOT NULL,
+        answer_line TEXT NOT NULL,
+        chance_before INTEGER NOT NULL,
+        chance_after INTEGER NOT NULL,
+        missed INTEGER NOT NULL,
+        gain TEXT,
+        exercise TEXT,
+        pawns_before INTEGER,
+        mate_before INTEGER,
+        pawns_after INTEGER,
+        mate_after INTEGER
+     ) STRICT;
+     ALTER TABLE account ADD COLUMN in_selection INTEGER NOT NULL DEFAULT 1;
+     ALTER TABLE account ADD COLUMN first_month TEXT;
+     ALTER TABLE settings ADD COLUMN selection_speeds TEXT NOT NULL DEFAULT 'blitz rapid';
+     ALTER TABLE settings ADD COLUMN selection_from TEXT;
+     ALTER TABLE settings ADD COLUMN selection_to TEXT;
+     CREATE TABLE kept_month (
+        account_id INTEGER NOT NULL REFERENCES account (id),
+        month TEXT NOT NULL,
+        PRIMARY KEY (account_id, month)
+     ) STRICT;
+     CREATE TABLE kept_game (
+        account_id INTEGER NOT NULL REFERENCES account (id),
+        month TEXT NOT NULL,
+        ended_at INTEGER NOT NULL,
+        speed TEXT NOT NULL,
+        is_white INTEGER NOT NULL,
+        result TEXT NOT NULL,
+        moves TEXT NOT NULL,
+        PRIMARY KEY (account_id, ended_at)
+     ) STRICT",
 ];
 
 pub(crate) struct Storage {
@@ -577,9 +630,13 @@ impl Storage {
     }
 
     pub(crate) fn accounts(&self) -> Result<Vec<Account>, TrainerError> {
-        let mut query = self
-            .connection
-            .prepare("SELECT site, username FROM account ORDER BY id")?;
+        self.accounts_where("TRUE")
+    }
+
+    fn accounts_where(&self, condition: &str) -> Result<Vec<Account>, TrainerError> {
+        let mut query = self.connection.prepare(&format!(
+            "SELECT site, username FROM account WHERE {condition} ORDER BY id"
+        ))?;
         let accounts = query
             .query_map((), |row| {
                 let (site, username): (String, String) = (row.get(0)?, row.get(1)?);
@@ -595,6 +652,45 @@ impl Storage {
             })?
             .collect::<Result<_, _>>()?;
         Ok(accounts)
+    }
+
+    pub(crate) fn selection(&self) -> Result<Selection, TrainerError> {
+        let speeds = self.named_setting("selection_speeds", |names| {
+            names.split_whitespace().map(Speed::from_name).collect()
+        })?;
+        let (from_month, to_month) = self.connection.query_row(
+            "SELECT selection_from, selection_to FROM settings",
+            (),
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )?;
+        Ok(Selection {
+            accounts: self.accounts_where("in_selection")?,
+            speeds,
+            from_month,
+            to_month,
+        })
+    }
+
+    pub(crate) fn set_selection(&self, selection: &Selection) -> Result<(), TrainerError> {
+        let transaction = self.connection.unchecked_transaction()?;
+        transaction.execute("UPDATE account SET in_selection = 0", ())?;
+        for account in &selection.accounts {
+            transaction.execute(
+                "UPDATE account SET in_selection = 1 WHERE site = ?1 AND username = ?2",
+                (account.site().name(), account.username()),
+            )?;
+        }
+        let speeds: Vec<_> = Speed::ALL
+            .into_iter()
+            .filter(|speed| selection.speeds.contains(speed))
+            .map(Speed::name)
+            .collect();
+        transaction.execute(
+            "UPDATE settings SET selection_speeds = ?1, selection_from = ?2, selection_to = ?3",
+            (speeds.join(" "), &selection.from_month, &selection.to_month),
+        )?;
+        transaction.commit()?;
+        Ok(())
     }
 
     pub(crate) fn add_account(&self, account: &Account) -> Result<(), TrainerError> {
@@ -623,6 +719,8 @@ impl Storage {
                 [id],
             )?;
             transaction.execute("DELETE FROM game_gone_through WHERE account_id = ?1", [id])?;
+            transaction.execute("DELETE FROM kept_month WHERE account_id = ?1", [id])?;
+            transaction.execute("DELETE FROM kept_game WHERE account_id = ?1", [id])?;
             transaction.execute("DELETE FROM account WHERE id = ?1", [id])?;
         }
         transaction.commit()?;
@@ -837,6 +935,7 @@ impl Storage {
         &self,
         account: &Account,
         ended_at: Timestamp,
+        speed: Speed,
         turning_points: &[TurningPoint],
     ) -> Result<(), TrainerError> {
         let transaction = self.connection.unchecked_transaction()?;
@@ -844,9 +943,9 @@ impl Storage {
             return Ok(());
         };
         let added = transaction.execute(
-            "INSERT INTO game_gone_through (account_id, ended_at) VALUES (?1, ?2)
+            "INSERT INTO game_gone_through (account_id, ended_at, speed) VALUES (?1, ?2, ?3)
              ON CONFLICT DO NOTHING",
-            (account_id, ended_at.as_millisecond()),
+            (account_id, ended_at.as_millisecond(), speed.name()),
         )?;
         if added == 0 {
             return Ok(());

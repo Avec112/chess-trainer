@@ -159,6 +159,13 @@ fn accounts_from_before_there_were_counts_are_kept() {
              ALTER TABLE settings DROP COLUMN engine_failures;
              DROP TABLE turning_point;
              DROP TABLE game_gone_through;
+             DROP TABLE kept_month;
+             DROP TABLE kept_game;
+             ALTER TABLE account DROP COLUMN in_selection;
+             ALTER TABLE account DROP COLUMN first_month;
+             ALTER TABLE settings DROP COLUMN selection_speeds;
+             ALTER TABLE settings DROP COLUMN selection_from;
+             ALTER TABLE settings DROP COLUMN selection_to;
              ALTER TABLE settings DROP COLUMN pieces;
              ALTER TABLE settings DROP COLUMN board;
              DROP TABLE pack;
@@ -315,6 +322,13 @@ fn counts_from_before_there_were_months_are_kept_under_all() {
              ALTER TABLE settings DROP COLUMN engine_failures;
              DROP TABLE turning_point;
              DROP TABLE game_gone_through;
+             DROP TABLE kept_month;
+             DROP TABLE kept_game;
+             ALTER TABLE account DROP COLUMN in_selection;
+             ALTER TABLE account DROP COLUMN first_month;
+             ALTER TABLE settings DROP COLUMN selection_speeds;
+             ALTER TABLE settings DROP COLUMN selection_from;
+             ALTER TABLE settings DROP COLUMN selection_to;
              ALTER TABLE settings DROP COLUMN pieces;
              ALTER TABLE settings DROP COLUMN board;
              DROP TABLE pack;

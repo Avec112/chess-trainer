@@ -18,7 +18,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State, async_runtime::spawn_blocking, ipc::Channel};
 use tokio::{pin, select, sync::Notify};
 use trainer::{
-    Account, Care, Explored, Judge, JudgedLine, Judging, Score, Site, Stopped, TurningPoint,
+    Account, Care, Explored, Judge, JudgedLine, Judging, Score, Site, Speed, Stopped, TurningPoint,
     TurningPointsScreen,
 };
 
@@ -154,7 +154,7 @@ async fn go_through_accounts(
                 let trainer: SharedTrainer = app.state();
                 let save = |ended_at, found: &[TurningPoint]| {
                     with_trainer(&trainer, |trainer| {
-                        trainer.save_gone_through(&account, ended_at, found)
+                        trainer.save_gone_through(&account, ended_at, Speed::Blitz, found)
                     })
                 };
                 let find = |game: &PlayedGame| find(&mut engine, &stop, game);
@@ -549,7 +549,7 @@ mod tests {
         trainer.add_account(&account).unwrap();
         let ended_at = Timestamp::from_second(0).unwrap();
         trainer
-            .save_gone_through(&account, ended_at, &[point])
+            .save_gone_through(&account, ended_at, Speed::Blitz, &[point])
             .unwrap();
         let id = trainer.turning_points().unwrap().turning_points[0].id;
         let moves: Vec<_> = moves.iter().map(|&uci| uci.to_owned()).collect();

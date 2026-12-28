@@ -18,6 +18,7 @@ mod position;
 mod round;
 mod schedule;
 mod search;
+mod selection;
 mod session;
 mod snapshot;
 mod storage;
@@ -56,6 +57,7 @@ pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
 use round::Round;
 use schedule::{Schedule, is_due};
 pub use search::SearchResult;
+pub use selection::Selection;
 use session::Session;
 pub use session::{Mode, MoveOutcome, MoveResult, Progress, SessionView, Turn};
 use snapshot::Snapshot;
@@ -559,6 +561,21 @@ impl Trainer {
         self.storage.add_account(account)
     }
 
+    /// The games the player has chosen for Turning Points.
+    pub fn selection(&self) -> Result<Selection, TrainerError> {
+        self.storage.selection()
+    }
+
+    /// `false`, and nothing changes, if the period makes no sense. Accounts the
+    /// player has not added are left out.
+    pub fn set_selection(&mut self, selection: &Selection) -> Result<bool, TrainerError> {
+        if !selection.has_valid_period() {
+            return Ok(false);
+        }
+        self.storage.set_selection(selection)?;
+        Ok(true)
+    }
+
     /// Removes also what is stored about the games of the Account.
     pub fn remove_account(&mut self, account: &Account) -> Result<(), TrainerError> {
         self.storage.remove_account(account)?;
@@ -583,10 +600,11 @@ impl Trainer {
         &mut self,
         account: &Account,
         ended_at: Timestamp,
+        speed: Speed,
         turning_points: &[TurningPoint],
     ) -> Result<(), TrainerError> {
         self.storage
-            .add_gone_through(account, ended_at, turning_points)?;
+            .add_gone_through(account, ended_at, speed, turning_points)?;
         self.read_game_exercises()
     }
 

@@ -89,15 +89,23 @@ The strength of the opponents the player expects, as a range of Lichess ratings:
 _Avoid_: Rating, difficulty
 
 **Account**:
-A name the player uses on Lichess or Chess.com. The player can add several, also on the same site, to find their **Level** and see **Your Games**.
+A name the player uses on Lichess or Chess.com. The player can add several, also on the same site, to find their **Level** and see **Your Games**. Each can be ticked in the **Selection**.
 _Avoid_: User, profile, login
+
+**Speed**:
+The kind of game by how long the players have to think: Bullet, Blitz, Rapid, Classical or Daily, as the site names it.
+_Avoid_: Time control, game type
+
+**Selection**:
+The games the player has chosen for **Turning Points**: which **Accounts**, which **Speeds**, and which period.
+_Avoid_: Filter, focus
 
 **Engine**:
 The chess program Stockfish, which the player may download from inside the app. The app runs it as a program of its own to judge the positions of the player's games. Nothing else needs it, and it is never used during a game.
 _Avoid_: Computer, AI, analysis
 
 **Turning Point**:
-A position in one of the player's own games where the move they played left them a much lower chance of winning than the best move, as judged by the **Engine**. Either the move cost something, or the player missed a chance the opponent had given them. It names what was there when the rules of chess can tell: mate, a **Motif**, or material that could be taken. When one move is clearly best, it is also an **Exercise**. Small differences are never **Turning Points**.
+A position in one of the player's own games where the move they played left them a much lower chance of winning than the best move, as judged by the **Engine**. Either the move cost something, or the player missed a chance the opponent had given them. It names what was there when the rules of chess can tell: mate, a **Motif**, or material that could be taken. When one move is clearly best, it is also an **Exercise**. Small differences are never **Turning Points**. Only games in the **Selection** are gone through and shown.
 _Avoid_: Mistake, blunder, inaccuracy, error
 
 **Your Games**:

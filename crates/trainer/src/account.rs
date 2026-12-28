@@ -1,6 +1,6 @@
 //! What the player's Accounts on chess sites say about their Level.
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, de::Error};
 
 use crate::Level;
 
@@ -60,12 +60,52 @@ impl Account {
     }
 }
 
+impl<'de> Deserialize<'de> for Account {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        struct Unchecked {
+            site: Site,
+            username: String,
+        }
+        let Unchecked { site, username } = Unchecked::deserialize(deserializer)?;
+        Self::new(site, &username).ok_or_else(|| D::Error::custom("no site allows the username"))
+    }
+}
+
 /// How long the players have to think.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Speed {
+    Bullet,
     Blitz,
     Rapid,
+    Classical,
+    Daily,
+}
+
+impl Speed {
+    pub const ALL: [Self; 5] = [
+        Self::Bullet,
+        Self::Blitz,
+        Self::Rapid,
+        Self::Classical,
+        Self::Daily,
+    ];
+
+    /// The name it is stored under, the same as in the UI.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Bullet => "bullet",
+            Self::Blitz => "blitz",
+            Self::Rapid => "rapid",
+            Self::Classical => "classical",
+            Self::Daily => "daily",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|speed| speed.name() == name)
+    }
 }
 
 /// The highest deviation of a rating that is certain. Lichess draws the line at
@@ -98,8 +138,9 @@ impl Rating {
     pub fn level(&self, site: Site) -> Level {
         let (improving, experienced) = match (site, self.speed) {
             (Site::Lichess, _) => (1100, 1500),
-            (Site::ChessCom, Speed::Blitz) => (500, 1100),
-            (Site::ChessCom, Speed::Rapid) => (800, 1350),
+            // A rating is only ever of blitz or rapid.
+            (Site::ChessCom, Speed::Bullet | Speed::Blitz) => (500, 1100),
+            (Site::ChessCom, Speed::Rapid | Speed::Classical | Speed::Daily) => (800, 1350),
         };
         if self.value >= experienced {
             Level::Experienced
