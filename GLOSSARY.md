@@ -97,7 +97,7 @@ The chess program Stockfish, which the player may download from inside the app. 
 _Avoid_: Computer, AI, analysis
 
 **Turning Point**:
-A position in one of the player's own games where the move they played left them a much lower chance of winning than the best move, as judged by the **Engine**. Either the move cost something, or the player missed a chance the opponent had given them. It names what was there when the rules of chess can tell: mate, a **Motif**, or a piece that could be taken. When one move is clearly best, it is also an **Exercise**. Small differences are never **Turning Points**.
+A position in one of the player's own games where the move they played left them a much lower chance of winning than the best move, as judged by the **Engine**. Either the move cost something, or the player missed a chance the opponent had given them. It names what was there when the rules of chess can tell: mate, a **Motif**, or material that could be taken. When one move is clearly best, it is also an **Exercise**. Small differences are never **Turning Points**.
 _Avoid_: Mistake, blunder, inaccuracy, error
 
 **Your Games**:

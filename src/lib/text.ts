@@ -395,7 +395,7 @@ export const text = {
   goThroughGames: "Go through my last games",
   goingThrough: "Going through…",
   goThroughHint:
-    "Takes up to 20 new rated blitz and rapid games of each account at a time. It takes a while, and what is done is kept if you cancel.",
+    "Takes the rated blitz and rapid games of each account that are newer than last time, at most the 20 newest. It takes a while, and what is done is kept if you cancel.",
   goingThroughGamesOf: ({ site, username }: Account): string =>
     `Going through the games of ${username} on ${text.sites[site]}`,
   /** With the Account when the player has several. */
