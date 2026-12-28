@@ -25,9 +25,12 @@ mod storage;
 mod tactics;
 mod turning_point;
 
-use std::{collections::VecDeque, path::PathBuf};
+use std::{
+    collections::{HashSet, VecDeque},
+    path::PathBuf,
+};
 
-use jiff::{Timestamp, civil::Date};
+use jiff::{Timestamp, civil::Date, tz::TimeZone};
 use serde::{Deserialize, Serialize};
 
 pub use account::{Account, Rating, Site, Speed, Suggestion};
@@ -61,8 +64,9 @@ pub use selection::Selection;
 use session::Session;
 pub use session::{Mode, MoveOutcome, MoveResult, Progress, SessionView, Turn};
 use snapshot::Snapshot;
-use storage::Storage;
+use storage::{GoneThrough, Storage};
 pub use tactics::tactic;
+use turning_point::StoredTurningPoint;
 pub use turning_point::{
     Advice, Care, ExerciseKind, Explored, ExploredMove, ExploredStep, Gain, Judge, JudgedLine,
     Judging, Outlook, Score, Stopped, TurningPoint, TurningPointView, TurningPointsScreen,
@@ -573,7 +577,20 @@ impl Trainer {
             return Ok(false);
         }
         self.storage.set_selection(selection)?;
+        // A session may have Exercises from games that are no longer chosen.
+        self.exercises = None;
+        self.read_game_exercises()?;
         Ok(true)
+    }
+
+    /// The month of the first game of an Account, written `2024-03`.
+    pub fn set_first_month(&mut self, account: &Account, month: &str) -> Result<(), TrainerError> {
+        self.storage.set_first_month(account, month)
+    }
+
+    /// `None` until it is known.
+    pub fn first_month(&self, account: &Account) -> Result<Option<String>, TrainerError> {
+        self.storage.first_month(account)
     }
 
     /// Removes also what is stored about the games of the Account.
@@ -608,9 +625,24 @@ impl Trainer {
         self.read_game_exercises()
     }
 
+    /// The games gone through that are in the Selection, the newest first, and
+    /// the Turning Points in them.
+    fn chosen(
+        &self,
+        zone: &TimeZone,
+    ) -> Result<(Vec<GoneThrough>, Vec<StoredTurningPoint>), TrainerError> {
+        let selection = self.storage.selection()?;
+        let mut games = self.storage.games_gone_through()?;
+        games.retain(|game| selection.holds(&game.account, game.speed, game.ended_at, zone));
+        let ids: HashSet<_> = games.iter().map(|game| game.id).collect();
+        let mut points = self.storage.turning_points()?;
+        points.retain(|point| ids.contains(&point.game_id));
+        Ok((games, points))
+    }
+
     fn read_game_exercises(&mut self) -> Result<(), TrainerError> {
         let zone = (self.environment.clock)().time_zone().clone();
-        let stored = self.storage.turning_points()?;
+        let (_, stored) = self.chosen(&zone)?;
         let exercises = stored.iter();
         self.game_exercises = exercises
             .filter_map(|stored| turning_point::exercise(stored, &zone))
@@ -618,23 +650,25 @@ impl Trainer {
         Ok(())
     }
 
-    /// What the Engine has found in the player's games.
+    /// What the Engine has found in the games of the Selection.
     pub fn turning_points(&self) -> Result<TurningPointsScreen, TrainerError> {
-        let zone = (self.environment.clock)().time_zone().clone();
-        let games = self.storage.games_gone_through()?;
-        let stored = self.storage.turning_points()?;
-        let day = |game: Option<&(i64, Timestamp)>| {
-            game.map(|&(_, ended_at)| turning_point::day(ended_at, &zone))
-        };
-        let ids: Vec<_> = games.iter().map(|&(id, _)| id).collect();
+        let now = (self.environment.clock)();
+        let zone = now.time_zone();
+        let (games, stored) = self.chosen(zone)?;
+        let day =
+            |game: Option<&GoneThrough>| game.map(|game| turning_point::day(game.ended_at, zone));
+        let ids: Vec<_> = games.iter().map(|game| game.id).collect();
         let views = stored.iter();
         Ok(TurningPointsScreen {
+            selection: self.storage.selection()?,
+            first_month: self.storage.earliest_first_month()?,
+            this_month: now.strftime("%Y-%m").to_string(),
             games: games.len(),
             first_day: day(games.last()),
             last_day: day(games.first()),
             advice: turning_point::advice(&ids, &stored),
             turning_points: views
-                .filter_map(|stored| TurningPointView::new(stored, &zone))
+                .filter_map(|stored| TurningPointView::new(stored, zone))
                 .collect(),
             shows_unnamed: self.level()? != Level::Beginner,
             exercises: self.motif_summary(Motif::YourGames)?,

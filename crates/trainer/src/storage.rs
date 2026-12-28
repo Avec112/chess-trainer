@@ -3,7 +3,7 @@
 use std::{collections::HashMap, fs, path::Path};
 
 use jiff::{Timestamp, civil::Date};
-use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
+use rusqlite::{Connection, OptionalExtension, Row, TransactionBehavior, types::Type};
 
 use crate::{
     Account, Amount, ExerciseKind, Gain, GameCounts, Level, Look, Motif, Period, Score, Selection,
@@ -17,6 +17,14 @@ use crate::{
     snapshot::Snapshot,
     turning_point::StoredTurningPoint,
 };
+
+/// A game that is gone through.
+pub(crate) struct GoneThrough {
+    pub(crate) id: i64,
+    pub(crate) account: Account,
+    pub(crate) speed: Speed,
+    pub(crate) ended_at: Timestamp,
+}
 
 /// Each entry upgrades the database by one schema version.
 /// Never change an entry after a release: add a new one.
@@ -638,18 +646,7 @@ impl Storage {
             "SELECT site, username FROM account WHERE {condition} ORDER BY id"
         ))?;
         let accounts = query
-            .query_map((), |row| {
-                let (site, username): (String, String) = (row.get(0)?, row.get(1)?);
-                Site::from_name(&site)
-                    .and_then(|site| Account::new(site, &username))
-                    .ok_or_else(|| {
-                        rusqlite::Error::FromSqlConversionFailure(
-                            0,
-                            Type::Text,
-                            format!("there can be no account {username} on {site}").into(),
-                        )
-                    })
-            })?
+            .query_map((), read_account)?
             .collect::<Result<_, _>>()?;
         Ok(accounts)
     }
@@ -691,6 +688,41 @@ impl Storage {
         )?;
         transaction.commit()?;
         Ok(())
+    }
+
+    /// Changes nothing if there is no such Account.
+    pub(crate) fn set_first_month(
+        &self,
+        account: &Account,
+        month: &str,
+    ) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "UPDATE account SET first_month = ?3 WHERE site = ?1 AND username = ?2",
+            (account.site().name(), account.username(), month),
+        )?;
+        Ok(())
+    }
+
+    pub(crate) fn first_month(&self, account: &Account) -> Result<Option<String>, TrainerError> {
+        let month = self
+            .connection
+            .query_row(
+                "SELECT first_month FROM account WHERE site = ?1 AND username = ?2",
+                (account.site().name(), account.username()),
+                |row| row.get(0),
+            )
+            .optional()?;
+        Ok(month.flatten())
+    }
+
+    /// The earliest first month known among the ticked Accounts.
+    pub(crate) fn earliest_first_month(&self) -> Result<Option<String>, TrainerError> {
+        let month = self.connection.query_row(
+            "SELECT min(first_month) FROM account WHERE in_selection",
+            (),
+            |row| row.get(0),
+        )?;
+        Ok(month)
     }
 
     pub(crate) fn add_account(&self, account: &Account) -> Result<(), TrainerError> {
@@ -984,14 +1016,30 @@ impl Storage {
         Ok(())
     }
 
-    /// The id of each game that is gone through and when it ended, the newest
-    /// first.
-    pub(crate) fn games_gone_through(&self) -> Result<Vec<(i64, Timestamp)>, TrainerError> {
+    /// Every game that is gone through, the newest first.
+    pub(crate) fn games_gone_through(&self) -> Result<Vec<GoneThrough>, TrainerError> {
         let mut query = self.connection.prepare(
-            "SELECT id, ended_at FROM game_gone_through ORDER BY ended_at DESC, id DESC",
+            "SELECT site, username, game_gone_through.id, speed, ended_at
+             FROM game_gone_through JOIN account ON account.id = account_id
+             ORDER BY ended_at DESC, game_gone_through.id DESC",
         )?;
         let games = query
-            .query_map((), |row| Ok((row.get(0)?, read_time(1, row.get(1)?)?)))?
+            .query_map((), |row| {
+                let speed: String = row.get(3)?;
+                let speed = Speed::from_name(&speed).ok_or_else(|| {
+                    rusqlite::Error::FromSqlConversionFailure(
+                        3,
+                        Type::Text,
+                        format!("there is no speed {speed}").into(),
+                    )
+                })?;
+                Ok(GoneThrough {
+                    id: row.get(2)?,
+                    account: read_account(row)?,
+                    speed,
+                    ended_at: read_time(4, row.get(4)?)?,
+                })
+            })?
             .collect::<Result<_, _>>()?;
         Ok(games)
     }
@@ -1062,6 +1110,20 @@ impl Storage {
         })?;
         Ok(setting)
     }
+}
+
+/// From a row that starts with the site and the username.
+fn read_account(row: &Row) -> rusqlite::Result<Account> {
+    let (site, username): (String, String) = (row.get(0)?, row.get(1)?);
+    Site::from_name(&site)
+        .and_then(|site| Account::new(site, &username))
+        .ok_or_else(|| {
+            rusqlite::Error::FromSqlConversionFailure(
+                0,
+                Type::Text,
+                format!("there can be no account {username} on {site}").into(),
+            )
+        })
 }
 
 /// A score as it is stored: hundredths of a pawn, or the moves until mate.

@@ -13,7 +13,7 @@ use jiff::{Timestamp, tz::TimeZone};
 use serde::Serialize;
 
 use crate::{
-    Game, Motif, MotifSummary, PlayedMove, Position, Side, SquareMove,
+    Game, Motif, MotifSummary, PlayedMove, Position, Selection, Side, SquareMove,
     exercise::{Exercise, PlayedInGame, describe},
     position::{legal_moves, play_uci},
     tactics,
@@ -884,8 +884,8 @@ pub struct Advice {
 }
 
 /// What returns in the games that ended last, the most frequent first. Never
-/// two with the same Motif to train. `games` are the ids of all games that are
-/// gone through, the newest first.
+/// two with the same Motif to train. `games` are the ids of the games to go by,
+/// the newest first.
 pub(crate) fn advice(games: &[i64], stored: &[StoredTurningPoint]) -> Vec<Advice> {
     let games = &games[..games.len().min(GAMES_FOR_ADVICE)];
     let mut found: BTreeMap<(Gain, bool), BTreeSet<i64>> = BTreeMap::new();
@@ -923,7 +923,14 @@ pub(crate) fn advice(games: &[i64], stored: &[StoredTurningPoint]) -> Vec<Advice
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TurningPointsScreen {
-    /// The games that are gone through, of all Accounts.
+    /// Which games the player has chosen. All else here is about those.
+    pub selection: Selection,
+    /// The earliest month a ticked Account has a game in, as far as it is
+    /// known, written `2024-03`.
+    pub first_month: Option<String>,
+    /// The month it is where the player is.
+    pub this_month: String,
+    /// The games that are gone through.
     pub games: usize,
     /// The day the first of them ended, such as `2026-12-03`.
     pub first_day: Option<String>,
