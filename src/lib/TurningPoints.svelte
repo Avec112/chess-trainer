@@ -251,7 +251,10 @@
                   <span class="when">{text.turningPointTitle(point)}</span>
                   <strong>{point.missed ? text.missedChance : text.costYou}</strong>
                   <span>{text.turningPoint(point)}</span>
-                  <span class="outlook">{text.outlook(point.before, point.after)}</span>
+                  <!-- The same word twice says nothing. -->
+                  {#if point.before !== point.after}
+                    <span class="outlook">{text.outlook(point.before, point.after)}</span>
+                  {/if}
                 </button>
               </li>
             {/each}
@@ -261,7 +264,7 @@
     {/if}
     {#if unnamedHidden > 0}
       <p class="unnamed">
-        {text.unnamedHidden(unnamedHidden)}
+        {text.unnamedHidden(unnamedHidden, points.length > 0)}
         <button onclick={showUnnamed}>{text.showUnnamed}</button>
       </p>
     {/if}

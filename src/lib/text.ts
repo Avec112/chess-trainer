@@ -481,8 +481,9 @@ export const text = {
   } satisfies Record<string, { name: string; says: (point: TurningPointView) => string }>,
   boardShows: "The board shows",
   turningPointKeys: "Arrow keys: up and down to change position, left and right to change what the board shows.",
-  unnamedHidden: (count: number) =>
-    `${count} more where the engine prefers another move, for reasons we cannot name.`,
+  /** `more`: whether others are shown above it. */
+  unnamedHidden: (count: number, more: boolean) =>
+    `${count}${more ? " more" : ""} where the engine prefers another move, for reasons we cannot name.`,
   showUnnamed: "Show them",
   turningPointsPrivacy:
     "The games come from Lichess and Chess.com. This page fetches them only when you choose Go through my last games. It stores when each game ended, and the positions of the turning points with the moves and the day of the game, on your computer until you remove the account. Whole games, opponents and links are not stored.",
