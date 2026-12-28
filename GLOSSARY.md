@@ -49,11 +49,11 @@ A legal move made in **Practice** or in a **Snapshot** that is not the move the 
 _Avoid_: Mistake, blunder, error
 
 **Exercise**:
-A position from outside the **Openings**, with a solution the player finds on the board, such as mate or winning a piece. For mate, the rules of chess tell whether a move is right. For tactics, an engine did when the **Exercise** was made. Any mate is right. A **Wrong Move** makes it return at the end of the session, and then after 1, 3 and 7 days. It is done when it is right on the first try, or each time it returns.
+A position from outside the **Openings**, with a solution the player finds on the board, such as mate or winning a piece. For mate, the rules of chess tell whether a move is right. For tactics, an engine did when the **Exercise** was made, and for a **Turning Point**, the **Engine** on the player's computer did. Any mate is right. A **Wrong Move** makes it return at the end of the session, and then after 1, 3 and 7 days. It is done when it is right on the first try, or each time it returns.
 _Avoid_: Puzzle, problem, tactic
 
 **Motif**:
-What an **Exercise** trains: mate in one, mate in two, defending against mate, **Fork**, **Pin**, **Skewer** or **Discovered Attack**. The player chooses one to train, and sees two solved examples the first time. For tactics, a short introduction comes before them. A mixed session has all those started, and names the **Motif** only when the **Exercise** is solved.
+What an **Exercise** trains: mate in one, mate in two, defending against mate, **Fork**, **Pin**, **Skewer**, **Discovered Attack**, or the player's own **Turning Points**, called From your games. The player chooses one to train, and sees two solved examples the first time, except for their own games. For tactics, a short introduction comes before them. A mixed session has all those started, and names the **Motif** only when the **Exercise** is solved.
 _Avoid_: Theme, category, type
 
 **Fork**:
@@ -91,6 +91,14 @@ _Avoid_: Rating, difficulty
 **Account**:
 A name the player uses on Lichess or Chess.com. The player can add several, also on the same site, to find their **Level** and see **Your Games**.
 _Avoid_: User, profile, login
+
+**Engine**:
+The chess program Stockfish, which the player may download from inside the app. The app runs it as a program of its own to judge the positions of the player's games. Nothing else needs it, and it is never used during a game.
+_Avoid_: Computer, AI, analysis
+
+**Turning Point**:
+A position in one of the player's own games where the move they played left them a much lower chance of winning than the best move, as judged by the **Engine**. Either the move cost something, or the player missed a chance the opponent had given them. It names what was there when the rules of chess can tell: mate, a **Motif**, or a piece that could be taken. When one move is clearly best, it is also an **Exercise**. Small differences are never **Turning Points**.
+_Avoid_: Mistake, blunder, inaccuracy, error
 
 **Your Games**:
 The report on which openings the player plays and meets, made from counts of the games of their **Accounts**. They include the positions where the player leaves the **Lines**, shown with each **Opening**. Also openings the app lacks are in it.
