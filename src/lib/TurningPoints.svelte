@@ -194,9 +194,7 @@
               <p>{text.adviceTip(advice)}</p>
             </div>
             {#if canTrain(advice.train)}
-              <button onclick={() => train(advice.train)}>
-                {advice.train === "your-games" ? text.trainThesePositions : text.trainMotif(text.motifNames[advice.train])}
-              </button>
+              <button onclick={() => train(advice.train)}>{text.trainMotif(text.motifNames[advice.train])}</button>
             {/if}
           </li>
         {:else}

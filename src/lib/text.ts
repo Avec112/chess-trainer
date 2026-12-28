@@ -431,7 +431,6 @@ export const text = {
       ? `${text.lookFor} ${text.tacticIntros[gain].find}`
       : "Before you move, look at what your opponent can attack.";
   },
-  trainThesePositions: "Train these positions",
   nothingComesBack: "Nothing comes back in several games yet.",
   turningPointCount: (count: number) => (count === 1 ? "1 turning point" : `${count} turning points`),
   turningPointTitle: ({ day, side, moveNumber }: TurningPointView) =>
