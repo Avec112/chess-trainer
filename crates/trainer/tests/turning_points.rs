@@ -685,7 +685,6 @@ fn turning_points_are_kept_and_shown_with_the_newest_game_first() {
     assert_eq!(cost.best_line, ["g6", "Qf3", "Nf6"]);
     assert_eq!(cost.answer_line, ["Qxf7#"]);
     assert_eq!((cost.before, cost.after), (Outlook::Even, Outlook::Losing));
-    assert!(cost.is_exercise);
 
     assert_eq!(
         (missed.day.as_str(), missed.side),

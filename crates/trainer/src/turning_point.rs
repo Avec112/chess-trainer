@@ -553,8 +553,6 @@ pub struct TurningPointView {
     pub before: Outlook,
     /// The same after the move they played.
     pub after: Outlook,
-    /// Whether one move is clearly best, so that it is an Exercise too.
-    pub is_exercise: bool,
 }
 
 impl TurningPointView {
@@ -582,7 +580,6 @@ impl TurningPointView {
             best: best.into_iter().next()?,
             before: Outlook::of(point.chance_before),
             after: Outlook::of(point.chance_after),
-            is_exercise: point.exercise.is_some(),
         })
     }
 }
