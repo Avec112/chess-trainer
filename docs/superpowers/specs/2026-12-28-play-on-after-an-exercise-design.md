@@ -1,6 +1,6 @@
 # Playing on after an Exercise from your own game
 
-**Status: approved by the owner on 2026-12-28, and built on the branch `exercise-play-on`.**
+**Status: the first part is built on the branch `exercise-play-on` (not merged, not pushed). The second part, "The bar from the start, and the engine when the player asks", is approved by the owner on 2026-12-28 and NOT built.** Written down before the conversation was cleared.
 
 Follows `2026-12-28-turning-points-design.md`. Terms follow `GLOSSARY.md`.
 
@@ -52,3 +52,36 @@ Neither is about chess. That playing on after your own mistake makes you a bette
 
 - The arrow keys for Back and The engine's move, which the page has, in the Exercise.
 - Sound when moves are tried, as on the page.
+
+## The bar from the start, and the engine when the player asks (approved, not built)
+
+The owner tried the first part and expected more: the bar should be there while they look for the move, and they should be able to turn the engine on themselves. The bar tells how the position stands with the best play, so it says how much there is to find and not which move. The page of Turning points already shows it before a move is tried. Holding it back until the answer was wrong.
+
+### What the player sees
+
+```
+┌─┬──────────────┐  Find the best move for Black
+│ │              │  The opponent's last move is marked.
+│▓│    board     │
+│▓│              │  ☐ Show the engine's move
+└─┴──────────────┘
+```
+
+1. **The bar is there from the start** in an Exercise from the player's own game, and moves when the move is made.
+2. **The box "Show the engine's move" can be ticked at any time.** Before the answer it shows the arrow with the best move. After the answer everything is as built: moves for both Sides, The engine's move, Back and the three views.
+3. **An Exercise where the engine was asked before the answer counts as not found.** It returns at the end of the session and after 1, 3 and 7 days, as when the arrow comes after Wrong Moves today. The owner agreed to this. It is the attempt that gives the learning (Dunlosky et al., 2013, practice testing; Metcalfe, 2017), so an answer that was shown must not count as one that was found.
+4. **The box is unticked again at every new Exercise**, so the player always tries first.
+
+### Left out, and told to the owner
+
+- **Sessions that mix Motifs.** Where an Exercise comes from is secret there until it is solved (`inGame` is `null`), and the bar would give it away. The bar and the tools come after the answer, as built.
+- **The Exercises that come in Packs**, such as forks. They have no Turning Point, so the bar and the engine there need the Engine to judge each position. A larger piece of work that the owner may ask for afterwards.
+- A Wrong Move is taken back after a moment and is not judged, so the bar does not show what it cost.
+
+### For the builder
+
+- Before the answer the bar needs no Engine: `explore_turning_point(inGame.turningPoint, inGame.before)` answers from what is stored. Show `ChanceBar` beside the Exercise's own `Board`, with `exercise.side` at the bottom. `Exercise.svelte` already finds the Turning Point when the Exercise is solved; it must do so when the Exercise is shown.
+- The arrow before the answer is the hint the Trainer already has (`ExerciseView.nextMove`, which comes after enough Wrong Moves). The Trainer needs a way to ask for it at once that counts as a Wrong Move, with a test first, and a command in `src-tauri`. No Engine is needed for it: the best move is stored.
+- The tools after the answer are `ExploreTools.svelte`, whose box is `Exploring.showsEngineMove`. The box before the answer is the same words, and must not be two boxes once the Exercise is solved.
+- Checks of the page: there is no test harness in the repository. The scripts used so far drive the page with a made-up backend in a headless Chromium and are in the session's temporary folder, not in the repository. **Start a development server of your own on another port than 1420** (`npx vite --port 1437 --strictPort`): 1420 is the one `npm run tauri dev` uses, and the owner's app was disturbed when a check stopped the server on it.
+- Not checked by anyone in the real window: the first part after an Exercise is solved. The owner has only shown the Exercise before the answer.
