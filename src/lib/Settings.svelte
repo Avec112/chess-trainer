@@ -22,6 +22,8 @@
     onupdatecheckschange: (on: boolean) => void;
     /** Whether the player came to add an Account. */
     showAccounts: boolean;
+    /** Leads back to the Turning Points. `null` unless the player came from there to choose the cores. */
+    onturningpoints: (() => void) | null;
     /** Called when the player has confirmed. */
     onreset: () => Promise<void>;
     onfail: (error: unknown) => void;
@@ -38,6 +40,7 @@
     updateChecksOn,
     onupdatecheckschange,
     showAccounts,
+    onturningpoints,
     onreset,
     onfail,
   }: Props = $props();
@@ -234,6 +237,14 @@
             <p id="cores-hint">{text.engineCoresHeat} {run.progress ? text.engineCoresNextGame : ""}</p>
           {:else}
             <p>{text.engineOneCore(engine.state.threads)}</p>
+          {/if}
+          {#if onturningpoints}
+            <p>
+              <button class="link" onclick={onturningpoints}>
+                <span aria-hidden="true">‹</span>
+                {text.backToTurningPoints}
+              </button>
+            </p>
           {/if}
           <!-- Not disabled, so it keeps the focus. -->
           <button aria-disabled={run.progress !== null} onclick={() => removeEngine(onfail)}>{text.removeEngine}</button>

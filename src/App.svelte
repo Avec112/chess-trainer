@@ -39,6 +39,8 @@
   let place = $state.raw<Page | trainer.Opening>("start");
   /** The page that led to the Turning Points, and that they lead back to. */
   let turningPointsFrom = $state<"yourGames" | "exercises">("exercises");
+  /** Whether the player came to Settings from the Turning Points to choose the cores. Then Settings leads back. */
+  let cameForCores = $state(false);
   const opening = $derived(typeof place === "object" ? place : null);
   const leaveLabel = $derived(
     opening ? text.backToOpening : place === "yourGames" ? text.backToYourGames : text.backToStart,
@@ -97,6 +99,7 @@
     requestedOpening = null;
     place = screen;
     motif = null;
+    cameForCores = false;
     leaveSession();
     if (screen === "about") markNewsRead();
   }
@@ -104,8 +107,12 @@
   /** Settings, at the Engine. */
   async function openEngineSettings() {
     open("settings");
+    cameForCores = true;
     await tick();
-    document.getElementById("engine")?.focus();
+    const heading = document.getElementById("engine");
+    heading?.focus();
+    // To the top, so that the choice and the way back are in view.
+    heading?.scrollIntoView();
   }
 
   function openTurningPoints(from: typeof turningPointsFrom) {
@@ -313,6 +320,7 @@
       />
     {:else if place === "settings" || place === "accounts"}
       <Settings
+        onturningpoints={cameForCores ? () => openTurningPoints(turningPointsFrom) : null}
         {soundOn}
         onsoundchange={changeSound}
         onlookchange={changeLook}
