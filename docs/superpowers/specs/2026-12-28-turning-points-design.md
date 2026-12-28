@@ -59,6 +59,9 @@ From your games                              23 positions, 4 due
 6. **In such an Exercise** the player either finds the better move, or, when the move they played could be answered in one clearly best way, finds that answer from the opponent's side. When it is solved, the app says what the player played in the game.
 7. **A Beginner** sees only the Turning Points that can be named, with a count of the others and a way to show them. The other Levels see all.
 
+8. **On the board** the player can try a move before anything is shown, and the app says what it was: the move they played in the game, the move the Engine prefers, another move that also costs, or one that holds. They can go on from there, with their own moves or the Engine's, one move at a time, and take moves back (decided, after the owner tried the page).
+9. **A bar** to the left of the board shows the Engine's judgement of White against Black in the position on the board. It moves when the board goes from the position to what the player played (decided).
+
 The page never calls a move a mistake or a blunder, and never shows the opponent.
 
 ## Rules
@@ -76,6 +79,16 @@ The page never calls a move a mistake or a blunder, and never shows the opponent
 - **An Exercise** is made when one move is clearly best: the second best move is more than 35 points behind, as when Lichess makes its puzzles. For a chance missed it is the best move. For a move that cost, it is the opponent's best answer, and if that is not clear, the player's best move. Any mate is right, as in other Exercises.
 - **What comes back** counts, in the 40 games last gone through, the games with each thing: what was there, and whether it was missed or cost something. At least 3 games, and at most three pieces of advice, most games first. Mate missed leads to Mate in one or Mate in two, mate allowed to Defend against mate, a Motif to that Motif, and material that could be taken to From your games.
 - **Level** changes what is shown, not what is stored, so changing Level needs no new run.
+
+### Trying the position
+
+- **The moves** are played from the position before the player's move, for both sides. **The engine's move** plays what the Engine prefers in the position on the board, so pressing it again and again shows how a line goes on.
+- **Along the two lines that are stored**, the best line and the move played with its answers, the judgement and the Engine's moves come from what was stored. That works without the Engine too.
+- **Off those lines** the Engine judges the position then and there, with a careful judgement. Without the Engine, or while it goes through games, such a move can be played but is not judged, and the page says so.
+- **The first move tried** gets one of four answers: the move played in the game, the move the Engine prefers, a move that also costs (at least 15 points below the best move, the line for a Turning Point), or a move that holds.
+- **The arrow** shows the Engine's move for the opponent. For the player's own side it is shown only when they ask for it, so they can think first.
+- **The bar** is filled by White's chance of winning in the position on the board. It shows no number, and is left empty where the position is not judged.
+- **Nothing is stored**, and a move tried here is not a try at an Exercise.
 
 ## The Engine
 
@@ -135,6 +148,9 @@ Made without asking. Each is easy to change, and the first three are the ones th
 8. **No link to the game and no opponent.** Less is stored, and the board shows the position anyway.
 9. **The Engine is checked when it is fetched**, not each time it runs.
 10. **Free.** Nothing here is behind payment, and nothing prepares for it (D-18, H-19).
+11. **The player moves for both sides** when trying the position, and the Engine never answers by itself. The player presses for its move, or plays another.
+12. **The bar shows the chance of winning**, not pawns, and no number, like the words Before and After. The same judgement is behind both.
+13. **Trying before being shown** builds on the same finding as the Exercises: being wrong and then shown the right answer helps. For going on through a line we have no research.
 
 ## Left out
 
