@@ -23,6 +23,14 @@ serde_json = "1"
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 tauri-plugin-updater = "2"
+# For unpacking the Engine. Already brought by the updater: tar on Linux and
+# macOS, zip on Windows. Both everywhere, so both can be tested on one computer.
+tar = "0.4"
 # The runtime of Tauri, for cancelling.
 tokio = { version = "1", features = ["macros", "sync"] }
 trainer = { path = "../crates/trainer" }
+# See tar. It unpacks with flate2, which is here anyway.
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
+
+[dev-dependencies]
+tempfile = "3"

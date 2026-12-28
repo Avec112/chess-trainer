@@ -8,6 +8,7 @@ mod engine;
 mod games;
 mod packs;
 mod sites;
+mod stockfish;
 mod updates;
 
 use std::{
