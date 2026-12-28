@@ -536,6 +536,8 @@ mod tests {
             answer_line: vec!["h5f7".into()],
             chance_before: 47,
             chance_after: 0,
+            score_before: Some(Score::Pawns(-30)),
+            score_after: Some(Score::Mate(-1)),
             missed: false,
             gain: Some(Gain::MateInOne),
             exercise: Some(ExerciseKind::Answer),
@@ -629,6 +631,9 @@ mod tests {
         assert_eq!(point.gain, Some(Gain::MateInOne));
         assert_eq!(point.exercise, Some(ExerciseKind::Answer));
         assert_eq!(point.answer_line[0], "h5f7");
+        // Both for Black, who is mated in one after the move.
+        assert!(matches!(point.score_before, Some(Score::Pawns(_))));
+        assert_eq!(point.score_after, Some(Score::Mate(-1)));
 
         assert_eq!(find(&mut engine, &stop, &mated(Side::White)), Ok(vec![]));
         stop.store(true, Ordering::Relaxed);

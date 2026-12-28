@@ -188,6 +188,9 @@ fn a_move_that_allows_mate_cost_something_and_the_mate_is_to_find() {
         answer_line: vec!["h5f7".into()],
         chance_before: 47,
         chance_after: 0,
+        // Both for Black: a little behind, and then mated in one.
+        score_before: Some(Score::Pawns(-30)),
+        score_after: Some(Score::Mate(-1)),
         missed: false,
         gain: Some(Gain::MateInOne),
         exercise: Some(ExerciseKind::Answer),
@@ -212,6 +215,9 @@ fn a_piece_the_opponent_left_is_a_chance_missed() {
         answer_line: vec!["h4e7".into(), "d2d4".into()],
         chance_before: 95,
         chance_after: 52,
+        // The judge gave Black 20 less than even after the move.
+        score_before: Some(Score::Pawns(800)),
+        score_after: Some(Score::Pawns(20)),
         // White is as well off as before the queen was left.
         missed: true,
         gain: Some(Gain::Piece),
@@ -535,6 +541,10 @@ fn a_move_that_stalemates_leaves_an_even_game() {
     let point = &points[0];
     assert_eq!((point.move_number, point.played.as_str()), (10, "c8e6"));
     assert_eq!((point.chance_before, point.chance_after), (96, 50));
+    assert_eq!(
+        (point.score_before, point.score_after),
+        (Some(Score::Pawns(900)), Some(Score::Pawns(0)))
+    );
     assert_eq!((point.missed, point.gain), (false, None));
     assert_eq!(point.answer_line, [""; 0]);
     // There is no answer to find, so the better move is.
@@ -710,6 +720,35 @@ fn turning_points_are_kept_and_shown_with_the_newest_game_first() {
     drop(trainer);
     let trainer = open(&calendar, &database);
     assert_eq!(trainer.turning_points().unwrap(), screen);
+}
+
+/// The database as it was before the scores were kept.
+#[test]
+fn turning_points_from_before_the_scores_were_kept_are_kept() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let calendar = Calendar::starting_in_january();
+    let (trainer, account) = with_two_games(&calendar, &database);
+    let screen = trainer.turning_points().unwrap();
+    drop(trainer);
+    rusqlite::Connection::open(&database)
+        .unwrap()
+        .execute_batch(
+            "ALTER TABLE turning_point DROP COLUMN pawns_before;
+             ALTER TABLE turning_point DROP COLUMN mate_before;
+             ALTER TABLE turning_point DROP COLUMN pawns_after;
+             ALTER TABLE turning_point DROP COLUMN mate_after;
+             PRAGMA user_version = 20;",
+        )
+        .unwrap();
+
+    let mut trainer = open(&calendar, &database);
+    assert_eq!(trainer.turning_points().unwrap(), screen);
+    // A game that is gone through now is stored with its scores.
+    trainer
+        .save_gone_through(&account, on(20), &cost())
+        .unwrap();
+    assert_eq!(trainer.turning_points().unwrap().turning_points.len(), 3);
 }
 
 #[test]
@@ -1062,6 +1101,8 @@ fn two_queens() -> TurningPoint {
         answer_line: vec![],
         chance_before: 100,
         chance_after: 50,
+        score_before: Some(Score::Mate(1)),
+        score_after: Some(Score::Pawns(0)),
         missed: false,
         gain: None,
         exercise: None,

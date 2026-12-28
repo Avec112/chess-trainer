@@ -6,7 +6,7 @@ use jiff::{Timestamp, civil::Date};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
 use crate::{
-    Account, Amount, ExerciseKind, Gain, GameCounts, Level, Look, Motif, Period, Site,
+    Account, Amount, ExerciseKind, Gain, GameCounts, Level, Look, Motif, Period, Score, Site,
     TrainerError, TurningPoint,
     exercise::{Exercise, Standing},
     from_games::StoredDeparture,
@@ -171,6 +171,13 @@ const MIGRATIONS: &[&str] = &[
     // When the player last asked for the Engine, as for a Pack.
     "ALTER TABLE settings ADD COLUMN engine_asked_at TEXT;
      ALTER TABLE settings ADD COLUMN engine_failures INTEGER NOT NULL DEFAULT 0",
+    // The Engine's score for the player with the best move, and after the move
+    // they played: hundredths of a pawn, or the moves until mate, negative when
+    // the player is the one mated. Neither for those stored before.
+    "ALTER TABLE turning_point ADD COLUMN pawns_before INTEGER;
+     ALTER TABLE turning_point ADD COLUMN mate_before INTEGER;
+     ALTER TABLE turning_point ADD COLUMN pawns_after INTEGER;
+     ALTER TABLE turning_point ADD COLUMN mate_after INTEGER",
 ];
 
 pub(crate) struct Storage {
@@ -846,11 +853,14 @@ impl Storage {
         }
         let game_id = transaction.last_insert_rowid();
         for point in turning_points {
+            let (pawns_before, mate_before) = columns(point.score_before);
+            let (pawns_after, mate_after) = columns(point.score_after);
             transaction.execute(
                 "INSERT INTO turning_point
                  (game_id, move_number, start, opponent_move, played, best_line, answer_line,
-                  chance_before, chance_after, missed, gain, exercise)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+                  chance_before, chance_after, missed, gain, exercise, pawns_before,
+                  mate_before, pawns_after, mate_after)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
                 (
                     game_id,
                     point.move_number,
@@ -864,6 +874,10 @@ impl Storage {
                     point.missed,
                     point.gain.map(Gain::name),
                     point.exercise.map(ExerciseKind::name),
+                    pawns_before,
+                    mate_before,
+                    pawns_after,
+                    mate_after,
                 ),
             )?;
         }
@@ -888,7 +902,7 @@ impl Storage {
         let mut query = self.connection.prepare(
             "SELECT turning_point.id, game_id, ended_at, move_number, start, opponent_move,
                     played, best_line, answer_line, chance_before, chance_after, missed, gain,
-                    exercise
+                    exercise, pawns_before, mate_before, pawns_after, mate_after
              FROM turning_point JOIN game_gone_through ON game_gone_through.id = game_id
              ORDER BY ended_at DESC, game_id DESC, turning_point.id",
         )?;
@@ -897,6 +911,11 @@ impl Storage {
                 let line = |column: usize| -> rusqlite::Result<Vec<String>> {
                     let line: String = row.get(column)?;
                     Ok(line.split_whitespace().map(str::to_owned).collect())
+                };
+                let score = |pawns: usize, mate: usize| -> rusqlite::Result<Option<Score>> {
+                    let (pawns, mate): (Option<i32>, Option<i32>) =
+                        (row.get(pawns)?, row.get(mate)?);
+                    Ok(pawns.map(Score::Pawns).or(mate.map(Score::Mate)))
                 };
                 let gain: Option<String> = row.get(12)?;
                 let exercise: Option<String> = row.get(13)?;
@@ -913,6 +932,8 @@ impl Storage {
                         answer_line: line(8)?,
                         chance_before: row.get(9)?,
                         chance_after: row.get(10)?,
+                        score_before: score(14, 15)?,
+                        score_after: score(16, 17)?,
                         missed: row.get(11)?,
                         gain: gain.as_deref().and_then(Gain::from_name),
                         exercise: exercise.as_deref().and_then(ExerciseKind::from_name),
@@ -941,6 +962,15 @@ impl Storage {
             })
         })?;
         Ok(setting)
+    }
+}
+
+/// A score as it is stored: hundredths of a pawn, or the moves until mate.
+fn columns(score: Option<Score>) -> (Option<i32>, Option<i32>) {
+    match score {
+        Some(Score::Pawns(hundredths)) => (Some(hundredths), None),
+        Some(Score::Mate(moves)) => (None, Some(moves)),
+        None => (None, None),
     }
 }
 

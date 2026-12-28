@@ -43,18 +43,19 @@ const GAMES_FOR_ADVICE: usize = 40;
 const FEWEST_GAMES: usize = 3;
 const MOST_ADVICE: usize = 3;
 
-/// How an Engine values a position, for the side to move.
+/// How an Engine values a position for one side: the side to move, in what a
+/// `Judge` answers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Score {
     /// How far ahead, in hundredths of a pawn.
     Pawns(i32),
-    /// The moves until mate. Negative when the side to move is the one mated.
+    /// The moves until mate. Negative when that side is the one mated.
     Mate(i32),
 }
 
 impl Score {
-    /// The chance of winning for the side to move, from 0 to 100, by the
-    /// formula Lichess uses. More than ten pawns ahead makes no difference.
+    /// The chance of winning for that side, from 0 to 100, by the formula
+    /// Lichess uses. More than ten pawns ahead makes no difference.
     pub fn chance(self) -> f64 {
         match self {
             Self::Pawns(hundredths) => {
@@ -63,6 +64,14 @@ impl Score {
             }
             Self::Mate(moves) if moves > 0 => 100.0,
             Self::Mate(_) => 0.0,
+        }
+    }
+
+    /// The same for the other side.
+    fn turned(self) -> Self {
+        match self {
+            Self::Pawns(hundredths) => Self::Pawns(hundredths.saturating_neg()),
+            Self::Mate(moves) => Self::Mate(moves.saturating_neg()),
         }
     }
 }
@@ -219,6 +228,11 @@ pub struct TurningPoint {
     pub chance_before: i32,
     /// The same after the move they played.
     pub chance_after: i32,
+    /// The Engine's score for the player with the best move. `None` if it was
+    /// stored before scores were kept.
+    pub score_before: Option<Score>,
+    /// The same after the move they played.
+    pub score_after: Option<Score>,
     /// Whether it is a chance the opponent gave and the player did not take.
     /// If not, the move cost something.
     pub missed: bool,
@@ -419,6 +433,13 @@ pub fn turning_points(game: &Game, judge: &mut dyn Judge) -> Result<Vec<TurningP
             },
             chance_before: before.chance.round() as i32,
             chance_after: chance_after.round() as i32,
+            score_before: Some(before.score),
+            // With no answer the move ended the game, and in a draw: one
+            // that mates is no Turning Point.
+            score_after: Some(match &answer {
+                Some(answer) => answer.score.turned(),
+                None => Score::Pawns(0),
+            }),
             missed,
             best_line: before.line,
             answer_line: answer.map(|answer| answer.line).unwrap_or_default(),
