@@ -73,9 +73,11 @@ export async function goThroughGames(onfail: OnFail) {
   run.progress = "starting";
   run.result = null;
   run.wasCancelled = false;
+  let isOver = false;
   try {
     const result = await trainer.goThroughGames((current) => {
-      run.progress = current;
+      // A message that comes after the answer must not make the run look as if it still goes.
+      if (!isOver) run.progress = current;
     });
     // First, so that the page with Turning Points can say that it is seen.
     run.isSeen = false;
@@ -83,6 +85,7 @@ export async function goThroughGames(onfail: OnFail) {
   } catch (error) {
     onfail(error);
   }
+  isOver = true;
   run.progress = null;
   // The program may be gone. Then the player is offered to download it again.
   await refreshEngine(onfail);
