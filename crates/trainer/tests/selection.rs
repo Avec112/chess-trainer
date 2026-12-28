@@ -162,6 +162,8 @@ fn games_gone_through_before_they_had_a_speed_are_removed() {
              ALTER TABLE settings DROP COLUMN engine_cores;
              DROP TABLE kept_month;
              DROP TABLE kept_game;
+             ALTER TABLE settings DROP COLUMN theme;
+             ALTER TABLE settings DROP COLUMN mode;
              PRAGMA user_version = 21;",
         )
         .unwrap();

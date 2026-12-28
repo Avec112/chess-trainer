@@ -1,4 +1,6 @@
-/** How the board and the pieces look. */
+/** How the app, the board and the pieces look. */
+import { MediaQuery } from "svelte/reactivity";
+import { text } from "./text";
 import type { Look } from "./trainer";
 
 /** The folders in public/pieces, with the name of each set. */
@@ -47,14 +49,38 @@ export const BOARDS = {
   gray: { name: "Gray", light: "#dcdcdc", dark: "#8c8c8c" },
 };
 
+/** The colors of the app. Each has a dark and a light version in app.css. */
+export const THEMES = {
+  slate: "Slate",
+  midnight: "Midnight",
+  forest: "Forest",
+  ember: "Ember",
+  contrast: "Contrast",
+};
+
 export type PieceSet = keyof typeof PIECE_SETS;
 export type BoardColors = keyof typeof BOARDS;
+export type Theme = keyof typeof THEMES;
+/** Whether the theme is dark or light, or follows the player's system. */
+export type Mode = keyof typeof text.modes;
 
-/** What every board shows. The defaults stay until the player chooses something else. */
-export const look = $state<{ pieces: PieceSet; board: BoardColors }>({ pieces: "arv", board: "green" });
+/** What the app and every board show. The defaults stay until the player chooses something else. */
+export const look = $state<{ pieces: PieceSet; board: BoardColors; theme: Theme; mode: Mode }>({
+  pieces: "arv",
+  board: "green",
+  theme: "slate",
+  mode: "dark",
+});
 
 /** Leaves out names this version does not know, such as the empty ones before the player has chosen. */
-export function useLook({ pieces, board }: Look) {
+export function useLook({ pieces, board, theme, mode }: Look) {
   if (Object.hasOwn(PIECE_SETS, pieces)) look.pieces = pieces as PieceSet;
   if (Object.hasOwn(BOARDS, board)) look.board = board as BoardColors;
+  if (Object.hasOwn(THEMES, theme)) look.theme = theme as Theme;
+  if (Object.hasOwn(text.modes, mode)) look.mode = mode as Mode;
 }
+
+const systemIsDark = new MediaQuery("(prefers-color-scheme: dark)");
+
+/** Whether the theme is dark or light now. */
+export const shownMode = () => (look.mode === "system" ? (systemIsDark.current ? "dark" : "light") : look.mode);

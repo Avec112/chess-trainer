@@ -74,12 +74,15 @@ pub use turning_point::{
     Unjudged, Verdict, turning_points,
 };
 
-/// The names of the piece set and the board. The UI knows which there are.
-/// Empty until the player chooses.
+/// The names of the piece set, the board and the theme, and whether the theme
+/// is light, dark or follows the system. The UI knows which there are. Empty
+/// until the player chooses.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Look {
     pub pieces: String,
     pub board: String,
+    pub theme: String,
+    pub mode: String,
 }
 
 const SHIPPED_CONTENT: &[&str] = &[

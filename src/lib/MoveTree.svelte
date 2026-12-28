@@ -138,7 +138,7 @@
 
   button[aria-current="step"] {
     background: var(--accent);
-    color: #23262b;
+    color: var(--background);
   }
 
   .frequency {

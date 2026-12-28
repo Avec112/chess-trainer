@@ -169,6 +169,8 @@ fn accounts_from_before_there_were_counts_are_kept() {
              ALTER TABLE settings DROP COLUMN engine_cores;
              ALTER TABLE settings DROP COLUMN pieces;
              ALTER TABLE settings DROP COLUMN board;
+             ALTER TABLE settings DROP COLUMN theme;
+             ALTER TABLE settings DROP COLUMN mode;
              DROP TABLE pack;
              ALTER TABLE settings DROP COLUMN pack_asked_at;
              ALTER TABLE settings DROP COLUMN pack_failures;
@@ -333,6 +335,8 @@ fn counts_from_before_there_were_months_are_kept_under_all() {
              ALTER TABLE settings DROP COLUMN engine_cores;
              ALTER TABLE settings DROP COLUMN pieces;
              ALTER TABLE settings DROP COLUMN board;
+             ALTER TABLE settings DROP COLUMN theme;
+             ALTER TABLE settings DROP COLUMN mode;
              DROP TABLE pack;
              ALTER TABLE settings DROP COLUMN pack_asked_at;
              ALTER TABLE settings DROP COLUMN pack_failures;

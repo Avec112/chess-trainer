@@ -242,6 +242,8 @@ fn the_look_is_not_chosen_until_the_player_does_it() {
     let chosen = Look {
         pieces: "arv".into(),
         board: "brown".into(),
+        theme: "forest".into(),
+        mode: "system".into(),
     };
     first.set_look(&chosen).unwrap();
     first.reset_progress().unwrap();

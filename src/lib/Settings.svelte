@@ -5,7 +5,7 @@
   import { engine, refreshEngine, removeEngine, run, setEngineCores } from "./engine.svelte";
   import EngineDownload from "./EngineDownload.svelte";
   import { takeLostFocus } from "./focus";
-  import { BOARDS, look, PIECE_SETS } from "./look.svelte";
+  import { BOARDS, look, PIECE_SETS, shownMode, THEMES } from "./look.svelte";
   import PageLink from "./PageLink.svelte";
   import { text } from "./text";
   import type { Amount, Level, Look, Piece, Position } from "./trainer";
@@ -75,7 +75,7 @@
   }
 </script>
 
-{#snippet choice(group: "board" | "pieces", value: string, name: string, shown: Look & { light: string; dark: string })}
+{#snippet choice(group: "board" | "pieces", value: string, name: string, shown: Pick<Look, "pieces" | "board"> & { light: string; dark: string })}
   <label class="choice" style:--light={shown.light} style:--dark={shown.dark}>
     <input
       class="visually-hidden"
@@ -140,6 +140,45 @@
 
   <div class="look">
     <div>
+      <h2 id="theme">{text.theme}</h2>
+      <p>{text.themeHint}</p>
+      <div class="modes" role="radiogroup" aria-label={text.mode}>
+        {#each Object.entries(text.modes) as [mode, name] (mode)}
+          <label>
+            <input
+              class="visually-hidden"
+              type="radio"
+              name="mode"
+              value={mode}
+              checked={look.mode === mode}
+              onchange={() => onlookchange({ ...look, mode })}
+            />
+            {name}
+          </label>
+        {/each}
+      </div>
+      <p class="system" aria-live="polite">{look.mode === "system" ? text.followsSystem(shownMode()) : ""}</p>
+      <div class="choices" role="radiogroup" aria-labelledby="theme">
+        {#each Object.entries(THEMES) as [theme, name] (theme)}
+          <label class="choice">
+            <input
+              class="visually-hidden"
+              type="radio"
+              name="theme"
+              value={theme}
+              checked={look.theme === theme}
+              onchange={() => onlookchange({ ...look, theme })}
+            />
+            <!-- Shows the theme's own colors, whichever theme the page has. -->
+            <span class="swatch" data-theme="{theme}-{shownMode()}">
+              <b aria-hidden="true">Aa</b>
+              <span><i></i><i></i><i></i></span>
+            </span>
+            {name}
+          </label>
+        {/each}
+      </div>
+
       <h2 id="board">{text.boardColors}</h2>
       <div class="choices" role="radiogroup" aria-labelledby="board">
         {#each Object.entries(BOARDS) as [board, { name, light, dark }] (board)}
@@ -344,14 +383,83 @@
     font-weight: 600;
   }
 
-  .choice :checked + .squares {
+  .choice :checked + span {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
   }
 
-  .choice :focus-visible + .squares {
+  .choice :focus-visible + span {
     outline: 3px solid var(--text);
     outline-offset: 2px;
+  }
+
+  .modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modes label {
+    /* Holds the hidden radio button, as a choice does. */
+    position: relative;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--surface);
+  }
+
+  .modes label:has(:checked) {
+    font-weight: 600;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .modes label:has(:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  section .system {
+    min-height: 1.5em;
+    margin: 8px 0 0;
+    font-size: 14px;
+  }
+
+  /* A small page in the theme: text, a muted line, a surface and the accent. */
+  .swatch {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 60px;
+    padding: 0 8px;
+    border: 1px solid var(--faded);
+    border-radius: 6px;
+    font-size: 20px;
+    color: var(--text);
+    background: var(--background);
+  }
+
+  .swatch span {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .swatch i {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--muted);
+  }
+
+  .swatch i:nth-child(2) {
+    background: var(--surface);
+  }
+
+  .swatch i:last-child {
+    width: 60%;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--accent);
   }
 
   input[type="checkbox"] {

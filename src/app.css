@@ -1,5 +1,9 @@
-:root {
-  color-scheme: dark;
+/* A theme is these seven colors, in a dark and a light version. The names are
+   those of THEMES in look.svelte.ts. Text has a contrast of at least 4.5 to 1
+   against the background and the surface. Slate Dark also shows before the
+   player's choice is read. */
+:root,
+[data-theme="slate-dark"] {
   --background: #23262b;
   --surface: #32363d;
   --text: #e9e7e2;
@@ -7,9 +11,108 @@
   --faded: #92928e;
   --accent: #e3b341;
   --success: #9ccc7a;
+}
+
+[data-theme="slate-light"] {
+  --background: #f4f3ef;
+  --surface: #e4e2dc;
+  --text: #23262b;
+  --muted: #55585e;
+  --faded: #686b70;
+  --accent: #8a5a00;
+  --success: #35701a;
+}
+
+[data-theme="midnight-dark"] {
+  --background: #161b26;
+  --surface: #232b3b;
+  --text: #e6eaf2;
+  --muted: #aeb7c8;
+  --faded: #8691a6;
+  --accent: #7fb4ff;
+  --success: #8fd3a0;
+}
+
+[data-theme="midnight-light"] {
+  --background: #f3f6fb;
+  --surface: #dfe6f1;
+  --text: #18202e;
+  --muted: #4b5669;
+  --faded: #65708a;
+  --accent: #1d5fc4;
+  --success: #23733f;
+}
+
+[data-theme="forest-dark"] {
+  --background: #1b2420;
+  --surface: #2a3630;
+  --text: #e8ece4;
+  --muted: #b3bcae;
+  --faded: #8b9688;
+  --accent: #f0a868;
+  --success: #9ccc7a;
+}
+
+[data-theme="forest-light"] {
+  --background: #f2f4ec;
+  --surface: #dfe4d6;
+  --text: #1d2620;
+  --muted: #4c574d;
+  --faded: #667165;
+  --accent: #964810;
+  --success: #2f6f2a;
+}
+
+[data-theme="ember-dark"] {
+  --background: #241f1c;
+  --surface: #352e29;
+  --text: #efe6dc;
+  --muted: #c2b5a6;
+  --faded: #998c7e;
+  --accent: #f08a5d;
+  --success: #a8c97a;
+}
+
+[data-theme="ember-light"] {
+  --background: #f7f1e8;
+  --surface: #e9dfd0;
+  --text: #2a221c;
+  --muted: #5e5247;
+  --faded: #7a6c5e;
+  --accent: #a23c15;
+  --success: #40651f;
+}
+
+[data-theme="contrast-dark"] {
+  --background: #000000;
+  --surface: #1c1c1e;
+  --text: #ffffff;
+  --muted: #c7c7cc;
+  --faded: #98989d;
+  --accent: #ffd60a;
+  --success: #7ee081;
+}
+
+[data-theme="contrast-light"] {
+  --background: #ffffff;
+  --surface: #ececee;
+  --text: #000000;
+  --muted: #3c3c43;
+  --faded: #636366;
+  --accent: #7a5c00;
+  --success: #1f6b2c;
+}
+
+:root {
+  color-scheme: dark;
   font: 16px/1.5 system-ui, sans-serif;
   color: var(--text);
   background: var(--background);
+}
+
+/* Checkboxes, lists and scrollbars follow. */
+[data-theme$="-light"] {
+  color-scheme: light;
 }
 
 body {
@@ -28,7 +131,7 @@ button {
 
 button.primary {
   background: var(--accent);
-  color: #23262b;
+  color: var(--background);
   font-weight: 600;
 }
 

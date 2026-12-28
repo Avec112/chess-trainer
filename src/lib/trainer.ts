@@ -626,10 +626,12 @@ export interface GoneThrough {
   limits: { account: Account; month: string }[];
 }
 
-/** The names of the piece set and the board. Empty until the player chooses. */
+/** The names of the piece set, the board, the theme and its mode. Empty until the player chooses. */
 export interface Look {
   pieces: string;
   board: string;
+  theme: string;
+  mode: string;
 }
 
 export const openings = () => invoke<OpeningSummary[]>("openings");

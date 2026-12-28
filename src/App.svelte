@@ -4,7 +4,7 @@
   import Browse from "./lib/Browse.svelte";
   import Exercise, { type ExerciseRequest } from "./lib/Exercise.svelte";
   import Exercises from "./lib/Exercises.svelte";
-  import { useLook } from "./lib/look.svelte";
+  import { look, shownMode, useLook } from "./lib/look.svelte";
   import Menu from "./lib/Menu.svelte";
   import { news } from "./lib/news";
   import Openings from "./lib/Openings.svelte";
@@ -215,6 +215,10 @@
   lookForUpdate();
   trainer.soundOn().then((on) => (soundOn = on), fail);
   trainer.look().then(useLook, fail);
+  // The name of the theme in app.css.
+  $effect(() => {
+    document.documentElement.dataset.theme = `${look.theme}-${shownMode()}`;
+  });
   trainer.level().then((current) => (level = current), fail);
   trainer.amount().then((current) => (amount = current), fail);
   trainer.newsRead().then((read) => (unreadNews = read === news[0].version ? null : news[0].version), fail);

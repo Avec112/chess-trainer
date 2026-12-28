@@ -52,6 +52,7 @@
     border: 1px solid var(--faded);
     border-radius: 4px;
     overflow: hidden;
+    /* Black and White keep their own colors in every theme. */
     background: #16181b;
   }
 
@@ -66,7 +67,7 @@
 
   .share {
     width: 100%;
-    background: var(--text);
+    background: #e9e7e2;
     transition: height 400ms ease-out;
   }
 
@@ -78,7 +79,7 @@
     font-weight: 600;
     line-height: 1;
     text-align: center;
-    color: var(--text);
+    color: #e9e7e2;
   }
 
   .lead.top {

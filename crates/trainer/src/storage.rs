@@ -245,6 +245,8 @@ const MIGRATIONS: &[&str] = &[
      ) STRICT",
     // Empty until the player chooses.
     "ALTER TABLE settings ADD COLUMN engine_cores INTEGER",
+    "ALTER TABLE settings ADD COLUMN theme TEXT NOT NULL DEFAULT '';
+     ALTER TABLE settings ADD COLUMN mode TEXT NOT NULL DEFAULT ''",
 ];
 
 pub(crate) struct Storage {
@@ -566,21 +568,25 @@ impl Storage {
     }
 
     pub(crate) fn look(&self) -> Result<Look, TrainerError> {
-        let look = self
-            .connection
-            .query_row("SELECT pieces, board FROM settings", (), |row| {
+        let look = self.connection.query_row(
+            "SELECT pieces, board, theme, mode FROM settings",
+            (),
+            |row| {
                 Ok(Look {
                     pieces: row.get(0)?,
                     board: row.get(1)?,
+                    theme: row.get(2)?,
+                    mode: row.get(3)?,
                 })
-            })?;
+            },
+        )?;
         Ok(look)
     }
 
     pub(crate) fn set_look(&self, look: &Look) -> Result<(), TrainerError> {
         self.connection.execute(
-            "UPDATE settings SET pieces = ?1, board = ?2",
-            (&look.pieces, &look.board),
+            "UPDATE settings SET pieces = ?1, board = ?2, theme = ?3, mode = ?4",
+            (&look.pieces, &look.board, &look.theme, &look.mode),
         )?;
         Ok(())
     }
