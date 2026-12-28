@@ -2,7 +2,8 @@
   import { getVersion } from "@tauri-apps/api/app";
   import Accounts from "./Accounts.svelte";
   import Board from "./Board.svelte";
-  import { engine, refreshEngine, removeEngine, run, setEngineCores } from "./engine.svelte";
+  import { engine, refreshEngine, removeEngine, run } from "./engine.svelte";
+  import EngineCores from "./EngineCores.svelte";
   import EngineDownload from "./EngineDownload.svelte";
   import { takeLostFocus } from "./focus";
   import { BOARDS, look, PIECE_SETS, shownMode, THEMES } from "./look.svelte";
@@ -22,8 +23,6 @@
     onupdatecheckschange: (on: boolean) => void;
     /** Whether the player came to add an Account. */
     showAccounts: boolean;
-    /** Leads back to the Turning Points. `null` unless the player came from there to choose the cores. */
-    onturningpoints: (() => void) | null;
     /** Called when the player has confirmed. */
     onreset: () => Promise<void>;
     onfail: (error: unknown) => void;
@@ -40,7 +39,6 @@
     updateChecksOn,
     onupdatecheckschange,
     showAccounts,
-    onturningpoints,
     onreset,
     onfail,
   }: Props = $props();
@@ -203,8 +201,7 @@
         {text.updateChecks}
       </label>
 
-      <!-- Takes the focus when the player comes to change the cores. -->
-      <h2 id="engine" tabindex="-1">{text.engine}</h2>
+      <h2>{text.engine}</h2>
       <p>{text.engineHint}</p>
       {#if engine.state && !engine.state.available}
         <p>{text.engineUnavailable}</p>
@@ -217,35 +214,7 @@
           </p>
         {/key}
         {#if engine.state.installed}
-          {#if engine.state.steps.length > 1}
-            <p id="cores">{text.engineCoresQuestion(engine.state.threads)}</p>
-            <div class="cores" role="radiogroup" aria-labelledby="cores" aria-describedby="cores-hint">
-              {#each engine.state.steps as step (step)}
-                <label>
-                  <input
-                    type="radio"
-                    name="cores"
-                    value={step}
-                    checked={engine.state.cores === step}
-                    onchange={() => setEngineCores(step, onfail)}
-                  />
-                  <span class="step">{text.engineCores(step)}</span>
-                  <span class="time">{text.engineCoresTime(step, engine.state.steps.at(-1)!)}</span>
-                </label>
-              {/each}
-            </div>
-            <p id="cores-hint">{text.engineCoresHeat} {run.progress ? text.engineCoresNextGame : ""}</p>
-          {:else}
-            <p>{text.engineOneCore(engine.state.threads)}</p>
-          {/if}
-          {#if onturningpoints}
-            <p>
-              <button class="link" onclick={onturningpoints}>
-                <span aria-hidden="true">‹</span>
-                {text.backToTurningPoints}
-              </button>
-            </p>
-          {/if}
+          <EngineCores {onfail} />
           <!-- Not disabled, so it keeps the focus. -->
           <button aria-disabled={run.progress !== null} onclick={() => removeEngine(onfail)}>{text.removeEngine}</button>
         {:else}
@@ -320,21 +289,6 @@
     align-items: center;
     gap: 10px;
     cursor: pointer;
-  }
-
-  .cores {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .cores .step {
-    white-space: nowrap;
-  }
-
-  .cores .time {
-    color: var(--muted);
   }
 
   section {

@@ -3,6 +3,7 @@
   import Board from "./Board.svelte";
   import ChanceBar from "./ChanceBar.svelte";
   import { cancelGoingThrough, engine, goThroughGames, refreshEngine, run } from "./engine.svelte";
+  import EngineCores from "./EngineCores.svelte";
   import EngineDownload from "./EngineDownload.svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
   import { takeLostFocus } from "./focus";
@@ -20,8 +21,6 @@
     onstart: (request: ExerciseRequest) => void;
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
-    /** Called when the player wants to change how many cores the Engine uses. */
-    onenginesettings: () => void;
     onfail: (error: unknown) => void;
   }
 
@@ -30,12 +29,14 @@
   /** The lines that are stored are answered at once. Only the Engine takes this long. */
   const JUDGING_AFTER_MS = 200;
 
-  let { backLabel, onback, onstart, onaccounts, onenginesettings, onfail }: Props = $props();
+  let { backLabel, onback, onstart, onaccounts, onfail }: Props = $props();
 
   let screen = $state.raw<trainer.TurningPointsScreen | null>(null);
   let accounts = $state.raw<trainer.Account[]>([]);
   /** What there is to train with each Motif. */
   let motifs = $state.raw<trainer.MotifSummary[]>([]);
+  /** Whether the player has opened the choice of cores. */
+  let showsCores = $state(false);
   /** Whether the player asked for those where nothing can be named. */
   let showsUnnamed = $state(false);
   let selectedId = $state<number | null>(null);
@@ -324,9 +325,19 @@
       <p>
         {text.engineCoresUsed(engine.state.cores, engine.state.threads)}
         {#if engine.state.steps.length > 1}
-          <button class="link" onclick={onenginesettings}>{text.change}</button>
+          <button
+            class="link"
+            aria-expanded={showsCores}
+            aria-controls="cores-choice"
+            onclick={() => (showsCores = !showsCores)}
+          >
+            {text.change}
+          </button>
         {/if}
       </p>
+      <div id="cores-choice">
+        {#if showsCores}<EngineCores {onfail} />{/if}
+      </div>
       <div class="controls">
         <!-- Not disabled, so it keeps the focus. It takes it over from the button that downloaded the Engine. -->
         <button

@@ -53,7 +53,7 @@ Not measured: where the temperature settles after minutes, pauses between positi
 
 ## Calls made without asking, approved since
 
-1. **The choice is in Settings, under Chess engine**, not beside the button, where the owner saw it sketched. The page already got three rows of "Which games". Beside the button is one line, "Uses 4 of your 24 cores. Change", with a link. The owner chose this.
+1. **The choice is under Settings > Chess engine, and opens in place beside the button.** Beside the button is one line, "Uses 4 of your 24 cores. Change". `Change` opens the same choice right there and closes it again. The owner first chose a link to Settings, tried it, and expected the choice in the same view.
 2. **Trying moves at a Turning Point does not follow the choice.** It is one position the player waits for, and keeps the speed of today.
 3. **No notice from the operating system.** The menu needs no new plugin and no permission.
 4. **The steps are 1, 2, 4 and 8**, and the words give time against the fastest step the computer has.
