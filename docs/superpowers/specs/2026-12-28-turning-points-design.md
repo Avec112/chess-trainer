@@ -82,7 +82,7 @@ The page never calls a move a mistake or a blunder, and never shows the opponent
 - **Which:** Stockfish 19, the official program from the Stockfish project on GitHub, for the player's computer. The app knows the address, size and SHA-256 of each file in advance, and a file that does not match is thrown away, as for Packs.
 - **How it runs:** as a program of its own that the app starts and talks to with text (UCI). It is not built into the app, and the app does not include or pass on a copy: the player's computer fetches it from Stockfish. Stockfish is GPL-3.0, the app is not (decided, #22; ADR 0005).
 - **Fetching rules**, as for Packs: only when the player presses the button, a wait of 10 minutes after a fetch, doubling after failures up to a day, and stored so a restart does not end it.
-- **Load:** half the cores of the computer, at most 4, and 64 MB of memory. One game takes about GAME-SECONDS seconds on the machine we measured on.
+- **Load:** half the cores of the computer, at most 4, and 64 MB of memory. One game took about 5 seconds on a fast desktop computer, so 20 games take some minutes on most.
 - **Faults:** if the Engine does not answer within 30 seconds, or stops, the run ends with a message, and the games already done are kept.
 
 ## What is stored
@@ -104,6 +104,10 @@ The app stores what is needed to see it, on the player's computer, with no page 
 - The share of own Exercises that are right when they return after 1, 3 and 7 days (remembering).
 - The share of Exercises with the same Motif from Packs that are right on the first try, before and after (using it in new positions).
 - Turning Points per game, by month (the games themselves). Many other things change this number, so it proves nothing alone.
+
+### A first measurement
+
+Twelve games that Stockfish played against itself at its weakest settings, gone through for one side: 32 Turning Points, between 2 and 3 a game. 11 were a piece that could be taken, and 21 could not be named. No mate and no Motif turned up, and only 5 became Exercises. Engines do not play like our players, who leave pieces and mates more often, so real games should name more and give more Exercises. That is not shown yet. If the Exercises stay few, the 35 points are the number to lower.
 
 ## Approaches
 
