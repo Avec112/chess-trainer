@@ -12,6 +12,8 @@
   let { onfail }: Props = $props();
 
   const isFetching = $derived(engine.percent !== null);
+  /** The file is fetched, and the app has not said that it is unpacked. */
+  const isUnpacking = $derived(engine.percent === 100);
   const wait = $derived(engine.state?.opensInMinutes ?? null);
   const isClosed = $derived(isFetching || wait !== null);
   const outcome = $derived(
@@ -37,8 +39,12 @@
   <p>{text.enginePrivacy}</p>
   {#if isFetching}
     <div class="working">
-      <progress aria-label={text.downloadingEngine} max="100" value={engine.percent}></progress>
-      <span aria-hidden="true">{engine.percent}%</span>
+      <progress
+        aria-label={isUnpacking ? text.unpackingEngine : text.downloadingEngine}
+        max="100"
+        value={engine.percent}
+      ></progress>
+      <span aria-hidden="true">{isUnpacking ? text.unpackingEngine : `${engine.percent}%`}</span>
     </div>
   {/if}
   <p role="status">{isFetching ? "" : outcome.join(" ")}</p>

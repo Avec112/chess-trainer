@@ -381,6 +381,7 @@ export const text = {
   engineBusy: "It is going through your games, and cannot be removed until that is done.",
   downloadEngine: (megabytes: number) => `Download Stockfish, about ${megabytes} MB`,
   downloadingEngine: "Downloading Stockfish",
+  unpackingEngine: "Unpacking Stockfish",
   removeEngine: "Remove Stockfish",
   engineFailures: {
     "no-connection": "GitHub could not be reached, so Stockfish was not downloaded.",
