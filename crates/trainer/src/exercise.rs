@@ -544,7 +544,7 @@ fn threat(board: &Board) -> Option<PlayedMove> {
     find_mate(&passed).map(|mate| describe(&passed, mate))
 }
 
-fn describe(board: &Board, played: Move) -> PlayedMove {
+pub(crate) fn describe(board: &Board, played: Move) -> PlayedMove {
     let san = util::display_san_move(board, played).to_string();
     PlayedMove::new(board, played, san, String::new())
 }

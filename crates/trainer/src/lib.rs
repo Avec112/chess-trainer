@@ -22,6 +22,7 @@ mod session;
 mod snapshot;
 mod storage;
 mod tactics;
+mod turning_point;
 
 use std::{collections::VecDeque, path::PathBuf};
 
@@ -60,6 +61,9 @@ pub use session::{Mode, MoveOutcome, MoveResult, Progress, SessionView, Turn};
 use snapshot::Snapshot;
 use storage::Storage;
 pub use tactics::tactic;
+pub use turning_point::{
+    Care, ExerciseKind, Gain, Judge, JudgedLine, Score, Stopped, TurningPoint, turning_points,
+};
 
 /// The names of the piece set and the board. The UI knows which there are.
 /// Empty until the player chooses.
