@@ -1,14 +1,14 @@
 //! Exercises: positions from outside the Openings, with a stored solution. Any
 //! mate is right too.
 
-use cozy_chess::{Board, Color, GameStatus, Move, Piece, util};
+use cozy_chess::{Board, GameStatus, Move, Piece, util};
 use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    ContentError, Level, MoveOutcome, NextPack, PlayedMove, Position, Progress, Side, SquareMove,
-    Turn,
-    position::legal_moves,
+    ContentError, ExerciseKind, Level, MoveOutcome, NextPack, PlayedMove, Position, Progress, Side,
+    SquareMove, Turn,
+    position::{legal_moves, play_uci},
     round::{LastTry, MOST_TASKS, Round},
     schedule::{Schedule, is_due},
     session::{WRONG_MOVES_BEFORE_ARROW, WRONG_MOVES_BEFORE_HIGHLIGHT},
@@ -25,10 +25,13 @@ pub enum Motif {
     Pin,
     Skewer,
     DiscoveredAttack,
+    /// The player's own Turning Points. It has no Packs, no examples and no
+    /// Level.
+    YourGames,
 }
 
 impl Motif {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::MateInOne,
         Self::MateInTwo,
         Self::DefendAgainstMate,
@@ -36,6 +39,7 @@ impl Motif {
         Self::Pin,
         Self::Skewer,
         Self::DiscoveredAttack,
+        Self::YourGames,
     ];
 
     /// The name it is stored under, the same as in files and in the UI.
@@ -48,13 +52,14 @@ impl Motif {
             Self::Pin => "pin",
             Self::Skewer => "skewer",
             Self::DiscoveredAttack => "discovered-attack",
+            Self::YourGames => "your-games",
         }
     }
 
     /// How many moves the solution has, the opponent's reply included.
     fn solution_length(self) -> usize {
         match self {
-            Self::MateInOne | Self::DefendAgainstMate => 1,
+            Self::MateInOne | Self::DefendAgainstMate | Self::YourGames => 1,
             Self::MateInTwo | Self::Fork | Self::Pin | Self::Skewer | Self::DiscoveredAttack => 3,
         }
     }
@@ -82,6 +87,23 @@ pub(crate) struct Exercise {
     last_move: Option<PlayedMove>,
     /// The player's moves, with the opponent's replies between them.
     solution: Vec<Move>,
+    /// `None` unless it is made from one of the player's own games.
+    in_game: Option<PlayedInGame>,
+}
+
+/// What happened in the player's own game, where an Exercise is made from it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayedInGame {
+    pub kind: ExerciseKind,
+    /// The Side the player had in the game.
+    pub side: Side,
+    /// The move the player played, in standard notation.
+    pub san: String,
+    /// As players number moves.
+    pub move_number: u32,
+    /// The day the game ended where the player is, such as `2026-12-27`.
+    pub day: String,
 }
 
 /// The Exercises for one Motif at one Level.
@@ -141,6 +163,8 @@ impl Exercise {
             Motif::Fork | Motif::Pin | Motif::Skewer | Motif::DiscoveredAttack => {
                 has_last_move && takes_piece
             }
+            // No file has them. They are made from the player's own games.
+            Motif::YourGames => false,
         };
         if solution.len() != motif.solution_length() || !is_solved {
             return Err(invalid());
@@ -151,14 +175,40 @@ impl Exercise {
             start,
             last_move,
             solution,
+            in_game: None,
+        })
+    }
+
+    /// An Exercise from one of the player's own games. `moves` are played from
+    /// the position, written as `e2e4`. The last is the one to find, and the
+    /// one before it is shown as the last move. `None` if they are not legal.
+    pub(crate) fn from_game(
+        id: String,
+        fen: &str,
+        moves: &[&str],
+        in_game: PlayedInGame,
+    ) -> Option<Self> {
+        let mut start = Board::from_fen(fen, false).ok()?;
+        let (solution, before) = moves.split_last()?;
+        let mut last_move = None;
+        for uci in before {
+            let (played, after) = play_uci(&start, uci)?;
+            last_move = Some(describe(&start, played));
+            start = after;
+        }
+        let (solution, _) = play_uci(&start, solution)?;
+        Some(Self {
+            id,
+            motif: Motif::YourGames,
+            start,
+            last_move,
+            solution: vec![solution],
+            in_game: Some(in_game),
         })
     }
 
     fn side(&self) -> Side {
-        match self.start.side_to_move() {
-            Color::White => Side::White,
-            Color::Black => Side::Black,
-        }
+        Side::to_move(&self.start)
     }
 
     fn position(&self) -> Position {
@@ -389,6 +439,9 @@ pub struct ExerciseView {
     /// How many moves the player has left to find.
     pub moves_left: usize,
     pub progress: Progress,
+    /// What happened in the player's own game, if the Exercise is made from
+    /// one. `None` while the Motif is secret.
+    pub in_game: Option<PlayedInGame>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -459,6 +512,10 @@ impl ExerciseSession {
                 .collect(),
             wrong_moves: self.wrong_moves,
             moves_left: (exercise.solution.len() - self.step).div_ceil(2),
+            in_game: exercise
+                .in_game
+                .clone()
+                .filter(|_| !progress.origin_is_secret),
             progress,
         }
     }

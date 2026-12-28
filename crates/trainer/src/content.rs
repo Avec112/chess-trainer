@@ -84,11 +84,15 @@ pub enum Side {
 }
 
 impl Side {
-    pub(crate) fn is_to_move(self, board: &Board) -> bool {
+    pub(crate) fn to_move(board: &Board) -> Self {
         match board.side_to_move() {
-            Color::White => self == Side::White,
-            Color::Black => self == Side::Black,
+            Color::White => Self::White,
+            Color::Black => Self::Black,
         }
+    }
+
+    pub(crate) fn is_to_move(self, board: &Board) -> bool {
+        self == Self::to_move(board)
     }
 
     /// Whether this Side makes the next move after `moves` moves by White and

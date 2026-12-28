@@ -1,11 +1,20 @@
 //! Turning Points in the player's own games, with a scripted judge in place of
 //! the Engine.
 
+mod common;
+
+use std::path::Path;
+
+use common::{Calendar, trainer};
 use cozy_chess::{Board, util};
+use jiff::{Timestamp, ToSpan};
 use trainer::{
-    Care, ExerciseKind, Gain, Game, GameResult, Judge, JudgedLine, Score, Side, Stopped,
-    TurningPoint, turning_points,
+    Account, Advice, Care, Content, ExerciseFile, ExerciseKind, ExerciseView, Gain, Game,
+    GameResult, Judge, JudgedLine, Level, Motif, MotifSummary, MoveOutcome, Outlook, Score, Side,
+    Site, Stopped, Trainer, Turn, TurningPoint, turning_points,
 };
+
+const OWN: Motif = Motif::YourGames;
 
 /// What the judge says about the position after so many moves of the game.
 type Said = (usize, Care, Vec<JudgedLine>);
@@ -132,6 +141,14 @@ fn queen_left(best: (Score, &str), second: Score, answer: Score) -> Vec<Said> {
 fn queen_not_taken() -> Vec<Said> {
     let best = (Score::Pawns(800), "f3h4 b8c6 b1c3");
     queen_left(best, Score::Pawns(20), Score::Pawns(-20))
+}
+
+fn cost() -> Vec<TurningPoint> {
+    found(Side::Black, SCHOLARS_MATE, mate_allowed()).0
+}
+
+fn missed() -> Vec<TurningPoint> {
+    found(Side::White, QUEEN_LEFT, queen_not_taken()).0
 }
 
 #[test]
@@ -457,4 +474,628 @@ fn a_line_is_kept_as_far_as_it_is_legal() {
     let (points, _) = found(Side::Black, SCHOLARS_MATE, said);
     // The pawn is in the way of the queen now.
     assert_eq!(points[0].best_line, ["g7g6"]);
+}
+
+fn lichess(username: &str) -> Account {
+    Account::new(Site::Lichess, username).unwrap()
+}
+
+/// A time on a day in January 2026.
+fn on(day: i8) -> Timestamp {
+    format!("2026-01-{day:02}T10:00:00Z").parse().unwrap()
+}
+
+/// One mate in one that ships, at Beginner.
+fn open(calendar: &Calendar, database: &Path) -> Trainer {
+    let content = Content {
+        exercises: &[ExerciseFile {
+            motif: Motif::MateInOne,
+            level: Level::Beginner,
+            rows: "a,7k/p5pp/8/8/8/8/4Q1PP/3R2K1 b - - 0 1,a7a6 d1d8",
+        }],
+        ..Content::default()
+    };
+    Trainer::with_content(calendar.environment(database), content).unwrap()
+}
+
+/// A Trainer with an Account, whose two games each have a Turning Point.
+fn with_two_games(calendar: &Calendar, database: &Path) -> (Trainer, Account) {
+    let mut trainer = open(calendar, database);
+    let account = lichess("zoe");
+    trainer.add_account(&account).unwrap();
+    trainer
+        .save_gone_through(&account, on(9), &missed())
+        .unwrap();
+    trainer
+        .save_gone_through(&account, on(12), &cost())
+        .unwrap();
+    (trainer, account)
+}
+
+fn own(trainer: &Trainer) -> MotifSummary {
+    let summary = trainer.exercises_screen().unwrap().motifs.pop().unwrap();
+    assert_eq!(summary.motif, OWN);
+    assert_eq!(summary, trainer.turning_points().unwrap().exercises);
+    summary
+}
+
+/// Solves the Exercise at hand: the one that ships, or one from the two games.
+fn solve(trainer: &mut Trainer, view: &ExerciseView) -> ExerciseView {
+    let mut ways = [("d1", "d8"), ("f3", "h4"), ("h5", "f7")].into_iter();
+    let is_legal = |from, to| {
+        view.legal_moves
+            .iter()
+            .any(|m| m.from == from && m.to == to)
+    };
+    let (from, to) = ways.find(|&(from, to)| is_legal(from, to)).unwrap();
+    let result = trainer.play_exercise_move(from, to, 0).unwrap();
+    assert_eq!(result.outcome, MoveOutcome::Correct);
+    assert_eq!(result.exercise.turn, Turn::Complete);
+    result.exercise
+}
+
+/// Solves a whole session, and returns each Exercise as it was solved.
+fn solve_all(trainer: &mut Trainer, first: Option<ExerciseView>) -> Vec<ExerciseView> {
+    let mut solved = vec![];
+    let mut next = first;
+    while let Some(view) = next {
+        solved.push(solve(trainer, &view));
+        next = trainer.next_exercise().unwrap();
+    }
+    solved
+}
+
+fn count(database: &Path, table: &str) -> u32 {
+    let database = rusqlite::Connection::open(database).unwrap();
+    let query = format!("SELECT count(*) FROM {table}");
+    database.query_row(&query, (), |row| row.get(0)).unwrap()
+}
+
+#[test]
+fn turning_points_are_kept_and_shown_with_the_newest_game_first() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let calendar = Calendar::starting_in_january();
+    let (trainer, _) = with_two_games(&calendar, &database);
+    let screen = trainer.turning_points().unwrap();
+    assert_eq!(screen.games, 2);
+    assert_eq!(screen.first_day.as_deref(), Some("2026-01-09"));
+    assert_eq!(screen.last_day.as_deref(), Some("2026-01-12"));
+    assert_eq!(screen.advice, []);
+    let [cost, missed] = &screen.turning_points[..] else {
+        panic!("one in each game");
+    };
+
+    assert_eq!((cost.day.as_str(), cost.side), ("2026-01-12", Side::Black));
+    assert_eq!((cost.move_number, cost.missed), (3, false));
+    assert_eq!(cost.gain, Some(Gain::MateInOne));
+    assert_eq!(cost.position.last_move.as_ref().unwrap().san, "Qh5");
+    assert_eq!(
+        (cost.played.san.as_str(), cost.played.to.as_str()),
+        ("Nf6", "f6")
+    );
+    assert_eq!(cost.position_after.last_move.as_ref(), Some(&cost.played));
+    assert_eq!(cost.answer.as_ref().unwrap().san, "Qxf7#");
+    assert_eq!(cost.best.san, "g6");
+    assert_eq!(cost.best_line, ["g6", "Qf3", "Nf6"]);
+    assert_eq!(cost.answer_line, ["Qxf7#"]);
+    assert_eq!((cost.before, cost.after), (Outlook::Even, Outlook::Losing));
+    assert!(cost.is_exercise);
+
+    assert_eq!(
+        (missed.day.as_str(), missed.side),
+        ("2026-01-09", Side::White)
+    );
+    assert_eq!((missed.missed, missed.gain), (true, Some(Gain::Piece)));
+    assert_eq!(missed.position.last_move.as_ref().unwrap().san, "Qh4");
+    assert_eq!(
+        (missed.played.san.as_str(), missed.best.san.as_str()),
+        ("Nc3", "Nxh4")
+    );
+    assert_eq!(missed.answer_line, ["Qe7", "d4"]);
+    assert_eq!(
+        (missed.before, missed.after),
+        (Outlook::Winning, Outlook::Even)
+    );
+    assert_ne!(cost.id, missed.id);
+
+    drop(trainer);
+    let trainer = open(&calendar, &database);
+    assert_eq!(trainer.turning_points().unwrap(), screen);
+}
+
+#[test]
+fn the_words_for_a_chance_change_at_20_40_60_and_80() {
+    let folder = tempfile::tempdir().unwrap();
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = open(&calendar, &folder.path().join("progress.sqlite"));
+    let account = lichess("zoe");
+    trainer.add_account(&account).unwrap();
+    let chances = [(100, 80), (79, 60), (59, 40), (39, 20), (19, 0)];
+    for (minute, (chance_before, chance_after)) in (0..).zip(chances) {
+        let point = TurningPoint {
+            chance_before,
+            chance_after,
+            ..missed().remove(0)
+        };
+        let ended_at = on(1) + minute.minutes();
+        trainer
+            .save_gone_through(&account, ended_at, &[point])
+            .unwrap();
+    }
+    let mut shown = trainer.turning_points().unwrap().turning_points;
+    shown.reverse();
+    let words = [
+        Outlook::Winning,
+        Outlook::Better,
+        Outlook::Even,
+        Outlook::Worse,
+        Outlook::Losing,
+    ];
+    for (point, word) in shown.iter().zip(words) {
+        assert_eq!((point.before, point.after), (word, word));
+    }
+}
+
+#[test]
+fn the_newest_game_gone_through_is_known_for_each_account() {
+    let calendar = Calendar::starting_in_january();
+    let (mut trainer, zoe) = with_two_games(&calendar, Path::new(":memory:"));
+    let other = lichess("other");
+    trainer.add_account(&other).unwrap();
+    assert_eq!(trainer.games_gone_through_to(&zoe).unwrap(), Some(on(12)));
+    assert_eq!(trainer.games_gone_through_to(&other).unwrap(), None);
+    // A game without Turning Points is gone through too.
+    trainer.save_gone_through(&other, on(20), &[]).unwrap();
+    assert_eq!(trainer.games_gone_through_to(&other).unwrap(), Some(on(20)));
+    assert_eq!(trainer.games_gone_through_to(&zoe).unwrap(), Some(on(12)));
+
+    // The same game again changes nothing, and neither does an unknown Account.
+    trainer.save_gone_through(&zoe, on(12), &cost()).unwrap();
+    let unknown = lichess("unknown");
+    trainer
+        .save_gone_through(&unknown, on(25), &cost())
+        .unwrap();
+    assert_eq!(trainer.games_gone_through_to(&unknown).unwrap(), None);
+    let screen = trainer.turning_points().unwrap();
+    assert_eq!((screen.games, screen.turning_points.len()), (3, 2));
+    assert_eq!(screen.last_day.as_deref(), Some("2026-01-20"));
+}
+
+#[test]
+fn removing_the_account_removes_its_games_and_the_tries() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let calendar = Calendar::starting_in_january();
+    let (mut trainer, zoe) = with_two_games(&calendar, &database);
+    let other = lichess("other");
+    trainer.add_account(&other).unwrap();
+    trainer
+        .save_gone_through(&other, on(20), &missed())
+        .unwrap();
+    let first = trainer.start_exercises(Some(OWN)).unwrap();
+    assert_eq!(solve_all(&mut trainer, first).len(), 3);
+    let first = trainer.start_exercises(Some(Motif::MateInOne)).unwrap();
+    solve_all(&mut trainer, first);
+    assert_eq!(count(&database, "exercise_try"), 4);
+    trainer.start_exercises(Some(OWN)).unwrap();
+
+    trainer.remove_account(&zoe).unwrap();
+    assert_eq!(count(&database, "game_gone_through"), 1);
+    assert_eq!(count(&database, "turning_point"), 1);
+    assert_eq!(
+        count(&database, "exercise_try"),
+        2,
+        "the other's, and the mate"
+    );
+    assert_eq!(trainer.games_gone_through_to(&zoe).unwrap(), None);
+    let screen = trainer.turning_points().unwrap();
+    assert_eq!((screen.games, screen.turning_points.len()), (1, 1));
+    assert_eq!(screen.first_day.as_deref(), Some("2026-01-20"));
+    assert_eq!((own(&trainer).total, own(&trainer).solved), (1, 1));
+    // The session may have had its Exercises.
+    assert!(trainer.next_exercise().is_err());
+
+    trainer.remove_account(&other).unwrap();
+    for table in ["game_gone_through", "turning_point"] {
+        assert_eq!(count(&database, table), 0);
+    }
+    assert_eq!(count(&database, "exercise_try"), 1);
+    let summary = own(&trainer);
+    assert_eq!((summary.total, summary.is_started), (0, false));
+    assert_eq!(trainer.start_exercises(Some(OWN)).unwrap(), None);
+    drop(trainer);
+    assert_eq!(own(&open(&calendar, &database)).total, 0);
+}
+
+#[test]
+fn a_new_turning_point_never_gets_the_tries_of_a_removed_one() {
+    let calendar = Calendar::starting_in_january();
+    let (mut trainer, zoe) = with_two_games(&calendar, Path::new(":memory:"));
+    let ids = |trainer: &Trainer| {
+        let shown = trainer.turning_points().unwrap().turning_points;
+        shown.iter().map(|it| it.id).collect::<Vec<_>>()
+    };
+    let before = ids(&trainer);
+    trainer.remove_account(&zoe).unwrap();
+    trainer.add_account(&zoe).unwrap();
+    trainer.save_gone_through(&zoe, on(9), &missed()).unwrap();
+    assert!(ids(&trainer).iter().all(|id| !before.contains(id)));
+}
+
+#[test]
+fn reset_progress_keeps_the_turning_points_and_removes_the_tries() {
+    let calendar = Calendar::starting_in_january();
+    let (mut trainer, _) = with_two_games(&calendar, Path::new(":memory:"));
+    let shown = trainer.turning_points().unwrap().turning_points;
+    let first = trainer.start_exercises(Some(OWN)).unwrap();
+    solve_all(&mut trainer, first);
+    let summary = own(&trainer);
+    assert_eq!((summary.solved, summary.is_started), (2, true));
+
+    trainer.reset_progress().unwrap();
+    assert_eq!(trainer.turning_points().unwrap().turning_points, shown);
+    let summary = own(&trainer);
+    assert_eq!((summary.total, summary.solved), (2, 0));
+    assert!(!summary.is_started);
+}
+
+/// A Turning Point with something that was there.
+fn point(gain: Option<Gain>, missed: bool) -> TurningPoint {
+    TurningPoint {
+        gain,
+        missed,
+        ..self::missed().remove(0)
+    }
+}
+
+/// A Trainer with games that ended a minute apart, each with these Turning Points.
+fn with_games(games: &[&[TurningPoint]]) -> Trainer {
+    let mut trainer = trainer();
+    let account = lichess("zoe");
+    trainer.add_account(&account).unwrap();
+    for (minute, points) in (0..).zip(games) {
+        let ended_at = on(1) + minute.minutes();
+        trainer
+            .save_gone_through(&account, ended_at, points)
+            .unwrap();
+    }
+    trainer
+}
+
+fn advice(games: &[&[TurningPoint]]) -> Vec<Advice> {
+    with_games(games).turning_points().unwrap().advice
+}
+
+#[test]
+fn advice_needs_three_games_with_the_same() {
+    let piece = point(Some(Gain::Piece), true);
+    // Twice in one game is one game.
+    let twice = [piece.clone(), piece.clone()];
+    assert_eq!(advice(&[&twice, &twice, &[]]), []);
+    let expected = Advice {
+        gain: Gain::Piece,
+        missed: true,
+        games: 3,
+        of_games: 4,
+        train: OWN,
+    };
+    assert_eq!(advice(&[&twice, &twice, &[], &twice]), [expected]);
+
+    // Missing it and allowing it are two things, and what has no name gives none.
+    let allowed = [point(Some(Gain::Piece), false)];
+    let unnamed = [point(None, true)];
+    let games: [&[_]; 7] = [
+        &twice, &twice, &allowed, &allowed, &unnamed, &unnamed, &unnamed,
+    ];
+    assert_eq!(advice(&games), []);
+}
+
+#[test]
+fn advice_is_at_most_three_with_the_most_games_first_and_a_motif_each() {
+    let games = |counts: &[(Gain, bool, usize)]| {
+        let games = counts.iter().flat_map(|&(gain, missed, games)| {
+            std::iter::repeat_n(vec![point(Some(gain), missed)], games)
+        });
+        games.collect::<Vec<_>>()
+    };
+    let train = |counts: &[(Gain, bool, usize)]| {
+        let games = games(counts);
+        let games: Vec<_> = games.iter().map(Vec::as_slice).collect();
+        let advice = advice(&games).into_iter();
+        advice.map(|it| (it.train, it.games)).collect::<Vec<_>>()
+    };
+    assert_eq!(
+        train(&[
+            (Gain::DiscoveredAttack, true, 3),
+            (Gain::Skewer, false, 4),
+            (Gain::Fork, false, 6),
+            (Gain::Pin, true, 5),
+        ]),
+        [(Motif::Fork, 6), (Motif::Pin, 5), (Motif::Skewer, 4)]
+    );
+    // Mate that is allowed trains the defence, in one move or in two.
+    assert_eq!(
+        train(&[
+            (Gain::MateInOne, true, 3),
+            (Gain::MateInTwo, false, 4),
+            (Gain::MateInOne, false, 5),
+            (Gain::MateInTwo, true, 3),
+            (Gain::Fork, true, 3),
+            (Gain::Fork, false, 4),
+        ]),
+        [
+            (Motif::DefendAgainstMate, 5),
+            (Motif::Fork, 4),
+            (Motif::MateInOne, 3)
+        ]
+    );
+    assert_eq!(
+        train(&[
+            (Gain::MateInTwo, true, 3),
+            (Gain::DiscoveredAttack, false, 3)
+        ]),
+        [(Motif::MateInTwo, 3), (Motif::DiscoveredAttack, 3)]
+    );
+}
+
+#[test]
+fn advice_is_made_from_the_40_games_that_ended_last() {
+    let pin = [point(Some(Gain::Pin), true)];
+    let mut games: Vec<&[TurningPoint]> = vec![&pin[..]; 3];
+    games.resize(40, &[]);
+    let advice = |games: &[&[TurningPoint]]| {
+        let advice = self::advice(games).into_iter();
+        advice.map(|it| (it.games, it.of_games)).collect::<Vec<_>>()
+    };
+    assert_eq!(advice(&games), [(3, 40)]);
+    games.push(&[]);
+    assert_eq!(advice(&games), []);
+}
+
+#[test]
+fn a_beginner_is_not_shown_what_has_no_name_at_once() {
+    let mut trainer = with_games(&[&[point(None, false)]]);
+    for (level, shows_unnamed) in [
+        (Level::Beginner, false),
+        (Level::Improving, true),
+        (Level::Experienced, true),
+    ] {
+        trainer.set_level(level).unwrap();
+        let screen = trainer.turning_points().unwrap();
+        assert_eq!(screen.shows_unnamed, shows_unnamed);
+        // They are sent all the same.
+        assert_eq!(screen.turning_points.len(), 1);
+    }
+}
+
+#[test]
+fn without_games_the_motif_has_nothing_to_train() {
+    let mut trainer = trainer();
+    let expected = MotifSummary {
+        motif: OWN,
+        total: 0,
+        fetched: 0,
+        next_pack: None,
+        solved: 0,
+        due: 0,
+        returns_in_days: None,
+        is_started: false,
+    };
+    assert_eq!(own(&trainer), expected);
+    assert_eq!(OWN.name(), "your-games");
+    assert!(trainer.examples(OWN).is_empty());
+    assert_eq!(trainer.start_exercises(Some(OWN)).unwrap(), None);
+    // There is no Pack to fetch, so no wait starts.
+    assert_eq!(trainer.start_fetch(OWN).unwrap(), None);
+    let screen = trainer.exercises_screen().unwrap();
+    assert_eq!(screen.fetch_opens_in_minutes, None);
+    let screen = trainer.turning_points().unwrap();
+    assert_eq!(
+        (screen.games, screen.first_day, screen.last_day),
+        (0, None, None)
+    );
+    assert_eq!(screen.turning_points, []);
+}
+
+#[test]
+fn no_file_or_pack_has_exercises_from_the_players_games() {
+    let rows = "a,7k/p5pp/8/8/8/8/4Q1PP/3R2K1 b - - 0 1,a7a6 d1d8";
+    let open = |content: Content| {
+        let calendar = Calendar::starting_in_january();
+        Trainer::with_content(calendar.environment(Path::new(":memory:")), content)
+    };
+    let files = [ExerciseFile {
+        motif: OWN,
+        level: Level::Beginner,
+        rows,
+    }];
+    let in_files = Content {
+        exercises: &files,
+        ..Content::default()
+    };
+    assert!(open(in_files).is_err());
+    let in_packs = Content {
+        packs: Some("your-games,beginner,1,2,40,aa"),
+        ..Content::default()
+    };
+    assert!(open(in_packs).is_err());
+}
+
+#[test]
+fn the_better_move_is_found_after_the_opponents_last_move() {
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = open(&calendar, Path::new(":memory:"));
+    let account = lichess("zoe");
+    trainer.add_account(&account).unwrap();
+    trainer
+        .save_gone_through(&account, on(9), &missed())
+        .unwrap();
+    let view = trainer.start_exercises(Some(OWN)).unwrap().unwrap();
+    assert_eq!((view.motif, view.side), (Some(OWN), Side::White));
+    assert_eq!((view.turn, view.moves_left), (Turn::Player, 1));
+    assert_eq!(view.position.last_move.as_ref().unwrap().san, "Qh4");
+    let in_game = view.in_game.clone().unwrap();
+    assert_eq!(
+        (in_game.kind, in_game.side),
+        (ExerciseKind::Better, Side::White)
+    );
+    assert_eq!((in_game.san.as_str(), in_game.move_number), ("Nc3", 3));
+    assert_eq!(in_game.day, "2026-01-09");
+
+    // The move from the game is a Wrong Move like any other.
+    let result = trainer.play_exercise_move("b1", "c3", 0).unwrap();
+    assert!(matches!(result.outcome, MoveOutcome::WrongMove { .. }));
+    let solved = solve(&mut trainer, &view);
+    assert_eq!(solved.position.last_move.unwrap().san, "Nxh4");
+    assert_eq!(solved.in_game, Some(in_game));
+}
+
+#[test]
+fn the_answer_is_found_from_the_opponents_side() {
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = open(&calendar, Path::new(":memory:"));
+    let account = lichess("zoe");
+    trainer.add_account(&account).unwrap();
+    trainer
+        .save_gone_through(&account, on(12), &cost())
+        .unwrap();
+    let view = trainer.start_exercises(Some(OWN)).unwrap().unwrap();
+    // The player had Black, and their own move is the last one.
+    assert_eq!((view.side, view.moves_left), (Side::White, 1));
+    assert_eq!(view.position.last_move.as_ref().unwrap().san, "Nf6");
+    let in_game = view.in_game.clone().unwrap();
+    assert_eq!(
+        (in_game.kind, in_game.side),
+        (ExerciseKind::Answer, Side::Black)
+    );
+    assert_eq!((in_game.san.as_str(), in_game.move_number), ("Nf6", 3));
+    let solved = solve(&mut trainer, &view);
+    assert_eq!(solved.position.last_move.unwrap().san, "Qxf7#");
+}
+
+#[test]
+fn any_mate_solves_an_exercise_from_a_game() {
+    // The judge prefers to take the knight, but the mate is right too.
+    let mut said = mate_allowed();
+    said[3] = careful(
+        6,
+        &[(Score::Pawns(900), "c4f7 e8e7"), (Score::Pawns(0), "h5f3")],
+    );
+    let points = found(Side::Black, SCHOLARS_MATE, said).0;
+    assert_eq!(points[0].exercise, Some(ExerciseKind::Answer));
+    assert_eq!(points[0].answer_line[0], "c4f7");
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = open(&calendar, Path::new(":memory:"));
+    let account = lichess("zoe");
+    trainer.add_account(&account).unwrap();
+    trainer
+        .save_gone_through(&account, on(12), &points)
+        .unwrap();
+    let view = trainer.start_exercises(Some(OWN)).unwrap().unwrap();
+    solve(&mut trainer, &view);
+}
+
+#[test]
+fn a_missed_exercise_from_a_game_returns_after_1_3_and_7_days() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = open(&calendar, &database);
+    let account = lichess("zoe");
+    trainer.add_account(&account).unwrap();
+    trainer
+        .save_gone_through(&account, on(9), &missed())
+        .unwrap();
+    let due = |trainer: &Trainer| trainer.start_screen().unwrap().due_exercises;
+
+    let view = trainer.start_exercises(Some(OWN)).unwrap().unwrap();
+    trainer.play_exercise_move("b1", "c3", 0).unwrap();
+    solve(&mut trainer, &view);
+    // It returns at the end of the session, which does not count.
+    let again = trainer.next_exercise().unwrap().unwrap();
+    solve(&mut trainer, &again);
+    assert_eq!(trainer.next_exercise().unwrap(), None);
+    assert_eq!((own(&trainer).returns_in_days, due(&trainer)), (Some(1), 0));
+    assert!(own(&trainer).is_started);
+
+    for (days, returns_in_days) in [(1, Some(3)), (3, Some(7)), (7, None)] {
+        calendar.advance(days - 1);
+        assert_eq!(trainer.start_exercises(Some(OWN)).unwrap(), None);
+        calendar.advance(1);
+        assert_eq!((own(&trainer).due, due(&trainer)), (1, 1));
+        // After a restart too: the id is the same.
+        trainer = open(&calendar, &database);
+        // On Today it is asked with the others that are Due, and named when solved.
+        let view = trainer.start_due_exercises().unwrap().unwrap();
+        assert_eq!((view.motif, &view.in_game), (None, &None));
+        let solved = solve(&mut trainer, &view);
+        assert_eq!(solved.motif, Some(OWN));
+        assert_eq!(solved.in_game.unwrap().san, "Nc3");
+        assert_eq!(own(&trainer).returns_in_days, returns_in_days);
+        assert_eq!(due(&trainer), 0);
+    }
+    assert_eq!(own(&trainer).solved, 1);
+}
+
+#[test]
+fn mixed_exercises_have_those_from_games_once_they_are_started() {
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = open(&calendar, Path::new(":memory:"));
+    let account = lichess("zoe");
+    trainer.add_account(&account).unwrap();
+    let offered = |trainer: &Trainer| trainer.exercises_screen().unwrap().mixed_exercises;
+    let first = trainer.start_exercises(Some(Motif::MateInOne)).unwrap();
+    solve_all(&mut trainer, first);
+    assert!(!offered(&trainer));
+
+    // With Exercises, but none tried.
+    trainer
+        .save_gone_through(&account, on(9), &missed())
+        .unwrap();
+    assert!(!offered(&trainer));
+    let first = trainer.start_exercises(None).unwrap();
+    assert_eq!(first.as_ref().unwrap().progress.total, 1);
+
+    let first = trainer.start_exercises(Some(OWN)).unwrap();
+    solve_all(&mut trainer, first);
+    assert!(offered(&trainer));
+    let first = trainer.start_exercises(None).unwrap().unwrap();
+    assert_eq!((first.progress.total, first.motif), (2, None));
+    assert_eq!(first.in_game, None);
+    let solved = solve_all(&mut trainer, Some(first));
+    let mut motifs: Vec<_> = solved.iter().map(|it| it.motif.unwrap()).collect();
+    motifs.sort_by_key(|motif| motif.name());
+    assert_eq!(motifs, [Motif::MateInOne, OWN]);
+    for it in solved {
+        assert_eq!(it.in_game.is_some(), it.motif == Some(OWN));
+    }
+
+    // Without Exercises again.
+    trainer.remove_account(&account).unwrap();
+    assert!(!offered(&trainer));
+    let first = trainer.start_exercises(None).unwrap();
+    assert_eq!(first.unwrap().progress.total, 1);
+}
+
+#[test]
+fn exercises_from_games_are_the_same_at_every_level() {
+    let calendar = Calendar::starting_in_january();
+    let (mut trainer, _) = with_two_games(&calendar, Path::new(":memory:"));
+    let view = trainer.start_exercises(Some(OWN)).unwrap().unwrap();
+    let wrong = view.legal_moves.iter().find(|m| m.from == "a2").unwrap();
+    trainer.play_exercise_move("a2", &wrong.to, 0).unwrap();
+    calendar.advance(1);
+    let at_beginner = own(&trainer);
+    assert_eq!((at_beginner.total, at_beginner.due), (2, 1));
+    for level in [Level::Improving, Level::Experienced] {
+        trainer.set_level(level).unwrap();
+        assert_eq!(own(&trainer), at_beginner);
+        assert_eq!(trainer.start_screen().unwrap().due_exercises, 1);
+        let first = trainer.start_exercises(Some(OWN)).unwrap().unwrap();
+        assert_eq!(first.progress.total, 2);
+    }
+    // The one that ships is at Beginner only.
+    let motifs = trainer.exercises_screen().unwrap().motifs;
+    assert_eq!(motifs[0].total, 0);
 }

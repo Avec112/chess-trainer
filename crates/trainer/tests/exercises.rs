@@ -136,7 +136,9 @@ fn every_level_has_twenty_exercises_and_two_examples() {
             Motif::ALL
         );
         for it in motifs {
-            assert_eq!((it.total, it.fetched, it.solved), (20, 0, 0));
+            // Those from the player's own games do not ship in the app.
+            let total = if it.motif == Motif::YourGames { 0 } else { 20 };
+            assert_eq!((it.total, it.fetched, it.solved), (total, 0, 0));
             assert_eq!((it.returns_in_days, it.is_started), (None, false));
         }
     }

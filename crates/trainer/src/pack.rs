@@ -35,8 +35,10 @@ impl Pack {
         let read = |row: &str| {
             let mut fields = row.split(',');
             let motif = fields.next()?;
+            // Exercises from the player's own games come in no Pack.
+            let mut motifs = Motif::ALL.into_iter().filter(|&it| it != Motif::YourGames);
             let pack = Self {
-                motif: Motif::ALL.into_iter().find(|it| it.name() == motif)?,
+                motif: motifs.find(|it| it.name() == motif)?,
                 level: Level::from_name(fields.next()?)?,
                 number: fields.next()?.parse().ok()?,
                 exercises: fields.next()?.parse().ok()?,

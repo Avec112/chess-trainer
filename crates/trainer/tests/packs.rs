@@ -167,7 +167,9 @@ fn the_shipped_list_has_packs_for_every_level() {
     let mut trainer = trainer();
     for level in Level::ALL {
         trainer.set_level(level).unwrap();
-        for it in trainer.exercises_screen().unwrap().motifs {
+        let motifs = trainer.exercises_screen().unwrap().motifs;
+        // Those from the player's own games come in no Pack.
+        for it in motifs.into_iter().filter(|it| it.motif != Motif::YourGames) {
             let next = it.next_pack.unwrap();
             assert!((300..=1000).contains(&next.exercises));
             assert!(next.is_recommended);

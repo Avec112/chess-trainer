@@ -6,7 +6,8 @@ use jiff::{Timestamp, civil::Date};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, types::Type};
 
 use crate::{
-    Account, Amount, GameCounts, Level, Look, Motif, Period, Site, TrainerError,
+    Account, Amount, ExerciseKind, Gain, GameCounts, Level, Look, Motif, Period, Site,
+    TrainerError, TurningPoint,
     exercise::{Exercise, Standing},
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
@@ -14,6 +15,7 @@ use crate::{
     round::LastTry,
     schedule::Schedule,
     snapshot::Snapshot,
+    turning_point::StoredTurningPoint,
 };
 
 /// Each entry upgrades the database by one schema version.
@@ -139,6 +141,33 @@ const MIGRATIONS: &[&str] = &[
     // The names of the piece set and the board. Empty until the player chooses.
     "ALTER TABLE settings ADD COLUMN pieces TEXT NOT NULL DEFAULT '';
      ALTER TABLE settings ADD COLUMN board TEXT NOT NULL DEFAULT ''",
+    // The games the Engine has gone through, and the Turning Points in them.
+    // Only the Account and the end, in milliseconds since 1970, tell a game from
+    // another. The id of a Turning Point is never used again, since the tries at
+    // its Exercise are stored by it. `start` is the position before the
+    // opponent's last move, or before the player's move if it is the first of
+    // the game.
+    "CREATE TABLE game_gone_through (
+        id INTEGER PRIMARY KEY,
+        account_id INTEGER NOT NULL REFERENCES account (id),
+        ended_at INTEGER NOT NULL,
+        UNIQUE (account_id, ended_at)
+     ) STRICT;
+     CREATE TABLE turning_point (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        game_id INTEGER NOT NULL REFERENCES game_gone_through (id),
+        move_number INTEGER NOT NULL,
+        start TEXT NOT NULL,
+        opponent_move TEXT,
+        played TEXT NOT NULL,
+        best_line TEXT NOT NULL,
+        answer_line TEXT NOT NULL,
+        chance_before INTEGER NOT NULL,
+        chance_after INTEGER NOT NULL,
+        missed INTEGER NOT NULL,
+        gain TEXT,
+        exercise TEXT
+     ) STRICT",
 ];
 
 pub(crate) struct Storage {
@@ -566,6 +595,19 @@ impl Storage {
         if let Some(id) = self.account_id(account)? {
             transaction.execute("DELETE FROM game_count WHERE account_id = ?1", [id])?;
             transaction.execute("DELETE FROM game_departure WHERE account_id = ?1", [id])?;
+            let games = "SELECT id FROM game_gone_through WHERE account_id = ?1";
+            transaction.execute(
+                &format!(
+                    "DELETE FROM exercise_try WHERE motif = ?2 AND exercise_id IN (
+                        SELECT CAST(id AS TEXT) FROM turning_point WHERE game_id IN ({games}))"
+                ),
+                (id, Motif::YourGames.name()),
+            )?;
+            transaction.execute(
+                &format!("DELETE FROM turning_point WHERE game_id IN ({games})"),
+                [id],
+            )?;
+            transaction.execute("DELETE FROM game_gone_through WHERE account_id = ?1", [id])?;
             transaction.execute("DELETE FROM account WHERE id = ?1", [id])?;
         }
         transaction.commit()?;
@@ -756,6 +798,123 @@ impl Storage {
         }))
     }
 
+    /// When the newest game that is gone through for an Account ended.
+    pub(crate) fn games_gone_through_to(
+        &self,
+        account: &Account,
+    ) -> Result<Option<Timestamp>, TrainerError> {
+        let Some(id) = self.account_id(account)? else {
+            return Ok(None);
+        };
+        let ended_at = self.connection.query_row(
+            "SELECT max(ended_at) FROM game_gone_through WHERE account_id = ?1",
+            [id],
+            |row| {
+                let millis: Option<i64> = row.get(0)?;
+                millis.map(|millis| read_time(0, millis)).transpose()
+            },
+        )?;
+        Ok(ended_at)
+    }
+
+    /// Changes nothing if there is no such Account, or the game is stored already.
+    pub(crate) fn add_gone_through(
+        &self,
+        account: &Account,
+        ended_at: Timestamp,
+        turning_points: &[TurningPoint],
+    ) -> Result<(), TrainerError> {
+        let transaction = self.connection.unchecked_transaction()?;
+        let Some(account_id) = self.account_id(account)? else {
+            return Ok(());
+        };
+        let added = transaction.execute(
+            "INSERT INTO game_gone_through (account_id, ended_at) VALUES (?1, ?2)
+             ON CONFLICT DO NOTHING",
+            (account_id, ended_at.as_millisecond()),
+        )?;
+        if added == 0 {
+            return Ok(());
+        }
+        let game_id = transaction.last_insert_rowid();
+        for point in turning_points {
+            transaction.execute(
+                "INSERT INTO turning_point
+                 (game_id, move_number, start, opponent_move, played, best_line, answer_line,
+                  chance_before, chance_after, missed, gain, exercise)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+                (
+                    game_id,
+                    point.move_number,
+                    &point.start,
+                    &point.opponent_move,
+                    &point.played,
+                    point.best_line.join(" "),
+                    point.answer_line.join(" "),
+                    point.chance_before,
+                    point.chance_after,
+                    point.missed,
+                    point.gain.map(Gain::name),
+                    point.exercise.map(ExerciseKind::name),
+                ),
+            )?;
+        }
+        transaction.commit()?;
+        Ok(())
+    }
+
+    /// The id of each game that is gone through and when it ended, the newest
+    /// first.
+    pub(crate) fn games_gone_through(&self) -> Result<Vec<(i64, Timestamp)>, TrainerError> {
+        let mut query = self.connection.prepare(
+            "SELECT id, ended_at FROM game_gone_through ORDER BY ended_at DESC, id DESC",
+        )?;
+        let games = query
+            .query_map((), |row| Ok((row.get(0)?, read_time(1, row.get(1)?)?)))?
+            .collect::<Result<_, _>>()?;
+        Ok(games)
+    }
+
+    /// Every Turning Point, those of the newest game first.
+    pub(crate) fn turning_points(&self) -> Result<Vec<StoredTurningPoint>, TrainerError> {
+        let mut query = self.connection.prepare(
+            "SELECT turning_point.id, game_id, ended_at, move_number, start, opponent_move,
+                    played, best_line, answer_line, chance_before, chance_after, missed, gain,
+                    exercise
+             FROM turning_point JOIN game_gone_through ON game_gone_through.id = game_id
+             ORDER BY ended_at DESC, game_id DESC, turning_point.id",
+        )?;
+        let points = query
+            .query_map((), |row| {
+                let line = |column: usize| -> rusqlite::Result<Vec<String>> {
+                    let line: String = row.get(column)?;
+                    Ok(line.split_whitespace().map(str::to_owned).collect())
+                };
+                let gain: Option<String> = row.get(12)?;
+                let exercise: Option<String> = row.get(13)?;
+                Ok(StoredTurningPoint {
+                    id: row.get(0)?,
+                    game_id: row.get(1)?,
+                    ended_at: read_time(2, row.get(2)?)?,
+                    point: TurningPoint {
+                        move_number: row.get(3)?,
+                        start: row.get(4)?,
+                        opponent_move: row.get(5)?,
+                        played: row.get(6)?,
+                        best_line: line(7)?,
+                        answer_line: line(8)?,
+                        chance_before: row.get(9)?,
+                        chance_after: row.get(10)?,
+                        missed: row.get(11)?,
+                        gain: gain.as_deref().and_then(Gain::from_name),
+                        exercise: exercise.as_deref().and_then(ExerciseKind::from_name),
+                    },
+                })
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(points)
+    }
+
     /// A setting stored as the name of a choice.
     fn named_setting<T>(
         &self,
@@ -775,6 +934,12 @@ impl Storage {
         })?;
         Ok(setting)
     }
+}
+
+fn read_time(column: usize, millis: i64) -> rusqlite::Result<Timestamp> {
+    Timestamp::from_millisecond(millis).map_err(|error| {
+        rusqlite::Error::FromSqlConversionFailure(column, Type::Integer, Box::new(error))
+    })
 }
 
 fn read_date(column: usize, day: &str) -> rusqlite::Result<Date> {

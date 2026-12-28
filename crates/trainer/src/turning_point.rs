@@ -2,10 +2,21 @@
 //! lower chance of winning than the best move, as an Engine judges it. The
 //! Trainer never starts the Engine. It is given a `Judge`.
 
+use std::{
+    cmp::Reverse,
+    collections::{BTreeMap, BTreeSet},
+};
+
 use cozy_chess::{Board, GameStatus, util};
+use jiff::{Timestamp, tz::TimeZone};
 use serde::Serialize;
 
-use crate::{Game, PlayedMove, exercise::describe, position::play_uci, tactics};
+use crate::{
+    Game, Motif, MotifSummary, PlayedMove, Position, Side,
+    exercise::{Exercise, PlayedInGame, describe},
+    position::play_uci,
+    tactics,
+};
 
 /// How many points lower the chance of winning must be after the player's move
 /// than after the best one. Lichess draws the same line.
@@ -24,6 +35,12 @@ const CAREFUL_NODES: u32 = 1_500_000;
 /// How many pawns further ahead a side must be after taking a piece, for it to
 /// be what was there.
 const PAWNS_FOR_A_PIECE: i32 = 2;
+
+/// The games that advice is made from: those that ended last.
+const GAMES_FOR_ADVICE: usize = 40;
+/// The fewest games something must return in to give advice. Fewer may be chance.
+const FEWEST_GAMES: usize = 3;
+const MOST_ADVICE: usize = 3;
 
 /// How an Engine values a position, for the side to move.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -136,6 +153,20 @@ impl Gain {
     pub(crate) fn from_name(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|gain| gain.name() == name)
     }
+
+    /// The Motif to train when this returns in the player's games.
+    fn train(self, missed: bool) -> Motif {
+        match self {
+            Self::MateInOne if missed => Motif::MateInOne,
+            Self::MateInTwo if missed => Motif::MateInTwo,
+            Self::MateInOne | Self::MateInTwo => Motif::DefendAgainstMate,
+            Self::Fork => Motif::Fork,
+            Self::Pin => Motif::Pin,
+            Self::Skewer => Motif::Skewer,
+            Self::DiscoveredAttack => Motif::DiscoveredAttack,
+            Self::Piece => Motif::YourGames,
+        }
+    }
 }
 
 /// What the player finds in an Exercise made from a Turning Point.
@@ -146,6 +177,22 @@ pub enum ExerciseKind {
     Better,
     /// The opponent's best answer to the move they played.
     Answer,
+}
+
+impl ExerciseKind {
+    /// The name it is stored under, the same as in the UI.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Better => "better",
+            Self::Answer => "answer",
+        }
+    }
+
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
+        [Self::Better, Self::Answer]
+            .into_iter()
+            .find(|kind| kind.name() == name)
+    }
 }
 
 /// A move by the player that left them a much lower chance of winning than the
@@ -336,4 +383,236 @@ pub fn turning_points(game: &Game, judge: &mut dyn Judge) -> Result<Vec<TurningP
         });
     }
     Ok(found)
+}
+
+/// A Turning Point as it is stored, with when its game ended.
+pub(crate) struct StoredTurningPoint {
+    pub(crate) id: i64,
+    pub(crate) game_id: i64,
+    pub(crate) ended_at: Timestamp,
+    pub(crate) point: TurningPoint,
+}
+
+/// The day a game ended where the player is, such as `2026-12-27`.
+pub(crate) fn day(ended_at: Timestamp, zone: &TimeZone) -> String {
+    ended_at.to_zoned(zone.clone()).date().to_string()
+}
+
+/// The positions around a Turning Point.
+struct Scene {
+    opponent_move: Option<PlayedMove>,
+    /// The position before the player's move.
+    before: Board,
+    played: PlayedMove,
+    after: Board,
+}
+
+impl Scene {
+    /// `None` if what is stored is not legal.
+    fn read(point: &TurningPoint) -> Option<Self> {
+        let start = Board::from_fen(&point.start, false).ok()?;
+        let (opponent_move, before) = match &point.opponent_move {
+            Some(uci) => {
+                let (played, after) = play_uci(&start, uci)?;
+                (Some(describe(&start, played)), after)
+            }
+            None => (None, start),
+        };
+        let (played, after) = play_uci(&before, &point.played)?;
+        Some(Self {
+            opponent_move,
+            played: describe(&before, played),
+            before,
+            after,
+        })
+    }
+}
+
+/// The Exercise that a Turning Point gives, if one move is clearly best in it.
+/// The id is that of the row, which never changes. No Pack has the same, since
+/// tries are stored with the Motif.
+pub(crate) fn exercise(stored: &StoredTurningPoint, zone: &TimeZone) -> Option<Exercise> {
+    let point = &stored.point;
+    let kind = point.exercise?;
+    let scene = Scene::read(point)?;
+    let mut moves: Vec<&str> = point.opponent_move.iter().map(String::as_str).collect();
+    match kind {
+        ExerciseKind::Better => moves.push(point.best_line.first()?),
+        // From the opponent's side, after the move the player played.
+        ExerciseKind::Answer => {
+            moves.push(&point.played);
+            moves.push(point.answer_line.first()?);
+        }
+    }
+    let in_game = PlayedInGame {
+        kind,
+        side: Side::to_move(&scene.before),
+        san: scene.played.san,
+        move_number: point.move_number,
+        day: day(stored.ended_at, zone),
+    };
+    Exercise::from_game(stored.id.to_string(), &point.start, &moves, in_game)
+}
+
+/// How a chance of winning is put into words.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Outlook {
+    Winning,
+    Better,
+    Even,
+    Worse,
+    Losing,
+}
+
+impl Outlook {
+    fn of(chance: i32) -> Self {
+        match chance {
+            80.. => Self::Winning,
+            60.. => Self::Better,
+            40.. => Self::Even,
+            20.. => Self::Worse,
+            _ => Self::Losing,
+        }
+    }
+}
+
+/// A Turning Point as the UI shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TurningPointView {
+    pub id: i64,
+    /// The day the game ended where the player is, such as `2026-12-27`.
+    pub day: String,
+    /// The Side the player had.
+    pub side: Side,
+    /// As players number moves.
+    pub move_number: u32,
+    /// Whether it is a chance the player missed. If not, the move cost something.
+    pub missed: bool,
+    /// `None` when the rules of chess cannot tell what was there.
+    pub gain: Option<Gain>,
+    /// Before the player's move, with the opponent's last move.
+    pub position: Position,
+    /// The move the player played.
+    pub played: PlayedMove,
+    pub position_after: Position,
+    /// The opponent's best answer to it. `None` if the move ended the game.
+    pub answer: Option<PlayedMove>,
+    /// The move the Engine prefers.
+    pub best: PlayedMove,
+    /// What the Engine expects from `position`, in standard notation. It starts
+    /// with `best`, at `move_number` for `side`.
+    pub best_line: Vec<String>,
+    /// What the Engine expects from `position_after`. It starts with `answer`,
+    /// the move after `played`.
+    pub answer_line: Vec<String>,
+    /// The player's chance with the best move.
+    pub before: Outlook,
+    /// The same after the move they played.
+    pub after: Outlook,
+    /// Whether one move is clearly best, so that it is an Exercise too.
+    pub is_exercise: bool,
+}
+
+impl TurningPointView {
+    /// `None` if what is stored is not legal.
+    pub(crate) fn new(stored: &StoredTurningPoint, zone: &TimeZone) -> Option<Self> {
+        let point = &stored.point;
+        let scene = Scene::read(point)?;
+        let moves = |board, line| follow(board, line).into_iter().map(|(played, _)| played);
+        let best: Vec<_> = moves(&scene.before, &point.best_line).collect();
+        let answer: Vec<_> = moves(&scene.after, &point.answer_line).collect();
+        let notation = |line: &[PlayedMove]| line.iter().map(|it| it.san.clone()).collect();
+        Some(Self {
+            id: stored.id,
+            day: day(stored.ended_at, zone),
+            side: Side::to_move(&scene.before),
+            move_number: point.move_number,
+            missed: point.missed,
+            gain: point.gain,
+            position: Position::new(&scene.before, scene.opponent_move),
+            position_after: Position::new(&scene.after, Some(scene.played.clone())),
+            played: scene.played,
+            best_line: notation(&best),
+            answer_line: notation(&answer),
+            answer: answer.into_iter().next(),
+            best: best.into_iter().next()?,
+            before: Outlook::of(point.chance_before),
+            after: Outlook::of(point.chance_after),
+            is_exercise: point.exercise.is_some(),
+        })
+    }
+}
+
+/// Something that returns in the player's games, and what to train for it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Advice {
+    pub gain: Gain,
+    /// Whether the player missed it. If not, they allowed it.
+    pub missed: bool,
+    /// The games it was in.
+    pub games: usize,
+    /// The games it was looked for in: those that ended last.
+    pub of_games: usize,
+    pub train: Motif,
+}
+
+/// What returns in the games that ended last, the most frequent first. Never
+/// two with the same Motif to train. `games` are the ids of all games that are
+/// gone through, the newest first.
+pub(crate) fn advice(games: &[i64], stored: &[StoredTurningPoint]) -> Vec<Advice> {
+    let games = &games[..games.len().min(GAMES_FOR_ADVICE)];
+    let mut found: BTreeMap<(Gain, bool), BTreeSet<i64>> = BTreeMap::new();
+    for it in stored {
+        if let Some(gain) = it.point.gain
+            && games.contains(&it.game_id)
+        {
+            let in_games = found.entry((gain, it.point.missed)).or_default();
+            in_games.insert(it.game_id);
+        }
+    }
+    let mut found: Vec<_> = found.into_iter().collect();
+    // The sort is stable, so equal ones keep the same order every time.
+    found.sort_by_key(|(_, in_games)| Reverse(in_games.len()));
+    let mut advice: Vec<Advice> = vec![];
+    for ((gain, missed), in_games) in found {
+        let train = gain.train(missed);
+        if in_games.len() >= FEWEST_GAMES
+            && advice.len() < MOST_ADVICE
+            && advice.iter().all(|it| it.train != train)
+        {
+            advice.push(Advice {
+                gain,
+                missed,
+                games: in_games.len(),
+                of_games: games.len(),
+                train,
+            });
+        }
+    }
+    advice
+}
+
+/// What the page with Turning Points shows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TurningPointsScreen {
+    /// The games that are gone through, of all Accounts.
+    pub games: usize,
+    /// The day the first of them ended, such as `2026-12-03`.
+    pub first_day: Option<String>,
+    /// The day the last of them ended.
+    pub last_day: Option<String>,
+    /// At most three.
+    pub advice: Vec<Advice>,
+    /// Those of the newest game first.
+    // shortcut: all of them are sent, send them in parts when players have thousands.
+    pub turning_points: Vec<TurningPointView>,
+    /// Whether those with no `gain` are shown at once. If not, the player
+    /// asks for them.
+    pub shows_unnamed: bool,
+    /// The Exercises made from the Turning Points.
+    pub exercises: MotifSummary,
 }

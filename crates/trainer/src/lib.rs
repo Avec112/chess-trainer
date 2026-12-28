@@ -26,7 +26,7 @@ mod turning_point;
 
 use std::{collections::VecDeque, path::PathBuf};
 
-use jiff::civil::Date;
+use jiff::{Timestamp, civil::Date};
 use serde::{Deserialize, Serialize};
 
 pub use account::{Account, Rating, Site, Speed, Suggestion};
@@ -35,7 +35,7 @@ use course::Course;
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
     Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, ExercisesScreen, Motif,
-    MotifSummary, StepKind,
+    MotifSummary, PlayedInGame, StepKind,
 };
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
@@ -62,7 +62,8 @@ use snapshot::Snapshot;
 use storage::Storage;
 pub use tactics::tactic;
 pub use turning_point::{
-    Care, ExerciseKind, Gain, Judge, JudgedLine, Score, Stopped, TurningPoint, turning_points,
+    Advice, Care, ExerciseKind, Gain, Judge, JudgedLine, Outlook, Score, Stopped, TurningPoint,
+    TurningPointView, TurningPointsScreen, turning_points,
 };
 
 /// The names of the piece set and the board. The UI knows which there are.
@@ -268,6 +269,8 @@ pub struct Trainer {
     course: Course,
     /// Those that ship in the app, and those in the Packs the player has fetched.
     exercise_sets: Vec<ExerciseSet>,
+    /// Those made from the Turning Points that are stored.
+    game_exercises: Vec<Exercise>,
     packs: Vec<Pack>,
     examples: Vec<Example>,
     storage: Storage,
@@ -356,7 +359,7 @@ impl Trainer {
             let pack = packs.iter().find(|pack| pack.name() == name);
             exercise_sets.extend(pack.and_then(|pack| read_pack(pack, &rows).ok()));
         }
-        Ok(Self {
+        let mut trainer = Self {
             course: content
                 .course
                 .map(|file| Course::read(file, &openings))
@@ -369,6 +372,7 @@ impl Trainer {
                 .transpose()?
                 .unwrap_or_default(),
             exercise_sets,
+            game_exercises: vec![],
             packs,
             examples: content
                 .examples
@@ -383,7 +387,9 @@ impl Trainer {
             is_retry: false,
             snapshots: None,
             exercises: None,
-        })
+        };
+        trainer.read_game_exercises()?;
+        Ok(trainer)
     }
 
     pub fn openings(&self) -> Result<Vec<OpeningSummary>, TrainerError> {
@@ -552,8 +558,68 @@ impl Trainer {
         self.storage.add_account(account)
     }
 
+    /// Removes also what is stored about the games of the Account.
     pub fn remove_account(&mut self, account: &Account) -> Result<(), TrainerError> {
-        self.storage.remove_account(account)
+        self.storage.remove_account(account)?;
+        // A session may have Exercises from those games.
+        self.exercises = None;
+        self.read_game_exercises()
+    }
+
+    /// When the newest game of an Account that is gone through ended, so that
+    /// only newer games are fetched.
+    pub fn games_gone_through_to(
+        &self,
+        account: &Account,
+    ) -> Result<Option<Timestamp>, TrainerError> {
+        self.storage.games_gone_through_to(account)
+    }
+
+    /// Stores that a game is gone through, with the Turning Points in it.
+    /// Changes nothing if the player has removed the Account, or the game is
+    /// stored already.
+    pub fn save_gone_through(
+        &mut self,
+        account: &Account,
+        ended_at: Timestamp,
+        turning_points: &[TurningPoint],
+    ) -> Result<(), TrainerError> {
+        self.storage
+            .add_gone_through(account, ended_at, turning_points)?;
+        self.read_game_exercises()
+    }
+
+    fn read_game_exercises(&mut self) -> Result<(), TrainerError> {
+        let zone = (self.environment.clock)().time_zone().clone();
+        let stored = self.storage.turning_points()?;
+        let exercises = stored.iter();
+        self.game_exercises = exercises
+            .filter_map(|stored| turning_point::exercise(stored, &zone))
+            .collect();
+        Ok(())
+    }
+
+    /// What the Engine has found in the player's games.
+    pub fn turning_points(&self) -> Result<TurningPointsScreen, TrainerError> {
+        let zone = (self.environment.clock)().time_zone().clone();
+        let games = self.storage.games_gone_through()?;
+        let stored = self.storage.turning_points()?;
+        let day = |game: Option<&(i64, Timestamp)>| {
+            game.map(|&(_, ended_at)| turning_point::day(ended_at, &zone))
+        };
+        let ids: Vec<_> = games.iter().map(|&(id, _)| id).collect();
+        let views = stored.iter();
+        Ok(TurningPointsScreen {
+            games: games.len(),
+            first_day: day(games.last()),
+            last_day: day(games.first()),
+            advice: turning_point::advice(&ids, &stored),
+            turning_points: views
+                .filter_map(|stored| TurningPointView::new(stored, &zone))
+                .collect(),
+            shows_unnamed: self.level()? != Level::Beginner,
+            exercises: self.motif_summary(Motif::YourGames)?,
+        })
     }
 
     /// Counts how games relate to the Openings. Games that cannot be read are
@@ -932,33 +998,7 @@ impl Trainer {
 
     /// What there is to train besides the Openings, at the player's Level.
     pub fn exercises_screen(&self) -> Result<ExercisesScreen, TrainerError> {
-        let today = self.today();
-        let level = self.level()?;
-        let summary = |motif| {
-            let standings = self.storage.exercise_standings(motif)?;
-            let exercises = self.exercises(motif)?;
-            let tried = || exercises.iter().map(|it| standings.get(&it.id));
-            let days_left = |standing: &Standing| standing.days_left(today).unwrap_or(0);
-            let next = tried().map(|it| it.map_or(0, days_left)).min();
-            let solved = tried().flatten().filter(|it| it.is_done()).count();
-            let fetched = self.sets(motif, level).filter(|set| set.pack.is_some());
-            let next_pack = self.next_pack(motif, level).map(|pack| NextPack {
-                exercises: pack.exercises,
-                bytes: pack.bytes,
-                is_recommended: exercises.len() - solved < FEW_UNSOLVED,
-            });
-            Ok(MotifSummary {
-                motif,
-                total: exercises.len(),
-                fetched: fetched.map(|set| set.exercises.len()).sum(),
-                next_pack,
-                solved,
-                due: tried().flatten().filter(|it| it.is_due(today)).count(),
-                returns_in_days: next.filter(|&days| !is_due(days)),
-                is_started: !standings.is_empty(),
-            })
-        };
-        let motifs = Motif::ALL.into_iter().map(summary);
+        let motifs = Motif::ALL.into_iter().map(|it| self.motif_summary(it));
         let motifs = motifs.collect::<Result<Vec<_>, TrainerError>>()?;
         let started = || motifs.iter().filter(|it| it.is_started);
         Ok(ExercisesScreen {
@@ -969,8 +1009,39 @@ impl Trainer {
         })
     }
 
+    fn motif_summary(&self, motif: Motif) -> Result<MotifSummary, TrainerError> {
+        let today = self.today();
+        let level = self.level()?;
+        let standings = self.storage.exercise_standings(motif)?;
+        let exercises = self.exercises(motif)?;
+        let tried = || exercises.iter().map(|it| standings.get(&it.id));
+        let days_left = |standing: &Standing| standing.days_left(today).unwrap_or(0);
+        let next = tried().map(|it| it.map_or(0, days_left)).min();
+        let solved = tried().flatten().filter(|it| it.is_done()).count();
+        let fetched = self.sets(motif, level).filter(|set| set.pack.is_some());
+        let next_pack = self.next_pack(motif, level).map(|pack| NextPack {
+            exercises: pack.exercises,
+            bytes: pack.bytes,
+            is_recommended: exercises.len() - solved < FEW_UNSOLVED,
+        });
+        Ok(MotifSummary {
+            motif,
+            total: exercises.len(),
+            fetched: fetched.map(|set| set.exercises.len()).sum(),
+            next_pack,
+            solved,
+            due: tried().flatten().filter(|it| it.is_due(today)).count(),
+            returns_in_days: next.filter(|&days| !is_due(days)),
+            is_started: !standings.is_empty(),
+        })
+    }
+
     /// Every Exercise with a Motif at the player's Level.
     fn exercises(&self, motif: Motif) -> Result<Vec<&Exercise>, TrainerError> {
+        // Those from the player's own games are the same at every Level.
+        if motif == Motif::YourGames {
+            return Ok(self.game_exercises.iter().collect());
+        }
         let sets = self.sets(motif, self.level()?);
         Ok(sets.flat_map(|set| &set.exercises).collect())
     }
