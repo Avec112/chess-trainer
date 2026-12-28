@@ -502,6 +502,19 @@ export interface TurningPointView {
 /** What the first move tried at a Turning Point is. `costs`: another move that leaves a much lower chance than the best one. `holds`: one that does not. */
 export type Verdict = "played" | "best" | "costs" | "holds";
 
+/**
+ * The Engine's score of a position, as White sees it. `pawns`: in hundredths of a pawn, above 0 when White is ahead.
+ * `mate`: the moves until mate, above 0 when White mates.
+ */
+export type Score = { pawns: number } | { mate: number };
+
+/** Who is ahead by a score, as far as its one decimal tells. `null` when it is level. */
+export function leaderOf(score: Score): Side | null {
+  const lead = "mate" in score ? score.mate : Math.sign(score.pawns) * Math.round(Math.abs(score.pawns) / 10);
+  if (lead === 0) return null;
+  return lead > 0 ? "white" : "black";
+}
+
 /** Where the player has come by trying moves from a Turning Point. Nothing of it is stored. */
 export interface Explored {
   /** One for each move tried, for both Sides in turn, with the position after it. */
@@ -514,6 +527,8 @@ export interface Explored {
   ended: boolean;
   /** White's chance of winning, from 0 to 100. `null` when the position is not judged. */
   white: number | null;
+  /** `null` also when the game is over, and at a Turning Point that was stored before scores were. */
+  score: Score | null;
   /** The Engine's move. `null` when the position is not judged, or the game is over. */
   next: { move: PlayedMove; uci: string } | null;
   /** About the first move, while it is the only one. `null` also when it could not be judged. */

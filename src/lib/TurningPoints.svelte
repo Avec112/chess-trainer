@@ -352,7 +352,7 @@
           <div class="judged">
             <!-- Pieces do not slide from one Turning Point to the next, and neither does the bar. -->
             {#key selected.id}
-              <ChanceBar white={explored?.white ?? null} side={selected.side} />
+              <ChanceBar white={explored?.white ?? null} score={explored?.score ?? null} side={selected.side} />
               <div>
                 <Board
                   {position}
@@ -539,7 +539,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-top: 5px;
+    margin-top: 6px;
   }
 
   /* Each as wide as its text, which the three above have no room for in a small window. */
@@ -549,7 +549,7 @@
 
   .views button,
   .steps button {
-    padding: 4px;
+    padding: 6px 4px;
     font-size: 14px;
   }
 
@@ -582,7 +582,7 @@
   /* As high with one line as with three, so the board stays in place. */
   .says {
     min-height: 57px;
-    margin-top: 5px;
+    margin-top: 6px;
     font-size: 13px;
     line-height: 18px;
   }

@@ -1,5 +1,6 @@
 import { numbered, numberedLine, stepOf } from "./notation";
-import type { Account, Advice, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Period, Piece, PlayedInGame, RegisterGroup, Side, Site, Tactic, TurningPointView, Verdict } from "./trainer";
+import { leaderOf } from "./trainer";
+import type { Account, Advice, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Period, Piece, PlayedInGame, RegisterGroup, Score, Side, Site, Tactic, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -488,7 +489,18 @@ export const text = {
   },
   /** Leads to the offer to download the Engine, at the top of the page. */
   toEngineOffer: "See how to get it",
-  /** What the bar beside the board shows. `null`: the position is not judged. */
+  /** The number in the bar beside the board: how far ahead the leader is, in pawns or in moves until mate. */
+  lead: (score: Score) =>
+    "mate" in score ? `M${Math.abs(score.mate)}` : (Math.round(Math.abs(score.pawns) / 10) / 10).toFixed(1),
+  /** What the bar says, in words. */
+  leadInWords: (score: Score): string => {
+    const leader = leaderOf(score);
+    if (!leader) return "Level";
+    return "mate" in score
+      ? `Mate in ${Math.abs(score.mate)} for ${sideName(leader)}`
+      : `${sideName(leader)} is ${text.lead(score)} pawns ahead`;
+  },
+  /** What the bar says where it has no score. `null`: the position is not judged. */
   judgement: (outlook: Outlook | null): string =>
     outlook ? `The engine's judgement, for you: ${text.outlooks[outlook]}` : "The engine has not judged this position",
   turningPointKeys: "Arrow keys: up and down to change position, right for the engine's move, left to go back.",
