@@ -387,6 +387,19 @@ export const text = {
   engineInstalled: "Stockfish is on your computer.",
   engineNotInstalled: "Stockfish is not on your computer.",
   engineBusy: "It is going through your games, and cannot be removed until that is done.",
+  engineCoresQuestion: (threads: number) => `How hard may Stockfish work? Your computer has ${threads} cores.`,
+  engineCores: (cores: number) => (cores === 1 ? "1 core" : `${cores} cores`),
+  /** Against the fastest step of the computer. Only the first row says "takes". */
+  engineCoresTime: (cores: number, fastest: number): string => {
+    const times = fastest / cores;
+    if (times === 1) return "fastest";
+    return `${cores === 1 ? "takes " : ""}about ${times === 2 ? "twice" : `${times} times`} as long`;
+  },
+  engineCoresHeat: "Fewer cores make less heat. Whether the fan stays quiet depends on your computer.",
+  engineCoresNextGame: "A change counts from the next game.",
+  engineOneCore: (threads: number) => `Stockfish uses 1 core. Your computer has ${threads}.`,
+  engineCoresUsed: (cores: number, threads: number) => `Uses ${cores} of your ${threads} cores.`,
+  change: "Change",
   downloadEngine: (megabytes: number) => `Download Stockfish, about ${megabytes} MB`,
   downloadingEngine: "Downloading Stockfish",
   unpackingEngine: "Unpacking Stockfish",

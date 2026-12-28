@@ -57,6 +57,15 @@ export async function removeEngine(onfail: OnFail) {
   await refreshEngine(onfail);
 }
 
+export async function setEngineCores(cores: number, onfail: OnFail) {
+  try {
+    await trainer.setEngineCores(cores);
+  } catch (error) {
+    onfail(error);
+  }
+  await refreshEngine(onfail);
+}
+
 export async function goThroughGames(onfail: OnFail) {
   if (run.progress) return;
   run.progress = "starting";

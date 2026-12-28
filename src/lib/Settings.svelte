@@ -2,7 +2,7 @@
   import { getVersion } from "@tauri-apps/api/app";
   import Accounts from "./Accounts.svelte";
   import Board from "./Board.svelte";
-  import { engine, refreshEngine, removeEngine, run } from "./engine.svelte";
+  import { engine, refreshEngine, removeEngine, run, setEngineCores } from "./engine.svelte";
   import EngineDownload from "./EngineDownload.svelte";
   import { takeLostFocus } from "./focus";
   import { BOARDS, look, PIECE_SETS } from "./look.svelte";
@@ -161,7 +161,8 @@
         {text.updateChecks}
       </label>
 
-      <h2>{text.engine}</h2>
+      <!-- Takes the focus when the player comes to change the cores. -->
+      <h2 id="engine" tabindex="-1">{text.engine}</h2>
       <p>{text.engineHint}</p>
       {#if engine.state && !engine.state.available}
         <p>{text.engineUnavailable}</p>
@@ -174,6 +175,27 @@
           </p>
         {/key}
         {#if engine.state.installed}
+          {#if engine.state.steps.length > 1}
+            <p id="cores">{text.engineCoresQuestion(engine.state.threads)}</p>
+            <div class="cores" role="radiogroup" aria-labelledby="cores" aria-describedby="cores-hint">
+              {#each engine.state.steps as step (step)}
+                <label>
+                  <input
+                    type="radio"
+                    name="cores"
+                    value={step}
+                    checked={engine.state.cores === step}
+                    onchange={() => setEngineCores(step, onfail)}
+                  />
+                  {text.engineCores(step)}
+                  <span class="time">{text.engineCoresTime(step, engine.state.steps.at(-1)!)}</span>
+                </label>
+              {/each}
+            </div>
+            <p id="cores-hint">{text.engineCoresHeat} {run.progress ? text.engineCoresNextGame : ""}</p>
+          {:else}
+            <p>{text.engineOneCore(engine.state.threads)}</p>
+          {/if}
           <!-- Not disabled, so it keeps the focus. -->
           <button aria-disabled={run.progress !== null} onclick={() => removeEngine(onfail)}>{text.removeEngine}</button>
         {:else}
@@ -248,6 +270,17 @@
     align-items: center;
     gap: 10px;
     cursor: pointer;
+  }
+
+  .cores {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .cores .time {
+    color: var(--muted);
   }
 
   section {

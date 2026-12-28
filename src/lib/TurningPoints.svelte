@@ -20,6 +20,8 @@
     onstart: (request: ExerciseRequest) => void;
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
+    /** Called when the player wants to change how many cores the Engine uses. */
+    onenginesettings: () => void;
     onfail: (error: unknown) => void;
   }
 
@@ -28,7 +30,7 @@
   /** The lines that are stored are answered at once. Only the Engine takes this long. */
   const JUDGING_AFTER_MS = 200;
 
-  let { backLabel, onback, onstart, onaccounts, onfail }: Props = $props();
+  let { backLabel, onback, onstart, onaccounts, onenginesettings, onfail }: Props = $props();
 
   let screen = $state.raw<trainer.TurningPointsScreen | null>(null);
   let accounts = $state.raw<trainer.Account[]>([]);
@@ -312,6 +314,12 @@
       <div bind:this={offer}><EngineDownload {onfail} /></div>
     {:else}
       <p>{text.goThroughHint}</p>
+      <p>
+        {text.engineCoresUsed(engine.state.cores, engine.state.threads)}
+        {#if engine.state.steps.length > 1}
+          <button class="link" onclick={onenginesettings}>{text.change}</button>
+        {/if}
+      </p>
       <div class="controls">
         <!-- Not disabled, so it keeps the focus. It takes it over from the button that downloaded the Engine. -->
         <button

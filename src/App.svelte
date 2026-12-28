@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import About from "./lib/About.svelte";
   import Browse from "./lib/Browse.svelte";
   import Exercise, { type ExerciseRequest } from "./lib/Exercise.svelte";
@@ -98,6 +99,13 @@
     motif = null;
     leaveSession();
     if (screen === "about") markNewsRead();
+  }
+
+  /** Settings, at the Engine. */
+  async function openEngineSettings() {
+    open("settings");
+    await tick();
+    document.getElementById("engine")?.focus();
   }
 
   function openTurningPoints(from: typeof turningPointsFrom) {
@@ -286,6 +294,7 @@
         onback={() => open(turningPointsFrom)}
         onstart={(request) => (requestedExercises = request)}
         onaccounts={() => open("accounts")}
+        onenginesettings={openEngineSettings}
         onfail={fail}
       />
     {:else if place === "yourGames"}

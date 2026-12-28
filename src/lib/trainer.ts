@@ -587,6 +587,12 @@ export interface EngineState {
   megabytes: number;
   /** How long the player has to wait before fetching it. `null` when they may. */
   opensInMinutes: number | null;
+  /** How many threads the computer has. The texts call them cores. */
+  threads: number;
+  /** How many of them a run uses now. One of `steps`. */
+  cores: number;
+  /** What the player can choose between, the fewest first. Never empty. */
+  steps: number[];
 }
 
 /** Why the Engine was not fetched. `file`: it was not the right file, or could not be stored. `waiting`: the wait is not over, or the Engine is in use. */
@@ -704,6 +710,8 @@ export const engine = () => invoke<EngineState>("engine");
 export const fetchEngine = (onProgress: (percent: number) => void) =>
   invoke<EngineFailure | null>("fetch_engine", { onProgress: new Channel(onProgress) });
 export const removeEngine = () => invoke<void>("remove_engine");
+/** How many cores a run may use. Counts from the next game of a run that goes on. */
+export const setEngineCores = (cores: number) => invoke<void>("set_engine_cores", { cores });
 /** The Turning Points found so far. Asks no site and no Engine. */
 export const turningPoints = () => invoke<TurningPointsScreen>("turning_points");
 /** `false`, and nothing is stored, if the period makes no sense. */
