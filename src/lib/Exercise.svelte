@@ -98,8 +98,8 @@
 
   function objectionTo(mate: trainer.Position | null, { motif, side, movesLeft }: trainer.ExerciseView) {
     if (mate?.lastMove) return text.opponentMates(side, mate.lastMove.san);
-    // Another move in a tactic may win something too.
-    if (!motif || trainer.isTactic(motif)) return text.notBestMove;
+    // Another move in a tactic or in the player's own game may win something too.
+    if (!motif || motif === "your-games" || trainer.isTactic(motif)) return text.notBestMove;
     if (motif === "defend-against-mate") return text.notTheDefence;
     return movesLeft > 1 ? text.notMateInTwo : text.notMate;
   }
@@ -229,6 +229,7 @@
       {#if isSolved}
         <h2 class="success">{text.moveIsRight(exercise.position.lastMove?.san ?? "")}</h2>
         {#if motif && trainer.isTactic(motif)}<p>{text.tacticRules[motif]}</p>{/if}
+        {#if exercise.inGame}<p>{text.playedInGame(exercise.inGame)}</p>{/if}
         {#if exercise.wrongMoves > 0}<p>{text.positionReturns}</p>{/if}
         {#if isDone}
           <p class="all-done">{text.rightOnFirstTry(exercise.progress.rightFirstTry, exercise.progress.total)}</p>
