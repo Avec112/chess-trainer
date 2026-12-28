@@ -354,11 +354,11 @@ export interface MoveResult {
   session: SessionView;
 }
 
-/** What an Exercise trains. */
-/** The Motifs where the player wins a piece. The others are about mate. */
+/** The Motifs where the player wins a piece. */
 export const TACTICS = ["fork", "pin", "skewer", "discovered-attack"] as const;
 export type Tactic = (typeof TACTICS)[number];
-export type Motif = "mate-in-one" | "mate-in-two" | "defend-against-mate" | Tactic;
+/** What an Exercise trains. `your-games` are the player's own Turning Points, with no Packs and no examples. */
+export type Motif = "mate-in-one" | "mate-in-two" | "defend-against-mate" | Tactic | "your-games";
 
 export const isTactic = (motif: Motif): motif is Tactic => (TACTICS as readonly Motif[]).includes(motif);
 
@@ -435,6 +435,21 @@ export interface ExerciseView {
   /** How many moves the player has left to find. */
   movesLeft: number;
   progress: Progress;
+  /** What happened in the player's own game, if the Exercise is made from one. `null` while the Motif is secret. */
+  inGame: PlayedInGame | null;
+}
+
+/** What happened in the player's own game, where an Exercise is made from it. */
+export interface PlayedInGame {
+  /** Whether the player finds a better move than the one they played, or the opponent's answer to it. */
+  kind: "better" | "answer";
+  /** The Side the player had in the game. */
+  side: Side;
+  /** The move the player played. */
+  san: string;
+  moveNumber: number;
+  /** The day the game ended, such as `2026-12-27`. */
+  day: string;
 }
 
 export interface ExerciseResult {
@@ -442,6 +457,105 @@ export interface ExerciseResult {
   /** The position after the opponent's mate, if a Wrong Move did not stop it. */
   allowedMate: Position | null;
   exercise: ExerciseView;
+}
+
+/** What there was to gain at a Turning Point. `piece`: a piece or a pawn that could be taken. */
+export type Gain = "mate-in-one" | "mate-in-two" | Tactic | "piece";
+
+/** How a chance of winning is put into words. */
+export type Outlook = "winning" | "better" | "even" | "worse" | "losing";
+
+/** A move in one of the player's own games that left them a much lower chance of winning than the best move. */
+export interface TurningPointView {
+  id: number;
+  /** The day the game ended, such as `2026-12-27`. */
+  day: string;
+  /** The Side the player had. */
+  side: Side;
+  moveNumber: number;
+  /** Whether it is a chance the player missed. If not, the move cost something. */
+  missed: boolean;
+  /** `null` when the rules of chess cannot tell what was there. */
+  gain: Gain | null;
+  /** Before the player's move, with the opponent's last move. */
+  position: Position;
+  /** The move the player played. */
+  played: PlayedMove;
+  positionAfter: Position;
+  /** The opponent's best answer to it. `null` if the move ended the game. */
+  answer: PlayedMove | null;
+  /** The move the Engine prefers. */
+  best: PlayedMove;
+  /** What the Engine expects from `position`, in standard notation. It starts with `best`. */
+  bestLine: string[];
+  /** What the Engine expects from `positionAfter`. It starts with `answer`. */
+  answerLine: string[];
+  /** The player's chance with the best move. */
+  before: Outlook;
+  /** The same after the move they played. */
+  after: Outlook;
+  /** Whether one move is clearly best, so that it is an Exercise too. */
+  isExercise: boolean;
+}
+
+/** Something that returns in the player's games, and what to train for it. */
+export interface Advice {
+  gain: Gain;
+  /** Whether the player missed it. If not, they allowed it. */
+  missed: boolean;
+  /** The games it was in. */
+  games: number;
+  /** The games it was looked for in. */
+  ofGames: number;
+  train: Motif;
+}
+
+export interface TurningPointsScreen {
+  /** The games that are gone through, of all Accounts. */
+  games: number;
+  /** The day the first of them ended, such as `2026-12-03`. `null` with no games. */
+  firstDay: string | null;
+  lastDay: string | null;
+  /** At most three, the most frequent first. */
+  advice: Advice[];
+  /** Those of the newest game first. */
+  turningPoints: TurningPointView[];
+  /** Whether those with no `gain` are shown at once. If not, the player asks for them. */
+  showsUnnamed: boolean;
+  /** The Exercises made from the Turning Points. */
+  exercises: MotifSummary;
+}
+
+export interface EngineState {
+  /** Whether there is an Engine for this kind of computer. */
+  available: boolean;
+  installed: boolean;
+  /** The size of the file to fetch. */
+  megabytes: number;
+  /** How long the player has to wait before fetching it. `null` when they may. */
+  opensInMinutes: number | null;
+}
+
+/** Why the Engine was not fetched. `file`: it was not the right file, or could not be stored. `waiting`: the wait is not over, or the Engine is in use. */
+export type EngineFailure = "no-connection" | "site" | "file" | "waiting";
+
+/** How far the run through the games has come. */
+export interface GoingThrough {
+  account: Account;
+  /** Counted from 1. */
+  game: number;
+  /** 0 while the games of the Account are being fetched. */
+  games: number;
+}
+
+/** How the run through the games went. What was done is stored. */
+export interface GoneThrough {
+  /** One for each Account. */
+  lookups: GameLookup[];
+  /** Whether the Engine did not start, or gave up. */
+  engineFailed: boolean;
+  /** How many games were gone through. */
+  games: number;
 }
 
 /** The names of the piece set and the board. Empty until the player chooses. */
@@ -530,5 +644,16 @@ export const nextExercise = () => invoke<ExerciseView | null>("next_exercise");
 export const playExerciseMove = ({ from, to }: SquareMove, millis: number) =>
   invoke<ExerciseResult>("play_exercise_move", { from, to, millis });
 export const playExerciseReply = () => invoke<ExerciseView>("play_exercise_reply");
+export const engine = () => invoke<EngineState>("engine");
+/** Fetches the Engine to the player's computer, and tells how many percent are done. Returns what went wrong, if anything did. */
+export const fetchEngine = (onProgress: (percent: number) => void) =>
+  invoke<EngineFailure | null>("fetch_engine", { onProgress: new Channel(onProgress) });
+export const removeEngine = () => invoke<void>("remove_engine");
+/** The Turning Points found so far. Asks no site and no Engine. */
+export const turningPoints = () => invoke<TurningPointsScreen>("turning_points");
+/** Fetches the newest games of every Account and lets the Engine judge them. Ends early if it is cancelled. */
+export const goThroughGames = (onProgress: (progress: GoingThrough) => void) =>
+  invoke<GoneThrough>("go_through_games", { onProgress: new Channel(onProgress) });
+export const cancelGoingThrough = () => invoke<void>("cancel_going_through");
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");

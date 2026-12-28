@@ -1,0 +1,82 @@
+/**
+ * The Engine: whether the player has it, the fetch of it, and its run through their games.
+ * Shared, so that Settings and the page with Turning Points cannot start two fetches,
+ * and both go on when the player leaves the page.
+ */
+import * as trainer from "./trainer";
+
+type OnFail = (error: unknown) => void;
+
+export const engine = $state<{
+  /** `null` until the app has answered. */
+  state: trainer.EngineState | null;
+  /** How far the fetch has come. `null` when there is none. */
+  percent: number | null;
+  /** What went wrong in the last fetch. */
+  failure: trainer.EngineFailure | null;
+}>({ state: null, percent: null, failure: null });
+
+export const run = $state<{
+  progress: trainer.GoingThrough | "starting" | null;
+  /** How the last run went. */
+  result: trainer.GoneThrough | null;
+  wasCancelled: boolean;
+}>({ progress: null, result: null, wasCancelled: false });
+
+export async function refreshEngine(onfail: OnFail) {
+  try {
+    engine.state = await trainer.engine();
+  } catch (error) {
+    onfail(error);
+  }
+}
+
+export async function fetchEngine(onfail: OnFail) {
+  if (engine.percent !== null) return;
+  engine.percent = 0;
+  engine.failure = null;
+  try {
+    engine.failure = await trainer.fetchEngine((percent) => {
+      engine.percent = percent;
+    });
+  } catch (error) {
+    onfail(error);
+  }
+  engine.percent = null;
+  await refreshEngine(onfail);
+}
+
+export async function removeEngine(onfail: OnFail) {
+  // The run needs the program.
+  if (run.progress) return;
+  try {
+    await trainer.removeEngine();
+  } catch (error) {
+    onfail(error);
+  }
+  await refreshEngine(onfail);
+}
+
+export async function goThroughGames(onfail: OnFail) {
+  if (run.progress) return;
+  run.progress = "starting";
+  run.result = null;
+  run.wasCancelled = false;
+  try {
+    run.result = await trainer.goThroughGames((current) => {
+      run.progress = current;
+    });
+  } catch (error) {
+    onfail(error);
+  }
+  run.progress = null;
+}
+
+export async function cancelGoingThrough(onfail: OnFail) {
+  run.wasCancelled = true;
+  try {
+    await trainer.cancelGoingThrough();
+  } catch (error) {
+    onfail(error);
+  }
+}

@@ -1,4 +1,5 @@
-import type { Account, Amount, Failure, LearningCurve, Level, LineToLearn, LookupFailure, Motif, PackFailure, Period, Piece, RegisterGroup, Side, Site, Tactic } from "./trainer";
+import { numbered, numberedLine, stepOf } from "./notation";
+import type { Account, Advice, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Period, Piece, PlayedInGame, RegisterGroup, Side, Site, Tactic, TurningPointView } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -22,6 +23,21 @@ function daysAgo(days: number) {
 }
 
 const countOfGames = (games: number) => (games === 1 ? "1 game" : `${games} games`);
+
+const wait = (minutes: number) => (minutes < 60 ? `${minutes} min` : `${Math.ceil(minutes / 60)} h`);
+
+const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
+
+/** "27 December" for `2026-12-27`. */
+const dayName = (day: string) => DAY.format(new Date(`${day}T00:00`));
+
+const sideName = (side: Side) => (side === "white" ? "White" : "Black");
+
+/** The first moves of a line from the Engine, which may be long. What was there is told from as many. */
+const lineStart = (sans: string[], step: number) => numberedLine(sans.slice(0, 3), step);
+
+/** "a fork" or "a mate in two", with the name of the Motif. */
+const named = (gain: Exclude<Gain, "piece">): string => `a ${text.motifNames[gain].toLowerCase()}`;
 
 /** Every text the player sees, except opening content. Translate the app here. */
 export const text = {
@@ -150,6 +166,7 @@ export const text = {
     pin: "Pin",
     skewer: "Skewer",
     "discovered-attack": "Discovered attack",
+    "your-games": "From your games",
   } satisfies Record<Motif, string>,
   motifHintsShort: {
     "mate-in-one": "Checkmate in one move",
@@ -159,6 +176,7 @@ export const text = {
     pin: "Win a piece that shields its king",
     skewer: "Win the piece behind another",
     "discovered-attack": "Move away and open an attack",
+    "your-games": "Positions from your own games",
   } satisfies Record<Motif, string>,
   motifHints: {
     "mate-in-one": "You move, and it is checkmate.",
@@ -168,6 +186,7 @@ export const text = {
     pin: "You attack a piece that shields its king, and win it.",
     skewer: "You attack a piece, and take the one behind it.",
     "discovered-attack": "You move a piece away, and the one behind it attacks.",
+    "your-games": "Turning points finds positions in your own games where one move changed a lot, and makes exercises of them.",
   } satisfies Record<Motif, string>,
   /** Shown before the examples: the idea, why it works, and how to find it. */
   tacticIntros: {
@@ -206,8 +225,7 @@ export const text = {
   exercisesFetched: (fetched: number) => (fetched > 0 ? `${fetched} are fetched.` : ""),
   fetchPack: (exercises: number, bytes: number) => `Fetch ${exercises} more, about ${Math.round(bytes / 1000)} kB`,
   fetchingPack: "Fetching…",
-  fetchOpens: (exercises: number, minutes: number) =>
-    `Fetch ${exercises} more in ${minutes < 60 ? `${minutes} min` : `${Math.ceil(minutes / 60)} h`}`,
+  fetchOpens: (exercises: number, minutes: number) => `Fetch ${exercises} more in ${wait(minutes)}`,
   packFailures: {
     noConnection: "GitHub could not be reached, so nothing was fetched. Try again when the wait is over.",
     site: "GitHub did not have the right file, so nothing was fetched. Try again when the wait is over.",
@@ -245,6 +263,7 @@ export const text = {
       movesLeft > 1 ? `Find the skewer for ${side === "white" ? "White" : "Black"}` : "Now take the piece behind",
     "discovered-attack": (side, movesLeft) =>
       movesLeft > 1 ? `Find the discovered attack for ${side === "white" ? "White" : "Black"}` : "Now win a piece",
+    "your-games": (side): string => text.mixedQuestion(side),
   } satisfies Record<Motif, (side: Side, movesLeft: number) => string>,
   mixedQuestion: (side: Side) => `Find the best move for ${side === "white" ? "White" : "Black"}`,
   exerciseHint: "The opponent's last move is marked.",
@@ -254,6 +273,18 @@ export const text = {
   opponentMates: (side: Side, move: string) => `${opponentOf(side)} mates with ${move}. Try again.`,
   notTheDefence: "That is not the right defence. Try again.",
   notMateInTwo: "That does not lead to mate in two. Try again.",
+  /** Shown when an Exercise from one of the player's own games is solved. */
+  playedInGame: ({ kind, side, san, moveNumber, day }: PlayedInGame) => {
+    const move = numbered(san, stepOf(moveNumber, side));
+    return kind === "better"
+      ? `You played ${move} here in a game on ${dayName(day)}.`
+      : `This is how ${move} from your game on ${dayName(day)} could be answered.`;
+  },
+  /** How far the player has come with the Exercises from their own games. */
+  ownExercises: ({ solved, total, due, returnsInDays }: MotifSummary): string => {
+    const more = due > 0 ? text.dueShort(due) : returnsInDays !== null && text.moreIn(returnsInDays);
+    return [text.solvedCount(solved, total), more].filter(Boolean).join(" · ");
+  },
   backToExercises: "Back to exercises",
   backToMotif: (motif: string) => `Back to ${motif.toLowerCase()}`,
   flawless: "Flawless!",
@@ -330,7 +361,130 @@ export const text = {
   score: "Score",
   fairPlay: "Fair play: use Chess Trainer between your games, never for help during one.",
   gamesPrivacy:
-    "The games come from Lichess and Chess.com, and are fetched only when you choose Look up my games. Only counts are stored, by the month of the games, also of positions and the moves you played there, on your computer until you remove the account. Chess Trainer is not affiliated with Lichess or Chess.com.",
+    "The games come from Lichess and Chess.com. This page fetches them only when you choose Look up my games, and stores only counts, by the month of the games, also of positions and the moves you played there, on your computer until you remove the account. Turning points stores more, and says what on its page. Chess Trainer is not affiliated with Lichess or Chess.com.",
+  turningPoints: "Turning points",
+  turningPointsHint:
+    "Positions from your own games where one move changed a lot, found by the chess engine Stockfish on your computer.",
+  backToTurningPoints: "Back to turning points",
+  turningPointsAccountNeeded:
+    "Turning points are found in your rated blitz and rapid games on Lichess and Chess.com. Add an account to begin.",
+  engine: "Chess engine",
+  engineNeeded:
+    "Stockfish is a program that judges chess positions. It is not part of Chess Trainer: your computer fetches it from the Stockfish project on GitHub when you press the button, and keeps it until you remove it under Settings.",
+  engineHint:
+    "Turning points uses Stockfish to judge the positions of your games. Nothing else needs it, and it is never used during a game.",
+  engineUnavailable: "Stockfish is not available for this kind of computer, so turning points cannot be found here.",
+  engineInstalled: (megabytes: number) => `Stockfish is on your computer, about ${megabytes} MB.`,
+  engineNotInstalled: "Stockfish is not on your computer.",
+  engineBusy: "It is going through your games, and cannot be removed until that is done.",
+  downloadEngine: (megabytes: number) => `Download Stockfish, about ${megabytes} MB`,
+  downloadingEngine: "Downloading Stockfish",
+  removeEngine: "Remove Stockfish",
+  engineFailures: {
+    "no-connection": "GitHub could not be reached, so Stockfish was not downloaded.",
+    site: "GitHub did not have the file, so Stockfish was not downloaded.",
+    file: "The file was not the one the app expected, or it could not be unpacked, so it was thrown away.",
+    waiting: "There is a wait between downloads.",
+  } satisfies Record<EngineFailure, string>,
+  engineOpens: (minutes: number) => `You can try again in ${wait(minutes)}.`,
+  goThroughGames: "Go through my last games",
+  goingThrough: "Going through…",
+  goThroughHint:
+    "Takes up to 20 new rated blitz and rapid games of each account at a time. It takes a while, and what is done is kept if you cancel.",
+  goingThroughGamesOf: ({ site, username }: Account): string =>
+    `Going through the games of ${username} on ${text.sites[site]}`,
+  /** With the Account when the player has several. */
+  gameNumber: (game: number, games: number, account: Account | null): string =>
+    account
+      ? `${account.username} on ${text.sites[account.site]}: game ${game} of ${games}`
+      : `Game ${game} of ${games}`,
+  wentThrough: (games: number) => `Went through ${countOfGames(games)}.`,
+  noNewGames: "There are no new games to go through.",
+  engineStopped: "Stockfish did not start, or stopped answering, so the rest was left. What was done is kept.",
+  accountFailed: ({ site, username }: Account, failure: LookupFailure): string =>
+    `${username} on ${text.sites[site]}: ${text.lookupFailures[failure]}`,
+  gamesGoneThrough: (games: number, firstDay: string, lastDay: string) =>
+    `${countOfGames(games)} gone through, ${firstDay === lastDay ? dayName(firstDay) : `${dayName(firstDay)} to ${dayName(lastDay)}`}`,
+  whatComesBack: "What comes back",
+  adviceFound: ({ gain, missed, games, ofGames }: Advice) => {
+    const where = `in ${games} of ${countOfGames(ofGames)}`;
+    if (gain === "piece") {
+      return missed ? `You missed a piece you could take ${where}.` : `You left a piece that could be taken ${where}.`;
+    }
+    return `You ${missed ? "missed" : "allowed"} ${named(gain)} ${where}.`;
+  },
+  adviceTip: ({ gain, missed }: Advice): string => {
+    if (gain === "piece") {
+      return missed ? "Before you move, look at what you can take." : "Before you move, look at what your opponent can take.";
+    }
+    if (gain === "mate-in-one" || gain === "mate-in-two") {
+      return missed
+        ? "Before you move, look at every check you can give."
+        : "Before you move, look at every check your opponent can give.";
+    }
+    return missed
+      ? `${text.lookFor} ${text.tacticIntros[gain].find}`
+      : "Before you move, look at what your opponent can attack.";
+  },
+  trainThesePositions: "Train these positions",
+  nothingComesBack: "Nothing comes back in several games yet.",
+  turningPointCount: (count: number) => (count === 1 ? "1 turning point" : `${count} turning points`),
+  turningPointTitle: ({ day, side, moveNumber }: TurningPointView) =>
+    `${dayName(day)}, as ${sideName(side)}, move ${moveNumber}`,
+  costYou: "A move that cost you",
+  missedChance: "A chance you missed",
+  /** What happened, with what was there when the rules of chess can tell. */
+  turningPoint: ({ side, moveNumber, missed, gain, played, answer, best }: TurningPointView) => {
+    const step = stepOf(moveNumber, side);
+    const youPlayed = `You played ${numbered(played.san, step)}.`;
+    const better = numbered(best.san, step);
+    if (!gain || (!missed && !answer)) return `${youPlayed} The engine prefers ${better}, and we cannot say why in words.`;
+    const what = gain === "mate-in-one" ? "mate" : gain === "mate-in-two" ? "mate in two" : gain !== "piece" && named(gain);
+    if (missed) return `${youPlayed} ${better} ${what ? `was ${what}` : "won a piece"}.`;
+    return `${youPlayed} Then ${numbered(answer!.san, step + 1)} ${what ? `is ${what}` : "wins a piece"}. ${better} was better.`;
+  },
+  outlooks: {
+    winning: "winning",
+    better: "better",
+    even: "about even",
+    worse: "worse",
+    losing: "losing",
+  } satisfies Record<Outlook, string>,
+  outlook: (before: Outlook, after: Outlook): string =>
+    `Before: ${text.outlooks[before]}. After: ${text.outlooks[after]}.`,
+  /** What the board shows of a Turning Point, and what to say with it. */
+  turningPointViews: {
+    position: {
+      name: "The position",
+      says: ({ side }) => `Your move as ${sideName(side)}. What would you play?`,
+    },
+    played: {
+      name: "What you played",
+      says: ({ side, moveNumber, played, answerLine }) => {
+        const step = stepOf(moveNumber, side);
+        const youPlayed = `You played ${numbered(played.san, step)}`;
+        return answerLine.length > 0
+          ? `${youPlayed}. The engine expects ${lineStart(answerLine, step + 1)}.`
+          : `${youPlayed}, and the game ended.`;
+      },
+    },
+    better: {
+      name: "The better move",
+      says: ({ side, moveNumber, bestLine }) =>
+        `The engine prefers ${lineStart(bestLine, stepOf(moveNumber, side))}.`,
+    },
+  } satisfies Record<string, { name: string; says: (point: TurningPointView) => string }>,
+  boardShows: "The board shows",
+  turningPointKeys: "Arrow keys: up and down to change position, left and right to change what the board shows.",
+  unnamedHidden: (count: number) =>
+    `${count} more where the engine prefers another move, for reasons we cannot name.`,
+  showUnnamed: "Show them",
+  turningPointsPrivacy:
+    "The games come from Lichess and Chess.com. This page fetches them only when you choose Go through my last games. It stores when each game ended, and the positions of the turning points with the moves and the day of the game, on your computer until you remove the account. Whole games, opponents and links are not stored.",
+  engineNote:
+    "The engine is Stockfish, free software under the GPL. It runs as a program of its own, which your computer fetches from the Stockfish project. It can be wrong, and small differences are left out.",
+  stockfishPage: "https://stockfishchess.org/",
+  notAffiliatedWithEngine: "Chess Trainer is not affiliated with Lichess, Chess.com or Stockfish.",
   settings: "Settings",
   sound: "Play sounds for moves and training sessions",
   boardColors: "Board",
@@ -371,7 +525,7 @@ export const text = {
   sameLevel: "You already use this level.",
   useLevel: "Use this level",
   accountsPrivacy:
-    "The app sends the usernames to the sites only when you choose Find my level or Look up my games. It is not affiliated with Lichess or Chess.com.",
+    "The app sends the usernames to the sites only when you choose Find my level, Look up my games or Go through my last games. It is not affiliated with Lichess or Chess.com.",
   /**
    * Rounded from the tables by ChessGoals, updated in July 2026, for a Lichess blitz rating of 1090 and 1490.
    * They have no numbers for lower FIDE ratings.
@@ -453,6 +607,13 @@ export const text = {
       what: "Exercises",
       credit: "Puzzles from Lichess, in the public domain (CC0)",
       url: "https://database.lichess.org/#puzzles",
+    },
+    {
+      what: "Chess engine for turning points",
+      credit:
+        "Stockfish, free software under the GPL-3.0. It is not part of the app: your computer fetches it from the Stockfish project when you ask for it.",
+      url: "https://stockfishchess.org/",
+      source: "https://github.com/official-stockfish/Stockfish",
     },
   ],
   board: (side: Side) => `Chess board seen from ${side === "white" ? "White" : "Black"}'s side`,

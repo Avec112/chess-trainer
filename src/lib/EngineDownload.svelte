@@ -1,0 +1,52 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { engine, fetchEngine, refreshEngine } from "./engine.svelte";
+  import { text } from "./text";
+
+  interface Props {
+    onfail: (error: unknown) => void;
+  }
+
+  const REFRESH_MS = 60_000;
+
+  let { onfail }: Props = $props();
+
+  const isFetching = $derived(engine.percent !== null);
+  const wait = $derived(engine.state?.opensInMinutes ?? null);
+  const isClosed = $derived(isFetching || wait !== null);
+  const outcome = $derived(
+    [engine.failure && text.engineFailures[engine.failure], wait !== null && text.engineOpens(wait)].filter(Boolean),
+  );
+
+  const refresh = () => refreshEngine(onfail);
+
+  // The wait gets shorter while the page is open.
+  onMount(() => {
+    const timer = setInterval(refresh, REFRESH_MS);
+    return () => clearInterval(timer);
+  });
+</script>
+
+<svelte:window onfocus={refresh} />
+
+{#if engine.state}
+  <!-- Not disabled, so it keeps the focus. -->
+  <button aria-disabled={isClosed} onclick={() => isClosed || fetchEngine(onfail)}>
+    {text.downloadEngine(engine.state.megabytes)}
+  </button>
+  {#if isFetching}
+    <div class="working">
+      <progress aria-label={text.downloadingEngine} max="100" value={engine.percent}></progress>
+      <span aria-hidden="true">{engine.percent}%</span>
+    </div>
+  {/if}
+  <p role="status">{isFetching ? "" : outcome.join(" ")}</p>
+{/if}
+
+<style>
+  p {
+    min-height: 1.5em;
+    margin: 8px 0 0;
+    color: var(--accent);
+  }
+</style>

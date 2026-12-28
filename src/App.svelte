@@ -13,6 +13,7 @@
   import Start from "./lib/Start.svelte";
   import { text } from "./lib/text";
   import * as trainer from "./lib/trainer";
+  import TurningPoints from "./lib/TurningPoints.svelte";
   import { checkForUpdate, type NewVersion } from "./lib/updates";
   import UpdateDialog from "./lib/UpdateDialog.svelte";
   import YourGames from "./lib/YourGames.svelte";
@@ -30,11 +31,13 @@
   /** The version with news the player has not read, if any. */
   let unreadNews = $state<string | null>(null);
   /** A page without a session. `accounts` is the place in Settings where they are added. */
-  type Page = "start" | "openings" | "yourGames" | "exercises" | "settings" | "accounts" | "about";
+  type Page = "start" | "openings" | "yourGames" | "exercises" | "turningPoints" | "settings" | "accounts" | "about";
   /** The Motif whose page is open under Exercises. */
   let motif = $state<trainer.Motif | null>(null);
   /** What is shown when there is no session. An Opening is being browsed. */
   let place = $state.raw<Page | trainer.Opening>("start");
+  /** The page that led to the Turning Points, and that they lead back to. */
+  let turningPointsFrom = $state<"yourGames" | "exercises">("exercises");
   const opening = $derived(typeof place === "object" ? place : null);
   const leaveLabel = $derived(
     opening ? text.backToOpening : place === "yourGames" ? text.backToYourGames : text.backToStart,
@@ -95,6 +98,11 @@
     motif = null;
     leaveSession();
     if (screen === "about") markNewsRead();
+  }
+
+  function openTurningPoints(from: typeof turningPointsFrom) {
+    turningPointsFrom = from;
+    open("turningPoints");
   }
 
   async function markNewsRead() {
@@ -222,7 +230,13 @@
   <main>
     <Menu
       totalDue={screen.dueLines + screen.dueExercises}
-      selected={typeof place === "object" || place === "yourGames" ? "openings" : place === "accounts" ? "settings" : place}
+      selected={typeof place === "object" || place === "yourGames"
+        ? "openings"
+        : place === "turningPoints"
+          ? "exercises"
+          : place === "accounts"
+            ? "settings"
+            : place}
       {unreadNews}
       onopen={open}
     />
@@ -241,7 +255,13 @@
     {:else if requestedExercises}
       <Exercise
         request={requestedExercises}
-        leaveLabel={place === "start" ? text.backToStart : motif ? text.backToMotif(text.motifNames[motif]) : text.backToExercises}
+        leaveLabel={place === "start"
+          ? text.backToStart
+          : place === "turningPoints"
+            ? text.backToTurningPoints
+            : motif
+              ? text.backToMotif(text.motifNames[motif])
+              : text.backToExercises}
         onsolved={refreshProgress}
         onleave={leaveSession}
         onfail={fail}
@@ -254,12 +274,26 @@
     {:else if place === "openings"}
       <Openings {openings} onselect={openOpening} onyourgames={() => open("yourGames")} onfail={fail} />
     {:else if place === "exercises"}
-      <Exercises bind:motif onstart={(request) => (requestedExercises = request)} onfail={fail} />
+      <Exercises
+        bind:motif
+        onstart={(request) => (requestedExercises = request)}
+        onturningpoints={() => openTurningPoints("exercises")}
+        onfail={fail}
+      />
+    {:else if place === "turningPoints"}
+      <TurningPoints
+        backLabel={turningPointsFrom === "yourGames" ? text.yourGames : text.allExercises}
+        onback={() => open(turningPointsFrom)}
+        onstart={(request) => (requestedExercises = request)}
+        onaccounts={() => open("accounts")}
+        onfail={fail}
+      />
     {:else if place === "yourGames"}
       <YourGames
         onstart={startSession}
         onopen={(id) => openOpening(id)}
         onall={() => open("openings")}
+        onturningpoints={() => openTurningPoints("yourGames")}
         onaccounts={() => open("accounts")}
         onlookedup={refreshProgress}
         onfail={fail}

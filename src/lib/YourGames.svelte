@@ -32,6 +32,7 @@
     onopen: (id: string) => void;
     /** Called when the player goes back to the page with all Openings. */
     onall: () => void;
+    onturningpoints: () => void;
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
     /** Called when a search ends, also after the player left the page. */
@@ -39,7 +40,7 @@
     onfail: (error: unknown) => void;
   }
 
-  let { onstart, onopen, onall, onaccounts, onlookedup, onfail }: Props = $props();
+  let { onstart, onopen, onall, onturningpoints, onaccounts, onlookedup, onfail }: Props = $props();
 
   let yours = $state.raw<trainer.YourGames | null>(null);
   let lookUpButton = $state<HTMLButtonElement>();
@@ -101,7 +102,10 @@
 
 <section class="page">
   <button class="link" onclick={onall}><span aria-hidden="true">‹</span> {text.allOpenings}</button>
-  <h1 tabindex="-1" {@attach takeLostFocus}>{text.yourGames}</h1>
+  <header>
+    <h1 tabindex="-1" {@attach takeLostFocus}>{text.yourGames}</h1>
+    <button onclick={onturningpoints}>{text.turningPoints}</button>
+  </header>
   {#if yours}
     {#if yours.accounts.length === 0}
       <p>{text.accountNeeded}</p>
@@ -228,6 +232,13 @@
 </section>
 
 <style>
+  header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
   h2 {
     margin: 32px 0 4px;
     font-size: 20px;

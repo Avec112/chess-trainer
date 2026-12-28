@@ -1,7 +1,17 @@
+import type { Side } from "./trainer";
+
 /**
  * "3. Bc4" for White's third move and "3... Bc5" for Black's reply.
  * `step` counts single moves from the start, so White's first move is 1.
  */
 export function numbered(san: string, step: number) {
   return `${Math.ceil(step / 2)}${step % 2 === 1 ? "." : "..."} ${san}`;
+}
+
+/** The step of the move with a number that a Side plays. */
+export const stepOf = (moveNumber: number, side: Side) => 2 * moveNumber - (side === "white" ? 1 : 0);
+
+/** "3... Bc5 4. c3 Nf6" for moves that follow each other. `step` is that of the first. */
+export function numberedLine(sans: string[], step: number) {
+  return sans.map((san, index) => (index === 0 || (step + index) % 2 === 1 ? numbered(san, step + index) : san)).join(" ");
 }

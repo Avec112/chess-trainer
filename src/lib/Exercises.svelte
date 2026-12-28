@@ -34,18 +34,24 @@
     /** The Motif whose page is open. Without one, all are shown. */
     motif: trainer.Motif | null;
     onstart: (request: ExerciseRequest) => void;
+    onturningpoints: () => void;
     onfail: (error: unknown) => void;
   }
 
   const REFRESH_MS = 60_000;
 
-  let { motif: opened = $bindable(), onstart, onfail }: Props = $props();
+  let { motif: opened = $bindable(), onstart, onturningpoints, onfail }: Props = $props();
 
   let screen = $state.raw<trainer.ExercisesScreen | null>(null);
 
   const wait = $derived(screen?.fetchOpensInMinutes ?? null);
+  /** The Exercises from the player's own games. They have no Packs and no examples, so no page either. */
+  const own = $derived(screen?.motifs.find(({ motif }) => motif === "your-games"));
   const groups = $derived([
-    { name: text.mate, motifs: screen?.motifs.filter(({ motif }) => !trainer.isTactic(motif)) ?? [] },
+    {
+      name: text.mate,
+      motifs: screen?.motifs.filter(({ motif }) => motif !== "your-games" && !trainer.isTactic(motif)) ?? [],
+    },
     { name: text.tactics, motifs: screen?.motifs.filter(({ motif }) => trainer.isTactic(motif)) ?? [] },
   ]);
   const summary = $derived(screen?.motifs.find(({ motif }) => motif === opened));
@@ -91,7 +97,7 @@
   <section class="exercises scrolls">
     <h1>{text.exercises}</h1>
     {#if screen.mixedExercises}
-      <div class="mixed">
+      <div class="across">
         <div>
           <h2>{text.mixedExercises}</h2>
           <p>{text.mixedHint}</p>
@@ -103,6 +109,36 @@
         >
           {text.trainExercises}
         </button>
+      </div>
+    {/if}
+    {#if own}
+      <div class="across">
+        <div>
+          <h2>{text.motifNames[own.motif]}</h2>
+          <p>
+            {own.total === 0
+              ? text.motifHints[own.motif]
+              : `${text.motifHintsShort[own.motif]} · ${text.ownExercises(own)}`}
+          </p>
+        </div>
+        <button
+          {@attach left === own.motif && takeLostFocus}
+          onclick={() => {
+            left = own.motif;
+            onturningpoints();
+          }}
+        >
+          {text.turningPoints}
+        </button>
+        {#if own.total > 0 && own.returnsInDays === null}
+          <button
+            class="primary"
+            aria-label={text.trainMotif(text.motifNames[own.motif])}
+            onclick={() => onstart({ motif: own.motif, showsExamples: false, canTrain: true })}
+          >
+            {text.trainExercises}
+          </button>
+        {/if}
       </div>
     {/if}
     {#each groups as { name, motifs } (name)}
@@ -157,18 +193,26 @@
     font-size: 16px;
   }
 
-  .mixed {
+  /* Something to train that is not one of the cards. */
+  .across {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
     margin-top: 16px;
     padding: 12px 16px;
     border: 1px solid var(--surface);
     border-radius: 8px;
   }
 
-  .mixed h2 {
+  .across div {
+    flex: 1;
+  }
+
+  .across button {
+    flex-shrink: 0;
+  }
+
+  .across h2 {
     margin: 0;
   }
 
