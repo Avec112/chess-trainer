@@ -19,11 +19,12 @@
 
 <h2>{text.credits}</h2>
 <dl>
-  {#each text.creditList as { what, credit, url } (what)}
+  {#each text.creditList as { what, credit, url, source } (what)}
     <dt>{what}</dt>
     <dd>
       {credit}
       <PageLink address={url} />
+      {#if source}<PageLink address={source} />{/if}
     </dd>
   {/each}
 </dl>
