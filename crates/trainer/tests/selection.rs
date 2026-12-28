@@ -666,3 +666,23 @@ fn chess_com_is_asked_for_no_month_when_it_has_no_speed_that_is_ticked() {
     let both = next(&[Speed::Classical, Speed::Daily]);
     assert_eq!(both.as_deref(), Some("2026-01"));
 }
+
+#[test]
+fn a_classical_game_is_read_back_as_classical() {
+    let adam = chess_com("adam");
+    let (_, mut trainer) = with_account(&adam);
+    let chosen = selection(std::slice::from_ref(&adam), &[Speed::Classical]);
+    let games = [game(Speed::Classical, "2026-01-09T10:00:00Z")];
+    trainer.keep_month(&adam, "2026-01", &games).unwrap();
+    assert_eq!(
+        trainer.kept_to_go_through(&adam, &chosen).unwrap(),
+        games.clone()
+    );
+    gone_through(
+        &mut trainer,
+        &adam,
+        Speed::Classical,
+        "2026-01-10T10:00:00Z",
+    );
+    assert_eq!(choose(&mut trainer, &chosen).games, 1);
+}

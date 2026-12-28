@@ -763,6 +763,55 @@ mod tests {
         assert!(matches!(block_on(running), Err(Failure::Progress)));
     }
 
+    /// A run for two ticked Accounts where `judge` cancels, or gives up, during
+    /// the first. Returns the run, whether `stop` is set, and the Accounts whose
+    /// games were fetched.
+    fn run_that_ends_early(is_cancelled: bool) -> (Run, bool, usize) {
+        let (trainer, _) = with_account(Site::Lichess);
+        let other = Account::new(Site::Lichess, "other").unwrap();
+        with_trainer(&trainer, |trainer| trainer.add_account(&other)).unwrap();
+        let selection = selection(&trainer);
+        let (sites, stop) = (Sites::default(), AtomicBool::new(false));
+        let (cancel, fetches) = (tokio::sync::Notify::new(), Cell::new(0));
+        let fetch = |_| {
+            fetches.set(fetches.get() + 1);
+            ready(Ok(Found::default()))
+        };
+        let judge = |_, _| {
+            let (cancel, stop) = (&cancel, &stop);
+            async move {
+                if !is_cancelled {
+                    return Ok((2, true));
+                }
+                cancel.notify_one();
+                // Lets the run see the cancel while the Engine still judges.
+                tokio::task::yield_now().await;
+                let is_stopped = stop.load(Ordering::Relaxed);
+                Ok((3, is_stopped))
+            }
+        };
+        let cancelled = cancel.notified();
+        let running = go_through_accounts(&selection, &sites, cancelled, &stop, fetch, judge);
+        let run = block_on(running).unwrap();
+        (run, stop.load(Ordering::Relaxed), fetches.get())
+    }
+
+    #[test]
+    fn a_cancel_while_judging_stops_the_engine_and_counts_its_games() {
+        let (run, is_stopped, fetches) = run_that_ends_early(true);
+        assert!(is_stopped);
+        assert_eq!((run.games, run.lookups.len(), fetches), (3, 1, 1));
+        assert!(!run.engine_failed);
+    }
+
+    #[test]
+    fn a_run_ends_when_the_engine_gives_up() {
+        let (run, is_stopped, fetches) = run_that_ends_early(false);
+        assert!(!is_stopped);
+        assert_eq!((run.games, run.lookups.len(), fetches), (2, 1, 1));
+        assert!(run.engine_failed);
+    }
+
     #[test]
     fn the_newest_game_is_gone_through_first() {
         let (trainer, _) = with_account(Site::Lichess);
@@ -883,6 +932,28 @@ mod tests {
             serde_json::to_string(&run).unwrap(),
             r#"{"lookups":[{"account":{"site":"chess-com","username":"someone"},"failure":"tooManyRequests"}],"limits":[{"account":{"site":"chess-com","username":"someone"},"month":"2024-02"}],"engineFailed":false,"games":3}"#
         );
+    }
+
+    #[test]
+    fn a_selection_has_the_names_the_ui_sends_and_gets() {
+        for sent in [
+            r#"{"accounts":[{"site":"lichess","username":"someone"},{"site":"chess-com","username":"other"}],"speeds":["bullet","blitz","rapid","classical","daily"],"fromMonth":"2024-03","toMonth":"2025-01"}"#,
+            r#"{"accounts":[],"speeds":[],"fromMonth":null,"toMonth":null}"#,
+        ] {
+            let read: Selection = serde_json::from_str(sent).unwrap();
+            assert_eq!(serde_json::to_string(&read).unwrap(), sent);
+        }
+        for speed in Speed::ALL {
+            assert_eq!(serde_json::to_value(speed).unwrap(), json!(speed.name()));
+            assert_eq!(Speed::from_name(speed.name()), Some(speed));
+        }
+
+        let (trainer, _) = with_account(Site::Lichess);
+        let screen = with_trainer(&trainer, |trainer| trainer.turning_points()).unwrap();
+        let screen = serde_json::to_value(screen).unwrap();
+        for name in ["selection", "firstMonth", "thisMonth"] {
+            assert!(screen.get(name).is_some(), "{name}");
+        }
     }
 
     /// The Turning Point of a game where Black allowed mate on f7 and g6 was
