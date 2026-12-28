@@ -6,6 +6,7 @@
   import EngineDownload from "./EngineDownload.svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
   import { takeLostFocus } from "./focus";
+  import GameSelection from "./GameSelection.svelte";
   import { numbered, stepOf } from "./notation";
   import PageLink from "./PageLink.svelte";
   import { keepVisible } from "./scroll";
@@ -61,6 +62,10 @@
 
   const isGoing = $derived(run.progress !== null);
   const going = $derived(run.progress === "starting" ? null : run.progress);
+  /** What must be ticked before there are games to go through. */
+  const unticked = $derived(
+    (["accounts", "speeds"] as const).filter((group) => screen?.selection[group].length === 0),
+  );
   const points = $derived(
     screen?.turningPoints.filter(({ gain }) => gain !== null || showsUnnamed || screen?.showsUnnamed) ?? [],
   );
@@ -94,16 +99,15 @@
   const failures = $derived(run.result?.lookups.filter(({ failure }) => failure) ?? []);
   const outcome = $derived.by(() => {
     if (!run.result) return "";
-    const { games, engineFailed } = run.result;
-    const isNothingNew = games === 0 && !engineFailed && failures.length === 0 && !run.wasCancelled;
+    const { games, engineFailed, limits } = run.result;
+    const isNothingNew =
+      games === 0 && !engineFailed && failures.length === 0 && limits.length === 0 && !run.wasCancelled;
     return [games > 0 && text.wentThrough(games), isNothingNew && text.noNewGames, engineFailed && text.engineStopped]
       .filter(Boolean)
       .join(" ");
   });
 
-  // Again when a run ends, also one that was started before the player left and returned.
-  $effect(() => {
-    void isGoing;
+  function load() {
     Promise.all([trainer.turningPoints(), trainer.exercisesScreen(), trainer.accounts()]).then(
       ([current, exercises, added]) => {
         screen = current;
@@ -112,6 +116,12 @@
       },
       onfail,
     );
+  }
+
+  // Again when a run ends, also one that was started before the player left and returned.
+  $effect(() => {
+    void isGoing;
+    load();
   });
   refreshEngine((error) => onfail(error));
 
@@ -132,6 +142,20 @@
   function canTrain(motif: trainer.Motif) {
     const summary = summaryOf(motif);
     return summary !== undefined && summary.total > 0 && summary.returnsInDays === null;
+  }
+
+  async function choose(selection: trainer.Selection) {
+    if (!screen) return;
+    // At once, so that the next change starts from this one.
+    screen = { ...screen, selection };
+    // What the last run said was about the games chosen then.
+    run.result = null;
+    try {
+      await trainer.setSelection(selection);
+    } catch (error) {
+      onfail(error);
+    }
+    load();
   }
 
   function train(motif: trainer.Motif) {
@@ -244,6 +268,8 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    // The arrow keys move the handles of the period.
+    if (event.target instanceof HTMLInputElement && event.target.type === "range") return;
     if (!selected || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       const other = points[points.indexOf(selected) + (event.key === "ArrowUp" ? -1 : 1)];
@@ -266,6 +292,16 @@
   <h1 tabindex="-1" {@attach takeLostFocus}>{text.turningPoints}</h1>
   <p>{text.turningPointsHint}</p>
   {#if screen && engine.state}
+    {#if accounts.length > 0}
+      <GameSelection
+        {accounts}
+        selection={screen.selection}
+        firstMonth={screen.firstMonth}
+        thisMonth={screen.thisMonth}
+        disabled={isGoing}
+        onchange={choose}
+      />
+    {/if}
     {#if !engine.state.available}
       <p>{text.engineUnavailable}</p>
     {:else if accounts.length === 0}
@@ -278,10 +314,19 @@
       <p>{text.goThroughHint}</p>
       <div class="controls">
         <!-- Not disabled, so it keeps the focus. It takes it over from the button that downloaded the Engine. -->
-        <button aria-disabled={isGoing} bind:this={goButton} {@attach takeLostFocus} onclick={() => goThroughGames(onfail)}>
-          {isGoing ? text.goingThrough : text.goThroughGames}
+        <button
+          aria-disabled={isGoing || unticked.length > 0}
+          aria-describedby="unticked"
+          bind:this={goButton}
+          {@attach takeLostFocus}
+          onclick={() => unticked.length === 0 && goThroughGames(onfail)}
+        >
+          {isGoing ? text.goingThrough : text.goThroughGames(screen.games === 0)}
         </button>
         {#if isGoing}<button onclick={cancel}>{text.cancel}</button>{/if}
+        <span id="unticked" class="unticked" role="status">
+          {unticked.map((group) => text.nothingTicked[group]).join(" ")}
+        </span>
       </div>
       {#if going}
         <div class="working">
@@ -301,6 +346,9 @@
           <ul>
             {#each failures as { account, failure } (`${account.site} ${account.username}`)}
               <li>{text.accountFailed(account, failure!)}</li>
+            {/each}
+            {#each run.result.limits as { account, month } (`${account.site} ${account.username}`)}
+              <li>{text.reachedLimit(account, month)}</li>
             {/each}
           </ul>
         {/if}
@@ -471,6 +519,11 @@
 
   .outcome:not(.visually-hidden) {
     margin-top: 12px;
+  }
+
+  .unticked {
+    align-self: center;
+    color: var(--muted);
   }
 
   .gone-through {

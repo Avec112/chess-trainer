@@ -34,7 +34,7 @@ Turning points                                  All your games
 Positions from your own games where one move changed a lot,
 found by the chess engine Stockfish on your computer.
 
-[Go through my last games]        40 games gone through, 3 to 27 December
+[Go through 20 more games]        40 games gone through, 3 to 27 December
 
 What comes back
   You left material that could be taken in 9 of 40 games.
@@ -52,7 +52,7 @@ From your games                              23 positions, 4 due
 ```
 
 1. **Without the Engine** the page explains what it is and offers **Download Stockfish, about 80 MB**. Nothing is downloaded by itself. Settings shows the Engine too, with **Remove**.
-2. **Go through my last games** fetches the newest rated blitz and rapid games of each Account, up to 20, that have not been gone through, and lets the Engine judge them, one game at a time. It shows "Game 7 of 20" and can be cancelled. What is done is kept.
+2. **Go through 20 games** takes, for each ticked Account, the 20 newest rated games of the Selection that have not been gone through, and lets the Engine judge them, one game at a time, the newest first. It shows "Game 7 of 20" and can be cancelled. What is done is kept. The player chooses the Accounts, Speeds and period, see [the game selection design](2026-12-28-game-selection-design.md).
 3. **A Turning Point** is shown on the board: the position, the move the player played and what followed, and the move the Engine prefers with its line. The words name what was there when the rules of chess can tell: mate, a Motif, or material that could be taken. Otherwise they say that the Engine prefers another move, and that we cannot say why.
 4. **What comes back** names at most three things that returned in several games, each with one sentence of advice and one button to train it: the Motif that fits, or the player's own positions.
 5. **From your games** is a Motif like the others. Its Exercises are the player's own Turning Points. They come back after 1, 3 and 7 days when missed, are in **Repeat exercises** on Today, and in **Mixed exercises**, where the Motif is named only when the Exercise is solved.
@@ -102,11 +102,11 @@ The page never calls a move a mistake or a blunder, and never shows the opponent
 
 On the player's computer, in the same file as the rest:
 
-- For each game gone through: the Account and when the game ended. This is how the app knows which games are new.
+- For each game gone through: the Account, when the game ended and its Speed. This is how the app knows which games are new.
 - For each Turning Point: the position, the opponent's last move, the move the player played, the Engine's two lines, the chances and the Engine's scores before and after, what was there, and whether it is an Exercise.
 - Tries at the Exercises, like all others.
 
-Not stored: whole games, the opponent's name or rating, clocks, and links to the games. The games are thrown away after the Engine has judged them, as after counting. Removing the Account removes all of it. **Reset progress** removes the tries and keeps the Turning Points, as it keeps the counts.
+Not stored: the opponent's name or rating, clocks, links to the games, and whole games from Lichess, which are thrown away after the Engine has judged them. The rated games from Chess.com are kept, see [the game selection design](2026-12-28-game-selection-design.md). Removing the Account removes all of it. **Reset progress** removes the tries and keeps the Turning Points, as it keeps the counts.
 
 `README.md` and the privacy text on the page say this. It is more than the counts that Your Games stores, and it comes from the same two sites.
 
@@ -144,7 +144,7 @@ Made without asking. Each is easy to change, and the first three are the ones th
 4. **One line for everybody** (the one Lichess uses for a blunder), not a lower one for stronger players. We found no research for other lines. Level decides what is shown.
 5. **The words.** "Turning point", "a move that cost you" and "a chance you missed", not mistake or blunder, to keep the app's way of not blaming. The glossary gets the terms.
 6. **Finding the opponent's answer to one's own move** is a fair Exercise. It trains seeing what a move allows. Not shown by research: measured as above.
-7. **20 games at a time, blitz and rapid, rated**, as in Your Games. Not which games, not bullet.
+7. **20 games at a time, rated**, for each Account. The player chooses which Accounts, Speeds and period, blitz and rapid from the start. See [the game selection design](2026-12-28-game-selection-design.md).
 8. **No link to the game and no opponent.** Less is stored, and the board shows the position anyway.
 9. **The Engine is checked when it is fetched**, not each time it runs.
 10. **Free.** Nothing here is behind payment, and nothing prepares for it (D-18, H-19).
@@ -157,7 +157,7 @@ Made without asking. Each is easy to change, and the first three are the ones th
 - Today is not steered by the games (#21). Due Exercises from games are there like all others.
 - Time trouble, since clocks are not read. Where in the game the Turning Points come.
 - Smaller differences than the line above, and advice about plans or positions in words.
-- Longer solutions than one move, and choosing which games to go through.
+- Longer solutions than one move. Choosing which games to go through was left out at first, and came with [the game selection design](2026-12-28-game-selection-design.md).
 - Games from files (PGN). It would cover games over the board and avoid the sites' terms.
 - Using the Engine in other training (#34, #35, #39).
 - A page for the numbers in [Does it work?](#does-it-work).

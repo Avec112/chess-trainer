@@ -1,6 +1,6 @@
 import { numbered, numberedLine, stepOf } from "./notation";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Period, Piece, PlayedInGame, RegisterGroup, Score, Side, Site, Tactic, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Period, Piece, PlayedInGame, RegisterGroup, Score, Side, Site, Speed, Tactic, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -33,6 +33,11 @@ const DAY_AND_YEAR = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "
 /** "27 December" for `2026-12-27`, and "27 December 2025" for a day in another year than this one. */
 const dayName = (day: string) =>
   (day.startsWith(`${new Date().getFullYear()}-`) ? DAY : DAY_AND_YEAR).format(new Date(`${day}T00:00`));
+
+const MONTH_AND_YEAR = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
+
+/** "March 2024" for `2024-03`. */
+const monthName = (month: string) => MONTH_AND_YEAR.format(new Date(`${month}-01T00:00`));
 
 const sideName = (side: Side) => (side === "white" ? "White" : "Black");
 
@@ -370,7 +375,7 @@ export const text = {
     "Positions from your own games where one move changed a lot, found by the chess engine Stockfish on your computer.",
   backToTurningPoints: "Back to turning points",
   turningPointsAccountNeeded:
-    "Turning points are found in your rated blitz and rapid games on Lichess and Chess.com. Add an account to begin.",
+    "Turning points are found in your rated games on Lichess and Chess.com. Add an account to begin.",
   engine: "Chess engine",
   engineNeeded:
     "Stockfish is a program that judges chess positions. It is not part of Chess Trainer: your computer fetches it, and keeps it until you remove it under Settings.",
@@ -393,10 +398,31 @@ export const text = {
     waiting: "There is a wait between downloads.",
   } satisfies Record<EngineFailure, string>,
   engineOpens: (minutes: number) => `You can try again in ${wait(minutes)}.`,
-  goThroughGames: "Go through my last games",
+  whichGames: "Which games",
+  accountName: ({ site, username }: Account): string => `${username} on ${text.sites[site]}`,
+  selectionAccounts: "Accounts",
+  selectionSpeed: "Speed",
+  selectionPeriod: "Period",
+  speeds: {
+    bullet: "Bullet",
+    blitz: "Blitz",
+    rapid: "Rapid",
+    classical: "Classical (Lichess only)",
+    daily: "Daily",
+  } satisfies Record<Speed, string>,
+  periodFrom: "From",
+  periodTo: "To",
+  monthName,
+  period: (from: string | null, to: string | null): string => {
+    if (from) return `${monthName(from)} to ${to ? monthName(to) : "now"}`;
+    return to ? `Up to ${monthName(to)}` : "All your games";
+  },
+  periodAfterFirstRun: "You can choose a period after the first run, when the app knows how far back your games go.",
+  goThroughGames: (isFirst: boolean) => (isFirst ? "Go through 20 games" : "Go through 20 more games"),
+  nothingTicked: { accounts: "Tick at least one account.", speeds: "Tick at least one speed." },
   goingThrough: "Going through…",
   goThroughHint:
-    "Takes the rated blitz and rapid games of each account that are newer than last time, at most the 20 newest. It takes a while, and what is done is kept if you cancel.",
+    "Takes the 20 newest games of each account that fit your choice and are not gone through. It takes a while, and what is done is kept if you cancel.",
   goingThroughGamesOf: ({ site, username }: Account): string =>
     `Going through the games of ${username} on ${text.sites[site]}`,
   /** With the Account when the player has several. */
@@ -405,7 +431,9 @@ export const text = {
       ? `${account.username} on ${text.sites[account.site]}: game ${game} of ${games}`
       : `Game ${game} of ${games}`,
   wentThrough: (games: number) => `Went through ${countOfGames(games)}.`,
-  noNewGames: "There are no new games to go through.",
+  noNewGames: "All games that fit your choice are gone through.",
+  reachedLimit: ({ site, username }: Account, month: string): string =>
+    `Looked back to ${monthName(month)} for ${username} on ${text.sites[site]}. Press again to go further back.`,
   engineStopped: "Stockfish did not start, or stopped answering, so the rest was left. What was done is kept.",
   accountFailed: ({ site, username }: Account, failure: LookupFailure): string =>
     `${username} on ${text.sites[site]}: ${text.lookupFailures[failure]}`,
@@ -509,7 +537,7 @@ export const text = {
     `${count}${more ? " more" : ""} where the engine prefers another move, for reasons we cannot name.`,
   showUnnamed: "Show them",
   turningPointsPrivacy:
-    "The games come from Lichess and Chess.com. This page fetches them only when you choose Go through my last games. It stores when each game ended, and the positions of the turning points with the moves and the day of the game, on your computer until you remove the account. Whole games, opponents and links are not stored.",
+    "The games come from Lichess and Chess.com. This page fetches them only when you choose to go through games. It stores when each game ended and its speed, and the positions of the turning points with the moves and the day of the game. From Chess.com it also keeps your rated games: when each ended, its speed, your side, the result and the moves. All of it is on your computer until you remove the account. Opponents and links are not stored, and whole games from Lichess are not.",
   engineNote:
     "The engine is Stockfish, free software under the GPL. It runs as a program of its own, which your computer fetches from the Stockfish project. It can be wrong, and small differences are left out.",
   stockfishPage: "https://stockfishchess.org/",
@@ -554,7 +582,7 @@ export const text = {
   sameLevel: "You already use this level.",
   useLevel: "Use this level",
   accountsPrivacy:
-    "The app sends the usernames to the sites only when you choose Find my level, Look up my games or Go through my last games. It is not affiliated with Lichess or Chess.com.",
+    "The app sends the usernames to the sites only when you choose Find my level, Look up my games or go through games. It is not affiliated with Lichess or Chess.com.",
   /**
    * Rounded from the tables by ChessGoals, updated in July 2026, for a Lichess blitz rating of 1090 and 1490.
    * They have no numbers for lower FIDE ratings.

@@ -23,6 +23,19 @@ export interface Account {
   username: string;
 }
 
+/** How long the players have to think, as the site names the kind of game. */
+export type Speed = "bullet" | "blitz" | "rapid" | "classical" | "daily";
+
+/** Which games the player has chosen for Turning Points. */
+export interface Selection {
+  /** The ticked ones. */
+  accounts: Account[];
+  speeds: Speed[];
+  /** A month is written `2024-03`. `null` is no limit. */
+  fromMonth: string | null;
+  toMonth: string | null;
+}
+
 /** Why an Account has no rating or games to show. */
 export type LookupFailure = "unknownAccount" | "noRating" | "noGames" | "tooManyRequests" | "noConnection" | "site";
 
@@ -545,7 +558,13 @@ export interface Advice {
 }
 
 export interface TurningPointsScreen {
-  /** The games that are gone through, of all Accounts. */
+  /** All else here is about the games it chooses. */
+  selection: Selection;
+  /** The earliest month a ticked Account has a game in, as far as it is known. */
+  firstMonth: string | null;
+  /** The month it is where the player is. */
+  thisMonth: string;
+  /** The games that are gone through, of those chosen. */
   games: number;
   /** The day the first of them ended, such as `2026-12-03`. `null` with no games. */
   firstDay: string | null;
@@ -590,6 +609,8 @@ export interface GoneThrough {
   engineFailed: boolean;
   /** How many games were gone through. */
   games: number;
+  /** The Accounts where Chess.com has more months in the period to fetch the next time, with the oldest month fetched. */
+  limits: { account: Account; month: string }[];
 }
 
 /** The names of the piece set and the board. Empty until the player chooses. */
@@ -685,7 +706,9 @@ export const fetchEngine = (onProgress: (percent: number) => void) =>
 export const removeEngine = () => invoke<void>("remove_engine");
 /** The Turning Points found so far. Asks no site and no Engine. */
 export const turningPoints = () => invoke<TurningPointsScreen>("turning_points");
-/** Fetches the newest games of every Account and lets the Engine judge them. Ends early if it is cancelled. */
+/** `false`, and nothing is stored, if the period makes no sense. */
+export const setSelection = (selection: Selection) => invoke<boolean>("set_selection", { selection });
+/** Fetches the newest games of the Selection that are not gone through and lets the Engine judge them. Ends early if it is cancelled. */
 export const goThroughGames = (onProgress: (progress: GoingThrough) => void) =>
   invoke<GoneThrough>("go_through_games", { onProgress: new Channel(onProgress) });
 export const cancelGoingThrough = () => invoke<void>("cancel_going_through");
