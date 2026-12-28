@@ -124,7 +124,7 @@
         {progress && progress !== "starting" ? text.fetchingGames(progress.account) : ""}
       </p>
       {#if progress && progress !== "starting"}
-        <div class="progress">
+        <div class="working">
           <progress aria-label={text.fetchingGames(progress.account)} max={progress.mostGames} value={progress.games}
           ></progress>
           <span aria-hidden="true">{text.fetchedGames(progress.account, progress.games)}</span>
@@ -249,8 +249,7 @@
     list-style: none;
   }
 
-  .accounts,
-  .progress {
+  .accounts {
     color: var(--muted);
   }
 
@@ -258,19 +257,6 @@
     margin-right: 8px;
     color: var(--text);
     overflow-wrap: anywhere;
-  }
-
-  .progress {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 12px;
-    margin-top: 12px;
-  }
-
-  progress {
-    width: 200px;
-    accent-color: var(--accent);
   }
 
   .advice li {

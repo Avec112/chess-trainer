@@ -125,6 +125,21 @@ button.link:hover {
   gap: 10px;
 }
 
+/* How far something that takes time has come. */
+.working {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.working progress {
+  width: 200px;
+  accent-color: var(--accent);
+}
+
 dialog {
   max-width: 26em;
   padding: 24px;
