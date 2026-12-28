@@ -1,5 +1,5 @@
 import { numbered, numberedLine, stepOf } from "./notation";
-import type { Account, Advice, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Period, Piece, PlayedInGame, RegisterGroup, Side, Site, Tactic, TurningPointView } from "./trainer";
+import type { Account, Advice, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Period, Piece, PlayedInGame, RegisterGroup, Side, Site, Tactic, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -35,8 +35,8 @@ const dayName = (day: string) =>
 
 const sideName = (side: Side) => (side === "white" ? "White" : "Black");
 
-/** The first moves of a line from the Engine, which may be long. What was there is told from as many. */
-const lineStart = (sans: string[], step: number) => numberedLine(sans.slice(0, 3), step);
+/** How many of the moves tried are shown. More would take a line of their own under the smallest board. */
+const MOVES_SHOWN = 6;
 
 /** "a fork" or "a mate in two", with the name of the Motif. */
 const named = (gain: Exclude<Gain, "piece">): string => `a ${text.motifNames[gain].toLowerCase()}`;
@@ -456,33 +456,42 @@ export const text = {
   } satisfies Record<Outlook, string>,
   outlook: (before: Outlook, after: Outlook): string =>
     `Before: ${text.outlooks[before]}. After: ${text.outlooks[after]}.`,
-  /** What the board shows of a Turning Point, and what to say with it. */
+  /** The quick ways to a position on the board of a Turning Point. */
   turningPointViews: {
-    position: {
-      name: "The position",
-      says: ({ side }) => `Your move as ${sideName(side)}. What would you play?`,
-    },
-    played: {
-      name: "What you played",
-      says: ({ side, moveNumber, played, answerLine }) => {
-        const step = stepOf(moveNumber, side);
-        const youPlayed = `You played ${numbered(played.san, step)}`;
-        return answerLine.length > 0
-          ? `${youPlayed}. The engine expects ${lineStart(answerLine, step + 1)}.`
-          : `${youPlayed}, and the game ended.`;
-      },
-    },
-    better: {
-      name: "The better move",
-      says: ({ side, moveNumber, bestLine }) =>
-        `The engine prefers ${lineStart(bestLine, stepOf(moveNumber, side))}.`,
-    },
-  } satisfies Record<string, { name: string; says: (point: TurningPointView) => string }>,
+    position: "The position",
+    played: "What you played",
+    better: "The better move",
+  },
   boardShows: "The board shows",
+  whatWouldYouPlay: (side: Side) => `Your move as ${sideName(side)}. What would you play?`,
+  engineMove: "The engine's move",
+  showEngineMove: "Show the engine's move",
+  /** What the first move the player tries at a Turning Point is. */
+  verdicts: {
+    played: "That is the move you played in the game.",
+    best: "That is the move the engine prefers.",
+    costs: "That also costs you.",
+    holds: "The engine sees no turning point in that move.",
+  } satisfies Record<Verdict, string>,
+  /** The moves tried on the board, the last ones if they are many. `step` is that of the first. */
+  movesTried: (sans: string[], step: number) => {
+    const left = Math.max(0, sans.length - MOVES_SHOWN);
+    return `${left > 0 ? "… " : ""}${numberedLine(sans.slice(left), step + left)}`;
+  },
+  /** `own`: whether the move is the player's. */
+  engineExpects: (move: string, own: boolean) => `The engine ${own ? "prefers" : "expects"} ${move}.`,
+  lineEnded: (mate: boolean) => (mate ? "Mate." : "A draw."),
+  engineJudging: "The engine is judging…",
+  notJudged: {
+    "no-engine": "Stockfish is not on your computer, so this move is not judged.",
+    busy: "Stockfish is busy, so this move is not judged. Try again in a while.",
+  },
+  /** Leads to the offer to download the Engine, at the top of the page. */
+  toEngineOffer: "See how to get it",
   /** What the bar beside the board shows. `null`: the position is not judged. */
   judgement: (outlook: Outlook | null): string =>
     outlook ? `The engine's judgement, for you: ${text.outlooks[outlook]}` : "The engine has not judged this position",
-  turningPointKeys: "Arrow keys: up and down to change position, left and right to change what the board shows.",
+  turningPointKeys: "Arrow keys: up and down to change position, right for the engine's move, left to go back.",
   /** `more`: whether others are shown above it. */
   unnamedHidden: (count: number, more: boolean) =>
     `${count}${more ? " more" : ""} where the engine prefers another move, for reasons we cannot name.`,
