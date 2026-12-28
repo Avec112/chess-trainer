@@ -27,9 +27,11 @@ const countOfGames = (games: number) => (games === 1 ? "1 game" : `${games} game
 const wait = (minutes: number) => (minutes < 60 ? `${minutes} min` : `${Math.ceil(minutes / 60)} h`);
 
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
+const DAY_AND_YEAR = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-/** "27 December" for `2026-12-27`. */
-const dayName = (day: string) => DAY.format(new Date(`${day}T00:00`));
+/** "27 December" for `2026-12-27`, and "27 December 2025" for a day in another year than this one. */
+const dayName = (day: string) =>
+  (day.startsWith(`${new Date().getFullYear()}-`) ? DAY : DAY_AND_YEAR).format(new Date(`${day}T00:00`));
 
 const sideName = (side: Side) => (side === "white" ? "White" : "Black");
 
