@@ -533,7 +533,7 @@ fn as_mate(board: &Board, played: Move) -> Option<Move> {
 }
 
 /// A move that mates at once, for the side to move.
-fn find_mate(board: &Board) -> Option<Move> {
+pub(crate) fn find_mate(board: &Board) -> Option<Move> {
     let mut legal = legal_moves(board).into_iter();
     legal.find_map(|(_, played)| as_mate(board, played))
 }

@@ -2,7 +2,6 @@
 //! solution is checked with the chess rules.
 
 mod engine;
-mod tactics;
 
 use std::{
     collections::HashSet,
@@ -246,7 +245,10 @@ impl<'a> Puzzle<'a> {
         }
         let (last, solution) = self.moves.split_once(' ')?;
         let position = play(&Board::from_fen(self.fen, false).ok()?, last)?;
-        let motif = tactics::find(&position, solution)?;
+        let found = trainer::tactic(&position.to_string(), solution)?;
+        let motif = Motif::ALL
+            .into_iter()
+            .find(|it| it.name() == found.name())?;
         let themes: &[_] = match motif {
             // An attack on the king has a theme of its own.
             Motif::DiscoveredAttack => &["discoveredAttack", "discoveredCheck"],

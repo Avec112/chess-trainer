@@ -3,10 +3,10 @@
 
 use cozy_chess::{
     BitBoard, Board, Color, Move, Piece, Square, get_between_rays, get_bishop_moves,
-    get_king_moves, get_knight_moves, get_pawn_attacks, get_rook_moves, util,
+    get_king_moves, get_knight_moves, get_pawn_attacks, get_rook_moves,
 };
 
-use crate::{Motif, can_mate, play, play_as_player};
+use crate::{Motif, exercise::find_mate, position::play_uci};
 
 struct Line {
     start: Board,
@@ -16,9 +16,16 @@ struct Line {
     last: Move,
 }
 
+/// The only tactic in a line of three moves, written as `d5c7 e8d7 c7a8`, from a
+/// position in FEN: a Fork, Pin, Skewer or Discovered Attack. `None` if there
+/// are several, or none.
+pub fn tactic(position: &str, line: &str) -> Option<Motif> {
+    find(&Board::from_fen(position, false).ok()?, line)
+}
+
 /// The only tactic in the solution. `None` if there are several, since a mixed
 /// session must not have two right names for one exercise.
-pub fn find(position: &Board, solution: &str) -> Option<Motif> {
+pub(crate) fn find(position: &Board, solution: &str) -> Option<Motif> {
     let line = Line::read(position, solution)?;
     let mut found = [
         (Motif::Fork, line.is_fork()),
@@ -40,22 +47,28 @@ impl Line {
         let [first, reply, last] = moves[..] else {
             return None;
         };
-        let after_first = play_as_player(start, first)?;
-        let after_reply = play(&after_first, reply)?;
-        let after_last = play_as_player(&after_reply, last)?;
+        let (first, after_first) = play_uci(start, first)?;
+        let (reply, after_reply) = play_uci(&after_first, reply)?;
+        let (last, after_last) = play_uci(&after_reply, last)?;
+        // The app does not let the player promote to anything but a queen.
+        let is_allowed = |played: Move| matches!(played.promotion, None | Some(Piece::Queen));
+        if !is_allowed(first) || !is_allowed(last) {
+            return None;
+        }
         let player = start.side_to_move();
         let gain = ahead(&after_last, player) - ahead(start, player);
         let line = Self {
             start: start.clone(),
-            first: util::parse_uci_move(start, first).ok()?,
-            reply: util::parse_uci_move(&after_first, reply).ok()?,
-            last: util::parse_uci_move(&after_reply, last).ok()?,
+            first,
+            reply,
+            last,
             after_first,
         };
         // Castling is written as the king taking its own rook.
         let takes_piece = start.color_on(line.first.to) == Some(!start.side_to_move())
             && worth(start, line.first.to) > 1;
-        (gain > 0 && !takes_piece && !can_mate(start) && !can_mate(&after_reply)).then_some(line)
+        let can_mate = find_mate(start).is_some() || find_mate(&after_reply).is_some();
+        (gain > 0 && !takes_piece && !can_mate).then_some(line)
     }
 
     /// Whether the last move takes a piece that stood there before the reply too.
@@ -137,7 +150,7 @@ impl Line {
 }
 
 /// How much more the pieces of a side are worth than those of the other.
-fn ahead(board: &Board, side: Color) -> i32 {
+pub(crate) fn ahead(board: &Board, side: Color) -> i32 {
     let total = |color| -> i32 {
         let pieces = board.colors(color).into_iter();
         pieces.map(|square| worth(board, square)).sum()

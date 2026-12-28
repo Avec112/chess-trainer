@@ -87,6 +87,15 @@ pub(crate) fn legal_moves(board: &Board) -> Vec<(SquareMove, Move)> {
     legal
 }
 
+/// The move written as `e2e4`, or `e1g1` for castling, and the position after
+/// it. `None` if it is not legal.
+pub(crate) fn play_uci(board: &Board, uci: &str) -> Option<(Move, Board)> {
+    let played = cozy_chess::util::parse_uci_move(board, uci).ok()?;
+    let mut after = board.clone();
+    after.try_play(played).ok()?;
+    Some((played, after))
+}
+
 /// The chess library writes castling as the king capturing its own rook.
 /// Players see the king move two squares.
 fn shown_destination(board: &Board, played: Move) -> Square {

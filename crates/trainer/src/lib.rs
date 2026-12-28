@@ -21,6 +21,7 @@ mod search;
 mod session;
 mod snapshot;
 mod storage;
+mod tactics;
 
 use std::{collections::VecDeque, path::PathBuf};
 
@@ -58,6 +59,7 @@ use session::Session;
 pub use session::{Mode, MoveOutcome, MoveResult, Progress, SessionView, Turn};
 use snapshot::Snapshot;
 use storage::Storage;
+pub use tactics::tactic;
 
 /// The names of the piece set and the board. The UI knows which there are.
 /// Empty until the player chooses.
