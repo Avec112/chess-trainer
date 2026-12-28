@@ -200,8 +200,16 @@ async fn fetch_newest(
             chess_com::fetch(client, account, has_newest, |_| {}).await
         }
     };
+    to_go_through(games, after)
+}
+
+/// The games to go through among those a site answered with. That it has none
+/// is a failure only the first time: later, nothing is new.
+fn to_go_through(
+    games: Result<Vec<PlayedGame>, LookupFailure>,
+    after: Option<Timestamp>,
+) -> Result<Vec<(Timestamp, PlayedGame)>, LookupFailure> {
     match games {
-        // Nothing new since the last time is no failure.
         Err(LookupFailure::NoGames) if after.is_some() => Ok(vec![]),
         games => Ok(newest(games?, after)),
     }
@@ -315,6 +323,18 @@ mod tests {
         assert_eq!(newest(&many, None), (6..=25).collect::<Vec<_>>());
         assert_eq!(newest(&many, Some(3)), (6..=25).collect::<Vec<_>>());
         assert_eq!(newest(&many, Some(23)), [24, 25]);
+    }
+
+    #[test]
+    fn no_games_is_a_failure_only_before_any_is_gone_through() {
+        let earlier = Some(Timestamp::from_second(10).unwrap());
+        let failed = |failure, after| to_go_through(Err(failure), after);
+        let no_games = LookupFailure::NoGames;
+        assert_eq!(failed(no_games, earlier), Ok(vec![]));
+        assert_eq!(failed(no_games, None), Err(no_games));
+        // Any other failure is one both times.
+        let no_connection = LookupFailure::NoConnection;
+        assert_eq!(failed(no_connection, earlier), Err(no_connection));
     }
 
     #[test]
