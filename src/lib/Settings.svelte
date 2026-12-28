@@ -2,6 +2,9 @@
   import { getVersion } from "@tauri-apps/api/app";
   import Accounts from "./Accounts.svelte";
   import Board from "./Board.svelte";
+  import { engine, refreshEngine, removeEngine, run } from "./engine.svelte";
+  import EngineDownload from "./EngineDownload.svelte";
+  import { takeLostFocus } from "./focus";
   import { BOARDS, look, PIECE_SETS } from "./look.svelte";
   import PageLink from "./PageLink.svelte";
   import { text } from "./text";
@@ -58,6 +61,7 @@
   let version = $state("");
 
   getVersion().then((current) => (version = current), console.error);
+  refreshEngine((error) => onfail(error));
 
   function askToReset() {
     wasReset = false;
@@ -156,6 +160,26 @@
         <input type="checkbox" bind:checked={() => updateChecksOn, onupdatecheckschange} />
         {text.updateChecks}
       </label>
+
+      <h2>{text.engine}</h2>
+      <p>{text.engineHint}</p>
+      {#if engine.state && !engine.state.available}
+        <p>{text.engineUnavailable}</p>
+      {:else if engine.state}
+        <!-- Takes over the focus from the button that is gone when the Engine is fetched or removed. -->
+        {#key engine.state.installed}
+          <p tabindex="-1" {@attach takeLostFocus}>
+            {engine.state.installed ? text.engineInstalled(engine.state.megabytes) : text.engineNotInstalled}
+            {engine.state.installed && run.progress ? text.engineBusy : ""}
+          </p>
+        {/key}
+        {#if engine.state.installed}
+          <!-- Not disabled, so it keeps the focus. -->
+          <button aria-disabled={run.progress !== null} onclick={() => removeEngine(onfail)}>{text.removeEngine}</button>
+        {:else}
+          <EngineDownload {onfail} />
+        {/if}
+      {/if}
 
       <h2>{text.progress}</h2>
       <p>{text.resetHint}</p>
