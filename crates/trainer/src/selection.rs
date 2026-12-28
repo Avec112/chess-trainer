@@ -1,9 +1,54 @@
 //! Which games the player has chosen for Turning Points.
 
-use jiff::{Timestamp, civil::Date, tz::TimeZone};
+use jiff::{Timestamp, ToSpan, civil::Date, tz::TimeZone};
 use serde::{Deserialize, Serialize};
 
-use crate::{Account, Speed, turning_point};
+use crate::{Account, GameResult, Side, Speed, turning_point};
+
+/// How many games of each Account a run takes.
+pub const GAMES_IN_RUN: usize = 20;
+/// The most months a run fetches from Chess.com for an Account.
+pub const MOST_MONTHS: usize = 24;
+
+/// A game as a site gave it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FetchedGame {
+    pub ended_at: Timestamp,
+    pub speed: Speed,
+    /// The player's.
+    pub side: Side,
+    pub result: GameResult,
+    pub moves: String,
+}
+
+/// What a run asks Lichess for.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LichessAsk {
+    pub speeds: Vec<Speed>,
+    pub since: Option<Timestamp>,
+    pub until: Option<Timestamp>,
+    pub most_games: usize,
+}
+
+/// How many games to ask Lichess for next, after it was asked for `asked` and
+/// gave `answered`, of which `new_games` are to be gone through. `None` when
+/// there is no need, or there are no more.
+pub fn lichess_more(asked: usize, answered: usize, new_games: usize) -> Option<usize> {
+    (answered >= asked && new_games < GAMES_IN_RUN).then(|| asked + GAMES_IN_RUN - new_games)
+}
+
+/// When a month written `2024-03` starts in `zone`.
+pub(crate) fn month_start(month: &str, zone: &TimeZone) -> Option<Timestamp> {
+    let first: Date = format!("{month}-01").parse().ok()?;
+    Some(first.to_zoned(zone.clone()).ok()?.timestamp())
+}
+
+/// When the month after it starts.
+pub(crate) fn month_end(month: &str, zone: &TimeZone) -> Option<Timestamp> {
+    let first: Date = format!("{month}-01").parse().ok()?;
+    let next = first.checked_add(1.month()).ok()?;
+    Some(next.to_zoned(zone.clone()).ok()?.timestamp())
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -32,10 +77,12 @@ impl Selection {
                 && ticked.username().eq_ignore_ascii_case(account.username())
         });
         let day = turning_point::day(ended_at, zone);
-        let month = &day[..7];
-        is_ticked
-            && self.speeds.contains(&speed)
-            && self.from_month.as_deref().is_none_or(|from| from <= month)
+        is_ticked && self.speeds.contains(&speed) && self.has_month(&day[..7])
+    }
+
+    /// Whether a month is in the period.
+    pub(crate) fn has_month(&self, month: &str) -> bool {
+        self.from_month.as_deref().is_none_or(|from| from <= month)
             && self.to_month.as_deref().is_none_or(|to| month <= to)
     }
 

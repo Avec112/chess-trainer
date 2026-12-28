@@ -7,8 +7,9 @@ use std::path::Path;
 use common::Calendar;
 use jiff::{Timestamp, tz::TimeZone};
 use trainer::{
-    Account, Environment, ExerciseKind, Gain, Motif, MotifSummary, Score, Selection, Site, Speed,
-    Trainer, TrainerError, TurningPoint, TurningPointsScreen,
+    Account, Environment, ExerciseKind, FetchedGame, Gain, GameResult, LichessAsk, Motif,
+    MotifSummary, Score, Selection, Side, Site, Speed, Trainer, TrainerError, TurningPoint,
+    TurningPointsScreen, lichess_more,
 };
 
 const OWN: Motif = Motif::YourGames;
@@ -361,4 +362,279 @@ fn the_slider_starts_at_the_earliest_first_month_that_is_known() {
     assert_eq!(screen.first_month.as_deref(), Some("2019-11"));
     let screen = choose(&mut trainer, &selection(&[zoe], &[Speed::Blitz]));
     assert_eq!(screen.first_month.as_deref(), Some("2021-03"));
+}
+
+fn time(text: &str) -> Timestamp {
+    text.parse().unwrap()
+}
+
+fn game(speed: Speed, ended_at: &str) -> FetchedGame {
+    FetchedGame {
+        ended_at: time(ended_at),
+        speed,
+        side: Side::Black,
+        result: GameResult::Drawn,
+        moves: "e4 e5".into(),
+    }
+}
+
+/// A blitz game at noon on each of these days of a month.
+fn blitz_games(month: &str, days: std::ops::RangeInclusive<u32>) -> Vec<FetchedGame> {
+    days.map(|day| game(Speed::Blitz, &format!("{month}-{day:02}T12:00:00Z")))
+        .collect()
+}
+
+/// A Trainer at noon on 30 January 2026 with this one Account.
+fn with_account(account: &Account) -> (Calendar, Trainer) {
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = calendar.open(Path::new(":memory:"));
+    trainer.add_account(account).unwrap();
+    (calendar, trainer)
+}
+
+/// The Selection a player starts with, for this one Account.
+fn starting(account: &Account) -> Selection {
+    selection(std::slice::from_ref(account), &[Speed::Blitz, Speed::Rapid])
+}
+
+fn months(names: &[&str]) -> Vec<String> {
+    names.iter().map(|&name| name.to_owned()).collect()
+}
+
+fn next_month(
+    trainer: &Trainer,
+    account: &Account,
+    chosen: &Selection,
+    listed: &[String],
+    fetched: &[&str],
+) -> Option<String> {
+    trainer
+        .next_month(account, chosen, listed, &months(fetched))
+        .unwrap()
+}
+
+#[test]
+fn a_run_takes_the_twenty_newest_that_are_not_gone_through() {
+    let zoe = lichess("zoe");
+    let (_, mut trainer) = with_account(&zoe);
+    let mut games = blitz_games("2026-01", 1..=25);
+    for day in 23..=25 {
+        let ended_at = format!("2026-01-{day}T12:00:00Z");
+        gone_through(&mut trainer, &zoe, Speed::Blitz, &ended_at);
+    }
+    games.push(game(Speed::Bullet, "2026-01-26T12:00:00Z"));
+    let taken = trainer
+        .to_go_through(&zoe, &starting(&zoe), games.clone())
+        .unwrap();
+    let mut expected = blitz_games("2026-01", 3..=22);
+    expected.reverse();
+    assert_eq!(taken, expected);
+
+    let unticked = selection(&[], &[Speed::Blitz]);
+    assert_eq!(trainer.to_go_through(&zoe, &unticked, games).unwrap(), []);
+}
+
+#[test]
+fn lichess_is_asked_for_twenty_more_than_are_gone_through() {
+    let zoe = lichess("zoe");
+    let (_, mut trainer) = with_account(&zoe);
+    gone_through(&mut trainer, &zoe, Speed::Blitz, "2025-12-31T23:59:59Z");
+    gone_through(&mut trainer, &zoe, Speed::Blitz, "2026-01-01T00:00:00Z");
+    gone_through(&mut trainer, &zoe, Speed::Bullet, "2026-01-02T00:00:00Z");
+    let ask = trainer.lichess_ask(&zoe, &starting(&zoe)).unwrap();
+    let expected = LichessAsk {
+        speeds: vec![Speed::Blitz, Speed::Rapid],
+        since: None,
+        until: None,
+        most_games: 22,
+    };
+    assert_eq!(ask, expected);
+
+    let january = Selection {
+        from_month: Some("2026-01".into()),
+        to_month: Some("2026-01".into()),
+        ..starting(&zoe)
+    };
+    let expected = LichessAsk {
+        since: Some(time("2026-01-01T00:00:00Z")),
+        until: Some(time("2026-01-31T23:59:59.999Z")),
+        most_games: 21,
+        ..expected
+    };
+    assert_eq!(trainer.lichess_ask(&zoe, &january).unwrap(), expected);
+}
+
+#[test]
+fn lichess_is_asked_for_more_when_the_answer_is_full_and_too_few_are_new() {
+    assert_eq!(lichess_more(22, 22, 17), Some(25));
+    assert_eq!(lichess_more(22, 21, 5), None);
+    assert_eq!(lichess_more(22, 22, 20), None);
+    assert_eq!(lichess_more(20, 20, 0), Some(40));
+}
+
+const FOUR_MONTHS: [&str; 4] = ["2025-10", "2025-11", "2025-12", "2026-01"];
+
+/// `adam`, with 5 blitz games kept of January and 15 of December.
+fn with_twenty_kept() -> (Account, Calendar, Trainer) {
+    let adam = chess_com("adam");
+    let (calendar, mut trainer) = with_account(&adam);
+    let (chosen, listed) = (starting(&adam), months(&FOUR_MONTHS));
+    let next = next_month(&trainer, &adam, &chosen, &listed, &[]);
+    assert_eq!(next.as_deref(), Some("2026-01"));
+    trainer
+        .keep_month(&adam, "2026-01", &blitz_games("2026-01", 1..=5))
+        .unwrap();
+    let next = next_month(&trainer, &adam, &chosen, &listed, &["2026-01"]);
+    assert_eq!(next.as_deref(), Some("2025-12"));
+    trainer
+        .keep_month(&adam, "2025-12", &blitz_games("2025-12", 1..=15))
+        .unwrap();
+    (adam, calendar, trainer)
+}
+
+#[test]
+fn chess_com_is_asked_for_one_month_at_a_time_until_there_are_twenty() {
+    let (adam, _, trainer) = with_twenty_kept();
+    let (chosen, listed) = (starting(&adam), months(&FOUR_MONTHS));
+    let fetched = ["2026-01", "2025-12"];
+    assert_eq!(
+        next_month(&trainer, &adam, &chosen, &listed, &fetched),
+        None
+    );
+    let mut expected = blitz_games("2025-12", 1..=15);
+    expected.extend(blitz_games("2026-01", 1..=5));
+    expected.reverse();
+    assert_eq!(
+        trainer.kept_to_go_through(&adam, &chosen).unwrap(),
+        expected
+    );
+}
+
+#[test]
+fn a_month_that_is_over_is_fetched_once() {
+    let (adam, _, mut trainer) = with_twenty_kept();
+    let (chosen, listed) = (starting(&adam), months(&FOUR_MONTHS));
+    let next = next_month(&trainer, &adam, &chosen, &listed, &[]);
+    assert_eq!(next.as_deref(), Some("2026-01"));
+    assert_eq!(
+        next_month(&trainer, &adam, &chosen, &listed, &["2026-01"]),
+        None
+    );
+    for game in trainer.kept_to_go_through(&adam, &chosen).unwrap() {
+        trainer
+            .save_gone_through(&adam, game.ended_at, game.speed, &[])
+            .unwrap();
+    }
+    let next = next_month(&trainer, &adam, &chosen, &listed, &["2026-01"]);
+    assert_eq!(next.as_deref(), Some("2025-11"));
+}
+
+#[test]
+fn a_month_is_kept_for_good_two_days_after_it_ended() {
+    let adam = chess_com("adam");
+    let (calendar, mut trainer) = with_account(&adam);
+    let (chosen, listed) = (starting(&adam), months(&["2026-01"]));
+    calendar.advance(3);
+    trainer.keep_month(&adam, "2026-01", &[]).unwrap();
+    let next = next_month(&trainer, &adam, &chosen, &listed, &[]);
+    assert_eq!(next.as_deref(), Some("2026-01"));
+    calendar.advance(1);
+    trainer.keep_month(&adam, "2026-01", &[]).unwrap();
+    assert_eq!(next_month(&trainer, &adam, &chosen, &listed, &[]), None);
+}
+
+#[test]
+fn the_games_of_a_month_take_the_place_of_those_kept() {
+    let adam = chess_com("adam");
+    let (_, mut trainer) = with_account(&adam);
+    let games = blitz_games("2026-01", 1..=3);
+    trainer.keep_month(&adam, "2026-01", &games[..2]).unwrap();
+    trainer.keep_month(&adam, "2026-01", &games[1..]).unwrap();
+    let kept = trainer.kept_to_go_through(&adam, &starting(&adam)).unwrap();
+    assert_eq!(kept, [games[2].clone(), games[1].clone()]);
+}
+
+#[test]
+fn a_run_gives_up_after_24_months_and_goes_on_from_there_the_next_time() {
+    let adam = chess_com("adam");
+    let (_, mut trainer) = with_account(&adam);
+    let chosen = starting(&adam);
+    // From August 2023 to January 2026.
+    let listed: Vec<String> = (7..37)
+        .map(|month| format!("{}-{:02}", 2023 + month / 12, month % 12 + 1))
+        .collect();
+    let mut fetched = Vec::new();
+    for _ in 0..24 {
+        let month = trainer
+            .next_month(&adam, &chosen, &listed, &fetched)
+            .unwrap()
+            .unwrap();
+        let bullet = game(Speed::Bullet, &format!("{month}-01T12:00:00Z"));
+        trainer.keep_month(&adam, &month, &[bullet]).unwrap();
+        fetched.push(month);
+    }
+    let next = trainer.next_month(&adam, &chosen, &listed, &fetched);
+    assert_eq!(next.unwrap(), None);
+
+    let next = next_month(&trainer, &adam, &chosen, &listed, &[]);
+    assert_eq!(next.as_deref(), Some("2026-01"));
+    let next = next_month(&trainer, &adam, &chosen, &listed, &["2026-01"]);
+    assert_eq!(next.as_deref(), Some("2024-01"));
+}
+
+#[test]
+fn only_the_months_of_the_period_are_asked_for() {
+    let adam = chess_com("adam");
+    let (_, trainer) = with_account(&adam);
+    let chosen = Selection {
+        from_month: Some("2025-11".into()),
+        to_month: Some("2025-12".into()),
+        ..starting(&adam)
+    };
+    let listed = months(&FOUR_MONTHS);
+    let next = next_month(&trainer, &adam, &chosen, &listed, &[]);
+    assert_eq!(next.as_deref(), Some("2025-12"));
+    let next = next_month(&trainer, &adam, &chosen, &listed, &["2025-12"]);
+    assert_eq!(next.as_deref(), Some("2025-11"));
+    let fetched = ["2025-12", "2025-11"];
+    assert_eq!(
+        next_month(&trainer, &adam, &chosen, &listed, &fetched),
+        None
+    );
+}
+
+#[test]
+fn two_games_that_ended_in_the_same_instant_are_one() {
+    let adam = chess_com("adam");
+    let (_, mut trainer) = with_account(&adam);
+    let twice = [
+        game(Speed::Blitz, "2026-01-09T10:00:00Z"),
+        game(Speed::Rapid, "2026-01-09T10:00:00Z"),
+    ];
+    trainer.keep_month(&adam, "2026-01", &twice).unwrap();
+    let kept = trainer.kept_to_go_through(&adam, &starting(&adam)).unwrap();
+    assert_eq!(kept, twice[..1]);
+
+    gone_through(&mut trainer, &adam, Speed::Blitz, "2026-01-09T10:00:00Z");
+    gone_through(&mut trainer, &adam, Speed::Blitz, "2026-01-09T10:00:00Z");
+    assert_eq!(trainer.turning_points().unwrap().games, 1);
+}
+
+#[test]
+fn removing_the_account_removes_what_is_kept() {
+    let adam = chess_com("adam");
+    let (calendar, mut trainer) = with_account(&adam);
+    calendar.advance(10);
+    trainer.set_first_month(&adam, "2026-01").unwrap();
+    trainer
+        .keep_month(&adam, "2026-01", &blitz_games("2026-01", 1..=3))
+        .unwrap();
+    trainer.remove_account(&adam).unwrap();
+    trainer.add_account(&adam).unwrap();
+    let chosen = starting(&adam);
+    assert_eq!(trainer.kept_to_go_through(&adam, &chosen).unwrap(), []);
+    let listed = months(&["2026-01"]);
+    let next = next_month(&trainer, &adam, &chosen, &listed, &[]);
+    assert_eq!(next.as_deref(), Some("2026-01"));
+    assert_eq!(trainer.first_month(&adam).unwrap(), None);
 }

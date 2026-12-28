@@ -42,6 +42,23 @@ pub enum GameResult {
     Lost,
 }
 
+impl GameResult {
+    const ALL: [Self; 3] = [Self::Won, Self::Drawn, Self::Lost];
+
+    /// The name it is stored under.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Won => "won",
+            Self::Drawn => "drawn",
+            Self::Lost => "lost",
+        }
+    }
+
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|result| result.name() == name)
+    }
+}
+
 /// Which games the player learns from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum Period {

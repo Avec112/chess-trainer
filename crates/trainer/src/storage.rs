@@ -1,13 +1,17 @@
 //! Progress and settings on disk.
 
-use std::{collections::HashMap, fs, path::Path};
+use std::{
+    collections::{HashMap, HashSet},
+    fs,
+    path::Path,
+};
 
 use jiff::{Timestamp, civil::Date};
 use rusqlite::{Connection, OptionalExtension, Row, TransactionBehavior, types::Type};
 
 use crate::{
-    Account, Amount, ExerciseKind, Gain, GameCounts, Level, Look, Motif, Period, Score, Selection,
-    Site, Speed, TrainerError, TurningPoint,
+    Account, Amount, ExerciseKind, FetchedGame, Gain, GameCounts, GameResult, Level, Look, Motif,
+    Period, Score, Selection, Side, Site, Speed, TrainerError, TurningPoint,
     exercise::{Exercise, Standing},
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
@@ -962,6 +966,126 @@ impl Storage {
         Ok(ended_at)
     }
 
+    /// When each game of an Account that is gone through ended, in
+    /// milliseconds.
+    pub(crate) fn times_gone_through(
+        &self,
+        account: &Account,
+    ) -> Result<HashSet<i64>, TrainerError> {
+        let Some(id) = self.account_id(account)? else {
+            return Ok(HashSet::new());
+        };
+        let mut query = self
+            .connection
+            .prepare("SELECT ended_at FROM game_gone_through WHERE account_id = ?1")?;
+        let times = query
+            .query_map([id], |row| row.get(0))?
+            .collect::<Result<_, _>>()?;
+        Ok(times)
+    }
+
+    /// The months of an Account that are never fetched again.
+    pub(crate) fn months_kept_for_good(
+        &self,
+        account: &Account,
+    ) -> Result<HashSet<String>, TrainerError> {
+        let Some(id) = self.account_id(account)? else {
+            return Ok(HashSet::new());
+        };
+        let mut query = self
+            .connection
+            .prepare("SELECT month FROM kept_month WHERE account_id = ?1")?;
+        let months = query
+            .query_map([id], |row| row.get(0))?
+            .collect::<Result<_, _>>()?;
+        Ok(months)
+    }
+
+    /// Changes nothing if there is no such Account.
+    pub(crate) fn keep_month(
+        &self,
+        account: &Account,
+        month: &str,
+        for_good: bool,
+        games: &[FetchedGame],
+    ) -> Result<(), TrainerError> {
+        let transaction = self.connection.unchecked_transaction()?;
+        let Some(id) = self.account_id(account)? else {
+            return Ok(());
+        };
+        for table in ["kept_month", "kept_game"] {
+            transaction.execute(
+                &format!("DELETE FROM {table} WHERE account_id = ?1 AND month = ?2"),
+                (id, month),
+            )?;
+        }
+        if for_good {
+            transaction.execute(
+                "INSERT INTO kept_month (account_id, month) VALUES (?1, ?2)",
+                (id, month),
+            )?;
+        }
+        for game in games {
+            // shortcut: two games of an Account that ended in the same instant are one; key the games by what the site calls them if players miss games
+            transaction.execute(
+                "INSERT INTO kept_game
+                 (account_id, month, ended_at, speed, is_white, result, moves)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+                 ON CONFLICT DO NOTHING",
+                (
+                    id,
+                    month,
+                    game.ended_at.as_millisecond(),
+                    game.speed.name(),
+                    game.side == Side::White,
+                    game.result.name(),
+                    &game.moves,
+                ),
+            )?;
+        }
+        transaction.commit()?;
+        Ok(())
+    }
+
+    /// The games kept for an Account, of one month or of all.
+    pub(crate) fn kept_games(
+        &self,
+        account: &Account,
+        month: Option<&str>,
+    ) -> Result<Vec<FetchedGame>, TrainerError> {
+        let Some(id) = self.account_id(account)? else {
+            return Ok(Vec::new());
+        };
+        let mut query = self.connection.prepare(
+            "SELECT ended_at, speed, is_white, result, moves FROM kept_game
+             WHERE account_id = ?1 AND (?2 IS NULL OR month = ?2)",
+        )?;
+        let games = query
+            .query_map((id, month), |row| {
+                let result: String = row.get(3)?;
+                let result = GameResult::from_name(&result).ok_or_else(|| {
+                    rusqlite::Error::FromSqlConversionFailure(
+                        3,
+                        Type::Text,
+                        format!("there is no result {result}").into(),
+                    )
+                })?;
+                Ok(FetchedGame {
+                    ended_at: read_time(0, row.get(0)?)?,
+                    speed: read_speed(row, 1)?,
+                    side: if row.get(2)? {
+                        Side::White
+                    } else {
+                        Side::Black
+                    },
+                    result,
+                    moves: row.get(4)?,
+                })
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(games)
+    }
+
     /// Changes nothing if there is no such Account, or the game is stored already.
     pub(crate) fn add_gone_through(
         &self,
@@ -1025,14 +1149,7 @@ impl Storage {
         )?;
         let games = query
             .query_map((), |row| {
-                let speed: String = row.get(3)?;
-                let speed = Speed::from_name(&speed).ok_or_else(|| {
-                    rusqlite::Error::FromSqlConversionFailure(
-                        3,
-                        Type::Text,
-                        format!("there is no speed {speed}").into(),
-                    )
-                })?;
+                let speed = read_speed(row, 3)?;
                 Ok(GoneThrough {
                     id: row.get(2)?,
                     account: read_account(row)?,
@@ -1133,6 +1250,17 @@ fn columns(score: Option<Score>) -> (Option<i32>, Option<i32>) {
         Some(Score::Mate(moves)) => (None, Some(moves)),
         None => (None, None),
     }
+}
+
+fn read_speed(row: &Row, column: usize) -> rusqlite::Result<Speed> {
+    let name: String = row.get(column)?;
+    Speed::from_name(&name).ok_or_else(|| {
+        rusqlite::Error::FromSqlConversionFailure(
+            column,
+            Type::Text,
+            format!("there is no speed {name}").into(),
+        )
+    })
 }
 
 fn read_time(column: usize, millis: i64) -> rusqlite::Result<Timestamp> {

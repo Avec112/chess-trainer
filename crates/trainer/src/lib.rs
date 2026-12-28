@@ -30,7 +30,7 @@ use std::{
     path::PathBuf,
 };
 
-use jiff::{Timestamp, civil::Date, tz::TimeZone};
+use jiff::{SignedDuration, Timestamp, civil::Date, tz::TimeZone};
 use serde::{Deserialize, Serialize};
 
 pub use account::{Account, Rating, Site, Speed, Suggestion};
@@ -60,7 +60,8 @@ pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
 use round::Round;
 use schedule::{Schedule, is_due};
 pub use search::SearchResult;
-pub use selection::Selection;
+pub use selection::{FetchedGame, GAMES_IN_RUN, LichessAsk, MOST_MONTHS, Selection, lichess_more};
+use selection::{month_end, month_start};
 use session::Session;
 pub use session::{Mode, MoveOutcome, MoveResult, Progress, SessionView, Turn};
 use snapshot::Snapshot;
@@ -623,6 +624,120 @@ impl Trainer {
         self.storage
             .add_gone_through(account, ended_at, speed, turning_points)?;
         self.read_game_exercises()
+    }
+
+    /// What to ask Lichess for in a run.
+    pub fn lichess_ask(
+        &self,
+        account: &Account,
+        selection: &Selection,
+    ) -> Result<LichessAsk, TrainerError> {
+        let now = (self.environment.clock)();
+        let zone = now.time_zone();
+        // Those of this Account from the start of the period, also after its end.
+        let from_start = Selection {
+            accounts: vec![account.clone()],
+            to_month: None,
+            ..selection.clone()
+        };
+        let mut gone_through = self.storage.games_gone_through()?;
+        gone_through
+            .retain(|game| from_start.holds(&game.account, game.speed, game.ended_at, zone));
+        let since = selection.from_month.as_deref();
+        let until = selection.to_month.as_deref();
+        Ok(LichessAsk {
+            speeds: selection.speeds.clone(),
+            since: since.and_then(|month| month_start(month, zone)),
+            until: until
+                .and_then(|month| month_end(month, zone))
+                .map(|end| end - SignedDuration::from_millis(1)),
+            most_games: GAMES_IN_RUN + gone_through.len(),
+        })
+    }
+
+    /// The games of `games` that a run goes through: the newest in the
+    /// Selection that are not gone through.
+    pub fn to_go_through(
+        &self,
+        account: &Account,
+        selection: &Selection,
+        games: Vec<FetchedGame>,
+    ) -> Result<Vec<FetchedGame>, TrainerError> {
+        let mut games = self.new_games(account, selection, games)?;
+        games.sort_by_key(|game| std::cmp::Reverse(game.ended_at));
+        games.truncate(GAMES_IN_RUN);
+        Ok(games)
+    }
+
+    /// Those in the Selection that are not gone through.
+    fn new_games(
+        &self,
+        account: &Account,
+        selection: &Selection,
+        mut games: Vec<FetchedGame>,
+    ) -> Result<Vec<FetchedGame>, TrainerError> {
+        let zone = (self.environment.clock)().time_zone().clone();
+        let gone_through = self.storage.times_gone_through(account)?;
+        games.retain(|game| {
+            selection.holds(account, game.speed, game.ended_at, &zone)
+                && !gone_through.contains(&game.ended_at.as_millisecond())
+        });
+        Ok(games)
+    }
+
+    /// The month to fetch next from Chess.com, the newest first, or `None` when
+    /// the run has what it takes. `months` are all that Chess.com lists, and
+    /// `fetched` those fetched so far in this run.
+    pub fn next_month(
+        &self,
+        account: &Account,
+        selection: &Selection,
+        months: &[String],
+        fetched: &[String],
+    ) -> Result<Option<String>, TrainerError> {
+        let mut months: Vec<_> = months
+            .iter()
+            .filter(|month| selection.has_month(month))
+            .collect();
+        months.sort_by(|a, b| b.cmp(a));
+        let kept_for_good = self.storage.months_kept_for_good(account)?;
+        let mut enough = 0;
+        for month in months {
+            if kept_for_good.contains(month) || fetched.contains(month) {
+                let games = self.storage.kept_games(account, Some(month))?;
+                enough += self.new_games(account, selection, games)?.len();
+                if enough >= GAMES_IN_RUN {
+                    break;
+                }
+            } else {
+                return Ok((fetched.len() < MOST_MONTHS).then(|| month.clone()));
+            }
+        }
+        Ok(None)
+    }
+
+    /// Keeps the games of a month of Chess.com in place of those kept before.
+    pub fn keep_month(
+        &mut self,
+        account: &Account,
+        month: &str,
+        games: &[FetchedGame],
+    ) -> Result<(), TrainerError> {
+        // Chess.com may still add games to a month that has just ended.
+        let now = (self.environment.clock)().timestamp();
+        let for_good = month_end(month, &TimeZone::UTC)
+            .is_some_and(|end| now >= end + SignedDuration::from_hours(48));
+        self.storage.keep_month(account, month, for_good, games)
+    }
+
+    /// The games kept for an Account that a run goes through.
+    pub fn kept_to_go_through(
+        &self,
+        account: &Account,
+        selection: &Selection,
+    ) -> Result<Vec<FetchedGame>, TrainerError> {
+        let games = self.storage.kept_games(account, None)?;
+        self.to_go_through(account, selection, games)
     }
 
     /// The games gone through that are in the Selection, the newest first, and
