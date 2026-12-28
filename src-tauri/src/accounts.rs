@@ -569,4 +569,15 @@ mod tests {
             }
         });
     }
+
+    #[test]
+    #[ignore = "asks Lichess on the network"]
+    fn lichess_tells_when_an_account_was_made() {
+        tauri::async_runtime::block_on(async {
+            let client = client("test").unwrap();
+            let thibault = account(Site::Lichess, "thibault");
+            let joined = lichess_joined(&client, &thibault).await.unwrap();
+            assert!(joined.to_string().starts_with("2010-"), "{joined}");
+        });
+    }
 }

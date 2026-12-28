@@ -1035,4 +1035,116 @@ mod tests {
         assert_eq!(explored.verdict, Some(Verdict::Holds));
         assert!(explored.next.is_some());
     }
+
+    /// A run for every Account in the Selection, with the real sites and no
+    /// Engine: each game is stored as gone through with no Turning Points. It
+    /// migrates and writes the database, so run it on a COPY:
+    /// `PROGRESS=/path/to/copy.sqlite cargo test -p chess-trainer -- --ignored --nocapture real_sites`.
+    /// It presses twice. With `SPEEDS=blitz,rapid` (and `FROM=2025-01`,
+    /// `TO=2025-06`) it changes the Selection first and presses once.
+    #[test]
+    #[ignore = "needs a database and asks the sites on the network"]
+    fn a_run_against_the_real_sites() {
+        let var = |name| std::env::var(name).ok();
+        let database = var("PROGRESS").expect("PROGRESS names a copy of a database");
+        let mut trainer = Trainer::open(Environment {
+            clock: Box::new(jiff::Zoned::now),
+            seed: 1,
+            database: database.into(),
+        })
+        .unwrap();
+        let mut chosen = trainer.selection().unwrap();
+        let mut presses = 2;
+        if let Some(speeds) = var("SPEEDS") {
+            let speeds = speeds
+                .split(',')
+                .map(|name| Speed::from_name(name).unwrap());
+            chosen.speeds = speeds.collect();
+            (chosen.from_month, chosen.to_month) = (var("FROM"), var("TO"));
+            assert!(trainer.set_selection(&chosen).unwrap());
+            presses = 1;
+        }
+        let shown = |trainer: &Mutex<Result<Trainer, Failure>>| {
+            let screen = with_trainer(trainer, |trainer| trainer.turning_points()).unwrap();
+            println!(
+                "shown: {} games, {:?} to {:?}, {} Turning Points, first month {:?}",
+                screen.games,
+                screen.first_day,
+                screen.last_day,
+                screen.turning_points.len(),
+                screen.first_month,
+            );
+        };
+        let trainer = Mutex::new(Ok(trainer));
+        println!(
+            "Selection: {} Accounts, {:?}, {:?} to {:?}",
+            chosen.accounts.len(),
+            chosen.speeds,
+            chosen.from_month,
+            chosen.to_month,
+        );
+        shown(&trainer);
+        let client = crate::accounts::client_builder("test").build().unwrap();
+        let sites = Sites::default();
+        for press in 1..=presses {
+            println!("press {press}");
+            // As `find_games`, saying what is asked of the site.
+            let fetch = |account: Account| {
+                let (client, trainer, chosen) = (&client, &trainer, &chosen);
+                async move {
+                    if account.site() == Site::Lichess {
+                        let joined = async {
+                            println!("Lichess: asks when the Account was made");
+                            accounts::lichess_joined(client, &account).await
+                        };
+                        let get_games = async |ask: LichessAsk| {
+                            println!("Lichess: asks for {} games", ask.most_games);
+                            games::fetch_from_lichess(client, &account, &ask, |_| {}).await
+                        };
+                        from_lichess(trainer, &account, chosen, joined, get_games).await
+                    } else {
+                        let months = chess_com::months(client, &account);
+                        let get_month = async |month: String| {
+                            println!("Chess.com: asks for {month}");
+                            chess_com::month(client, &account, &month).await
+                        };
+                        from_chess_com(trainer, &account, chosen, months, get_month).await
+                    }
+                }
+            };
+            let judge = |account: Account, games: Vec<FetchedGame>| {
+                let describe = |game: Option<&FetchedGame>| {
+                    game.map(|game| {
+                        let day = game.ended_at.to_zoned(TimeZone::system()).date();
+                        format!("{:?} {day}", game.speed)
+                    })
+                };
+                println!(
+                    "{:?}: takes {} games, newest {:?}, oldest {:?}",
+                    account.site(),
+                    games.len(),
+                    describe(games.first()),
+                    describe(games.last()),
+                );
+                let save = |game: &FetchedGame, found: &[TurningPoint]| {
+                    with_trainer(&trainer, |trainer| {
+                        trainer.save_gone_through(&account, game.ended_at, game.speed, found)
+                    })
+                };
+                ready(go_through(&games, |_| Ok(vec![]), save, |_| {}))
+            };
+            let stop = AtomicBool::new(false);
+            let running = go_through_accounts(&chosen, &sites, pending(), &stop, fetch, judge);
+            let run = block_on(running).unwrap();
+            for lookup in &run.lookups {
+                let site = lookup.account.site();
+                println!("{site:?}: failure {:?}", lookup.failure);
+            }
+            for limit in &run.limits {
+                let site = limit.account.site();
+                println!("{site:?}: gave up at {}", limit.month);
+            }
+            shown(&trainer);
+        }
+    }
 }

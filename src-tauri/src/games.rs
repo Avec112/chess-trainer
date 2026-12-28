@@ -789,4 +789,31 @@ mod tests {
             assert_eq!(unknown, Err(LookupFailure::UnknownAccount));
         });
     }
+
+    #[test]
+    #[ignore = "asks Lichess on the network"]
+    fn lichess_gives_bullet_games_of_a_past_period() {
+        tauri::async_runtime::block_on(async {
+            let client = client_builder("test").build().unwrap();
+            let at = |time: &str| time.parse::<Timestamp>().unwrap();
+            let (since, until) = (at("2023-01-01T00:00:00Z"), at("2023-12-31T23:59:59Z"));
+            let ask = LichessAsk {
+                speeds: vec![Speed::Bullet],
+                since: Some(since),
+                until: Some(until),
+                most_games: 20,
+            };
+            let thibault = account("thibault");
+            let answer = fetch_from_lichess(&client, &thibault, &ask, |_| {});
+            let games = answer.await.unwrap().games;
+            assert!(!games.is_empty());
+            for game in games {
+                assert_eq!(game.speed, Speed::Bullet);
+                // Lichess goes by the start, so a game can end a little after.
+                let ended_at = game.ended_at.unwrap();
+                let last = at("2024-01-01T01:00:00Z");
+                assert!(since <= ended_at && ended_at < last, "{ended_at}");
+            }
+        });
+    }
 }

@@ -438,4 +438,23 @@ mod tests {
             assert_eq!(unknown, Err(LookupFailure::UnknownAccount));
         });
     }
+
+    #[test]
+    #[ignore = "asks Chess.com on the network"]
+    fn chess_com_gives_the_months_and_a_month() {
+        tauri::async_runtime::block_on(async {
+            let client = crate::accounts::client_builder("test").build().unwrap();
+            let hikaru = Account::new(trainer::Site::ChessCom, "Hikaru").unwrap();
+            let listed = months(&client, &hikaru).await.unwrap();
+            assert!(listed.len() > 100, "{}", listed.len());
+            assert!(
+                listed.is_sorted_by(|newer, older| newer > older),
+                "{listed:?}"
+            );
+            let games = month(&client, &hikaru, "2025-06").await.unwrap();
+            let has = |speed| games.iter().any(|game| game.speed == speed);
+            assert!(has(Speed::Bullet) && has(Speed::Blitz), "{}", games.len());
+            assert!(games.iter().all(|game| game.ended_at.is_some()));
+        });
+    }
 }
