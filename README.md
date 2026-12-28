@@ -1,6 +1,6 @@
 # Chess Trainer
 
-A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition, and practice finding checkmate, stopping it, and winning pieces with forks, pins, skewers and discovered attacks. It works offline, and only uses the network to [look for new versions](#updating) and, if you ask for it, to [find your level](#finding-your-level), [look up your games](#your-games) and [fetch more exercises](#more-exercises).
+A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition, and practice finding checkmate, stopping it, and winning pieces with forks, pins, skewers and discovered attacks. It can also find the turning points in your own games, and make exercises of them. It works offline, and only uses the network to [look for new versions](#updating) and, if you ask for it, to [find your level](#finding-your-level), [look up your games](#your-games), [fetch more exercises](#more-exercises), and [fetch a chess engine and go through your games](#turning-points).
 
 ## Installation
 
@@ -71,7 +71,7 @@ The app contacts the two sites only when you choose **Find my level**. It sends 
 
 **Openings > Your games** shows which openings you play and meet, and where training helps most. The page of an opening shows the positions where you most often leave its lines, and lets you practice those you have learned. It needs an account on Lichess or Chess.com, added as above. You choose whether both use the games of the last 3 months (the default), the last 12 months, or all of them; with too few games in the period, they use the next longer one.
 
-The app contacts the two sites only when you choose **Look up my games**. It sends the same as when it finds your level, and fetches the last rated blitz and rapid games of each account: up to 200 on Lichess, and up to 1000 on Chess.com. There it looks through the last 12 months with games, or further if it has fewer than 200 games, but never more than 24. The games are thrown away once they are counted. Only counts are stored, with the month of the games and the date you looked them up, also of the positions where you left the lines and the moves you played there, on your computer, until you look up the games again or remove the account.
+The app contacts the two sites only when you choose **Look up my games**. It sends the same as when it finds your level, and fetches the last rated blitz and rapid games of each account: up to 200 on Lichess, and up to 1000 on Chess.com. There it looks through the last 12 months with games, or further if it has fewer than 200 games, but never more than 24. The games are thrown away once they are counted. For Your games, only counts are stored, with the month of the games and the date you looked them up, also of the positions where you left the lines and the moves you played there, on your computer, until you look up the games again or remove the account. [Turning points](#turning-points) stores positions too.
 
 Use Chess Trainer between your games, never for help during one.
 
@@ -79,7 +79,21 @@ Use Chess Trainer between your games, never for help during one.
 
 The app comes with 20 exercises for each motif and level. On the page of each motif under **Exercises**, you can fetch more, up to 1000 at a time. Each file is about 40 kB and comes from a release for exercises, such as [Exercises 1](https://github.com/Avec112/chess-trainer/releases/tag/exercises-1), on GitHub, which sees your IP address. Nothing is fetched unless you press the button. Then there is a wait of 10 minutes before the next, and a longer one if it failed. What you have fetched is kept on your computer, also when you reset your progress.
 
-Chess Trainer is not affiliated with Lichess or Chess.com.
+### Turning points
+
+**Exercises > Turning points** goes through your own games and shows the positions where one move changed a lot: a move that cost you, or a chance you missed. It names what was there when the rules of chess can tell: mate, a fork, pin, skewer or discovered attack, or a piece that could be taken. What comes back in several games is listed first, with something to train for it. Where one move is clearly best, the position becomes an exercise under **From your games**, which returns after 1, 3 and 7 days if you miss it.
+
+It needs an account on Lichess or Chess.com, added as above, and the chess engine [Stockfish](https://stockfishchess.org/). Stockfish is not part of the app. When you choose **Download Stockfish**, your computer fetches Stockfish 19, about 80 MB, from [the Stockfish project](https://github.com/official-stockfish/Stockfish) on GitHub, which sees your IP address. The app knows the size and checksum of the file in advance, and throws away a file that does not match. Nothing is fetched unless you press the button. Then there is a wait of 10 minutes before the next, and a longer one if it failed. The app runs Stockfish as a program of its own, only to go through your games, and you can remove it under **Settings > Chess engine**. On Linux, Stockfish 19 needs glibc 2.35 or newer.
+
+The app contacts the two sites only when you choose **Go through my last games**. It sends the same as when it finds your level, and fetches the newest rated blitz and rapid games of each account that are not gone through yet, up to 20 at a time. Stockfish judges them on your computer, one game at a time, with half the cores of the processor, at most 4. The games are thrown away afterwards. What is stored, on your computer until you remove the account:
+
+- for each game: the account, and when the game ended
+- for each turning point: the position, the moves, the day of the game, and how Stockfish judged it
+- your tries at the exercises, which **Reset progress** removes. The turning points are kept
+
+Whole games, your opponents and links to the games are not stored. Stockfish can be wrong, and small differences are left out.
+
+Chess Trainer is not affiliated with Lichess, Chess.com or Stockfish.
 
 ## Development
 
@@ -204,3 +218,5 @@ See the [origin and licence of the sound effects](public/sounds/LICENSE.md).
 Opening names and ECO codes come from [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0).
 
 How often moves are played is counted in rated games from the [Lichess database](https://database.lichess.org/) (CC0). The exercises come from its puzzles (CC0).
+
+[Stockfish](https://github.com/official-stockfish/Stockfish) is licensed under the GPL-3.0. It is not built into the app, and the app does not include or pass on a copy: the player's computer fetches it from the Stockfish project on request, and the app runs it as a program of its own.
