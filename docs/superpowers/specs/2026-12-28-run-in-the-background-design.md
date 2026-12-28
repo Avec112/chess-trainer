@@ -1,6 +1,6 @@
 # Going through games in the background, and how hard the computer works
 
-**Status: approved by the owner on 2026-12-28, with the calls below. Nothing is built.**
+**Status: approved by the owner on 2026-12-28, with the calls below, and built on the branch `game-review`.**
 
 Follows `2026-12-28-turning-points-design.md` and `2026-12-28-game-selection-design.md`. Terms follow `GLOSSARY.md`.
 

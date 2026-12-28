@@ -350,7 +350,7 @@ pub async fn explore_turning_point(
 fn judge_once(program: Option<&Path>, position: &str) -> Result<Vec<JudgedLine>, Judging> {
     let program = program.ok_or(Judging::NoEngine)?;
     // One position the player waits for: as fast as before there was a choice.
-    let threads = engine::threads_for(None, engine::computer_threads());
+    let threads = engine::threads_before_the_choice(engine::computer_threads());
     let mut engine = Engine::start(program, threads).map_err(|error| {
         eprintln!("could not start the engine: {error}");
         Judging::Busy

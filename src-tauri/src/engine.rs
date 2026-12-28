@@ -17,7 +17,7 @@ const TIME_LIMIT: Duration = Duration::from_secs(30);
 /// How long the Engine gets to stop by itself.
 const QUIT_LIMIT: Duration = Duration::from_secs(1);
 
-/// Until the player chooses, the Engine gets half the threads, up to this many.
+/// Before there was a choice, the Engine got half the threads, up to this many.
 const MOST_THREADS: usize = 4;
 
 /// The numbers of threads the player chooses between.
@@ -35,10 +35,17 @@ pub fn steps(threads: usize) -> Vec<usize> {
     STEPS.into_iter().filter(|&step| step <= most).collect()
 }
 
-/// How many threads the Engine gets on a computer with so many: the largest
-/// step that is not above what the player chose.
+/// What the Engine got on a computer with so many threads before there was a
+/// choice. A position the player waits for still gets it.
+pub fn threads_before_the_choice(threads: usize) -> usize {
+    (threads / 2).clamp(1, MOST_THREADS)
+}
+
+/// How many threads the Engine gets in a run on a computer with so many: the
+/// largest step that is not above what the player chose.
 pub fn threads_for(chosen: Option<u32>, threads: usize) -> usize {
-    let chosen = chosen.map_or(MOST_THREADS, |chosen| chosen as usize);
+    let before = threads_before_the_choice(threads);
+    let chosen = chosen.map_or(before, |chosen| chosen as usize);
     let steps = steps(threads).into_iter();
     steps.rev().find(|&step| step <= chosen).unwrap_or(1)
 }
@@ -378,6 +385,16 @@ mod tests {
         assert_eq!(steps(4), [1, 2]);
         assert_eq!(steps(3), [1]);
         assert_eq!(steps(1), [1]);
+    }
+
+    #[test]
+    fn a_position_the_player_waits_for_gets_what_the_engine_got_before_the_choice() {
+        assert_eq!(threads_before_the_choice(24), 4);
+        assert_eq!(threads_before_the_choice(8), 4);
+        // No step, and more than the largest step that is not above it.
+        assert_eq!(threads_before_the_choice(6), 3);
+        assert_eq!(threads_before_the_choice(2), 1);
+        assert_eq!(threads_before_the_choice(1), 1);
     }
 
     #[test]
