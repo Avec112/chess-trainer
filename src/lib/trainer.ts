@@ -494,8 +494,6 @@ export interface TurningPointView {
   before: Outlook;
   /** The same after the move they played. */
   after: Outlook;
-  /** Whether one move is clearly best, so that it is an Exercise too. */
-  isExercise: boolean;
 }
 
 /** Something that returns in the player's games, and what to train for it. */
