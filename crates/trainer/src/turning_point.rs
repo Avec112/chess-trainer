@@ -538,11 +538,15 @@ pub struct TurningPointView {
     pub position: Position,
     /// The move the player played.
     pub played: PlayedMove,
+    /// The same, written as `e2e4`.
+    pub played_uci: String,
     pub position_after: Position,
     /// The opponent's best answer to it. `None` if the move ended the game.
     pub answer: Option<PlayedMove>,
     /// The move the Engine prefers.
     pub best: PlayedMove,
+    /// The same, written as `e2e4`.
+    pub best_uci: String,
     /// What the Engine expects from `position`, in standard notation. It starts
     /// with `best`, at `move_number` for `side`.
     pub best_line: Vec<String>,
@@ -574,10 +578,12 @@ impl TurningPointView {
             position: Position::new(&scene.before, scene.opponent_move),
             position_after: Position::new(&scene.after, Some(scene.played.clone())),
             played: scene.played,
+            played_uci: point.played.clone(),
             best_line: notation(&best),
             answer_line: notation(&answer),
             answer: answer.into_iter().next(),
             best: best.into_iter().next()?,
+            best_uci: point.best_line.first()?.clone(),
             before: Outlook::of(point.chance_before),
             after: Outlook::of(point.chance_after),
         })

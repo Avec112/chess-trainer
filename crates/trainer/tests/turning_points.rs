@@ -680,6 +680,10 @@ fn turning_points_are_kept_and_shown_with_the_newest_game_first() {
         ("Nf6", "f6")
     );
     assert_eq!(cost.position_after.last_move.as_ref(), Some(&cost.played));
+    assert_eq!(
+        (cost.played_uci.as_str(), cost.best_uci.as_str()),
+        ("g8f6", "g7g6")
+    );
     assert_eq!(cost.answer.as_ref().unwrap().san, "Qxf7#");
     assert_eq!(cost.best.san, "g6");
     assert_eq!(cost.best_line, ["g6", "Qf3", "Nf6"]);
