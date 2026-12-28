@@ -6,7 +6,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use jiff::{Timestamp, civil::Date, tz::TimeZone};
+use jiff::{Timestamp, tz::TimeZone};
 use reqwest::{Client, header::ACCEPT};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State, ipc::Channel};
@@ -222,22 +222,21 @@ pub struct PlayedGame {
     pub moves: String,
     pub opening: Option<String>,
     pub result: GameResult,
-    pub played_on: Option<Date>,
-}
-
-/// The player's date then, as the app's clock gives today.
-pub fn local_day(at: Result<Timestamp, jiff::Error>) -> Option<Date> {
-    Some(at.ok()?.to_zoned(TimeZone::system()).date())
+    /// `None` if the site does not say.
+    pub ended_at: Option<Timestamp>,
 }
 
 impl PlayedGame {
-    fn as_game(&self) -> Game<'_> {
+    pub fn as_game(&self) -> Game<'_> {
         Game {
             side: self.side,
             moves: &self.moves,
             opening: self.opening.as_deref(),
             result: self.result,
-            played_on: self.played_on,
+            // The player's date then, as the app's clock gives today.
+            played_on: self
+                .ended_at
+                .map(|at| at.to_zoned(TimeZone::system()).date()),
         }
     }
 }
@@ -375,9 +374,9 @@ impl LichessGame {
                 Some(_) => GameResult::Lost,
                 None => GameResult::Drawn,
             },
-            played_on: self
+            ended_at: self
                 .last_move_at
-                .and_then(|at| local_day(Timestamp::from_millisecond(at))),
+                .and_then(|at| Timestamp::from_millisecond(at).ok()),
         })
     }
 }
@@ -416,17 +415,24 @@ mod tests {
             moves: moves.into(),
             opening: opening.map(Into::into),
             result,
-            played_on: None,
+            ended_at: None,
         }
     }
 
     #[test]
-    fn a_game_is_from_the_day_of_its_last_move() {
+    fn a_game_ended_with_its_last_move_and_is_from_that_day() {
         // 11 o'clock UTC is the same date almost everywhere.
-        let dated = WON.replacen('{', r#"{"lastMoveAt":1767351600000,"#, 1);
+        let dated = WON.replacen('{', r#"{"lastMoveAt":1767351600123,"#, 1);
         let games = read(&dated, 100).unwrap();
-        assert_eq!(games[0].played_on, Some(jiff::civil::date(2026, 1, 2)));
-        assert_eq!(read(WON, 100).unwrap()[0].played_on, None);
+        let ended_at = games[0].ended_at.unwrap();
+        assert_eq!(ended_at.as_millisecond(), 1_767_351_600_123);
+        let day = Some(jiff::civil::date(2026, 1, 2));
+        assert_eq!(games[0].as_game().played_on, day);
+        let undated = &read(WON, 100).unwrap()[0];
+        assert_eq!(
+            (undated.ended_at, undated.as_game().played_on),
+            (None, None)
+        );
     }
 
     #[test]

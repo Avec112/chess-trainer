@@ -8,7 +8,7 @@ use trainer::{Account, GameResult, Side, opening_name};
 
 use crate::{
     accounts::LookupFailure,
-    games::{PlayedGame, local_day, no_connection},
+    games::{PlayedGame, no_connection},
 };
 
 /// The most games to count.
@@ -197,9 +197,7 @@ impl ChessComGame {
             } else {
                 GameResult::Drawn
             },
-            played_on: self
-                .end_time
-                .and_then(|at| local_day(Timestamp::from_second(at))),
+            ended_at: self.end_time.and_then(|at| Timestamp::from_second(at).ok()),
         })
     }
 }
@@ -254,18 +252,23 @@ mod tests {
             moves: "e4 Nf6 e5".into(),
             opening: Some("Alekhine Defense".into()),
             result: GameResult::Won,
-            played_on: None,
+            ended_at: None,
         };
         assert_eq!(games, [expected]);
         assert_eq!(moves("1. d4 d5 2. c4 *"), "d4 d5 c4");
     }
 
+    fn ended(seconds: i64) -> serde_json::Value {
+        game(|game| game["end_time"] = seconds.into())
+    }
+
     #[test]
-    fn a_game_is_from_the_day_it_ended() {
+    fn a_game_has_the_time_it_ended_and_is_from_that_day() {
         // 11 o'clock UTC is the same date almost everywhere.
-        let dated = game(|game| game["end_time"] = 1_767_351_600.into());
-        let games = read(vec![dated]).unwrap();
-        assert_eq!(games[0].played_on, Some(jiff::civil::date(2026, 1, 2)));
+        let games = read(vec![ended(1_767_351_600)]).unwrap();
+        assert_eq!(games[0].ended_at.unwrap().as_second(), 1_767_351_600);
+        let day = Some(jiff::civil::date(2026, 1, 2));
+        assert_eq!(games[0].as_game().played_on, day);
     }
 
     /// The games and months asked for, when every month has `per_month` games.
