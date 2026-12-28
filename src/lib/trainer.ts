@@ -481,11 +481,14 @@ export interface TurningPointView {
   position: Position;
   /** The move the player played. */
   played: PlayedMove;
+  /** The same move as `exploreTurningPoint` takes it. */
+  playedUci: string;
   positionAfter: Position;
   /** The opponent's best answer to it. `null` if the move ended the game. */
   answer: PlayedMove | null;
   /** The move the Engine prefers. */
   best: PlayedMove;
+  bestUci: string;
   /** What the Engine expects from `position`, in standard notation. It starts with `best`. */
   bestLine: string[];
   /** What the Engine expects from `positionAfter`. It starts with `answer`. */
@@ -494,6 +497,29 @@ export interface TurningPointView {
   before: Outlook;
   /** The same after the move they played. */
   after: Outlook;
+}
+
+/** What the first move tried at a Turning Point is. `costs`: another move that leaves a much lower chance than the best one. `holds`: one that does not. */
+export type Verdict = "played" | "best" | "costs" | "holds";
+
+/** Where the player has come by trying moves from a Turning Point. Nothing of it is stored. */
+export interface Explored {
+  /** One for each move tried, for both Sides in turn, with the position after it. */
+  steps: { move: PlayedMove; uci: string; position: Position }[];
+  /** Who is to move after them. */
+  turn: Side;
+  /** Empty when the game is over. */
+  legalMoves: SquareMove[];
+  /** By mate, stalemate or a draw by the rules. */
+  ended: boolean;
+  /** White's chance of winning, from 0 to 100. `null` when the position is not judged. */
+  white: number | null;
+  /** The Engine's move. `null` when the position is not judged, or the game is over. */
+  next: { move: PlayedMove; uci: string } | null;
+  /** About the first move, while it is the only one. `null` also when it could not be judged. */
+  verdict: Verdict | null;
+  /** Where the judgement comes from, or why there is none: the Engine is not on the computer, or it is in use. */
+  judging: "stored" | "engine" | "no-engine" | "busy";
 }
 
 /** Something that returns in the player's games, and what to train for it. */
@@ -653,5 +679,11 @@ export const turningPoints = () => invoke<TurningPointsScreen>("turning_points")
 export const goThroughGames = (onProgress: (progress: GoingThrough) => void) =>
   invoke<GoneThrough>("go_through_games", { onProgress: new Channel(onProgress) });
 export const cancelGoingThrough = () => invoke<void>("cancel_going_through");
+/**
+ * Plays `moves` from the position of a Turning Point, written as `e2e4`, and as `e7e8` for a pawn that becomes a queen.
+ * Off the lines that are stored, the Engine judges the position, which takes a moment. `null` if a move is not legal.
+ */
+export const exploreTurningPoint = (id: number, moves: string[]) =>
+  invoke<Explored | null>("explore_turning_point", { id, moves });
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");
