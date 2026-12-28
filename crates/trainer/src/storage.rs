@@ -243,6 +243,8 @@ const MIGRATIONS: &[&str] = &[
         moves TEXT NOT NULL,
         PRIMARY KEY (account_id, ended_at)
      ) STRICT",
+    // Empty until the player chooses.
+    "ALTER TABLE settings ADD COLUMN engine_cores INTEGER",
 ];
 
 pub(crate) struct Storage {
@@ -608,6 +610,19 @@ impl Storage {
     pub(crate) fn set_update_checks_on(&self, on: bool) -> Result<(), TrainerError> {
         self.connection
             .execute("UPDATE settings SET update_checks_on = ?1", [on])?;
+        Ok(())
+    }
+
+    pub(crate) fn engine_cores(&self) -> Result<Option<u32>, TrainerError> {
+        let cores = self
+            .connection
+            .query_row("SELECT engine_cores FROM settings", (), |row| row.get(0))?;
+        Ok(cores)
+    }
+
+    pub(crate) fn set_engine_cores(&self, cores: u32) -> Result<(), TrainerError> {
+        self.connection
+            .execute("UPDATE settings SET engine_cores = ?1", [cores])?;
         Ok(())
     }
 

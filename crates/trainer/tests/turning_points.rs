@@ -45,6 +45,8 @@ struct Scripted {
     positions: Vec<(String, Option<String>)>,
     said: Vec<Said>,
     asked: Vec<(usize, Care)>,
+    /// How far the judge was told the game had come, each time.
+    steps: Vec<(usize, usize)>,
 }
 
 impl Scripted {
@@ -72,6 +74,7 @@ impl Scripted {
             positions,
             said,
             asked: vec![],
+            steps: vec![],
         }
     }
 }
@@ -90,6 +93,17 @@ impl Judge for Scripted {
         let best = best.expect("a position where the game has ended is not judged");
         Ok(lines(&[(Score::Pawns(0), best)]))
     }
+
+    fn reached(&mut self, step: usize, steps: usize) {
+        self.steps.push((step, steps));
+    }
+}
+
+/// How far the judge was told a game had come, each time.
+fn steps(side: Side, moves: &str, said: Vec<Said>) -> Vec<(usize, usize)> {
+    let mut judge = Scripted::new(moves, said);
+    turning_points(&game(side, moves), &mut judge).unwrap();
+    judge.steps
 }
 
 /// The Turning Points, and what the judge was asked.
@@ -590,6 +604,45 @@ fn a_line_is_kept_as_far_as_it_is_legal() {
     let (points, _) = found(Side::Black, SCHOLARS_MATE, said);
     // The pawn is in the way of the queen now.
     assert_eq!(points[0].best_line, ["g7g6"]);
+}
+
+#[test]
+fn a_judge_is_told_how_far_the_game_has_come() {
+    let steps = steps(Side::Black, SCHOLARS_MATE, mate_allowed());
+    assert!(steps.len() > 2);
+    assert!(steps.iter().all(|&(step, of)| of > 0 && step <= of));
+    let pairs = steps.windows(2);
+    assert!(
+        pairs.clone().all(|pair| pair[0].0 <= pair[1].0),
+        "never backwards"
+    );
+    assert!(
+        pairs.clone().all(|pair| pair[0].1 == pair[1].1),
+        "one total"
+    );
+    // Both times through the game are told, so the second is not a standstill.
+    assert_eq!(steps[0].0, 0);
+    assert!(steps.last().unwrap().0 > steps[0].1 / 2);
+}
+
+#[test]
+fn a_game_without_moves_never_tells_a_total_of_none() {
+    let steps = steps(Side::White, "", vec![]);
+    assert!(steps.iter().all(|&(step, of)| of > 0 && step <= of));
+}
+
+#[test]
+fn a_beginner_is_shown_only_the_turning_points_with_a_name() {
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = open(&calendar, Path::new(":memory:"));
+    let mut unnamed = missed();
+    unnamed[0].gain = None;
+    let found = [cost(), unnamed].concat();
+    assert!(found[0].gain.is_some());
+
+    assert_eq!(trainer.shown(&found).unwrap(), 1);
+    trainer.set_level(Level::Improving).unwrap();
+    assert_eq!(trainer.shown(&found).unwrap(), 2);
 }
 
 fn lichess(username: &str) -> Account {

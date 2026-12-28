@@ -139,6 +139,10 @@ pub trait Judge {
     /// The best lines in a position in FEN, the best first, as many as `care`
     /// asks for. Fewer if there are fewer legal moves.
     fn judge(&mut self, position: &str, care: Care) -> Result<Vec<JudgedLine>, Stopped>;
+
+    /// Told how far a game has come, before each part of the work on it:
+    /// `step` of `steps`, which never goes back and is never of 0.
+    fn reached(&mut self, _step: usize, _steps: usize) {}
 }
 
 /// What there was to gain at a Turning Point: for the player when a chance was
@@ -400,8 +404,11 @@ pub fn turning_points(game: &Game, judge: &mut dyn Judge) -> Result<Vec<TurningP
     }
     // The player's chance in each position, and the move a quick judgement
     // prefers there.
+    // The game is gone through twice, and each time is half the work.
+    let steps = 2 * boards.len();
     let mut quick = vec![];
-    for board in &boards {
+    for (index, board) in boards.iter().enumerate() {
+        judge.reached(index, steps);
         let (chance, best) = match chance_at_end(board) {
             Some(chance) => (chance, None),
             None => {
@@ -415,6 +422,7 @@ pub fn turning_points(game: &Game, judge: &mut dyn Judge) -> Result<Vec<TurningP
 
     let mut found = vec![];
     for (ply, played) in moves.iter().enumerate() {
+        judge.reached(boards.len() + ply, steps);
         let (board, after) = (&boards[ply], &boards[ply + 1]);
         let (chance, best) = &quick[ply];
         let looks_like_one = game.side.is_to_move(board)

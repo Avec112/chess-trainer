@@ -537,6 +537,29 @@ impl Trainer {
         self.storage.set_level(level)
     }
 
+    /// How many cores the player lets the Engine use. `None` until they choose.
+    pub fn engine_cores(&self) -> Result<Option<u32>, TrainerError> {
+        self.storage.engine_cores()
+    }
+
+    pub fn set_engine_cores(&mut self, cores: u32) -> Result<(), TrainerError> {
+        self.storage.set_engine_cores(cores)
+    }
+
+    /// A beginner is shown only the Turning Points that name what was there.
+    fn shows_unnamed(&self) -> Result<bool, TrainerError> {
+        Ok(self.level()? != Level::Beginner)
+    }
+
+    /// How many of these Turning Points the page shows at the player's Level.
+    pub fn shown(&self, found: &[TurningPoint]) -> Result<usize, TrainerError> {
+        let shows_unnamed = self.shows_unnamed()?;
+        let shown = found.iter();
+        Ok(shown
+            .filter(|point| shows_unnamed || point.gain.is_some())
+            .count())
+    }
+
     /// How much the player wants to learn. Follows the Level until the player
     /// changes it.
     pub fn amount(&self) -> Result<Amount, TrainerError> {
@@ -784,7 +807,7 @@ impl Trainer {
             turning_points: views
                 .filter_map(|stored| TurningPointView::new(stored, zone))
                 .collect(),
-            shows_unnamed: self.level()? != Level::Beginner,
+            shows_unnamed: self.shows_unnamed()?,
             exercises: self.motif_summary(Motif::YourGames)?,
         })
     }

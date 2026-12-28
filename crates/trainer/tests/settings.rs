@@ -77,6 +77,20 @@ fn update_checks_are_on_until_the_player_turns_them_off() {
 }
 
 #[test]
+fn the_cores_of_the_engine_are_not_chosen_until_the_player_does() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let open = || Trainer::open(environment(&database)).unwrap();
+    let mut first = open();
+    assert_eq!(first.engine_cores().unwrap(), None);
+    first.set_engine_cores(2).unwrap();
+    drop(first);
+
+    let second = open();
+    assert_eq!(second.engine_cores().unwrap(), Some(2), "remembered");
+}
+
+#[test]
 fn the_news_stay_read_until_there_is_a_newer_version() {
     let folder = tempfile::tempdir().unwrap();
     let database = folder.path().join("progress.sqlite");
@@ -167,6 +181,7 @@ fn progress_from_before_levels_is_kept() {
     assert_eq!(trainer.start_screen().unwrap().next_due_in_days, Some(1));
     assert!(!trainer.sound_on().unwrap());
     assert_eq!(trainer.level().unwrap(), Level::Beginner);
+    assert_eq!(trainer.engine_cores().unwrap(), None);
 }
 
 #[test]
