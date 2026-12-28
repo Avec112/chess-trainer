@@ -45,7 +45,8 @@ const MOST_ADVICE: usize = 3;
 
 /// How an Engine values a position for one side: the side to move, in what a
 /// `Judge` answers.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Score {
     /// How far ahead, in hundredths of a pawn.
     Pawns(i32),
@@ -72,6 +73,26 @@ impl Score {
         match self {
             Self::Pawns(hundredths) => Self::Pawns(hundredths.saturating_neg()),
             Self::Mate(moves) => Self::Mate(moves.saturating_neg()),
+        }
+    }
+
+    /// The same for White, when it is for `side`.
+    fn for_white(self, side: Color) -> Self {
+        match side {
+            Color::White => self,
+            Color::Black => self.turned(),
+        }
+    }
+
+    /// The same where the game goes on after `made` more moves by the side
+    /// that mates: each brings the mate one move nearer, but never nearer
+    /// than one, since the game is not over.
+    fn nearer(self, made: usize) -> Self {
+        let made = made as i32;
+        match self {
+            Self::Mate(moves) if moves > 0 => Self::Mate((moves - made).max(1)),
+            Self::Mate(moves) => Self::Mate((moves + made).min(-1)),
+            pawns => pawns,
         }
     }
 }
@@ -702,6 +723,10 @@ pub struct Explored {
     /// White's chance of winning, from 0 to 100. `None` when the position is
     /// not judged.
     pub white: Option<i32>,
+    /// The Engine's score for White. `None` when the position is not judged,
+    /// when the game is over, and when the Turning Point was stored before
+    /// scores were kept.
+    pub score: Option<Score>,
     /// The Engine's move. `None` when the position is not judged, or the game
     /// is over.
     pub next: Option<ExploredMove>,
@@ -727,6 +752,7 @@ impl Explored {
         let verdict = |before| Verdict::of(before, 100.0 - chance);
         Self {
             white: Some(for_white(chance, board.side_to_move())),
+            score: Some(best.score.for_white(board.side_to_move())),
             // The Engine is another program, so what it says is checked.
             next: best
                 .moves
@@ -792,23 +818,34 @@ pub(crate) fn explore(
     let tried: Vec<_> = steps.iter().map(|step| step.uci.clone()).collect();
     let played = iter::once(&point.played).chain(&point.answer_line);
     let played: Vec<_> = played.cloned().collect();
-    // The best line first: with no move tried, both go on from here.
+    // The best line first: with no move tried, both go on from here. The
+    // judgement of the line played is of the position after its first move.
     let stored = [
-        (&point.best_line, point.chance_before),
-        (&played, point.chance_after),
+        (&point.best_line, 0, point.chance_before, point.score_before),
+        (&played, 1, point.chance_after, point.score_after),
     ];
     let mut stored = stored.into_iter();
-    let stored = stored.find(|(line, _)| line.starts_with(&tried));
+    let stored = stored.find(|(line, ..)| line.starts_with(&tried));
     // A stored line that has no more moves says nothing about the next.
-    let stored = stored.and_then(|(line, chance)| {
+    let stored = stored.and_then(|(line, judged_after, chance, score)| {
         let next = ExploredMove::read(&board, line.get(tried.len())?)?;
-        Some((chance, next))
+        let score = score.map(|score| {
+            // The score is the player's, so a mate above 0 is theirs to
+            // give. They made the even moves of those tried.
+            let is_players = matches!(score, Score::Mate(1..));
+            let since = judged_after..tried.len();
+            let made = since.filter(|moves| (moves % 2 == 0) == is_players);
+            score.nearer(made.count()).for_white(player)
+        });
+        Some((chance, score, next))
     });
     let at_end = chance_at_end(&board);
-    let (white, next) = match (at_end, stored) {
-        (Some(chance), _) => (Some(for_white(chance, board.side_to_move())), None),
-        (None, Some((chance, next))) => (Some(for_white(chance.into(), player)), Some(next)),
-        (None, None) => (None, None),
+    let (white, score, next) = match (at_end, stored) {
+        (Some(chance), _) => (Some(for_white(chance, board.side_to_move())), None, None),
+        (None, Some((chance, score, next))) => {
+            (Some(for_white(chance.into(), player)), score, Some(next))
+        }
+        (None, None) => (None, None, None),
     };
     let verdict = match &tried[..] {
         [only] if *only == point.played => Some(Verdict::Played),
@@ -825,6 +862,7 @@ pub(crate) fn explore(
         legal_moves: legal.filter(|_| at_end.is_none()).collect(),
         ended: at_end.is_some(),
         white,
+        score,
         next,
         verdict,
         // The Trainer has no Engine. Whoever has one fills it in.

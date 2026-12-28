@@ -720,6 +720,9 @@ fn turning_points_are_kept_and_shown_with_the_newest_game_first() {
     drop(trainer);
     let trainer = open(&calendar, &database);
     assert_eq!(trainer.turning_points().unwrap(), screen);
+    // The scores are kept too, in pawns and as the moves until mate.
+    let scores = ["", "g8f6"].map(|moves| known(&trainer, moves).score);
+    assert_eq!(scores, [Some(Score::Pawns(30)), Some(Score::Mate(1))]);
 }
 
 /// The database as it was before the scores were kept.
@@ -744,11 +747,17 @@ fn turning_points_from_before_the_scores_were_kept_are_kept() {
 
     let mut trainer = open(&calendar, &database);
     assert_eq!(trainer.turning_points().unwrap(), screen);
+    // The chance is there as before, with no score beside it.
+    for (moves, white) in [("", 53), ("g8f6", 100), ("g7g6", 53)] {
+        let explored = known(&trainer, moves);
+        assert_eq!((explored.white, explored.score), (Some(white), None));
+    }
     // A game that is gone through now is stored with its scores.
     trainer
         .save_gone_through(&account, on(20), &cost())
         .unwrap();
     assert_eq!(trainer.turning_points().unwrap().turning_points.len(), 3);
+    assert_eq!(known(&trainer, "").score, Some(Score::Pawns(30)));
 }
 
 #[test]
@@ -935,6 +944,7 @@ fn known(trainer: &Trainer, moves: &str) -> Explored {
 fn unjudged(trainer: &Trainer, moves: &str) -> (Explored, Unjudged) {
     let (explored, unjudged) = explore(trainer, moves).unwrap();
     assert_eq!((explored.white, &explored.next), (None, &None), "{moves}");
+    assert_eq!(explored.score, None, "{moves}");
     assert_eq!(explored.judging, Judging::NoEngine, "{moves}");
     assert!(!explored.ended, "{moves}");
     (explored, unjudged.expect(moves))
@@ -955,6 +965,8 @@ fn before_a_move_is_tried_the_stored_judgement_and_best_move_are_shown() {
     assert_eq!((explored.turn, explored.ended), (Side::Black, false));
     // Black had 47 with the best move, so White has the rest.
     assert_eq!(explored.white, Some(53));
+    // Black was 0.3 pawns behind, so White is as far ahead.
+    assert_eq!(explored.score, Some(Score::Pawns(30)));
     assert_eq!(next(&explored), Some(("g6", "g7g6")));
     assert_eq!(explored.verdict, None);
     let is_legal = |from, to| {
@@ -968,6 +980,7 @@ fn before_a_move_is_tried_the_stored_judgement_and_best_move_are_shown() {
     // As White, the player's chance is White's.
     let explored = known(&with_games(&[&missed()]), "");
     assert_eq!((explored.turn, explored.white), (Side::White, Some(95)));
+    assert_eq!(explored.score, Some(Score::Pawns(800)));
     assert_eq!(next(&explored), Some(("Nxh4", "f3h4")));
 }
 
@@ -978,8 +991,9 @@ fn the_move_played_and_the_best_move_are_known_without_the_engine() {
 
     let played = known(&trainer, &shown.played_uci);
     assert_eq!(played.verdict, Some(Verdict::Played));
-    // Black had no chance after it.
+    // Black had no chance after it: White mates in one.
     assert_eq!(played.white, Some(100));
+    assert_eq!(played.score, Some(Score::Mate(1)));
     assert_eq!(next(&played), Some(("Qxf7#", "h5f7")));
     assert_eq!((played.turn, played.ended), (Side::White, false));
     let [step] = &played.steps[..] else {
@@ -990,9 +1004,109 @@ fn the_move_played_and_the_best_move_are_known_without_the_engine() {
 
     let best = known(&trainer, &shown.best_uci);
     assert_eq!(best.verdict, Some(Verdict::Best));
-    assert_eq!(best.white, Some(53));
+    assert_eq!((best.white, best.score), (Some(53), Some(Score::Pawns(30))));
     assert_eq!(next(&best), Some(("Qf3", "h5f3")));
     assert_eq!(best.steps[0].shown, shown.best);
+}
+
+#[test]
+fn the_score_is_whites_whoever_the_player_is() {
+    // Black is half a pawn behind with the best move, and five after the fork.
+    let said = fork_allowed("d5c7 e8d8 c7a8", Score::Pawns(0));
+    let as_black = with_games(&[&found(Side::Black, KNIGHT_FORK, said).0]);
+    // White is eight pawns ahead by taking the queen, and a fifth without.
+    let as_white = with_games(&[&missed()]);
+    for (trainer, moves, pawns) in [
+        (&as_black, "", 50),
+        (&as_black, "f8d6", 50),
+        (&as_black, "g8f6", 500),
+        (&as_black, "g8f6 d5c7", 500),
+        (&as_white, "", 800),
+        (&as_white, "f3h4", 800),
+        (&as_white, "b1c3", 20),
+        (&as_white, "b1c3 h4e7", 20),
+    ] {
+        let score = known(trainer, moves).score;
+        assert_eq!(score, Some(Score::Pawns(pawns)), "{moves}");
+    }
+}
+
+/// White mates in two on the back rank, unless Black makes room for the king
+/// first. No game led here.
+fn back_rank() -> TurningPoint {
+    TurningPoint {
+        move_number: 30,
+        start: "r5k1/p4ppp/1q6/8/8/8/4QPPP/4R1K1 b - - 0 30".into(),
+        opponent_move: None,
+        played: "a7a6".into(),
+        best_line: vec!["h7h6".into()],
+        answer_line: vec!["e2e8".into(), "a8e8".into(), "e1e8".into()],
+        chance_before: 59,
+        chance_after: 0,
+        score_before: Some(Score::Pawns(100)),
+        score_after: Some(Score::Mate(-2)),
+        missed: false,
+        gain: Some(Gain::MateInTwo),
+        exercise: None,
+    }
+}
+
+#[test]
+fn a_stored_mate_comes_nearer_with_each_move_of_the_side_that_mates() {
+    // In the line played, where the opponent mates.
+    let trainer = with_games(&[&[back_rank()]]);
+    let score = |moves| known(&trainer, moves).score;
+    assert_eq!(score(""), Some(Score::Pawns(-100)));
+    assert_eq!(score("a7a6"), Some(Score::Mate(2)));
+    assert_eq!(score("a7a6 e2e8"), Some(Score::Mate(1)));
+    // Black's move in between brings it no nearer.
+    assert_eq!(score("a7a6 e2e8 a8e8"), Some(Score::Mate(1)));
+    assert_eq!(score("a7a6 e2e8 a8e8 e1e8"), None);
+
+    // In the best line, where the player mates: White is to move in the same
+    // position, and does not see it.
+    let as_white = TurningPoint {
+        start: "r5k1/p4ppp/1q6/8/8/8/4QPPP/4R1K1 w - - 0 30".into(),
+        played: "h2h3".into(),
+        best_line: vec!["e2e8".into(), "a8e8".into(), "e1e8".into()],
+        answer_line: vec!["h7h6".into()],
+        chance_before: 100,
+        chance_after: 41,
+        score_before: Some(Score::Mate(2)),
+        score_after: Some(Score::Pawns(-100)),
+        ..back_rank()
+    };
+    let trainer = with_games(&[std::slice::from_ref(&as_white)]);
+    let score = |moves| known(&trainer, moves).score;
+    assert_eq!(score(""), Some(Score::Mate(2)));
+    assert_eq!(score("e2e8"), Some(Score::Mate(1)));
+    assert_eq!(score("e2e8 a8e8"), Some(Score::Mate(1)));
+    assert_eq!(score("e2e8 a8e8 e1e8"), None);
+    assert_eq!(score("h2h3"), Some(Score::Pawns(-100)));
+
+    // The score after the move played is of the position after it, so that
+    // move brings no mate nearer. The judge may say that the player mates
+    // there, though no such move is a Turning Point.
+    let point = TurningPoint {
+        answer_line: ["h7h6", "e2e8", "a8e8", "e1e8"].map(str::to_owned).into(),
+        score_after: Some(Score::Mate(3)),
+        ..as_white
+    };
+    let trainer = with_games(&[&[point]]);
+    let score = |moves| known(&trainer, moves).score;
+    assert_eq!(score("h2h3"), Some(Score::Mate(3)));
+    assert_eq!(score("h2h3 h7h6"), Some(Score::Mate(3)));
+    assert_eq!(score("h2h3 h7h6 e2e8"), Some(Score::Mate(2)));
+
+    // Where the Engine's line goes on past the mate it counted, the game is
+    // not over, so the mate is one move away at the least.
+    let point = TurningPoint {
+        answer_line: vec!["h5f3".into(), "d7d6".into()],
+        ..cost().remove(0)
+    };
+    let trainer = with_games(&[&[point]]);
+    assert_eq!(known(&trainer, "g8f6").score, Some(Score::Mate(1)));
+    assert_eq!(known(&trainer, "g8f6 h5f3").score, Some(Score::Mate(1)));
 }
 
 #[test]
@@ -1000,6 +1114,7 @@ fn the_stored_lines_are_followed_move_by_move() {
     let trainer = with_games(&[&cost()]);
     let along = known(&trainer, "g7g6 h5f3");
     assert_eq!((along.white, along.turn), (Some(53), Side::Black));
+    assert_eq!(along.score, Some(Score::Pawns(30)));
     assert_eq!(next(&along), Some(("Nf6", "g8f6")));
     let tried: Vec<_> = along.steps.iter().map(|step| &step.shown.san).collect();
     assert_eq!(tried, ["g6", "Qf3"]);
@@ -1009,6 +1124,8 @@ fn the_stored_lines_are_followed_move_by_move() {
     // The line played ends in mate, which the rules judge.
     let mated = known(&trainer, "g8f6 h5f7");
     assert_eq!((mated.white, next(&mated)), (Some(100), None));
+    // The chance alone tells how a game ended.
+    assert_eq!(mated.score, None);
     assert_eq!((mated.turn, mated.ended), (Side::Black, true));
     assert_eq!(mated.legal_moves, []);
     assert_eq!(mated.verdict, None);
@@ -1026,6 +1143,7 @@ fn the_engine_judges_where_a_stored_line_ends_and_off_the_lines() {
     let says = lines(&[(Score::Pawns(100), "g1e2 d7d6"), (Score::Pawns(0), "d2d3")]);
     let judged = explored.clone().judged(&waits, &says);
     assert_eq!((judged.white, judged.judging), (Some(59), Judging::Engine));
+    assert_eq!(judged.score, Some(Score::Pawns(100)));
     assert_eq!(next(&judged), Some(("Ne2", "g1e2")));
     let rest = |explored: Explored| (explored.steps, explored.turn, explored.legal_moves);
     assert_eq!(rest(judged), rest(explored.clone()));
@@ -1036,14 +1154,23 @@ fn the_engine_judges_where_a_stored_line_ends_and_off_the_lines() {
         .clone()
         .judged(&waits, &lines(&[(Score::Mate(-3), "g1g3")]));
     assert_eq!((judged.white, next(&judged)), (Some(0), None));
+    assert_eq!(judged.score, Some(Score::Mate(-3)));
     let failed = explored.judged(&waits, &[]);
     assert_eq!((failed.white, failed.judging), (None, Judging::Busy));
+    assert_eq!(failed.score, None);
 
     // The score is for the side to move, here Black.
     let (explored, waits) = unjudged(&trainer, "g7g6 h5f3 g8f6 g1e2");
-    let judged = explored.judged(&waits, &lines(&[(Score::Pawns(100), "d7d6")]));
+    let says = lines(&[(Score::Pawns(100), "d7d6")]);
+    let judged = explored.clone().judged(&waits, &says);
     assert_eq!((judged.white, judged.verdict), (Some(41), None));
+    assert_eq!(judged.score, Some(Score::Pawns(-100)));
     assert_eq!(next(&judged), Some(("d6", "d7d6")));
+    let judged = explored.judged(&waits, &lines(&[(Score::Mate(2), "d7d6")]));
+    assert_eq!(
+        (judged.white, judged.score),
+        (Some(0), Some(Score::Mate(-2)))
+    );
 
     // The best move is the best also where its line is no longer than that.
     let point = TurningPoint {
@@ -1057,6 +1184,7 @@ fn the_engine_judges_where_a_stored_line_ends_and_off_the_lines() {
         (judged.white, judged.verdict),
         (Some(100), Some(Verdict::Best))
     );
+    assert_eq!(judged.score, Some(Score::Mate(1)));
 }
 
 #[test]
@@ -1116,6 +1244,7 @@ fn a_move_that_ends_the_game_is_judged_by_the_rules() {
         let explored = known(&trainer, moves);
         assert!(explored.ended && explored.legal_moves.is_empty(), "{moves}");
         assert_eq!((next(&explored), explored.turn), (None, Side::Black));
+        assert_eq!(explored.score, None, "{moves}");
         (explored.white, explored.verdict)
     };
     // Another mate than the Engine's holds.
@@ -1124,16 +1253,22 @@ fn a_move_that_ends_the_game_is_judged_by_the_rules() {
     assert_eq!(ended("f6e6"), (Some(50), Some(Verdict::Played)));
     assert_eq!(ended("g1a1"), (Some(50), Some(Verdict::Costs)));
 
-    // White is mated.
+    // White is mated: in one move after the move played, and then the game
+    // is over.
     let point = TurningPoint {
         start: "rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2".into(),
         played: "g2g4".into(),
         best_line: vec!["e2e4".into()],
         answer_line: vec!["d8h4".into()],
+        score_before: Some(Score::Pawns(-50)),
+        score_after: Some(Score::Mate(-1)),
         ..two_queens()
     };
-    let mated = known(&with_games(&[&[point]]), "g2g4 d8h4");
+    let trainer = with_games(&[&[point]]);
+    assert_eq!(known(&trainer, "g2g4").score, Some(Score::Mate(-1)));
+    let mated = known(&trainer, "g2g4 d8h4");
     assert_eq!((mated.white, mated.ended), (Some(0), true));
+    assert_eq!(mated.score, None);
 }
 
 #[test]

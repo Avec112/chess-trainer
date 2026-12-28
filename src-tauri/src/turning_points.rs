@@ -563,6 +563,7 @@ mod tests {
             "legalMoves": null,
             "ended": false,
             "white": 53,
+            "score": {"pawns": 30},
             "next": {
                 "move": {"san": "g6", "from": "g7", "to": "g6", "explanation": ""},
                 "uci": "g7g6",
