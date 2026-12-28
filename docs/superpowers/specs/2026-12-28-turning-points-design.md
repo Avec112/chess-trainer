@@ -37,15 +37,15 @@ found by the chess engine Stockfish on your computer.
 [Go through my last games]        40 games gone through, 3 to 27 December
 
 What comes back
-  You left a piece that could be taken in 9 of 40 games.
-  Before you move, look at what your opponent can take.   [Train these positions]
+  You left material that could be taken in 9 of 40 games.
+  Before you move, look at what your opponent can take.   [Train from your games]
   You missed a mate in two in 4 of 40 games.              [Train mate in two]
 
 From your games                              23 positions, 4 due
   [Train]
 
 12 December, as White, move 14                A move that cost you
-  You played 14. Bd3. Then 14... Nxe4 takes a piece.
+  You played 14. Bd3. Then 14... Nxe4 wins material.
   14. Nxe5 was better.                        Before: about even. After: losing.
 9 December, as Black, move 22                 A chance you missed
   ...
@@ -53,7 +53,7 @@ From your games                              23 positions, 4 due
 
 1. **Without the Engine** the page explains what it is and offers **Download Stockfish, about 80 MB**. Nothing is downloaded by itself. Settings shows the Engine too, with **Remove**.
 2. **Go through my last games** fetches the newest rated blitz and rapid games of each Account, up to 20, that have not been gone through, and lets the Engine judge them, one game at a time. It shows "Game 7 of 20" and can be cancelled. What is done is kept.
-3. **A Turning Point** is shown on the board: the position, the move the player played and what followed, and the move the Engine prefers with its line. The words name what was there when the rules of chess can tell: mate, a Motif, or a piece that could be taken. Otherwise they say that the Engine prefers another move, and that we cannot say why.
+3. **A Turning Point** is shown on the board: the position, the move the player played and what followed, and the move the Engine prefers with its line. The words name what was there when the rules of chess can tell: mate, a Motif, or material that could be taken. Otherwise they say that the Engine prefers another move, and that we cannot say why.
 4. **What comes back** names at most three things that returned in several games, each with one sentence of advice and one button to train it: the Motif that fits, or the player's own positions.
 5. **From your games** is a Motif like the others. Its Exercises are the player's own Turning Points. They come back after 1, 3 and 7 days when missed, are in **Repeat exercises** on Today, and in **Mixed exercises**, where the Motif is named only when the Exercise is solved.
 6. **In such an Exercise** the player either finds the better move, or, when the move they played could be answered in one clearly best way, finds that answer from the opponent's side. When it is solved, the app says what the player played in the game.
@@ -67,14 +67,14 @@ The page never calls a move a mistake or a blunder, and never shows the opponent
 - **The chance of winning** is worked out from the Engine's score with the formula Lichess uses: `100 / (1 + e^(-0.00368208 * centipawns))`, with at most 10 pawns either way. Mate counts as 100 or 0.
 - **A Turning Point** is a move by the player after which their chance of winning is at least 15 points lower than after the Engine's best move. That is the line Lichess draws for a blunder. Smaller differences are left out for everybody: they are less certain, and harder to explain.
 - **Twice:** every position gets a quick judgement (150,000 positions searched). Those that look like Turning Points get a careful one (1,500,000, with the two best moves), also of the position after the player's move. Only the careful one counts.
-- **A chance missed or a move that cost:** it is a chance missed when the player is about as well off after their move as before the opponent's last move (within 5 points). The opponent gave something, and it was not taken. Otherwise the move cost something.
+- **A chance missed or a move that cost:** it is a chance missed when the player is about as well off after their move as before the opponent's last move (within 5 points, by the quick judgement of that position). The opponent gave something, and it was not taken. Otherwise the move cost something.
 - **What was there**, from the Engine's line of three moves: the best line for a chance missed, and the opponent's answer for a move that cost.
   - Mate in one or two.
   - A Fork, Pin, Skewer or Discovered Attack, by the same rules as when we make Packs.
-  - A piece that could be taken: the line starts by taking a piece or a pawn, and its side is at least two pawns ahead of before after three moves.
+  - Material that could be taken. Two lines are followed from the position before the player's move: the best line, and the line played with the opponent's answer. In each, the material is counted when the taking is over: three moves in or later, where the next move takes nothing. For a chance missed, the best move takes something, and the best line leaves the player at least two pawns better off than both the line played and where they stood. For a move that cost, the opponent's answer takes something, and the line played leaves the player at least two pawns worse off than both the best line and where they stood. A line that ends before the taking is over names nothing, so an exchange is never named.
   - Otherwise nothing is named.
 - **An Exercise** is made when one move is clearly best: the second best move is more than 35 points behind, as when Lichess makes its puzzles. For a chance missed it is the best move. For a move that cost, it is the opponent's best answer, and if that is not clear, the player's best move. Any mate is right, as in other Exercises.
-- **What comes back** counts, in the 40 games last gone through, the games with each thing: what was there, and whether it was missed or cost something. At least 3 games, and at most three pieces of advice, most games first. Mate missed leads to Mate in one or Mate in two, mate allowed to Defend against mate, a Motif to that Motif, and a piece that could be taken to From your games.
+- **What comes back** counts, in the 40 games last gone through, the games with each thing: what was there, and whether it was missed or cost something. At least 3 games, and at most three pieces of advice, most games first. Mate missed leads to Mate in one or Mate in two, mate allowed to Defend against mate, a Motif to that Motif, and material that could be taken to From your games.
 - **Level** changes what is shown, not what is stored, so changing Level needs no new run.
 
 ## The Engine
@@ -82,7 +82,7 @@ The page never calls a move a mistake or a blunder, and never shows the opponent
 - **Which:** Stockfish 19, the official program from the Stockfish project on GitHub, for the player's computer. The app knows the address, size and SHA-256 of each file in advance, and a file that does not match is thrown away, as for Packs.
 - **How it runs:** as a program of its own that the app starts and talks to with text (UCI). It is not built into the app, and the app does not include or pass on a copy: the player's computer fetches it from Stockfish. Stockfish is GPL-3.0, the app is not (decided, #22; ADR 0005).
 - **Fetching rules**, as for Packs: only when the player presses the button, a wait of 10 minutes after a fetch, doubling after failures up to a day, and stored so a restart does not end it.
-- **Load:** half the cores of the computer, at most 4, and 64 MB of memory. One game took about 5 seconds on a fast desktop computer, so 20 games take some minutes on most.
+- **Load:** half the cores of the computer, at most 4, and a table of 64 MB. The program used about 400 MB in all when we measured. One game took about 5 seconds on a fast desktop computer, so 20 games take some minutes on most.
 - **Faults:** if the Engine does not answer within 30 seconds, or stops, the run ends with a message, and the games already done are kept.
 
 ## What is stored
@@ -105,9 +105,13 @@ The app stores what is needed to see it, on the player's computer, with no page 
 - The share of Exercises with the same Motif from Packs that are right on the first try, before and after (using it in new positions).
 - Turning Points per game, by month (the games themselves). Many other things change this number, so it proves nothing alone.
 
-### A first measurement
+### What we measured
 
-Twelve games that Stockfish played against itself at its weakest settings, gone through for one side: 32 Turning Points, between 2 and 3 a game. 11 were a piece that could be taken, and 21 could not be named. No mate and no Motif turned up, and only 5 became Exercises. Engines do not play like our players, who leave pieces and mates more often, so real games should name more and give more Exercises. That is not shown yet. If the Exercises stay few, the 35 points are the number to lower.
+The real app went through 21 real games, 20 of them from one Account on Lichess: 52 Turning Points, between 0 and 6 a game, 35 where the move cost and 17 chances missed. 12 could be named: material that could be taken in 7, a Fork in 4, and mate in two in 1. 14 became Exercises, 10 of them the opponent's answer. A game took about 5 seconds on a fast desktop computer.
+
+The first rule for material named 4 plain exchanges. That is why it now waits until the taking is over, and compares the two lines.
+
+Most Turning Points cannot be named, so a Beginner sees about one in four. These were games of a strong club player. Our players leave pieces and mates more often, so their games should name more. That is not shown yet. If the Exercises are too few, the 35 points are the number to lower.
 
 ## Approaches
 
