@@ -86,8 +86,8 @@ pub struct Progress {
 #[derive(Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GameLookup {
-    account: Account,
-    failure: Option<LookupFailure>,
+    pub account: Account,
+    pub failure: Option<LookupFailure>,
 }
 
 #[tauri::command]
@@ -109,11 +109,7 @@ pub async fn count_games(
         .start()
         .ok_or_else(|| logged_failure("games are being fetched already"))?;
     let accounts = with_trainer(&trainer, |trainer| trainer.accounts())?;
-    let client = client_builder(&app.package_info().version.to_string())
-        .connect_timeout(SILENCE_LIMIT)
-        .read_timeout(SILENCE_LIMIT)
-        .build()
-        .map_err(logged_failure)?;
+    let client = client(&app)?;
     let fetch = |account: Account| fetch(&client, account, &on_progress);
     let save = |account: &Account, games: &[PlayedGame]| {
         with_trainer(&trainer, |trainer| {
@@ -123,6 +119,15 @@ pub async fn count_games(
     };
     let cancelled = running.cancel.notified();
     count_all(accounts, &sites, Instant::now, cancelled, fetch, save).await
+}
+
+/// The client that games are fetched with. It gives up when a site is silent.
+pub fn client(app: &AppHandle) -> Result<Client, Failure> {
+    client_builder(&app.package_info().version.to_string())
+        .connect_timeout(SILENCE_LIMIT)
+        .read_timeout(SILENCE_LIMIT)
+        .build()
+        .map_err(logged_failure)
 }
 
 /// Stops the search in progress, if there is one.
@@ -179,8 +184,8 @@ async fn fetch(
     };
     report(0);
     match account.site() {
-        Site::Lichess => fetch_from_lichess(client, &account, report).await,
-        Site::ChessCom => chess_com::fetch(client, &account, report).await,
+        Site::Lichess => fetch_from_lichess(client, &account, MOST_GAMES, None, report).await,
+        Site::ChessCom => chess_com::fetch(client, &account, chess_com::is_enough, report).await,
     }
 }
 
@@ -189,13 +194,17 @@ pub fn no_connection(error: reqwest::Error) -> LookupFailure {
     LookupFailure::NoConnection
 }
 
-async fn fetch_from_lichess(
+/// The last `most_games` of the player's games, the last one first. Only those
+/// that started after `after`, if it is given.
+pub async fn fetch_from_lichess(
     client: &Client,
     account: &Account,
+    most_games: usize,
+    after: Option<Timestamp>,
     report: impl Fn(usize),
 ) -> Result<Vec<PlayedGame>, LookupFailure> {
     let request = client
-        .get(address(account))
+        .get(address(account, most_games, after))
         .header(ACCEPT, "application/x-ndjson");
     let mut response = request.send().await.map_err(no_connection)?;
     LookupFailure::check(response.status())?;
@@ -208,9 +217,14 @@ async fn fetch_from_lichess(
 }
 
 /// A username only has characters that are safe in an address.
-fn address(account: &Account) -> String {
+fn address(account: &Account, most_games: usize, after: Option<Timestamp>) -> String {
+    // Lichess goes by when a game started, in milliseconds. One that started
+    // after another ended also ended after it.
+    let since = after.map_or_else(String::new, |after| {
+        format!("&since={}", after.as_millisecond() + 1)
+    });
     format!(
-        "https://lichess.org/api/games/user/{}?max={MOST_GAMES}&rated=true&perfType=blitz,rapid&opening=true",
+        "https://lichess.org/api/games/user/{}?max={most_games}&rated=true&perfType=blitz,rapid&opening=true{since}",
         account.username()
     )
 }
@@ -480,9 +494,12 @@ mod tests {
 
     #[test]
     fn the_address_asks_for_the_right_games() {
+        let games = "https://lichess.org/api/games/user/someone?max=200&rated=true&perfType=blitz,rapid&opening=true";
+        assert_eq!(address(&account("someone"), MOST_GAMES, None), games);
+        let after = Timestamp::from_millisecond(1_767_351_600_123).unwrap();
         assert_eq!(
-            address(&account("someone")),
-            "https://lichess.org/api/games/user/someone?max=200&rated=true&perfType=blitz,rapid&opening=true"
+            address(&account("someone"), 20, Some(after)),
+            format!("{}&since=1767351600124", games.replace("200", "20"))
         );
     }
 

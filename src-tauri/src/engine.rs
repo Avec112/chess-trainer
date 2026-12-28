@@ -1,8 +1,6 @@
 //! Talks to the Engine through the UCI protocol. The Engine is a program of its
 //! own that the app starts (ADR 0005).
 
-#![allow(dead_code, reason = "the commands that use this come next")]
-
 use std::{
     io::{self, BufRead, BufReader, Write},
     path::Path,
@@ -360,7 +358,7 @@ mod tests {
     }
 
     /// The program named by `STOCKFISH`. Run these by hand:
-    /// `STOCKFISH=/path/to/stockfish cargo test -p chess-trainer -- --ignored stockfish`.
+    /// `STOCKFISH=/path/to/stockfish cargo test -p chess-trainer -- --ignored stockfish_`.
     fn stockfish() -> Engine {
         let program = std::env::var("STOCKFISH").expect("STOCKFISH names the program");
         Engine::start(Path::new(&program)).unwrap()

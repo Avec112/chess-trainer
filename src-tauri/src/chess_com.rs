@@ -25,16 +25,22 @@ const USUAL_MONTHS: usize = 12;
 /// not counted.
 const MOST_MONTHS: usize = 24;
 
+/// The most months to ask for when only the newest games are wanted, so that
+/// the app never asks for more however often the player does.
+const MOST_NEW_MONTHS: usize = 3;
+
 /// A game takes about 5 kB, and some play thousands in a month.
 const SIZE_LIMIT: usize = 64 * 1024 * 1024;
 
 const START: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
-/// Asks for one month at a time, the last one first. `report` is told how many
+/// Asks for one month at a time, the last one first, until `is_enough` says so
+/// about the months asked for and the games in them. `report` is told how many
 /// games there are.
 pub async fn fetch(
     client: &Client,
     account: &Account,
+    is_enough: impl Fn(usize, &[PlayedGame]) -> bool,
     report: impl Fn(usize),
 ) -> Result<Vec<PlayedGame>, LookupFailure> {
     // Chess.com redirects names with upper case letters. A username only has
@@ -46,14 +52,34 @@ pub async fn fetch(
         let address = format!("{address}/{month}");
         async move { get(client, &address).await }
     };
-    collect(months(&archives)?, &player, month, report).await
+    collect(months(&archives)?, &player, month, is_enough, report).await
 }
 
-/// Stops at `MOST_GAMES`, or with `ENOUGH_GAMES` after `USUAL_MONTHS`.
+/// Enough to count: `MOST_GAMES`, or `ENOUGH_GAMES` after `USUAL_MONTHS`.
+pub fn is_enough(months: usize, games: &[PlayedGame]) -> bool {
+    games.len() >= MOST_GAMES || (months >= USUAL_MONTHS && games.len() >= ENOUGH_GAMES)
+}
+
+/// Whether the months asked for have the newest games: `most_games` that ended
+/// after `after`, or one that did not, since older months then have none that
+/// did. However few there are, `MOST_NEW_MONTHS` are enough.
+pub fn has_newest(
+    months: usize,
+    games: &[PlayedGame],
+    after: Option<Timestamp>,
+    most_games: usize,
+) -> bool {
+    // `None` is before every time.
+    let newer = games.iter().filter(|game| game.ended_at > after).count();
+    let reaches_back = |game: &PlayedGame| game.ended_at.is_some() && game.ended_at <= after;
+    months >= MOST_NEW_MONTHS || newer >= most_games || games.iter().any(reaches_back)
+}
+
 async fn collect<F: Future<Output = Result<Vec<u8>, LookupFailure>>>(
     months: Vec<String>,
     player: &str,
     get_month: impl Fn(String) -> F,
+    is_enough: impl Fn(usize, &[PlayedGame]) -> bool,
     report: impl Fn(usize),
 ) -> Result<Vec<PlayedGame>, LookupFailure> {
     let mut games = vec![];
@@ -61,8 +87,7 @@ async fn collect<F: Future<Output = Result<Vec<u8>, LookupFailure>>>(
         games.extend(read_month(&get_month(month).await?, player)?);
         games.truncate(MOST_GAMES);
         report(games.len());
-        let has_enough = index + 1 >= USUAL_MONTHS && games.len() >= ENOUGH_GAMES;
-        if has_enough || games.len() == MOST_GAMES {
+        if is_enough(index + 1, &games) {
             break;
         }
     }
@@ -271,27 +296,71 @@ mod tests {
         assert_eq!(games[0].as_game().played_on, day);
     }
 
-    /// The games and months asked for, when every month has `per_month` games.
-    fn collected(per_month: usize, months: usize) -> (usize, usize) {
-        let body = serde_json::json!({ "games": vec![game(|_| {}); per_month] }).to_string();
+    /// The games and months asked for, when the months have `in_months`.
+    fn collected(
+        in_months: &[Vec<serde_json::Value>],
+        is_enough: impl Fn(usize, &[PlayedGame]) -> bool,
+    ) -> (usize, usize) {
         let asked = std::cell::Cell::new(0);
-        let get_month = async |_| {
+        let get_month = async |month: String| {
             asked.set(asked.get() + 1);
-            Ok(body.clone().into_bytes())
+            let games = &in_months[month.parse::<usize>().unwrap()];
+            Ok(serde_json::json!({ "games": games })
+                .to_string()
+                .into_bytes())
         };
-        let months = vec![String::new(); months];
-        let games =
-            tauri::async_runtime::block_on(collect(months, "some-one", get_month, |_| {})).unwrap();
+        let months = (0..in_months.len()).map(|month| month.to_string());
+        let collecting = collect(months.collect(), "some-one", get_month, is_enough, |_| {});
+        let games = tauri::async_runtime::block_on(collecting).unwrap();
         (games.len(), asked.get())
     }
 
     #[test]
     fn a_thousand_games_or_a_year_with_two_hundred_are_enough() {
-        assert_eq!(collected(300, 24), (1000, 4), "the most games");
-        assert_eq!(collected(30, 24), (360, 12), "a year with enough");
-        assert_eq!(collected(17, 24), (204, 12), "just enough");
-        assert_eq!(collected(10, 24), (200, 20), "more months until enough");
-        assert_eq!(collected(5, 24), (120, 24), "all months asked for");
+        let counted = |per_month| collected(&vec![vec![game(|_| {}); per_month]; 24], is_enough);
+        assert_eq!(counted(300), (1000, 4), "the most games");
+        assert_eq!(counted(30), (360, 12), "a year with enough");
+        assert_eq!(counted(17), (204, 12), "just enough");
+        assert_eq!(counted(10), (200, 20), "more months until enough");
+        assert_eq!(counted(5), (120, 24), "all months asked for");
+    }
+
+    /// The games and months asked for when the 3 newest games after a time are
+    /// wanted. Each month has games that ended at the given times, the last
+    /// month first.
+    fn newest(in_months: &[&[i64]], after: Option<i64>) -> (usize, usize) {
+        let after = after.map(|after| Timestamp::from_second(after).unwrap());
+        let in_months: Vec<Vec<_>> = in_months
+            .iter()
+            .map(|month| month.iter().map(|&at| ended(at)).collect())
+            .collect();
+        collected(&in_months, |months, games| {
+            has_newest(months, games, after, 3)
+        })
+    }
+
+    #[test]
+    fn older_months_are_left_alone_when_the_newest_games_are_found() {
+        let months: [&[i64]; 4] = [&[400, 410], &[300, 310], &[200, 210], &[150]];
+        assert_eq!(newest(&months, Some(100)), (4, 2), "enough new games");
+        assert_eq!(newest(&months, None), (4, 2), "nothing gone through yet");
+        assert_eq!(newest(&months, Some(400)), (2, 1), "a game that is not new");
+        assert_eq!(newest(&months, Some(410)), (2, 1), "nothing new");
+        let few: [&[i64]; 5] = [&[400], &[], &[300], &[200], &[150]];
+        assert_eq!(newest(&few, Some(100)), (2, 3), "never a fourth month");
+        assert_eq!(newest(&few, None), (2, 3), "also the first time");
+    }
+
+    #[test]
+    fn a_game_without_the_time_it_ended_is_neither_new_nor_old() {
+        let undated = read(vec![game(|_| {})]).unwrap();
+        let at = Timestamp::from_second(100).ok();
+        assert!(!has_newest(1, &undated, None, 1));
+        assert!(!has_newest(1, &undated, at, 1));
+        let dated = read(vec![ended(100)]).unwrap();
+        assert!(has_newest(1, &dated, None, 1), "new");
+        assert!(has_newest(1, &dated, at, 1), "not new: the same time");
+        assert!(!has_newest(1, &dated, None, 2));
     }
 
     #[test]
@@ -378,11 +447,12 @@ mod tests {
         tauri::async_runtime::block_on(async {
             let client = crate::accounts::client_builder("test").build().unwrap();
             let account = |name| Account::new(trainer::Site::ChessCom, name).unwrap();
-            let games = fetch(&client, &account("Hikaru"), |_| {}).await.unwrap();
+            let hikaru = account("Hikaru");
+            let games = fetch(&client, &hikaru, is_enough, |_| {}).await.unwrap();
             assert_eq!(games.len(), MOST_GAMES);
             let named = games.iter().filter(|game| game.opening.is_some()).count();
             assert!(named > 950, "{named}");
-            let unknown = fetch(&client, &account("zzqqxxnotauser99"), |_| {}).await;
+            let unknown = fetch(&client, &account("zzqqxxnotauser99"), is_enough, |_| {}).await;
             assert_eq!(unknown, Err(LookupFailure::UnknownAccount));
         });
     }

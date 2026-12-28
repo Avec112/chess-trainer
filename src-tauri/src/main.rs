@@ -9,6 +9,7 @@ mod games;
 mod packs;
 mod sites;
 mod stockfish;
+mod turning_points;
 mod updates;
 
 use std::{
@@ -421,6 +422,9 @@ fn main() {
             stockfish::engine,
             stockfish::fetch_engine,
             stockfish::remove_engine,
+            turning_points::turning_points,
+            turning_points::go_through_games,
+            turning_points::cancel_going_through,
             start_exercises,
             start_due_exercises,
             next_exercise,
