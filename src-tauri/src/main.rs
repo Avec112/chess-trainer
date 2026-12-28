@@ -32,13 +32,15 @@ type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
 
 /// The pages that the texts in the UI link to. It cannot open any others, except
 /// those of an Opening.
-const PAGES: [&str; 6] = [
+const PAGES: [&str; 8] = [
     "https://github.com/Avec112/chess-trainer",
     "https://chessgoals.com/rating-comparison/",
     "https://github.com/lichess-org/chess-openings",
     "https://database.lichess.org/",
     "https://database.lichess.org/#puzzles",
     "https://polyformproject.org/licenses/noncommercial/1.0.0",
+    "https://stockfishchess.org/",
+    "https://github.com/official-stockfish/Stockfish",
 ];
 
 /// Why an action failed. The UI turns this into text for the player.
@@ -451,9 +453,12 @@ mod tests {
             .split('"')
             .filter(|text| text.starts_with("https://"))
             .collect();
-        assert_eq!(pages.len(), 6);
-        for page in pages {
-            assert!(PAGES.contains(&page), "{page}");
+        for page in &pages {
+            assert!(PAGES.contains(page), "{page}");
+        }
+        // And no others. The texts may link to a page more than once.
+        for page in PAGES {
+            assert!(pages.contains(&page), "{page} is not in the texts");
         }
     }
 
