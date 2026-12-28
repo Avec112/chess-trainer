@@ -34,6 +34,7 @@
   <button aria-disabled={isClosed} onclick={() => isClosed || fetchEngine(onfail)}>
     {text.downloadEngine(engine.state.megabytes)}
   </button>
+  <p>{text.enginePrivacy}</p>
   {#if isFetching}
     <div class="working">
       <progress aria-label={text.downloadingEngine} max="100" value={engine.percent}></progress>
@@ -45,8 +46,12 @@
 
 <style>
   p {
-    min-height: 1.5em;
     margin: 8px 0 0;
+    color: var(--muted);
+  }
+
+  [role="status"] {
+    min-height: 1.5em;
     color: var(--accent);
   }
 </style>

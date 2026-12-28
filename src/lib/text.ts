@@ -370,7 +370,9 @@ export const text = {
     "Turning points are found in your rated blitz and rapid games on Lichess and Chess.com. Add an account to begin.",
   engine: "Chess engine",
   engineNeeded:
-    "Stockfish is a program that judges chess positions. It is not part of Chess Trainer: your computer fetches it from the Stockfish project on GitHub when you press the button, and keeps it until you remove it under Settings.",
+    "Stockfish is a program that judges chess positions. It is not part of Chess Trainer: your computer fetches it, and keeps it until you remove it under Settings.",
+  enginePrivacy:
+    "From the Stockfish project on GitHub, which sees your IP address, and only when you press the button.",
   engineHint:
     "Turning points uses Stockfish to judge the positions of your games. Nothing else needs it, and it is never used during a game.",
   engineUnavailable: "Stockfish is not available for this kind of computer, so turning points cannot be found here.",
