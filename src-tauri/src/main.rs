@@ -422,6 +422,7 @@ fn main() {
             examples,
             packs::fetch_pack,
             stockfish::engine,
+            stockfish::set_engine_cores,
             stockfish::fetch_engine,
             stockfish::remove_engine,
             turning_points::turning_points,

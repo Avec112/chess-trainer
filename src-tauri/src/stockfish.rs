@@ -18,7 +18,7 @@ use tauri::{AppHandle, Manager, State, async_runtime::spawn_blocking, ipc::Chann
 use zip::ZipArchive;
 
 use crate::{
-    Failure, SharedTrainer,
+    Failure, SharedTrainer, engine,
     games::{self, GameSearch},
     logged_failure,
     packs::hex,
@@ -85,11 +85,19 @@ pub struct EngineStatus {
     megabytes: u64,
     /// `None` when it may be fetched now.
     opens_in_minutes: Option<u32>,
+    /// How many threads the computer has.
+    threads: usize,
+    /// How many of them a run uses now.
+    cores: usize,
+    /// What the player can choose between.
+    steps: Vec<usize>,
 }
 
 #[tauri::command]
 pub fn engine(app: AppHandle, trainer: SharedTrainer) -> Result<EngineStatus, Failure> {
     let file = file();
+    let threads = engine::computer_threads();
+    let cores = with_trainer(&trainer, |trainer| trainer.engine_cores())?;
     Ok(EngineStatus {
         available: file.is_some(),
         installed: installed(&folder(&app)?).is_some(),
@@ -97,7 +105,17 @@ pub fn engine(app: AppHandle, trainer: SharedTrainer) -> Result<EngineStatus, Fa
         opens_in_minutes: with_trainer(&trainer, |trainer| {
             trainer.engine_fetch_opens_in_minutes()
         })?,
+        threads,
+        cores: engine::threads_for(cores, threads),
+        steps: engine::steps(threads),
     })
+}
+
+/// How many cores the Engine may use in a run. Any number is stored: the Engine
+/// gets the largest step of this computer that is not above it.
+#[tauri::command]
+pub fn set_engine_cores(trainer: SharedTrainer, cores: u32) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_engine_cores(cores))
 }
 
 /// Fetches the Engine, and reports the percentage fetched. Returns what went
@@ -459,10 +477,13 @@ mod tests {
             installed: false,
             megabytes: 81,
             opens_in_minutes: Some(10),
+            threads: 24,
+            cores: 4,
+            steps: vec![1, 2, 4, 8],
         };
         assert_eq!(
             serde_json::to_string(&status).unwrap(),
-            r#"{"available":true,"installed":false,"megabytes":81,"opensInMinutes":10}"#
+            r#"{"available":true,"installed":false,"megabytes":81,"opensInMinutes":10,"threads":24,"cores":4,"steps":[1,2,4,8]}"#
         );
     }
 
@@ -525,6 +546,6 @@ mod tests {
         let program = tauri::async_runtime::block_on(fetched).unwrap();
         assert_eq!(reported, file.bytes);
         assert_eq!(names(&folder), [program_name()]);
-        Engine::start(&program).unwrap();
+        Engine::start(&program, 1).unwrap();
     }
 }

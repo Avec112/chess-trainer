@@ -134,7 +134,9 @@ pub async fn go_through_games(
     let selection = with_trainer(&trainer, |trainer| trainer.selection())?;
     let client = games::client(&app)?;
     // Before any site is asked: its answer is of no use without the Engine.
-    let Some(engine) = start_engine(&app).await? else {
+    let cores = with_trainer(&trainer, |trainer| trainer.engine_cores())?;
+    let threads = engine::threads_for(cores, engine::computer_threads());
+    let Some(engine) = start_engine(&app, threads).await? else {
         return Ok(Run {
             engine_failed: true,
             ..Run::default()
@@ -307,7 +309,9 @@ pub async fn explore_turning_point(
 // shortcut: the Engine is started for every move tried, about half a second; keep one running while the page is open if that feels slow
 fn judge_once(program: Option<&Path>, position: &str) -> Result<Vec<JudgedLine>, Judging> {
     let program = program.ok_or(Judging::NoEngine)?;
-    let mut engine = Engine::start(program).map_err(|error| {
+    // One position the player waits for: as fast as before there was a choice.
+    let threads = engine::threads_for(None, engine::computer_threads());
+    let mut engine = Engine::start(program, threads).map_err(|error| {
         eprintln!("could not start the engine: {error}");
         Judging::Busy
     })?;
@@ -318,11 +322,11 @@ fn judge_once(program: Option<&Path>, position: &str) -> Result<Vec<JudgedLine>,
 }
 
 /// `None` if the Engine is not fetched, or does not start.
-async fn start_engine(app: &AppHandle) -> Result<Option<Engine>, Failure> {
+async fn start_engine(app: &AppHandle, threads: usize) -> Result<Option<Engine>, Failure> {
     let Some(program) = stockfish::installed(&stockfish::folder(app)?) else {
         return Ok(None);
     };
-    let started = spawn_blocking(move || Engine::start(&program));
+    let started = spawn_blocking(move || Engine::start(&program, threads));
     let started = started.await.map_err(logged_failure)?;
     Ok(started
         .inspect_err(|error| eprintln!("could not start the engine: {error}"))
@@ -1080,7 +1084,7 @@ mod tests {
     #[ignore = "needs Stockfish"]
     fn stockfish_finds_the_turning_point_in_a_game() {
         let program = std::env::var("STOCKFISH").expect("STOCKFISH names the program");
-        let mut engine = Engine::start(Path::new(&program)).unwrap();
+        let mut engine = Engine::start(Path::new(&program), 1).unwrap();
         let stop = AtomicBool::new(false);
         let mated = |side| {
             let game = game(side, "e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#", Some(0));

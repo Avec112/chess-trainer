@@ -17,9 +17,31 @@ const TIME_LIMIT: Duration = Duration::from_secs(30);
 /// How long the Engine gets to stop by itself.
 const QUIT_LIMIT: Duration = Duration::from_secs(1);
 
-/// The Engine gets half the cores, up to this many, so the computer can be used
-/// for other things meanwhile.
+/// Until the player chooses, the Engine gets half the threads, up to this many.
 const MOST_THREADS: usize = 4;
+
+/// The numbers of threads the player chooses between.
+const STEPS: [usize; 4] = [1, 2, 4, 8];
+
+/// How many threads the computer has. 1 if it does not say.
+pub fn computer_threads() -> usize {
+    thread::available_parallelism().map_or(1, |threads| threads.get())
+}
+
+/// The steps a computer with so many threads has. None is above half of them,
+/// so the computer can be used for other things meanwhile.
+pub fn steps(threads: usize) -> Vec<usize> {
+    let most = (threads / 2).max(1);
+    STEPS.into_iter().filter(|&step| step <= most).collect()
+}
+
+/// How many threads the Engine gets on a computer with so many: the largest
+/// step that is not above what the player chose.
+pub fn threads_for(chosen: Option<u32>, threads: usize) -> usize {
+    let chosen = chosen.map_or(MOST_THREADS, |chosen| chosen as usize);
+    let steps = steps(threads).into_iter();
+    steps.rev().find(|&step| step <= chosen).unwrap_or(1)
+}
 
 /// In megabytes. Stockfish says 64 is enough for a million positions.
 const MEMORY: u32 = 64;
@@ -47,11 +69,17 @@ pub struct Engine {
     output: Receiver<String>,
     /// How many lines it was last told to give.
     lines: u32,
+    /// How many threads it was last told to use.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "the run reads it from the next commit")
+    )]
+    threads: usize,
 }
 
 impl Engine {
-    /// Starts the program and waits until it is ready.
-    pub fn start(program: &Path) -> io::Result<Self> {
+    /// Starts the program with so many threads, and waits until it is ready.
+    pub fn start(program: &Path, threads: usize) -> io::Result<Self> {
         let mut command = Command::new(program);
         command
             .stdin(Stdio::piped())
@@ -77,15 +105,28 @@ impl Engine {
             input,
             output: lines,
             lines: 1,
+            threads,
         };
         engine.ask("uci", "uciok")?;
-        let cores = thread::available_parallelism().map_or(1, |cores| cores.get());
-        let threads = (cores / 2).clamp(1, MOST_THREADS);
         let options = format!(
             "setoption name Threads value {threads}\nsetoption name Hash value {MEMORY}\nisready"
         );
         engine.ask(&options, "readyok")?;
         Ok(engine)
+    }
+
+    /// Changes how many threads it uses, between two positions.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "the run calls it from the next commit")
+    )]
+    pub fn set_threads(&mut self, threads: usize) -> io::Result<()> {
+        if threads != self.threads {
+            let option = format!("setoption name Threads value {threads}\nisready");
+            self.ask(&option, "readyok")?;
+            self.threads = threads;
+        }
+        Ok(())
     }
 
     /// Makes the Engine forget what it has found. Within one game it should
@@ -337,11 +378,35 @@ mod tests {
         assert_eq!(read_lines(&output.map(str::to_owned)), []);
     }
 
+    #[test]
+    fn the_steps_stay_within_half_the_threads() {
+        assert_eq!(steps(24), [1, 2, 4, 8]);
+        assert_eq!(steps(12), [1, 2, 4]);
+        assert_eq!(steps(6), [1, 2]);
+        assert_eq!(steps(4), [1, 2]);
+        assert_eq!(steps(3), [1]);
+        assert_eq!(steps(1), [1]);
+    }
+
+    #[test]
+    fn the_engine_gets_a_step_the_computer_has() {
+        // Not chosen: what the app used before, rounded down to a step.
+        assert_eq!(threads_for(None, 24), 4);
+        assert_eq!(threads_for(None, 6), 2);
+        assert_eq!(threads_for(None, 2), 1);
+        assert_eq!(threads_for(Some(8), 24), 8);
+        assert_eq!(threads_for(Some(1), 24), 1);
+        // A choice from another computer, or one that is no step.
+        assert_eq!(threads_for(Some(8), 4), 2);
+        assert_eq!(threads_for(Some(3), 24), 2);
+        assert_eq!(threads_for(Some(0), 24), 1);
+    }
+
     #[cfg(unix)]
     #[test]
     fn a_program_that_stops_is_an_error() {
-        assert!(Engine::start(Path::new("true")).is_err());
-        assert!(Engine::start(Path::new("/no/such/program")).is_err());
+        assert!(Engine::start(Path::new("true"), 1).is_err());
+        assert!(Engine::start(Path::new("/no/such/program"), 1).is_err());
     }
 
     /// Run it by hand: `cargo test -p chess-trainer -- --ignored never_answers`.
@@ -350,7 +415,7 @@ mod tests {
     #[ignore = "takes half a minute"]
     fn a_program_that_never_answers_is_given_up() {
         let started = Instant::now();
-        let Err(error) = Engine::start(Path::new("cat")) else {
+        let Err(error) = Engine::start(Path::new("cat"), 1) else {
             panic!("cat is no engine");
         };
         assert_eq!(error.kind(), io::ErrorKind::TimedOut);
@@ -361,7 +426,7 @@ mod tests {
     /// `STOCKFISH=/path/to/stockfish cargo test -p chess-trainer -- --ignored stockfish_`.
     fn stockfish() -> Engine {
         let program = std::env::var("STOCKFISH").expect("STOCKFISH names the program");
-        Engine::start(Path::new(&program)).unwrap()
+        Engine::start(Path::new(&program), 1).unwrap()
     }
 
     const START: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -400,6 +465,15 @@ mod tests {
         let castle = "4k3/8/8/8/8/8/4PPPP/4K2R w K - 0 1";
         let found = engine.judge(castle, 150_000, 30).unwrap();
         assert!(found.iter().any(|line| line.moves[0] == "e1g1"));
+    }
+
+    #[test]
+    #[ignore = "needs Stockfish"]
+    fn stockfish_takes_a_new_number_of_threads() {
+        let mut engine = stockfish();
+        engine.set_threads(2).unwrap();
+        engine.set_threads(2).unwrap();
+        assert!(!engine.judge(START, 10_000, 1).unwrap().is_empty());
     }
 
     #[test]
