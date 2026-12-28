@@ -11,7 +11,7 @@ use crate::{
     exercise::{Exercise, Standing},
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
-    pack::LastFetch,
+    pack::{Fetched, LastFetch},
     round::LastTry,
     schedule::Schedule,
     snapshot::Snapshot,
@@ -168,6 +168,9 @@ const MIGRATIONS: &[&str] = &[
         gain TEXT,
         exercise TEXT
      ) STRICT",
+    // When the player last asked for the Engine, as for a Pack.
+    "ALTER TABLE settings ADD COLUMN engine_asked_at TEXT;
+     ALTER TABLE settings ADD COLUMN engine_failures INTEGER NOT NULL DEFAULT 0",
 ];
 
 pub(crate) struct Storage {
@@ -446,13 +449,13 @@ impl Storage {
         Ok(())
     }
 
-    /// `None` if the player has never fetched a Pack.
-    pub(crate) fn last_fetch(&self) -> Result<Option<LastFetch>, TrainerError> {
-        let (asked_at, failures): (Option<String>, u32) = self.connection.query_row(
-            "SELECT pack_asked_at, pack_failures FROM settings",
-            (),
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )?;
+    /// `None` if the player has never fetched one.
+    pub(crate) fn last_fetch(&self, fetched: Fetched) -> Result<Option<LastFetch>, TrainerError> {
+        let name = fetched.name();
+        let query = format!("SELECT {name}_asked_at, {name}_failures FROM settings");
+        let (asked_at, failures): (Option<String>, u32) =
+            self.connection
+                .query_row(&query, (), |row| Ok((row.get(0)?, row.get(1)?)))?;
         let read = |asked_at: String| {
             let asked_at = asked_at.parse::<Timestamp>().map_err(|error| {
                 rusqlite::Error::FromSqlConversionFailure(0, Type::Text, Box::new(error))
@@ -462,9 +465,14 @@ impl Storage {
         asked_at.map(read).transpose()
     }
 
-    pub(crate) fn set_last_fetch(&self, last: LastFetch) -> Result<(), TrainerError> {
+    pub(crate) fn set_last_fetch(
+        &self,
+        fetched: Fetched,
+        last: LastFetch,
+    ) -> Result<(), TrainerError> {
+        let name = fetched.name();
         self.connection.execute(
-            "UPDATE settings SET pack_asked_at = ?1, pack_failures = ?2",
+            &format!("UPDATE settings SET {name}_asked_at = ?1, {name}_failures = ?2"),
             (last.asked_at.to_string(), last.failures),
         )?;
         Ok(())

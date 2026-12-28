@@ -77,7 +77,24 @@ pub struct NextPack {
     pub is_recommended: bool,
 }
 
-/// The last time the player fetched a Pack.
+/// What the player fetches. Each has a wait of its own.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Fetched {
+    Pack,
+    Engine,
+}
+
+impl Fetched {
+    /// What the names of its settings start with.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Pack => "pack",
+            Self::Engine => "engine",
+        }
+    }
+}
+
+/// The last time the player fetched a Pack, or the Engine.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct LastFetch {
     pub(crate) asked_at: Timestamp,

@@ -48,7 +48,7 @@ use games::{FEWEST_FOR_ADVICE, Training};
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 pub use names::opening_name;
-use pack::{FEW_UNSOLVED, LastFetch};
+use pack::{FEW_UNSOLVED, Fetched, LastFetch};
 pub use pack::{NextPack, Pack};
 use plan::Plan;
 pub use plan::{Amount, LineToLearn};
@@ -1005,7 +1005,7 @@ impl Trainer {
             mixed_exercises: started().count() > 1
                 && started().any(|it| it.returns_in_days.is_none()),
             motifs,
-            fetch_opens_in_minutes: self.fetch_opens_in_minutes()?,
+            fetch_opens_in_minutes: self.fetch_opens_in_minutes(Fetched::Pack)?,
         })
     }
 
@@ -1060,9 +1060,9 @@ impl Trainer {
         })
     }
 
-    fn fetch_opens_in_minutes(&self) -> Result<Option<u32>, TrainerError> {
+    fn fetch_opens_in_minutes(&self, fetched: Fetched) -> Result<Option<u32>, TrainerError> {
         let now = (self.environment.clock)().timestamp();
-        let last = self.storage.last_fetch()?;
+        let last = self.storage.last_fetch(fetched)?;
         Ok(last.and_then(|last| last.minutes_left(now)))
     }
 
@@ -1070,16 +1070,42 @@ impl Trainer {
     /// player has to wait, or when all are fetched. It counts as failed until it
     /// is saved, so that closing the app does not end the wait.
     pub fn start_fetch(&mut self, motif: Motif) -> Result<Option<Pack>, TrainerError> {
-        if self.fetch_opens_in_minutes()?.is_some() {
+        if self.fetch_opens_in_minutes(Fetched::Pack)?.is_some() {
             return Ok(None);
         }
         let Some(pack) = self.next_pack(motif, self.level()?).cloned() else {
             return Ok(None);
         };
-        let last = self.storage.last_fetch()?;
-        let failures = last.map_or(0, |last| last.failures);
-        self.set_last_fetch(failures.saturating_add(1))?;
+        self.begin_fetch(Fetched::Pack)?;
         Ok(Some(pack))
+    }
+
+    fn begin_fetch(&self, fetched: Fetched) -> Result<(), TrainerError> {
+        let last = self.storage.last_fetch(fetched)?;
+        let failures = last.map_or(0, |last| last.failures);
+        self.set_last_fetch(fetched, failures.saturating_add(1))
+    }
+
+    /// Whether the Engine may be fetched now: not while the player has to wait.
+    /// It counts as failed until `engine_fetched`, so that closing the app does
+    /// not end the wait.
+    pub fn start_engine_fetch(&mut self) -> Result<bool, TrainerError> {
+        if self.engine_fetch_opens_in_minutes()?.is_some() {
+            return Ok(false);
+        }
+        self.begin_fetch(Fetched::Engine)?;
+        Ok(true)
+    }
+
+    /// Notes that the Engine was fetched and is in place.
+    pub fn engine_fetched(&mut self) -> Result<(), TrainerError> {
+        self.set_last_fetch(Fetched::Engine, 0)
+    }
+
+    /// How long the player has to wait before fetching the Engine. The wait is
+    /// as for Packs, but apart from theirs.
+    pub fn engine_fetch_opens_in_minutes(&self) -> Result<Option<u32>, TrainerError> {
+        self.fetch_opens_in_minutes(Fetched::Engine)
     }
 
     /// Stores a Pack that was fetched, so that it is never fetched again.
@@ -1087,14 +1113,15 @@ impl Trainer {
         let set = read_pack(pack, rows)?;
         self.storage.add_pack(&pack.name(), rows)?;
         self.exercise_sets.push(set);
-        self.set_last_fetch(0)
+        self.set_last_fetch(Fetched::Pack, 0)
     }
 
-    fn set_last_fetch(&self, failures: u32) -> Result<(), TrainerError> {
-        self.storage.set_last_fetch(LastFetch {
+    fn set_last_fetch(&self, fetched: Fetched, failures: u32) -> Result<(), TrainerError> {
+        let last = LastFetch {
             asked_at: (self.environment.clock)().timestamp(),
             failures,
-        })
+        };
+        self.storage.set_last_fetch(fetched, last)
     }
 
     /// Solved Exercises that show how a Motif works.

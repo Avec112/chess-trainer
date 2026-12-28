@@ -1099,3 +1099,32 @@ fn exercises_from_games_are_the_same_at_every_level() {
     let motifs = trainer.exercises_screen().unwrap().motifs;
     assert_eq!(motifs[0].total, 0);
 }
+
+#[test]
+fn the_player_waits_between_fetches_of_the_engine_as_for_packs() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let calendar = Calendar::starting_in_january();
+    let mut trainer = open(&calendar, &database);
+    let wait = |trainer: &Trainer| trainer.engine_fetch_opens_in_minutes().unwrap();
+    assert_eq!(wait(&trainer), None);
+    // It has failed until it is in place, also if the app is closed.
+    for minutes in [10, 20, 40] {
+        assert!(trainer.start_engine_fetch().unwrap());
+        assert_eq!(wait(&trainer), Some(minutes));
+        calendar.advance_minutes(i64::from(minutes) - 1);
+        trainer = open(&calendar, &database);
+        assert_eq!(wait(&trainer), Some(1));
+        assert!(!trainer.start_engine_fetch().unwrap());
+        calendar.advance_minutes(1);
+    }
+    assert!(trainer.start_engine_fetch().unwrap());
+    trainer.engine_fetched().unwrap();
+    assert_eq!(wait(&trainer), Some(10));
+    // Packs have a wait of their own.
+    let screen = trainer.exercises_screen().unwrap();
+    assert_eq!(screen.fetch_opens_in_minutes, None);
+    calendar.advance_minutes(10);
+    assert!(trainer.start_engine_fetch().unwrap());
+    assert_eq!(wait(&trainer), Some(10));
+}
