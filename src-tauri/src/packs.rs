@@ -5,7 +5,7 @@ use std::{fmt::Display, io::Read, time::Duration};
 
 use flate2::read::GzDecoder;
 use reqwest::{Client, StatusCode};
-use ring::digest::{SHA256, digest};
+use ring::digest::{Digest, SHA256, digest};
 use serde::Serialize;
 use tauri::AppHandle;
 use trainer::{Motif, Pack};
@@ -76,13 +76,7 @@ fn address(pack: &Pack) -> String {
 
 /// A file with another checksum is thrown away without being unpacked.
 fn unpack(file: &[u8], sha256: &str) -> Result<String, PackFailure> {
-    let found = digest(&SHA256, file);
-    let found: String = found
-        .as_ref()
-        .iter()
-        .map(|it| format!("{it:02x}"))
-        .collect();
-    if found != sha256 {
+    if hex(&digest(&SHA256, file)) != sha256 {
         return Err(unusable("the checksum does not match"));
     }
     let mut rows = String::new();
@@ -90,6 +84,12 @@ fn unpack(file: &[u8], sha256: &str) -> Result<String, PackFailure> {
         .read_to_string(&mut rows)
         .map_err(unusable)?;
     Ok(rows)
+}
+
+/// A checksum as the app's lists of files write it.
+pub fn hex(checksum: &Digest) -> String {
+    let bytes = checksum.as_ref().iter();
+    bytes.map(|it| format!("{it:02x}")).collect()
 }
 
 fn no_connection(error: reqwest::Error) -> PackFailure {
@@ -116,8 +116,7 @@ mod tests {
         let mut encoder = GzEncoder::new(vec![], Compression::best());
         encoder.write_all(b"a,b,c\n").unwrap();
         let mut file = encoder.finish().unwrap();
-        let sum = digest(&SHA256, &file);
-        let sum: String = sum.as_ref().iter().map(|it| format!("{it:02x}")).collect();
+        let sum = hex(&digest(&SHA256, &file));
         assert_eq!(unpack(&file, &sum).unwrap(), "a,b,c\n");
         assert_eq!(unpack(&file[1..], &sum), Err(PackFailure::Site));
         file[12] ^= 1;

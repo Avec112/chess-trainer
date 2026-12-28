@@ -20,7 +20,7 @@ use zip::ZipArchive;
 
 use crate::{
     Failure, SharedTrainer, accounts::client_builder, games::GameSearch, logged_failure,
-    with_trainer,
+    packs::hex, with_trainer,
 };
 
 /// The version the app knows the files of. Another one needs another version
@@ -307,13 +307,7 @@ impl<'a> Arriving<'a> {
 
     /// A file with another checksum is thrown away without being unpacked.
     fn finish(self) -> Result<(), EngineFailure> {
-        let found = self.checksum.finish();
-        let found: String = found
-            .as_ref()
-            .iter()
-            .map(|it| format!("{it:02x}"))
-            .collect();
-        if found != self.file.sha256 {
+        if hex(&self.checksum.finish()) != self.file.sha256 {
             return Err(unusable("the checksum does not match"));
         }
         Ok(())
@@ -413,8 +407,7 @@ mod tests {
     }
 
     fn checksum(content: &[u8]) -> String {
-        let sum = ring::digest::digest(&SHA256, content);
-        sum.as_ref().iter().map(|it| format!("{it:02x}")).collect()
+        hex(&ring::digest::digest(&SHA256, content))
     }
 
     fn file(name: &'static str, content: &[u8]) -> EngineFile {
