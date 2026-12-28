@@ -2,12 +2,15 @@
 
 use std::time::{Duration, Instant};
 
+use jiff::Timestamp;
 use reqwest::{Client, ClientBuilder, StatusCode};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
 use trainer::{Account, Level, Rating, Site, Speed, Suggestion};
 
-use crate::{Failure, SharedTrainer, logged_failure, sites::Sites, with_trainer};
+use crate::{
+    Failure, SharedTrainer, games::no_connection, logged_failure, sites::Sites, with_trainer,
+};
 
 /// How long one lookup may take.
 const TIME_LIMIT: Duration = Duration::from_secs(15);
@@ -222,11 +225,35 @@ fn read_rating(site: Site, status: StatusCode, body: &[u8]) -> Result<Rating, Lo
     Rating::most_played(ratings.into_iter().flatten()).ok_or(LookupFailure::NoRating)
 }
 
+/// When a player on Lichess made the account.
+#[expect(dead_code, reason = "a run will use it")]
+pub async fn lichess_joined(
+    client: &Client,
+    account: &Account,
+) -> Result<Timestamp, LookupFailure> {
+    let answer = fetch(client, address(account)).await;
+    let (status, body) = answer.map_err(no_connection)?;
+    read_joined(status, &body)
+}
+
+fn read_joined(status: StatusCode, body: &[u8]) -> Result<Timestamp, LookupFailure> {
+    LookupFailure::check(status)?;
+    let user: Option<LichessUser> = serde_json::from_slice(body)
+        .inspect_err(|error| eprintln!("could not read the answer from Lichess: {error}"))
+        .ok();
+    user.and_then(|user| user.created_at)
+        .and_then(|at| Timestamp::from_millisecond(at).ok())
+        .ok_or(LookupFailure::Site)
+}
+
 /// The parts the app uses of a user on Lichess. A closed account has no ratings.
 #[derive(Deserialize)]
 struct LichessUser {
     #[serde(default)]
     perfs: LichessRatings,
+    /// Milliseconds since 1970.
+    #[serde(rename = "createdAt")]
+    created_at: Option<i64>,
 }
 
 #[derive(Default, Deserialize)]
@@ -348,6 +375,14 @@ mod tests {
         };
         assert_eq!(read(Site::Lichess, LICHESS), Ok(lichess));
         assert_eq!(read(Site::ChessCom, CHESS_COM), Ok(chess_com));
+    }
+
+    #[test]
+    fn lichess_says_when_the_account_was_made() {
+        let read = |body: &str| read_joined(StatusCode::OK, body.as_bytes());
+        let made = read(r#"{"id":"someone","createdAt":1290415680000}"#).unwrap();
+        assert_eq!(made.as_millisecond(), 1_290_415_680_000);
+        assert_eq!(read(r#"{"id":"someone"}"#), Err(LookupFailure::Site));
     }
 
     #[test]

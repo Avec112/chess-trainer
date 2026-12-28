@@ -18,8 +18,8 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State, async_runtime::spawn_blocking, ipc::Channel};
 use tokio::{pin, select, sync::Notify};
 use trainer::{
-    Account, Care, Explored, Judge, JudgedLine, Judging, Score, Site, Speed, Stopped, TurningPoint,
-    TurningPointsScreen,
+    Account, Care, Explored, Judge, JudgedLine, Judging, LichessAsk, Score, Site, Speed, Stopped,
+    TurningPoint, TurningPointsScreen,
 };
 
 use crate::{
@@ -270,11 +270,26 @@ async fn fetch_newest(
 ) -> Result<Vec<(Timestamp, PlayedGame)>, LookupFailure> {
     let games = match account.site() {
         Site::Lichess => {
-            games::fetch_from_lichess(client, account, MOST_GAMES, after, |_| {}).await
+            let ask = LichessAsk {
+                speeds: vec![Speed::Blitz, Speed::Rapid],
+                // One that started after another ended also ended after it.
+                since: after
+                    .and_then(|at| Timestamp::from_millisecond(at.as_millisecond() + 1).ok()),
+                until: None,
+                most_games: MOST_GAMES,
+            };
+            let answer = games::fetch_from_lichess(client, account, &ask, |_| {}).await;
+            answer.and_then(games::with_games)
         }
         Site::ChessCom => {
+            // Older months have no newer games than one that is not new. Three
+            // months are enough however few games they have.
             let has_newest = |months, games: &[PlayedGame]| {
-                chess_com::has_newest(months, games, after, MOST_GAMES)
+                // `None` is before every time.
+                let newer = games.iter().filter(|game| game.ended_at > after).count();
+                let reaches_back =
+                    |game: &PlayedGame| game.ended_at.is_some() && game.ended_at <= after;
+                months >= 3 || newer >= MOST_GAMES || games.iter().any(reaches_back)
             };
             chess_com::fetch(client, account, has_newest, |_| {}).await
         }
@@ -379,6 +394,7 @@ mod tests {
             moves: moves.into(),
             opening: None,
             result: GameResult::Lost,
+            speed: Speed::Blitz,
             ended_at: ended_at.map(|at| Timestamp::from_second(at).unwrap()),
         }
     }

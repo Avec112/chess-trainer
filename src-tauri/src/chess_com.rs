@@ -4,7 +4,7 @@
 use jiff::Timestamp;
 use reqwest::Client;
 use serde::Deserialize;
-use trainer::{Account, GameResult, Side, opening_name};
+use trainer::{Account, GameResult, Side, Speed, opening_name};
 
 use crate::{
     accounts::LookupFailure,
@@ -25,10 +25,6 @@ const USUAL_MONTHS: usize = 12;
 /// not counted.
 const MOST_MONTHS: usize = 24;
 
-/// The most months to ask for when only the newest games are wanted, so that
-/// the app never asks for more however often the player does.
-const MOST_NEW_MONTHS: usize = 3;
-
 /// A game takes about 5 kB, and some play thousands in a month.
 const SIZE_LIMIT: usize = 64 * 1024 * 1024;
 
@@ -43,16 +39,33 @@ pub async fn fetch(
     is_enough: impl Fn(usize, &[PlayedGame]) -> bool,
     report: impl Fn(usize),
 ) -> Result<Vec<PlayedGame>, LookupFailure> {
-    // Chess.com redirects names with upper case letters. A username only has
-    // characters that are safe in an address.
+    let mut months = months(client, account).await?;
+    months.truncate(MOST_MONTHS);
+    let get_month = async |listed: String| month(client, account, &listed).await;
+    collect(months, get_month, is_enough, report).await
+}
+
+/// Every month Chess.com lists for the player, written `2026-12`, the newest
+/// first.
+pub async fn months(client: &Client, account: &Account) -> Result<Vec<String>, LookupFailure> {
+    listed_months(&get(client, &format!("{}/archives", address(account))).await?)
+}
+
+/// The rated games of usual chess in a month, at every Speed, the newest first.
+pub async fn month(
+    client: &Client,
+    account: &Account,
+    month: &str,
+) -> Result<Vec<PlayedGame>, LookupFailure> {
+    let address = format!("{}/{}", address(account), month.replace('-', "/"));
+    read_month(&get(client, &address).await?, account.username())
+}
+
+/// Where the player's games are. Chess.com redirects names with upper case
+/// letters. A username only has characters that are safe in an address.
+fn address(account: &Account) -> String {
     let player = account.username().to_ascii_lowercase();
-    let address = format!("https://api.chess.com/pub/player/{player}/games");
-    let archives = get(client, &format!("{address}/archives")).await?;
-    let month = |month| {
-        let address = format!("{address}/{month}");
-        async move { get(client, &address).await }
-    };
-    collect(months(&archives)?, &player, month, is_enough, report).await
+    format!("https://api.chess.com/pub/player/{player}/games")
 }
 
 /// Enough to count: `MOST_GAMES`, or `ENOUGH_GAMES` after `USUAL_MONTHS`.
@@ -60,31 +73,17 @@ pub fn is_enough(months: usize, games: &[PlayedGame]) -> bool {
     games.len() >= MOST_GAMES || (months >= USUAL_MONTHS && games.len() >= ENOUGH_GAMES)
 }
 
-/// Whether the months asked for have the newest games: `most_games` that ended
-/// after `after`, or one that did not, since older months then have none that
-/// did. However few there are, `MOST_NEW_MONTHS` are enough.
-pub fn has_newest(
-    months: usize,
-    games: &[PlayedGame],
-    after: Option<Timestamp>,
-    most_games: usize,
-) -> bool {
-    // `None` is before every time.
-    let newer = games.iter().filter(|game| game.ended_at > after).count();
-    let reaches_back = |game: &PlayedGame| game.ended_at.is_some() && game.ended_at <= after;
-    months >= MOST_NEW_MONTHS || newer >= most_games || games.iter().any(reaches_back)
-}
-
-async fn collect<F: Future<Output = Result<Vec<u8>, LookupFailure>>>(
+/// What Your Games counts: the blitz and rapid games of the months.
+async fn collect<F: Future<Output = Result<Vec<PlayedGame>, LookupFailure>>>(
     months: Vec<String>,
-    player: &str,
     get_month: impl Fn(String) -> F,
     is_enough: impl Fn(usize, &[PlayedGame]) -> bool,
     report: impl Fn(usize),
 ) -> Result<Vec<PlayedGame>, LookupFailure> {
     let mut games = vec![];
     for (index, month) in months.into_iter().enumerate() {
-        games.extend(read_month(&get_month(month).await?, player)?);
+        let played = get_month(month).await?.into_iter();
+        games.extend(played.filter(|game| matches!(game.speed, Speed::Blitz | Speed::Rapid)));
         games.truncate(MOST_GAMES);
         report(games.len());
         if is_enough(index + 1, &games) {
@@ -122,21 +121,22 @@ struct Archives {
     archives: Vec<String>,
 }
 
-/// The last months with games, such as `2026/12`, the last one first.
-fn months(body: &[u8]) -> Result<Vec<String>, LookupFailure> {
+/// The months with games, such as `2026-12`, the newest first.
+fn listed_months(body: &[u8]) -> Result<Vec<String>, LookupFailure> {
     let Archives { archives } = serde_json::from_slice(body).map_err(unreadable)?;
-    let last = archives.iter().rev().take(MOST_MONTHS);
-    last.map(|address| {
-        // Only the numbers are used, so the answer cannot send the app elsewhere.
-        let mut parts = address.rsplit('/');
-        let month = parts.next().and_then(|month| month.parse::<u8>().ok());
-        let year = parts.next().and_then(|year| year.parse::<u16>().ok());
-        match (year, month) {
-            (Some(year), Some(month)) => Ok(format!("{year}/{month:02}")),
-            _ => Err(unreadable(format!("no month in {address}"))),
-        }
-    })
-    .collect()
+    let newest_first = archives.iter().rev();
+    newest_first
+        .map(|address| {
+            // Only the numbers are used, so the answer cannot send the app elsewhere.
+            let mut parts = address.rsplit('/');
+            let month = parts.next().and_then(|month| month.parse::<u8>().ok());
+            let year = parts.next().and_then(|year| year.parse::<u16>().ok());
+            match (year, month) {
+                (Some(year), Some(month)) => Ok(format!("{year}-{month:02}")),
+                _ => Err(unreadable(format!("no month in {address}"))),
+            }
+        })
+        .collect()
 }
 
 #[derive(Deserialize)]
@@ -169,7 +169,7 @@ struct ChessComPlayer {
     result: String,
 }
 
-/// The player's rated blitz and rapid games in a month, the last one first. A
+/// The player's rated games of usual chess in a month, the last one first. A
 /// game that cannot be read is left out.
 fn read_month(body: &[u8], player: &str) -> Result<Vec<PlayedGame>, LookupFailure> {
     let Month { games } = serde_json::from_slice(body).map_err(unreadable)?;
@@ -196,11 +196,8 @@ impl ChessComGame {
             None | Some("") => true,
             Some(setup) => setup == START,
         };
-        if !self.rated
-            || !matches!(self.time_class.as_str(), "blitz" | "rapid")
-            || self.rules != "chess"
-            || !is_usual_start
-        {
+        let speed = Speed::from_name(&self.time_class)?;
+        if !self.rated || self.rules != "chess" || !is_usual_start {
             return None;
         }
         let (side, own, other) = if self.white.username.eq_ignore_ascii_case(player) {
@@ -213,6 +210,7 @@ impl ChessComGame {
         let moves = moves(&self.pgn);
         Some(PlayedGame {
             side,
+            speed,
             opening: opening_name(&moves).map(str::to_owned),
             moves,
             result: if own.result == "win" {
@@ -277,6 +275,7 @@ mod tests {
             moves: "e4 Nf6 e5".into(),
             opening: Some("Alekhine Defense".into()),
             result: GameResult::Won,
+            speed: Speed::Blitz,
             ended_at: None,
         };
         assert_eq!(games, [expected]);
@@ -305,12 +304,10 @@ mod tests {
         let get_month = async |month: String| {
             asked.set(asked.get() + 1);
             let games = &in_months[month.parse::<usize>().unwrap()];
-            Ok(serde_json::json!({ "games": games })
-                .to_string()
-                .into_bytes())
+            read(games.clone())
         };
         let months = (0..in_months.len()).map(|month| month.to_string());
-        let collecting = collect(months.collect(), "some-one", get_month, is_enough, |_| {});
+        let collecting = collect(months.collect(), get_month, is_enough, |_| {});
         let games = tauri::async_runtime::block_on(collecting).unwrap();
         (games.len(), asked.get())
     }
@@ -323,44 +320,6 @@ mod tests {
         assert_eq!(counted(17), (204, 12), "just enough");
         assert_eq!(counted(10), (200, 20), "more months until enough");
         assert_eq!(counted(5), (120, 24), "all months asked for");
-    }
-
-    /// The games and months asked for when the 3 newest games after a time are
-    /// wanted. Each month has games that ended at the given times, the last
-    /// month first.
-    fn newest(in_months: &[&[i64]], after: Option<i64>) -> (usize, usize) {
-        let after = after.map(|after| Timestamp::from_second(after).unwrap());
-        let in_months: Vec<Vec<_>> = in_months
-            .iter()
-            .map(|month| month.iter().map(|&at| ended(at)).collect())
-            .collect();
-        collected(&in_months, |months, games| {
-            has_newest(months, games, after, 3)
-        })
-    }
-
-    #[test]
-    fn older_months_are_left_alone_when_the_newest_games_are_found() {
-        let months: [&[i64]; 4] = [&[400, 410], &[300, 310], &[200, 210], &[150]];
-        assert_eq!(newest(&months, Some(100)), (4, 2), "enough new games");
-        assert_eq!(newest(&months, None), (4, 2), "nothing gone through yet");
-        assert_eq!(newest(&months, Some(400)), (2, 1), "a game that is not new");
-        assert_eq!(newest(&months, Some(410)), (2, 1), "nothing new");
-        let few: [&[i64]; 5] = [&[400], &[], &[300], &[200], &[150]];
-        assert_eq!(newest(&few, Some(100)), (2, 3), "never a fourth month");
-        assert_eq!(newest(&few, None), (2, 3), "also the first time");
-    }
-
-    #[test]
-    fn a_game_without_the_time_it_ended_is_neither_new_nor_old() {
-        let undated = read(vec![game(|_| {})]).unwrap();
-        let at = Timestamp::from_second(100).ok();
-        assert!(!has_newest(1, &undated, None, 1));
-        assert!(!has_newest(1, &undated, at, 1));
-        let dated = read(vec![ended(100)]).unwrap();
-        assert!(has_newest(1, &dated, None, 1), "new");
-        assert!(has_newest(1, &dated, at, 1), "not new: the same time");
-        assert!(!has_newest(1, &dated, None, 2));
     }
 
     #[test]
@@ -387,6 +346,11 @@ mod tests {
 
     #[test]
     fn only_rated_blitz_and_rapid_games_of_usual_chess_count() {
+        let count = |game: serde_json::Value| {
+            let get_month = async |_| read(vec![game.clone()]);
+            let collecting = collect(vec!["a".into()], get_month, |_, _| false, |_| {});
+            tauri::async_runtime::block_on(collecting).map(|games| games.len())
+        };
         for (field, value) in [
             ("rated", serde_json::json!(false)),
             ("time_class", "bullet".into()),
@@ -394,14 +358,31 @@ mod tests {
             ("rules", "chess960".into()),
             ("initial_setup", "8/8/8/8/8/8/8/K1k5 w - - 0 1".into()),
         ] {
-            let games = read(vec![game(|game| game[field] = value.clone())]);
-            assert_eq!(games, Ok(vec![]), "{field}: {value}");
+            let left_out = count(game(|game| game[field] = value.clone()));
+            assert_eq!(left_out, Err(LookupFailure::NoGames), "{field}: {value}");
         }
         let rapid = game(|game| {
             game["time_class"] = "rapid".into();
             game.as_object_mut().unwrap().remove("initial_setup");
         });
-        assert_eq!(read(vec![rapid]).unwrap().len(), 1);
+        assert_eq!(count(rapid), Ok(1));
+    }
+
+    #[test]
+    fn a_game_has_the_speed_chess_com_gives_it() {
+        let of = |time_class: &str| {
+            let games = read(vec![game(|game| game["time_class"] = time_class.into())]);
+            games
+                .unwrap()
+                .iter()
+                .map(|game| game.speed)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(of("bullet"), [Speed::Bullet]);
+        assert_eq!(of("blitz"), [Speed::Blitz]);
+        assert_eq!(of("rapid"), [Speed::Rapid]);
+        assert_eq!(of("daily"), [Speed::Daily]);
+        assert_eq!(of("hyper"), []);
     }
 
     #[test]
@@ -414,24 +395,24 @@ mod tests {
     }
 
     #[test]
-    fn the_last_months_come_first_and_only_their_numbers_are_used() {
+    fn every_month_is_listed_with_the_newest_first() {
         let months_of = |archives: &[String]| {
-            months(
+            listed_months(
                 serde_json::json!({ "archives": archives })
                     .to_string()
                     .as_bytes(),
             )
         };
-        let address = |month: usize| {
-            format!(
-                "https://elsewhere.test/{}/{:02}",
-                2020 + month / 12,
-                month % 12 + 1
-            )
-        };
-        let all: Vec<_> = (0..30).map(address).collect();
+        let address = |month: &str| format!("https://elsewhere.test/{month}");
+        assert_eq!(
+            months_of(&["2025/11", "2026/01"].map(address)),
+            Ok(vec!["2026-01".into(), "2025-11".into()])
+        );
+        let all: Vec<_> = (0..30)
+            .map(|month| address(&format!("{}/{:02}", 2020 + month / 12, month % 12 + 1)))
+            .collect();
         let found = months_of(&all).unwrap();
-        assert_eq!((found.len(), found[0].as_str()), (MOST_MONTHS, "2022/06"));
+        assert_eq!((found.len(), found[0].as_str()), (30, "2022-06"));
         assert_eq!(months_of(&[]), Ok(vec![]));
         assert_eq!(
             months_of(&["https://api.chess.com/pub/x".into()]),
