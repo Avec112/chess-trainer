@@ -187,7 +187,7 @@
                     checked={engine.state.cores === step}
                     onchange={() => setEngineCores(step, onfail)}
                   />
-                  {text.engineCores(step)}
+                  <span class="step">{text.engineCores(step)}</span>
                   <span class="time">{text.engineCoresTime(step, engine.state.steps.at(-1)!)}</span>
                 </label>
               {/each}
@@ -277,6 +277,10 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
+  }
+
+  .cores .step {
+    white-space: nowrap;
   }
 
   .cores .time {
