@@ -116,6 +116,12 @@
 
   .says p {
     margin: 0;
+    color: var(--muted);
+  }
+
+  /* Inside the button, which may be at the edge of what scrolls. */
+  :focus-visible {
+    outline-offset: -2px;
   }
 
   .says p:first-child {

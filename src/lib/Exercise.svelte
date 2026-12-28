@@ -176,14 +176,16 @@
     const solved = isSolved ? exercise : null;
     const { inGame, position } = solved ?? {};
     if (!solved || !inGame || !position?.lastMove || exploring) return;
-    const { from, to } = position.lastMove;
+    const { from, to, san } = position.lastMove;
+    // The Trainer makes a pawn a queen unless the move says otherwise.
+    const piece = san.match(/=([RBN])/)?.[1].toLowerCase() ?? "";
     // shortcut: reads every Turning Point to find one; give the Trainer a command for one if that gets slow
     ask(trainer.turningPoints(), ({ turningPoints }) => {
       const point = turningPoints.find(({ id }) => id === inGame.turningPoint);
       // Not if the player has gone on to the next Exercise, or the Turning Point is no longer among those chosen.
       if (!point || exercise !== solved) return;
       exploring = new Exploring(point, onfail);
-      exploring.explore([...inGame.before, from + to], position);
+      exploring.explore([...inGame.before, from + to + piece], position);
     });
   });
 
@@ -215,8 +217,8 @@
     {#key example}
       <Board position={step.position} side={example.side} arrow={{ move: step.nextMove, by: step.kind === "player" ? "player" : "opponent" }} />
     {/key}
-  {:else if exploring}
-    <ExploreBoard {exploring} />
+  {:else if exploring && exercise}
+    <ExploreBoard {exploring} side={exercise.side} />
   {:else if exercise}
     <!-- Pieces do not slide from one Exercise to the next. -->
     {#key shown}
@@ -249,16 +251,12 @@
     </div>
   {:else if exercise}
     <p class="muted">{text.exerciseNumber(exercise.progress.number, exercise.progress.total)}</p>
-    <div class="moves" aria-live="polite">
+    <div class={["moves", { short: exploring }]} aria-live="polite">
       {#if isSolved}
         <h2 class="success">{text.moveIsRight(exercise.position.lastMove?.san ?? "")}</h2>
         {#if motif && trainer.isTactic(motif)}<p>{text.tacticRules[motif]}</p>{/if}
         {#if exercise.inGame}<p>{text.playedInGame(exercise.inGame)}</p>{/if}
         {#if exercise.wrongMoves > 0}<p>{text.positionReturns}</p>{/if}
-        {#if exploring}
-          <p>{text.playOn}</p>
-          <ExploreTools {exploring} />
-        {/if}
         {#if isDone}
           <p class="all-done">{text.rightOnFirstTry(exercise.progress.rightFirstTry, exercise.progress.total)}</p>
         {/if}
@@ -278,6 +276,11 @@
         {/if}
       {/if}
     </div>
+    <!-- Not in what is read out when the answer comes. -->
+    {#if exploring}
+      <p>{text.playOn}</p>
+      <ExploreTools {exploring} />
+    {/if}
   {/if}
   <div class="controls">
     {#if intro}
@@ -302,6 +305,11 @@
     margin-top: 24px;
     padding-bottom: 16px;
     box-sizing: border-box;
+  }
+
+  /* What the player does with the board comes right under it. */
+  .moves.short {
+    min-height: 0;
   }
 
   .success {
