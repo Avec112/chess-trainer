@@ -516,18 +516,10 @@ mod tests {
         );
     }
 
-    /// Where these moves lead from the one Turning Point of a game where Black
-    /// allowed mate on f7 and g6 was the move, and what is left for the Engine.
-    fn explore(moves: &[&str]) -> (Explored, Option<Unjudged>) {
-        let mut trainer = Trainer::open(Environment {
-            clock: Box::new(jiff::Zoned::now),
-            seed: 1,
-            database: ":memory:".into(),
-        })
-        .unwrap();
-        let account = Account::new(Site::Lichess, "someone").unwrap();
-        trainer.add_account(&account).unwrap();
-        let point = TurningPoint {
+    /// The Turning Point of a game where Black allowed mate on f7 and g6 was
+    /// the move.
+    fn mate_allowed() -> TurningPoint {
+        TurningPoint {
             move_number: 3,
             start: "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3".into(),
             opponent_move: Some("d1h5".into()),
@@ -541,7 +533,20 @@ mod tests {
             missed: false,
             gain: Some(Gain::MateInOne),
             exercise: Some(ExerciseKind::Answer),
-        };
+        }
+    }
+
+    /// Where these moves lead from a Turning Point, and what is left for the
+    /// Engine.
+    fn explore(point: TurningPoint, moves: &[&str]) -> (Explored, Option<Unjudged>) {
+        let mut trainer = Trainer::open(Environment {
+            clock: Box::new(jiff::Zoned::now),
+            seed: 1,
+            database: ":memory:".into(),
+        })
+        .unwrap();
+        let account = Account::new(Site::Lichess, "someone").unwrap();
+        trainer.add_account(&account).unwrap();
         let ended_at = Timestamp::from_second(0).unwrap();
         trainer
             .save_gone_through(&account, ended_at, &[point])
@@ -553,7 +558,7 @@ mod tests {
 
     #[test]
     fn the_ui_gets_what_a_move_tried_leads_to_by_the_names_it_knows() {
-        let mut stored = serde_json::to_value(explore(&[]).0).unwrap();
+        let mut stored = serde_json::to_value(explore(mate_allowed(), &[]).0).unwrap();
         let legal = stored["legalMoves"].take();
         let legal = legal.as_array().unwrap();
         assert!(legal.contains(&json!({"from": "g8", "to": "f6"})));
@@ -573,7 +578,7 @@ mod tests {
         });
         assert_eq!(stored, expected);
 
-        let played = serde_json::to_value(explore(&["g8f6"]).0).unwrap();
+        let played = serde_json::to_value(explore(mate_allowed(), &["g8f6"]).0).unwrap();
         let step = &played["steps"][0];
         assert_eq!(
             (&step["move"]["san"], &step["uci"]),
@@ -581,19 +586,34 @@ mod tests {
         );
         assert_eq!(step["position"]["lastMove"], step["move"]);
         assert_eq!(played["verdict"], "played");
+        assert_eq!(played["score"], json!({"mate": 1}));
+
+        // A Turning Point that was stored before the scores were kept.
+        let unscored = TurningPoint {
+            score_before: None,
+            score_after: None,
+            ..mate_allowed()
+        };
+        let unscored = serde_json::to_value(explore(unscored, &[]).0).unwrap();
+        assert_eq!(
+            (&unscored["white"], &unscored["score"]),
+            (&json!(53), &json!(null))
+        );
 
         // Qe7 is in neither stored line.
-        let (explored, unjudged) = explore(&["d8e7"]);
-        let judging =
-            |explored: &Explored| serde_json::to_value(explored).unwrap()["judging"].clone();
-        assert_eq!(judging(&explored), "no-engine");
+        let (explored, unjudged) = explore(mate_allowed(), &["d8e7"]);
+        let judging = |explored: &Explored| {
+            let explored = serde_json::to_value(explored).unwrap();
+            (explored["judging"].clone(), explored["score"].clone())
+        };
+        assert_eq!(judging(&explored), (json!("no-engine"), json!(null)));
         let busy = Explored {
             judging: Judging::Busy,
             ..explored.clone()
         };
-        assert_eq!(judging(&busy), "busy");
+        assert_eq!(judging(&busy), (json!("busy"), json!(null)));
         let lines = [JudgedLine {
-            score: Score::Pawns(0),
+            score: Score::Pawns(40),
             moves: vec!["g1f3".into()],
         }];
         let judged = explored.judged(&unjudged.unwrap(), &lines);
@@ -602,6 +622,7 @@ mod tests {
             (&judged["judging"], &judged["verdict"]),
             (&json!("engine"), &json!("holds"))
         );
+        assert_eq!(judged["score"], json!({"pawns": 40}));
     }
 
     #[test]
@@ -646,12 +667,16 @@ mod tests {
     fn stockfish_judges_a_move_tried_off_the_stored_lines() {
         let program = std::env::var("STOCKFISH").expect("STOCKFISH names the program");
         // Qe7 defends f7 too.
-        let (explored, unjudged) = explore(&["d8e7"]);
+        let (explored, unjudged) = explore(mate_allowed(), &["d8e7"]);
         let unjudged = unjudged.unwrap();
         let lines = judge_once(Some(Path::new(&program)), &unjudged.position()).unwrap();
         let explored = explored.judged(&unjudged, &lines);
         assert_eq!(explored.judging, Judging::Engine);
         assert!(matches!(explored.white, Some(30..=70)), "{explored:?}");
+        assert!(
+            matches!(explored.score, Some(Score::Pawns(_))),
+            "{explored:?}"
+        );
         assert_eq!(explored.verdict, Some(Verdict::Holds));
         assert!(explored.next.is_some());
     }
