@@ -8,7 +8,6 @@ use std::{
     fs::{self, File},
     io::{self, BufReader, Write},
     path::{Path, PathBuf},
-    time::Duration,
 };
 
 use flate2::read::GzDecoder;
@@ -19,8 +18,11 @@ use tauri::{AppHandle, Manager, State, async_runtime::spawn_blocking, ipc::Chann
 use zip::ZipArchive;
 
 use crate::{
-    Failure, SharedTrainer, accounts::client_builder, games::GameSearch, logged_failure,
-    packs::hex, with_trainer,
+    Failure, SharedTrainer,
+    games::{self, GameSearch},
+    logged_failure,
+    packs::hex,
+    with_trainer,
 };
 
 /// The version the app knows the files of. Another one needs another version
@@ -29,9 +31,6 @@ const TAG: &str = "sf_19";
 
 /// A file there never changes.
 const RELEASES: &str = "https://github.com/official-stockfish/Stockfish/releases/download";
-
-/// How long GitHub may be silent. The whole file may take longer.
-const SILENCE_LIMIT: Duration = Duration::from_secs(30);
 
 /// The file while it is fetched, and the program while it is unpacked.
 const ARCHIVE: &str = "archive.part";
@@ -112,7 +111,8 @@ pub async fn fetch_engine(
 ) -> Result<Option<EngineFailure>, Failure> {
     let file = file().ok_or_else(|| logged_failure("there is no engine for this computer"))?;
     let folder = folder(&app)?;
-    let client = client(&app.package_info().version.to_string()).map_err(logged_failure)?;
+    // It gives up when GitHub is silent, not when the file takes long.
+    let client = games::client(&app)?;
     let Some(_running) = engine_use.0.start() else {
         return Ok(Some(EngineFailure::Waiting));
     };
@@ -218,15 +218,6 @@ pub fn remove(folder: &Path) -> io::Result<()> {
         }
     }
     Ok(())
-}
-
-/// The client to fetch with. It gives up when GitHub is silent, not when the
-/// file takes long.
-pub fn client(version: &str) -> reqwest::Result<Client> {
-    client_builder(version)
-        .connect_timeout(SILENCE_LIMIT)
-        .read_timeout(SILENCE_LIMIT)
-        .build()
 }
 
 /// Fetches the file, checks it and unpacks the program to `folder`. Returns
@@ -373,7 +364,7 @@ mod tests {
     use zip::{ZipWriter, write::SimpleFileOptions};
 
     use super::*;
-    use crate::engine::Engine;
+    use crate::{accounts::client_builder, engine::Engine};
 
     const PROGRAM: &str = "stockfish/stockfish-test";
 
@@ -524,7 +515,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let folder = folder.path().join("engine");
         let file = super::file().unwrap();
-        let client = client("test").unwrap();
+        let client = client_builder("test").build().unwrap();
         let mut reported = 0;
         let on_progress = |bytes, total| {
             assert!(reported <= bytes && bytes <= total);

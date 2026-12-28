@@ -121,7 +121,8 @@ pub async fn count_games(
     count_all(accounts, &sites, Instant::now, cancelled, fetch, save).await
 }
 
-/// The client that games are fetched with. It gives up when a site is silent.
+/// The client that games and the Engine are fetched with. It gives up when a
+/// site is silent.
 pub fn client(app: &AppHandle) -> Result<Client, Failure> {
     client_builder(&app.package_info().version.to_string())
         .connect_timeout(SILENCE_LIMIT)
