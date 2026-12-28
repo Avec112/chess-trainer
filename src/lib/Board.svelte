@@ -8,6 +8,8 @@
   interface Props {
     position: Position;
     side: Side;
+    /** Whose pieces can be moved, where the player moves for both. Their own if it is left out. */
+    turn?: Side;
     /** A move to point out, and who is to play it. */
     arrow?: { move: SquareMove; by: "player" | "opponent" };
     /** The square of a piece to point out. */
@@ -19,7 +21,7 @@
     onmove?: (move: SquareMove) => void;
   }
 
-  let { position, side, arrow, highlight, wrong = false, legalMoves = [], onmove }: Props = $props();
+  let { position, side, turn, arrow, highlight, wrong = false, legalMoves = [], onmove }: Props = $props();
 
   const FILES = [..."abcdefgh"];
   const RANKS = [..."87654321"];
@@ -57,7 +59,7 @@
   const isLastMove = (square: string) =>
     square === position.lastMove?.from || square === position.lastMove?.to;
   const isMovable = (square: string) =>
-    onmove !== undefined && pieces.get(square)?.[0] === (side === "white" ? "w" : "b");
+    onmove !== undefined && pieces.get(square)?.[0] === (turn ?? side)[0];
 
   const isDragged = (square: string) => drag?.moved === true && square === selected;
   const dragOffset = $derived(drag ? `translate(${drag.dx}px, ${drag.dy}px)` : undefined);
