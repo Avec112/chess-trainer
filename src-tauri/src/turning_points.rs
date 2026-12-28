@@ -15,7 +15,7 @@ use jiff::Timestamp;
 use reqwest::Client;
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State, async_runtime::spawn_blocking, ipc::Channel};
-use tokio::{pin, select};
+use tokio::{pin, select, sync::Notify};
 use trainer::{
     Account, Care, Judge, JudgedLine, Score, Site, Stopped, TurningPoint, TurningPointsScreen,
 };
@@ -81,17 +81,38 @@ pub async fn go_through_games(
         .0
         .start()
         .ok_or_else(|| logged_failure("the engine is in use already"))?;
-    let mut run = Run::default();
     // Before any site is asked: its answer is of no use without the Engine.
-    let Some(mut engine) = start_engine(&app).await? else {
-        run.engine_failed = true;
-        return Ok(run);
+    let Some(engine) = start_engine(&app).await? else {
+        return Ok(Run {
+            engine_failed: true,
+            ..Run::default()
+        });
     };
-    let mut accounts = with_trainer(&trainer, |trainer| trainer.accounts())?;
+    let mut engine = Some(engine);
+    let cancel = &running.cancel;
+    let run = go_through_accounts(&app, &trainer, &sites, cancel, &on_progress, &mut engine).await;
+    // Quitting can take a second, which a thread like this one must not wait
+    // for. It has quit before `running` lets the Engine be removed.
+    let _ = spawn_blocking(move || drop(engine)).await;
+    run
+}
+
+/// Goes through the games of one Account at a time. The Engine is taken out of
+/// `engine` while it judges, and is back there between the Accounts.
+async fn go_through_accounts(
+    app: &AppHandle,
+    trainer: &SharedTrainer<'_>,
+    sites: &Sites,
+    cancel: &Notify,
+    on_progress: &Channel<Progress>,
+    engine: &mut Option<Engine>,
+) -> Result<Run, Failure> {
+    let mut run = Run::default();
+    let mut accounts = with_trainer(trainer, |trainer| trainer.accounts())?;
     accounts.retain(|account| SITES.contains(&account.site()));
-    let client = games::client(&app)?;
+    let client = games::client(app)?;
     let stop = Arc::new(AtomicBool::new(false));
-    let cancelled = running.cancel.notified();
+    let cancelled = cancel.notified();
     pin!(cancelled);
     for account in accounts {
         let report = {
@@ -107,7 +128,7 @@ pub async fn go_through_games(
             }
         };
         report(0, 0);
-        let after = with_trainer(&trainer, |trainer| trainer.games_gone_through_to(&account))?;
+        let after = with_trainer(trainer, |trainer| trainer.games_gone_through_to(&account))?;
         let fetch = fetch_newest(&client, &account, after);
         let games = select! {
             biased;
@@ -126,6 +147,7 @@ pub async fn go_through_games(
         // there while a game is stored.
         let judging = spawn_blocking({
             let (app, stop, account) = (app.clone(), stop.clone(), account.clone());
+            let mut engine = engine.take().expect("the engine is back between accounts");
             move || {
                 let trainer: SharedTrainer = app.state();
                 let save = |ended_at, found: &[TurningPoint]| {
@@ -148,7 +170,7 @@ pub async fn go_through_games(
             judged = &mut judging => judged,
         };
         let (returned, done) = judged.map_err(logged_failure)?;
-        engine = returned;
+        *engine = Some(returned);
         let (done, is_stopped) = done?;
         run.games += done;
         run.lookups.push(GameLookup {
