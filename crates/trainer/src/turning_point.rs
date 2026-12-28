@@ -5,9 +5,10 @@
 use std::{
     cmp::Reverse,
     collections::{BTreeMap, BTreeSet},
+    iter,
 };
 
-use cozy_chess::{Board, GameStatus, util};
+use cozy_chess::{Board, Color, GameStatus, util};
 use jiff::{Timestamp, tz::TimeZone};
 use serde::Serialize;
 
@@ -32,8 +33,8 @@ const EXERCISE_MARGIN: f64 = 35.0;
 /// How many positions the Engine may search. To be tuned when it is measured.
 const QUICK_NODES: u32 = 150_000;
 const CAREFUL_NODES: u32 = 1_500_000;
-/// How many pawns further ahead a side must be after taking a piece, for it to
-/// be what was there.
+/// How many pawns better off a side must end by taking, for a piece that could
+/// be taken to be what was there.
 const PAWNS_FOR_A_PIECE: i32 = 2;
 
 /// The games that advice is made from: those that ended last.
@@ -278,22 +279,69 @@ fn chance_at_end(board: &Board) -> Option<f64> {
     }
 }
 
-/// What a line gains for the side to move, when the rules of chess can tell.
-fn gain(board: &Board, judged: &Judgement) -> Option<Gain> {
+/// The positions of a line: the one it starts from, and the one after each move.
+fn positions(board: &Board, line: &[String]) -> Vec<Board> {
+    let after = follow(board, line).into_iter().map(|(_, after)| after);
+    iter::once(board.clone()).chain(after).collect()
+}
+
+/// Whether the move that led to the position after so many moves took something.
+fn takes(positions: &[Board], moves: usize) -> bool {
+    positions[moves].occupied().len() < positions[moves - 1].occupied().len()
+}
+
+/// How far ahead a side is in a line when the taking is over: three moves in
+/// or later, where the next move takes nothing. `None` if the line ends before
+/// that, since more may be taken after it.
+fn ahead_after_taking(positions: &[Board], side: Color) -> Option<i32> {
+    let last = positions.len() - 1;
+    // Where the line ends, it is the last move that must take nothing.
+    let over = (3..=last).find(|&moves| !takes(positions, (moves + 1).min(last)))?;
+    Some(tactics::ahead(&positions[over], side))
+}
+
+/// What was there at a Turning Point, when the rules of chess can tell: for
+/// the player in the best line when a chance was missed, and for the opponent
+/// in the answer to the move played when it cost. `answer` is `None` if that
+/// move ended the game.
+fn gain(
+    board: &Board,
+    best: &Judgement,
+    played: &str,
+    after: &Board,
+    answer: Option<&Judgement>,
+    missed: bool,
+) -> Option<Gain> {
+    let (start, judged) = if missed {
+        (board, best)
+    } else {
+        (after, answer?)
+    };
     match judged.score {
         Score::Mate(1) => return Some(Gain::MateInOne),
         Score::Mate(2) => return Some(Gain::MateInTwo),
         _ => {}
     }
     let line = &judged.line[..judged.line.len().min(3)];
-    let tactic = tactics::find(board, &line.join(" "));
+    let tactic = tactics::find(start, &line.join(" "));
     let takes_piece = || {
-        let after = follow(board, line);
-        let ((_, first), (_, last)) = (after.first()?, after.last()?);
+        let played = iter::once(played.to_owned()).chain(answer?.line.iter().cloned());
+        let played = positions(board, &played.collect::<Vec<_>>());
+        let best = positions(board, &best.line);
         let side = board.side_to_move();
-        let takes = first.colors(!side).len() < board.colors(!side).len();
-        let gained = tactics::ahead(last, side) - tactics::ahead(board, side);
-        (takes && gained >= PAWNS_FOR_A_PIECE).then_some(Gain::Piece)
+        let stood = tactics::ahead(board, side);
+        let by_best = ahead_after_taking(&best, side)?;
+        let by_played = ahead_after_taking(&played, side)?;
+        // The side that takes must end better off than by the other line, since
+        // both may take back in the middle of an exchange, and than the player
+        // stood, since the other line may be the one that gains.
+        let (is_taken, gained) = if missed {
+            (takes(&best, 1), by_best - stood)
+        } else {
+            (takes(&played, 2), stood - by_played)
+        };
+        let gained = gained.min(by_best - by_played);
+        (is_taken && gained >= PAWNS_FOR_A_PIECE).then_some(Gain::Piece)
     };
     tactic
         .and_then(|motif| Gain::from_name(motif.name()))
@@ -363,13 +411,7 @@ pub fn turning_points(game: &Game, judge: &mut dyn Judge) -> Result<Vec<TurningP
             start: boards[earlier.unwrap_or(ply)].to_string(),
             opponent_move: earlier.map(|earlier| moves[earlier].clone()),
             played: played.clone(),
-            // What was there shows in the best line when a chance was missed,
-            // and in the opponent's answer when the move cost.
-            gain: if missed {
-                gain(board, &before)
-            } else {
-                answer.as_ref().and_then(|answer| gain(after, answer))
-            },
+            gain: gain(board, &before, played, after, answer.as_ref(), missed),
             exercise: match &answer {
                 Some(answer) if !missed && answer.is_clear => Some(ExerciseKind::Answer),
                 _ if before.is_clear => Some(ExerciseKind::Better),

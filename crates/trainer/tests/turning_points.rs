@@ -317,7 +317,7 @@ fn fork_allowed(answer: &str, other: Score) -> Vec<Said> {
         careful(
             5,
             &[
-                (Score::Pawns(-50), "f8d6 g1f3"),
+                (Score::Pawns(-50), "f8d6 g1f3 g8e7"),
                 (Score::Pawns(-60), "e8d8 g1f3"),
             ],
         ),
@@ -356,16 +356,121 @@ fn nothing_is_named_when_the_rules_cannot_tell() {
 #[test]
 fn a_piece_could_be_taken_if_its_side_ends_two_pawns_ahead() {
     for (line, gain) in [
-        ("d5f6", Some(Gain::Piece)),
+        ("d5f6 e8d8", Some(Gain::Piece)),
+        // The line ends before the knight can be taken back.
+        ("d5f6", None),
+        // It ends by taking a pawn, which the rook may take back.
+        ("d5f6 e8d8 f6h7", None),
         // The knight is taken back.
         ("d5f6 g7f6 d1h5", None),
         // A pawn alone is too little.
         ("d5c7 e8d8", None),
+        // The knight is lost, but the answer does not take it.
+        ("d2d3 f8d6 d5f6 e8d8", None),
     ] {
         let said = fork_allowed(line, Score::Pawns(0));
         let (points, _) = found(Side::Black, KNIGHT_FORK, said);
         assert_eq!(points[0].gain, gain, "{line}");
     }
+    // A chance missed: one pawn, two, and a queen that the best move does not take.
+    for (best, gain) in [
+        ("f3e5 d7d6 e5f3", None),
+        ("f3e5 d7d6 e5f7 b8c6", Some(Gain::Piece)),
+        ("d2d3 b8c6 f3h4 c6d4", None),
+    ] {
+        let best = (Score::Pawns(800), best);
+        let said = queen_left(best, Score::Pawns(20), Score::Pawns(-20));
+        let (points, _) = found(Side::White, QUEEN_LEFT, said);
+        assert_eq!(points[0].gain, gain, "{}", best.1);
+    }
+}
+
+#[test]
+fn a_pawn_that_is_taken_back_is_no_chance_though_the_move_played_loses_two() {
+    let best = (Score::Pawns(800), "f3e5 h4e4 f1e2");
+    let mut said = queen_left(best, Score::Pawns(20), Score::Pawns(-20));
+    said[2] = careful(5, &[(Score::Pawns(-20), "h4e4 d1e2 e4c2 d2d3")]);
+    let (points, _) = found(Side::White, QUEEN_LEFT, said);
+    assert_eq!((points[0].missed, points[0].gain), (true, None));
+}
+
+/// What is named at the last move of a game, when the judge says that `best`
+/// was the line to play there, and that `answer` follows the move played.
+fn named(moves: &str, best: &str, answer: &str, missed: bool) -> Option<Gain> {
+    let last = moves.split_whitespace().count() - 1;
+    let side = if last.is_multiple_of(2) {
+        Side::White
+    } else {
+        Side::Black
+    };
+    // For the side to move: the player before the move, the opponent after it.
+    let (before, after) = if missed { (300, 0) } else { (0, 300) };
+    let said = vec![
+        quick(last, Score::Pawns(before), best),
+        quick(last + 1, Score::Pawns(after), answer),
+        careful(last, &[(Score::Pawns(before), best)]),
+        careful(last + 1, &[(Score::Pawns(after), answer)]),
+    ];
+    let (points, _) = found(side, moves, said);
+    assert_eq!(points.len(), 1, "{moves}");
+    let point = &points[0];
+    assert_eq!(point.missed, missed, "{moves}");
+    // Every move of the lines is legal.
+    let lines = (point.best_line.join(" "), point.answer_line.join(" "));
+    assert_eq!(lines, (best.to_owned(), answer.to_owned()));
+    point.gain
+}
+
+// Real games, with the lines Stockfish gave. Three moves counted from the
+// position named the exchanges in them, and not the queen.
+
+/// White has just taken a rook on d4, and Black takes back with the bishop.
+const ROOK_TAKEN: &str = "e4 c5 Nf3 Nc6 b4 b6 b5 Nd4 Bb2 Nxf3+ Qxf3 Bb7 Bc4 e6 O-O Nf6 Re1 Be7 \
+    d3 O-O Nd2 d5 exd5 Bxd5 Ne4 Bxc4 dxc4 Nxe4 Qxe4 Bf6 Rad1 Qe7 Bc1 Rad8 a4 Rd4 Rxd4 Bxd4";
+
+/// White lets the bishops and the queens be traded on e2.
+const TRADES_ON_E2: &str = "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nf6 O-O e6 Nc3 Qh5 d4 Bd6 Ne5";
+
+/// Black's bishop on c2 can win a rook for itself, and Black plays f5.
+const ROOK_FOR_BISHOP: &str = "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nxd4 Qxd4 d6 e5 Qa5+ Nc3 dxe5 Bb5+ Qxb5 \
+    Nxb5 exd4 Nc7+ Kd8 Nxa8 Bf5 Bf4 f6 Bc7+ Kc8 O-O Bxc2 Rac1 d3 Ba5 e5 Nc7 b6 Ne6 Ne7 Nxf8 Rxf8 \
+    Bb4 Re8 Rfd1 e4 f3 f5";
+
+/// Black can win the queen by giving a rook for the bishop on g2, and plays Qf6.
+const QUEEN_TO_WIN: &str = "f4 Nc6 Nf3 b6 g3 Bb7 Bg2 e6 O-O Bc5+ e3 Nf6 h3 Ne4 Kh2 g5 d3 Nxg3 \
+    Kxg3 gxf4+ exf4 Rg8+ Kh2 Nd4 c3 Nf5 d4 Bd6 Rg1 Nh4 Qe2 Qf6";
+
+/// Black leaves the knight on e5 to the pawn on f4.
+const KNIGHT_LEFT: &str = "e4 c5 Nf3 Nc6 d3 d6 c3 Nf6 g3 g6 Bg2 Bg7 O-O O-O Nbd2 b5 Re1 b4 Nf1 \
+    bxc3 bxc3 Bg4 Bd2 Qd7 h4 Bh3 Ne3 Bxg2 Kxg2 Rab8 Qc2 Ng4 Rab1 Nge5 Rb3 Na5 Rb2 Nac6 Reb1 Rxb2 \
+    Rxb2 Rb8 Nxe5 Bxe5 d4 Rxb2 Qxb2 cxd4 Nc4 dxc3 Bxc3 Bxc3 Qxc3 Qb7 f3 f6 Ne3 Ne5 Nd5 Kf7 f4 Qc6";
+
+#[test]
+fn an_exchange_is_not_a_piece_that_could_be_taken() {
+    // The better move takes the rook back too.
+    let gain = named(ROOK_TAKEN, "c5d4 e4d3 f8c8", "g2g3 f8d8", true);
+    assert_eq!(gain, None);
+    // Two moves each, and nothing is left on e2.
+    let answer = "g4e2 d1e2 h5e2 c3e2 c7c5";
+    assert_eq!(named(TRADES_ON_E2, "h2h3 g4f5 c3b5", answer, false), None);
+    // The answer trades pawns and then pieces. It is the better move that gains.
+    let (best, answer) = ("e7c6 b4c3 c2d1 c1d1 f6f5", "f3e4 f5e4 b4e7 e8e7 d1d2");
+    assert_eq!(named(ROOK_FOR_BISHOP, best, answer, false), None);
+    // A bishop for a bishop. The better move wins a pawn.
+    let traded = format!("{QUEEN_TO_WIN} Nxh4 Bxf4+ Bxf4 Qxf4+ Kh1 Bxg2+");
+    let gain = named(&traded, "g8g3 d4d5 b7d5 g1d1", "h4g2 f4h6 e2e3", false);
+    assert_eq!(gain, None);
+}
+
+#[test]
+fn a_piece_is_named_when_it_is_gone_once_the_taking_is_over() {
+    // The knight is lost, and then each side takes a pawn.
+    let answer = "f4e5 c6a4 e5d6 a4e4 c3f3";
+    let gain = named(KNIGHT_LEFT, "e5g4 c3c4 h7h5", answer, false);
+    assert_eq!(gain, Some(Gain::Piece));
+    // After three moves Black has only a pawn more. The queen falls on the fifth.
+    let (best, answer) = ("g8g2 g1g2 h4f3 e2f3 b7f3 g2g8", "f3h4 d6f4 h2h1 g8g3");
+    assert_eq!(named(QUEEN_TO_WIN, best, answer, true), Some(Gain::Piece));
 }
 
 #[test]
