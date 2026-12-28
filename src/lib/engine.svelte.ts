@@ -70,6 +70,8 @@ export async function goThroughGames(onfail: OnFail) {
     onfail(error);
   }
   run.progress = null;
+  // The program may be gone. Then the player is offered to download it again.
+  await refreshEngine(onfail);
 }
 
 export async function cancelGoingThrough(onfail: OnFail) {

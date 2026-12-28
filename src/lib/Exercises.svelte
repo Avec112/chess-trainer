@@ -25,6 +25,7 @@
 
 <script lang="ts">
   import { onMount } from "svelte";
+  import { run } from "./engine.svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
   import { takeLostFocus } from "./focus";
   import MotifPage from "./MotifPage.svelte";
@@ -61,9 +62,10 @@
     trainer.exercisesScreen().then((current) => (screen = current), onfail);
   }
 
-  // Again when a fetch ends, also one that was started before the player left and returned.
+  // Again when a fetch or a run through the player's games ends, also one that was started before the player left and returned.
   $effect(() => {
     void fetching;
+    void run.result;
     refresh();
   });
 

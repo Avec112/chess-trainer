@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { engine, fetchEngine, refreshEngine } from "./engine.svelte";
+  import { takeLostFocus } from "./focus";
   import { text } from "./text";
 
   interface Props {
@@ -32,8 +33,8 @@
 <svelte:window onfocus={refresh} />
 
 {#if engine.state}
-  <!-- Not disabled, so it keeps the focus. -->
-  <button aria-disabled={isClosed} onclick={() => isClosed || fetchEngine(onfail)}>
+  <!-- Not disabled, so it keeps the focus. It takes it over from the button that went through the games, if the Engine is gone. -->
+  <button aria-disabled={isClosed} {@attach takeLostFocus} onclick={() => isClosed || fetchEngine(onfail)}>
     {text.downloadEngine(engine.state.megabytes)}
   </button>
   <p>{text.enginePrivacy}</p>
