@@ -4,6 +4,7 @@
 
 use std::{
     io,
+    path::Path,
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -17,7 +18,8 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State, async_runtime::spawn_blocking, ipc::Channel};
 use tokio::{pin, select, sync::Notify};
 use trainer::{
-    Account, Care, Judge, JudgedLine, Score, Site, Stopped, TurningPoint, TurningPointsScreen,
+    Account, Care, Explored, Judge, JudgedLine, Judging, Score, Site, Stopped, TurningPoint,
+    TurningPointsScreen,
 };
 
 use crate::{
@@ -193,6 +195,61 @@ pub fn cancel_going_through(engine_use: State<EngineUse>) {
     engine_use.0.cancel();
 }
 
+/// Where the player comes by trying moves from a Turning Point, written as
+/// `e2e4` for both sides in turn. The Engine judges the position when what is
+/// stored does not, unless it is in use. `None` if there is no such Turning
+/// Point, or a move is not legal.
+#[tauri::command]
+pub async fn explore_turning_point(
+    app: AppHandle,
+    trainer: SharedTrainer<'_>,
+    engine_use: State<'_, EngineUse>,
+    id: i64,
+    moves: Vec<String>,
+) -> Result<Option<Explored>, Failure> {
+    let explored = with_trainer(&trainer, |trainer| {
+        trainer.explore_turning_point(id, &moves)
+    })?;
+    let (explored, unjudged) = match explored {
+        Some((explored, Some(unjudged))) => (explored, unjudged),
+        known => return Ok(known.map(|(explored, _)| explored)),
+    };
+    let judged = match engine_use.0.start() {
+        None => Err(Judging::Busy),
+        Some(_running) => {
+            let program = stockfish::installed(&stockfish::folder(&app)?);
+            let position = unjudged.position();
+            // The Engine thinks on a thread of its own, and has quit there
+            // before `_running` lets it be removed.
+            let judging = spawn_blocking(move || judge_once(program.as_deref(), &position));
+            judging.await.map_err(logged_failure)?
+        }
+    };
+    Ok(Some(match judged {
+        Ok(lines) => explored.judged(&unjudged, &lines),
+        Err(judging) => Explored {
+            judging,
+            ..explored
+        },
+    }))
+}
+
+/// A careful judgement of one position, by an Engine that is started for it
+/// and has quit when this returns. Otherwise why there is none: the Engine is
+/// not on the computer, or it does not start or answer.
+// shortcut: the Engine is started for every move tried, about half a second; keep one running while the page is open if that feels slow
+fn judge_once(program: Option<&Path>, position: &str) -> Result<Vec<JudgedLine>, Judging> {
+    let program = program.ok_or(Judging::NoEngine)?;
+    let mut engine = Engine::start(program).map_err(|error| {
+        eprintln!("could not start the engine: {error}");
+        Judging::Busy
+    })?;
+    let stop = AtomicBool::new(false);
+    let ask = |position: &str, nodes, lines| engine.judge(position, nodes, lines);
+    let judged = EngineJudge { ask, stop: &stop }.judge(position, Care::Careful);
+    judged.map_err(|Stopped| Judging::Busy)
+}
+
 /// `None` if the Engine is not fetched, or does not start.
 async fn start_engine(app: &AppHandle) -> Result<Option<Engine>, Failure> {
     let Some(program) = stockfish::installed(&stockfish::folder(app)?) else {
@@ -311,7 +368,8 @@ fn gave_up(error: io::Error) -> Stopped {
 mod tests {
     use std::{cell::RefCell, path::Path};
 
-    use trainer::{ExerciseKind, Gain, GameResult, Side};
+    use serde_json::json;
+    use trainer::{Environment, ExerciseKind, Gain, GameResult, Side, Trainer, Unjudged, Verdict};
 
     use super::*;
 
@@ -458,6 +516,100 @@ mod tests {
         );
     }
 
+    /// Where these moves lead from the one Turning Point of a game where Black
+    /// allowed mate on f7 and g6 was the move, and what is left for the Engine.
+    fn explore(moves: &[&str]) -> (Explored, Option<Unjudged>) {
+        let mut trainer = Trainer::open(Environment {
+            clock: Box::new(jiff::Zoned::now),
+            seed: 1,
+            database: ":memory:".into(),
+        })
+        .unwrap();
+        let account = Account::new(Site::Lichess, "someone").unwrap();
+        trainer.add_account(&account).unwrap();
+        let point = TurningPoint {
+            move_number: 3,
+            start: "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3".into(),
+            opponent_move: Some("d1h5".into()),
+            played: "g8f6".into(),
+            best_line: vec!["g7g6".into(), "h5f3".into(), "g8f6".into()],
+            answer_line: vec!["h5f7".into()],
+            chance_before: 47,
+            chance_after: 0,
+            missed: false,
+            gain: Some(Gain::MateInOne),
+            exercise: Some(ExerciseKind::Answer),
+        };
+        let ended_at = Timestamp::from_second(0).unwrap();
+        trainer
+            .save_gone_through(&account, ended_at, &[point])
+            .unwrap();
+        let id = trainer.turning_points().unwrap().turning_points[0].id;
+        let moves: Vec<_> = moves.iter().map(|&uci| uci.to_owned()).collect();
+        trainer.explore_turning_point(id, &moves).unwrap().unwrap()
+    }
+
+    #[test]
+    fn the_ui_gets_what_a_move_tried_leads_to_by_the_names_it_knows() {
+        let mut stored = serde_json::to_value(explore(&[]).0).unwrap();
+        let legal = stored["legalMoves"].take();
+        let legal = legal.as_array().unwrap();
+        assert!(legal.contains(&json!({"from": "g8", "to": "f6"})));
+        let expected = json!({
+            "steps": [],
+            "turn": "black",
+            "legalMoves": null,
+            "ended": false,
+            "white": 53,
+            "next": {
+                "move": {"san": "g6", "from": "g7", "to": "g6", "explanation": ""},
+                "uci": "g7g6",
+            },
+            "verdict": null,
+            "judging": "stored",
+        });
+        assert_eq!(stored, expected);
+
+        let played = serde_json::to_value(explore(&["g8f6"]).0).unwrap();
+        let step = &played["steps"][0];
+        assert_eq!(
+            (&step["move"]["san"], &step["uci"]),
+            (&json!("Nf6"), &json!("g8f6"))
+        );
+        assert_eq!(step["position"]["lastMove"], step["move"]);
+        assert_eq!(played["verdict"], "played");
+
+        // Qe7 is in neither stored line.
+        let (explored, unjudged) = explore(&["d8e7"]);
+        let judging =
+            |explored: &Explored| serde_json::to_value(explored).unwrap()["judging"].clone();
+        assert_eq!(judging(&explored), "no-engine");
+        let busy = Explored {
+            judging: Judging::Busy,
+            ..explored.clone()
+        };
+        assert_eq!(judging(&busy), "busy");
+        let lines = [JudgedLine {
+            score: Score::Pawns(0),
+            moves: vec!["g1f3".into()],
+        }];
+        let judged = explored.judged(&unjudged.unwrap(), &lines);
+        let judged = serde_json::to_value(judged).unwrap();
+        assert_eq!(
+            (&judged["judging"], &judged["verdict"]),
+            (&json!("engine"), &json!("holds"))
+        );
+    }
+
+    #[test]
+    fn a_position_is_not_judged_when_the_engine_is_not_there_or_does_not_start() {
+        let position = "r1b1kbnr/ppppqppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4";
+        assert_eq!(judge_once(None, position), Err(Judging::NoEngine));
+        let folder = tempfile::tempdir().unwrap();
+        let no_program = folder.path().join("stockfish");
+        assert_eq!(judge_once(Some(&no_program), position), Err(Judging::Busy));
+    }
+
     /// Run it by hand:
     /// `STOCKFISH=/path/to/stockfish cargo test -p chess-trainer -- --ignored stockfish_`.
     #[test]
@@ -481,5 +633,20 @@ mod tests {
         assert_eq!(find(&mut engine, &stop, &mated(Side::White)), Ok(vec![]));
         stop.store(true, Ordering::Relaxed);
         assert_eq!(find(&mut engine, &stop, &mated(Side::Black)), Err(Stopped));
+    }
+
+    #[test]
+    #[ignore = "needs Stockfish"]
+    fn stockfish_judges_a_move_tried_off_the_stored_lines() {
+        let program = std::env::var("STOCKFISH").expect("STOCKFISH names the program");
+        // Qe7 defends f7 too.
+        let (explored, unjudged) = explore(&["d8e7"]);
+        let unjudged = unjudged.unwrap();
+        let lines = judge_once(Some(Path::new(&program)), &unjudged.position()).unwrap();
+        let explored = explored.judged(&unjudged, &lines);
+        assert_eq!(explored.judging, Judging::Engine);
+        assert!(matches!(explored.white, Some(30..=70)), "{explored:?}");
+        assert_eq!(explored.verdict, Some(Verdict::Holds));
+        assert!(explored.next.is_some());
     }
 }
