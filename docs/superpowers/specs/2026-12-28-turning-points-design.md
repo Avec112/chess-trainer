@@ -111,7 +111,7 @@ The real app went through 21 real games, 20 of them from one Account on Lichess:
 
 The first rule for material named 4 plain exchanges. That is why it now waits until the taking is over, and compares the two lines.
 
-Most Turning Points cannot be named, so a Beginner sees about one in four. These were games of a strong club player. Our players leave pieces and mates more often, so their games should name more. That is not shown yet. If the Exercises are too few, the 35 points are the number to lower.
+Most Turning Points cannot be named, so a Beginner sees about one in four. These were not a beginner's games. Beginners leave pieces and mates more often, so their games should name more. That is not shown yet. If the Exercises are too few, the 35 points are the number to lower.
 
 ## Approaches
 
