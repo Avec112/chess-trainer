@@ -39,8 +39,7 @@ pub async fn fetch(
     is_enough: impl Fn(usize, &[PlayedGame]) -> bool,
     report: impl Fn(usize),
 ) -> Result<Vec<PlayedGame>, LookupFailure> {
-    let mut months = months(client, account).await?;
-    months.truncate(MOST_MONTHS);
+    let months = months(client, account).await?;
     let get_month = async |listed: String| month(client, account, &listed).await;
     collect(months, get_month, is_enough, report).await
 }
@@ -81,7 +80,7 @@ async fn collect<F: Future<Output = Result<Vec<PlayedGame>, LookupFailure>>>(
     report: impl Fn(usize),
 ) -> Result<Vec<PlayedGame>, LookupFailure> {
     let mut games = vec![];
-    for (index, month) in months.into_iter().enumerate() {
+    for (index, month) in months.into_iter().take(MOST_MONTHS).enumerate() {
         let played = get_month(month).await?.into_iter();
         games.extend(played.filter(|game| matches!(game.speed, Speed::Blitz | Speed::Rapid)));
         games.truncate(MOST_GAMES);
@@ -320,6 +319,8 @@ mod tests {
         assert_eq!(counted(17), (204, 12), "just enough");
         assert_eq!(counted(10), (200, 20), "more months until enough");
         assert_eq!(counted(5), (120, 24), "all months asked for");
+        let more = vec![vec![game(|_| {})]; 30];
+        assert_eq!(collected(&more, |_, _| false), (24, 24), "no month more");
     }
 
     #[test]
