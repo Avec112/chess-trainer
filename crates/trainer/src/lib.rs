@@ -602,15 +602,6 @@ impl Trainer {
         self.read_game_exercises()
     }
 
-    /// When the newest game of an Account that is gone through ended, so that
-    /// only newer games are fetched.
-    pub fn games_gone_through_to(
-        &self,
-        account: &Account,
-    ) -> Result<Option<Timestamp>, TrainerError> {
-        self.storage.games_gone_through_to(account)
-    }
-
     /// Stores that a game is gone through, with the Turning Points in it.
     /// Changes nothing if the player has removed the Account, or the game is
     /// stored already.

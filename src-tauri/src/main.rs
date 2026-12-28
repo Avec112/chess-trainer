@@ -87,7 +87,7 @@ fn database_name(is_dev: bool) -> &'static str {
 
 /// Runs one action on the Trainer.
 fn with_trainer<T>(
-    trainer: &SharedTrainer,
+    trainer: &Mutex<Result<Trainer, Failure>>,
     action: impl FnOnce(&mut Trainer) -> Result<T, TrainerError>,
 ) -> Result<T, Failure> {
     let mut trainer = trainer.lock().map_err(|_| Failure::Other)?;
@@ -425,6 +425,7 @@ fn main() {
             stockfish::fetch_engine,
             stockfish::remove_engine,
             turning_points::turning_points,
+            turning_points::set_selection,
             turning_points::go_through_games,
             turning_points::cancel_going_through,
             turning_points::explore_turning_point,

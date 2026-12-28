@@ -757,19 +757,15 @@ fn the_words_for_a_chance_change_at_20_40_60_and_80() {
 }
 
 #[test]
-fn the_newest_game_gone_through_is_known_for_each_account() {
+fn a_game_is_stored_once_and_only_for_an_account_the_player_has() {
     let calendar = Calendar::starting_in_january();
     let (mut trainer, zoe) = with_two_games(&calendar, Path::new(":memory:"));
     let other = lichess("other");
     trainer.add_account(&other).unwrap();
-    assert_eq!(trainer.games_gone_through_to(&zoe).unwrap(), Some(on(12)));
-    assert_eq!(trainer.games_gone_through_to(&other).unwrap(), None);
     // A game without Turning Points is gone through too.
     trainer
         .save_gone_through(&other, on(20), Speed::Blitz, &[])
         .unwrap();
-    assert_eq!(trainer.games_gone_through_to(&other).unwrap(), Some(on(20)));
-    assert_eq!(trainer.games_gone_through_to(&zoe).unwrap(), Some(on(12)));
 
     // The same game again changes nothing, and neither does an unknown Account.
     trainer
@@ -779,7 +775,6 @@ fn the_newest_game_gone_through_is_known_for_each_account() {
     trainer
         .save_gone_through(&unknown, on(25), Speed::Blitz, &cost())
         .unwrap();
-    assert_eq!(trainer.games_gone_through_to(&unknown).unwrap(), None);
     let screen = trainer.turning_points().unwrap();
     assert_eq!((screen.games, screen.turning_points.len()), (3, 2));
     assert_eq!(screen.last_day.as_deref(), Some("2026-01-20"));
@@ -811,7 +806,6 @@ fn removing_the_account_removes_its_games_and_the_tries() {
         2,
         "the other's, and the mate"
     );
-    assert_eq!(trainer.games_gone_through_to(&zoe).unwrap(), None);
     let screen = trainer.turning_points().unwrap();
     assert_eq!((screen.games, screen.turning_points.len()), (1, 1));
     assert_eq!(screen.first_day.as_deref(), Some("2026-01-20"));

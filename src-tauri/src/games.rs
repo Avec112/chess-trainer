@@ -208,7 +208,7 @@ fn your_games_ask() -> LichessAsk {
 }
 
 /// The games of an answer. That there are none is a failure to the player.
-pub fn with_games(answer: LichessAnswer) -> Result<Vec<PlayedGame>, LookupFailure> {
+fn with_games(answer: LichessAnswer) -> Result<Vec<PlayedGame>, LookupFailure> {
     if answer.games.is_empty() {
         return Err(LookupFailure::NoGames);
     }
@@ -282,7 +282,6 @@ pub struct PlayedGame {
 
 impl PlayedGame {
     /// The game as a run takes it. `None` without the time it ended.
-    #[cfg_attr(not(test), expect(dead_code, reason = "a run will use it"))]
     pub fn fetched(self) -> Option<FetchedGame> {
         Some(FetchedGame {
             ended_at: self.ended_at?,

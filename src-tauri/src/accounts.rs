@@ -226,7 +226,6 @@ fn read_rating(site: Site, status: StatusCode, body: &[u8]) -> Result<Rating, Lo
 }
 
 /// When a player on Lichess made the account.
-#[expect(dead_code, reason = "a run will use it")]
 pub async fn lichess_joined(
     client: &Client,
     account: &Account,

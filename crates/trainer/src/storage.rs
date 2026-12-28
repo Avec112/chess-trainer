@@ -947,25 +947,6 @@ impl Storage {
         }))
     }
 
-    /// When the newest game that is gone through for an Account ended.
-    pub(crate) fn games_gone_through_to(
-        &self,
-        account: &Account,
-    ) -> Result<Option<Timestamp>, TrainerError> {
-        let Some(id) = self.account_id(account)? else {
-            return Ok(None);
-        };
-        let ended_at = self.connection.query_row(
-            "SELECT max(ended_at) FROM game_gone_through WHERE account_id = ?1",
-            [id],
-            |row| {
-                let millis: Option<i64> = row.get(0)?;
-                millis.map(|millis| read_time(0, millis)).transpose()
-            },
-        )?;
-        Ok(ended_at)
-    }
-
     /// When each game of an Account that is gone through ended, in
     /// milliseconds.
     pub(crate) fn times_gone_through(
