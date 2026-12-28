@@ -479,6 +479,9 @@ export const text = {
     },
   } satisfies Record<string, { name: string; says: (point: TurningPointView) => string }>,
   boardShows: "The board shows",
+  /** What the bar beside the board shows. `null`: the position is not judged. */
+  judgement: (outlook: Outlook | null): string =>
+    outlook ? `The engine's judgement, for you: ${text.outlooks[outlook]}` : "The engine has not judged this position",
   turningPointKeys: "Arrow keys: up and down to change position, left and right to change what the board shows.",
   /** `more`: whether others are shown above it. */
   unnamedHidden: (count: number, more: boolean) =>
