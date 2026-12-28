@@ -463,6 +463,10 @@ export interface PlayedInGame {
   moveNumber: number;
   /** The day the game ended, such as `2026-12-27`. */
   day: string;
+  /** The Turning Point it is made from, as `exploreTurningPoint` takes it. */
+  turningPoint: number;
+  /** The moves from the position of the Turning Point to where the Exercise starts, written as `e2e4`. */
+  before: string[];
 }
 
 export interface ExerciseResult {

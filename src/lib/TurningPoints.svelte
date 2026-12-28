@@ -1,14 +1,14 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
-  import Board from "./Board.svelte";
-  import ChanceBar from "./ChanceBar.svelte";
   import { cancelGoingThrough, engine, goThroughGames, refreshEngine, run } from "./engine.svelte";
   import EngineCores from "./EngineCores.svelte";
   import EngineDownload from "./EngineDownload.svelte";
+  import ExploreBoard from "./ExploreBoard.svelte";
+  import ExploreTools from "./ExploreTools.svelte";
+  import { Exploring } from "./exploring.svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
   import { takeLostFocus } from "./focus";
   import GameSelection from "./GameSelection.svelte";
-  import { numbered, stepOf } from "./notation";
   import PageLink from "./PageLink.svelte";
   import { keepVisible } from "./scroll";
   import { text } from "./text";
@@ -24,11 +24,6 @@
     onfail: (error: unknown) => void;
   }
 
-  type View = keyof typeof text.turningPointViews;
-  const VIEWS = Object.keys(text.turningPointViews) as View[];
-  /** The lines that are stored are answered at once. Only the Engine takes this long. */
-  const JUDGING_AFTER_MS = 200;
-
   let { backLabel, onback, onstart, onaccounts, onfail }: Props = $props();
 
   let screen = $state.raw<trainer.TurningPointsScreen | null>(null);
@@ -40,23 +35,8 @@
   /** Whether the player asked for those where nothing can be named. */
   let showsUnnamed = $state(false);
   let selectedId = $state<number | null>(null);
-  /** The moves tried from the position of the Turning Point, for both Sides in turn, as the Trainer takes them. */
-  let tried = $state.raw<string[]>([]);
-  /** What the Trainer says about them. About the moves before, while it answers. */
-  let explored = $state.raw<trainer.Explored | null>(null);
-  /** What it has said about each line tried here, so that taking a move back does not ask the Engine again. */
-  const answers = new Map<string, trainer.Explored>();
-  /** The board with the move just made, until the Trainer answers with the position. */
-  let ahead = $state.raw<trainer.Position | null>(null);
-  let isWaiting = $state(false);
-  /** Whether the answer takes so long that the Engine must be at it. */
-  let isJudging = $state(false);
-  /** Whether the Trainer is asked about a line. One at a time: a second line that needs the Engine would find it busy. */
-  let isAsking = false;
-  /** What the first move tried is. It stays while the line goes on from that move. */
-  let verdict = $state<trainer.Verdict | null>(null);
-  /** Whether the Engine's move is pointed out also when the player is to move. */
-  let showsEngineMove = $state(false);
+  /** The board of the Turning Point that is shown, with the moves the player tries on it. */
+  let exploring = $state.raw<Exploring | null>(null);
   let goButton = $state<HTMLButtonElement>();
   /** Where the page offers to download the Engine. */
   let offer = $state<HTMLElement>();
@@ -77,28 +57,6 @@
   const selected = $derived(points.find(({ id }) => id === selectedId) ?? points.at(0));
   /** The same when the list is read again. */
   const shownId = $derived(selected?.id);
-  const steps = $derived(explored?.steps ?? []);
-  const position = $derived(ahead ?? steps.at(-1)?.position ?? selected?.position);
-  /** The step of the first move tried, counted from the start of the game. */
-  const firstStep = $derived(selected ? stepOf(selected.moveNumber, selected.side) : 0);
-  const isOwnTurn = $derived(explored?.turn === selected?.side);
-  /** The Engine's move in the position on the board. Not known while the Trainer answers. */
-  const next = $derived(isWaiting ? null : (explored?.next ?? null));
-  /** The opponent's move shows what a move allows. The player's own is shown when they ask, so they can think first. */
-  const shownNext = $derived(next && (!isOwnTurn || showsEngineMove) ? next : null);
-  /** Why the position on the board is not judged, if the Engine was needed and could not. */
-  const unjudged = $derived(
-    !isWaiting && explored && !explored.ended && (explored.judging === "no-engine" || explored.judging === "busy")
-      ? explored.judging
-      : null,
-  );
-  /** What follows the moves tried: how the game ended, or the Engine's move. */
-  const follows = $derived.by(() => {
-    if (isWaiting || !explored) return "";
-    // Only mate is written with the move.
-    if (explored.ended) return text.lineEnded(steps.at(-1)?.move.san.endsWith("#") ?? false);
-    return shownNext ? text.engineExpects(numbered(shownNext.move.san, firstStep + steps.length), isOwnTurn) : "";
-  });
   const failures = $derived(run.result?.lookups.filter(({ failure }) => failure) ?? []);
   const outcome = $derived.by(() => {
     if (!run.result) return "";
@@ -130,12 +88,10 @@
 
   // Another Turning Point starts with its position, and the player thinks before the Engine's move is shown.
   $effect(() => {
-    if (shownId === undefined) return;
+    if (shownId === undefined) return void (exploring = null);
     untrack(() => {
-      answers.clear();
-      explored = null;
-      showsEngineMove = false;
-      explore([]);
+      exploring = new Exploring(selected!, onfail);
+      exploring.explore([]);
     });
   });
 
@@ -185,84 +141,6 @@
     goButton?.focus();
   }
 
-  /** The moves that a button plays from the position of the Turning Point. */
-  const movesOf = (view: View, { playedUci, bestUci }: trainer.TurningPointView) =>
-    view === "position" ? [] : [view === "played" ? playedUci : bestUci];
-
-  /** The board with a piece moved. Castling, en passant and promotion come with the Trainer's answer. */
-  const moved = ({ pieces }: trainer.Position, { from, to }: trainer.SquareMove): trainer.Position => ({
-    pieces: pieces
-      .filter(({ square }) => square !== to)
-      .map((piece) => (piece.square === from ? { ...piece, square: to } : piece)),
-    lastMove: { san: "", from, to, explanation: "" },
-  });
-
-  /** `null`: the Trainer knows no such line, so the board stays as it was. */
-  function show(answer: trainer.Explored | null) {
-    explored = answer;
-    // As the Trainer writes the moves, which is how it writes the two that are stored.
-    tried = (answer?.steps ?? []).map(({ uci }) => uci);
-    ahead = null;
-    isWaiting = false;
-    isJudging = false;
-    if (answer && tried.length <= 1) verdict = answer.verdict;
-  }
-
-  /** Goes to a line, and asks the Trainer about it. `position` is what the board shows until it answers. */
-  async function explore(moves: string[], position: trainer.Position | null = null) {
-    // What is said about one first move is not said about another.
-    if (moves[0] !== tried[0]) verdict = null;
-    tried = moves;
-    isJudging = false;
-    const known = answers.get(moves.join());
-    if (known) return show(known);
-    ahead = position;
-    isWaiting = true;
-    setTimeout(() => {
-      if (tried === moves && isWaiting) isJudging = true;
-    }, JUDGING_AFTER_MS);
-    // The one that is asking goes on with the line the player has come to.
-    if (isAsking) return;
-    isAsking = true;
-    try {
-      while (isWaiting && selected) {
-        const { id } = selected;
-        const asked = tried;
-        const answer = await trainer.exploreTurningPoint(id, asked);
-        // Where the Engine could not judge, it may the next time.
-        if (answer && id === shownId && (answer.judging === "stored" || answer.judging === "engine")) {
-          answers.set(answer.steps.map(({ uci }) => uci).join(), answer);
-        }
-        // Not if the player has gone on to another line or Turning Point in the meantime.
-        if (tried === asked) show(answer ?? explored);
-      }
-    } catch (error) {
-      onfail(error);
-    } finally {
-      isAsking = false;
-    }
-  }
-
-  function play({ from, to }: trainer.SquareMove) {
-    if (!position || !explored?.legalMoves.some((legal) => legal.from === from && legal.to === to)) return;
-    // The Trainer makes a pawn that reaches the last rank a queen.
-    explore([...tried, from + to], moved(position, { from, to }));
-  }
-
-  /** Says whether there was one to play. */
-  function playEngineMove() {
-    if (!next || !position) return false;
-    explore([...tried, next.uci], moved(position, next.move));
-    return true;
-  }
-
-  /** Says whether there was a move to take back. */
-  function takeBack() {
-    if (tried.length === 0) return false;
-    explore(tried.slice(0, -1));
-    return true;
-  }
-
   async function select(id: number) {
     selectedId = id;
     // The board may be below the window when its row is not.
@@ -287,9 +165,9 @@
       if (!other) return;
       select(other.id);
     } else if (event.key === "ArrowLeft") {
-      if (!takeBack()) return;
+      if (!exploring?.takeBack()) return;
     } else if (event.key === "ArrowRight") {
-      if (!playEngineMove()) return;
+      if (!exploring?.playEngineMove()) return;
     } else return;
     event.preventDefault();
   }
@@ -422,61 +300,15 @@
       </div>
     {/if}
 
-    {#if selected && position}
+    {#if selected && exploring}
       <h2>{text.turningPointCount(points.length)}</h2>
       <div class="points">
         <div class="shown" bind:this={shown}>
-          <div class="judged">
-            <!-- Pieces do not slide from one Turning Point to the next, and neither does the bar. -->
-            {#key selected.id}
-              <ChanceBar white={explored?.white ?? null} score={explored?.score ?? null} side={selected.side} />
-              <div>
-                <Board
-                  {position}
-                  side={selected.side}
-                  turn={explored?.turn}
-                  arrow={shownNext ? { move: shownNext.move, by: isOwnTurn ? "player" : "opponent" } : undefined}
-                  legalMoves={explored?.legalMoves}
-                  onmove={isWaiting ? undefined : play}
-                />
-              </div>
-            {/key}
-          </div>
-          <div class="views" role="group" aria-label={text.boardShows}>
-            {#each VIEWS as name (name)}
-              <button
-                aria-pressed={tried.join() === movesOf(name, selected).join()}
-                onclick={() => explore(movesOf(name, selected))}
-              >
-                {text.turningPointViews[name]}
-              </button>
-            {/each}
-          </div>
-          <div class="steps">
-            <!-- Not disabled, so they keep the focus when there is nothing more to step to. -->
-            <button aria-disabled={tried.length === 0} onclick={takeBack}>{text.back}</button>
-            <button aria-disabled={isJudging || !explored?.next} onclick={playEngineMove}>{text.engineMove}</button>
-            <label><input type="checkbox" bind:checked={showsEngineMove} />{text.showEngineMove}</label>
-          </div>
-          <div class="says">
-            <p aria-live="polite">
-              {tried.length === 0 ? text.whatWouldYouPlay(selected.side) : verdict ? text.verdicts[verdict] : ""}
-            </p>
-            <p class="line">
-              <span aria-live="polite">
-                <span class="moves">{text.movesTried(steps.map(({ move }) => move.san), firstStep)}</span>
-                {follows}
-              </span>
-              <span role="status">
-                {isJudging ? text.engineJudging : unjudged ? text.notJudged[unjudged] : ""}
-              </span>
-              {#if unjudged === "no-engine" && offer}
-                <button class="link" onclick={() => offer?.querySelector("button")?.focus()}>
-                  {text.toEngineOffer}
-                </button>
-              {/if}
-            </p>
-          </div>
+          <!-- Pieces do not slide from one Turning Point to the next, and neither does the bar. -->
+          {#key exploring}
+            <ExploreBoard {exploring} />
+          {/key}
+          <ExploreTools {exploring} onengineoffer={offer ? () => offer?.querySelector("button")?.focus() : undefined} />
         </div>
         <div>
           <p class="keys">{text.turningPointKeys}</p>
@@ -603,85 +435,11 @@
     margin-top: 8px;
   }
 
-  .judged {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 8px;
-  }
-
   /* Stays in view while the player scrolls through the list. */
   .shown {
     position: sticky;
     top: 0;
     align-self: start;
-  }
-
-  .views,
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 6px;
-  }
-
-  /* Each as wide as its text, which the three above have no room for in a small window. */
-  .steps {
-    grid-template-columns: auto auto 1fr;
-  }
-
-  .views button,
-  .steps button {
-    padding: 6px 4px;
-    font-size: 14px;
-  }
-
-  .steps button {
-    padding-inline: 12px;
-  }
-
-  .views button[aria-pressed="true"] {
-    box-shadow: inset 0 -3px var(--accent);
-  }
-
-  label {
-    display: flex;
-    justify-self: end;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    line-height: 1.15;
-    cursor: pointer;
-  }
-
-  input {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    accent-color: var(--accent);
-  }
-
-  /* As high with one line as with three, so the board stays in place. */
-  .says {
-    min-height: 57px;
-    margin-top: 6px;
-    font-size: 13px;
-    line-height: 18px;
-  }
-
-  .says p {
-    margin: 0;
-  }
-
-  .says p:first-child {
-    font-size: 14px;
-    line-height: 21px;
-    color: var(--text);
-  }
-
-  .moves {
-    margin-right: 4px;
-    color: var(--text);
   }
 
   .keys {

@@ -15,6 +15,9 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import Board from "./Board.svelte";
+  import ExploreBoard from "./ExploreBoard.svelte";
+  import ExploreTools from "./ExploreTools.svelte";
+  import { Exploring } from "./exploring.svelte";
   import { afterLastMove, moveSound, type Sound } from "./sound";
   import { text } from "./text";
   import * as trainer from "./trainer";
@@ -50,6 +53,8 @@
   /** Why the player's last try in this position was taken back. */
   let objection = $state<string | null>(null);
   let waiting = $state(false);
+  /** The board of the Turning Point a solved Exercise is made from, where the player goes on from the move that solved it. */
+  let exploring = $state.raw<Exploring | null>(null);
   /** How many Exercises have been shown, also those that returned. */
   let shown = $state(0);
   let left = false;
@@ -86,6 +91,7 @@
     if (!next) return onleave();
     if (shown === 0) onsound("gameStart");
     exercise = next;
+    exploring = null;
     objection = null;
     shown += 1;
     shownAt = performance.now();
@@ -165,6 +171,22 @@
     return () => clearTimeout(timer);
   });
 
+  // Only when it is solved: before that, the Engine and the bar would give the answer away.
+  $effect(() => {
+    const solved = isSolved ? exercise : null;
+    const { inGame, position } = solved ?? {};
+    if (!solved || !inGame || !position?.lastMove || exploring) return;
+    const { from, to } = position.lastMove;
+    // shortcut: reads every Turning Point to find one; give the Trainer a command for one if that gets slow
+    ask(trainer.turningPoints(), ({ turningPoints }) => {
+      const point = turningPoints.find(({ id }) => id === inGame.turningPoint);
+      // Not if the player has gone on to the next Exercise, or the Turning Point is no longer among those chosen.
+      if (!point || exercise !== solved) return;
+      exploring = new Exploring(point, onfail);
+      exploring.explore([...inGame.before, from + to], position);
+    });
+  });
+
   function onkeydown(event: KeyboardEvent) {
     if (event.key !== "Escape") return;
     // The same key press must not close a dialog that waited for the session to end.
@@ -193,6 +215,8 @@
     {#key example}
       <Board position={step.position} side={example.side} arrow={{ move: step.nextMove, by: step.kind === "player" ? "player" : "opponent" }} />
     {/key}
+  {:else if exploring}
+    <ExploreBoard {exploring} />
   {:else if exercise}
     <!-- Pieces do not slide from one Exercise to the next. -->
     {#key shown}
@@ -231,6 +255,10 @@
         {#if motif && trainer.isTactic(motif)}<p>{text.tacticRules[motif]}</p>{/if}
         {#if exercise.inGame}<p>{text.playedInGame(exercise.inGame)}</p>{/if}
         {#if exercise.wrongMoves > 0}<p>{text.positionReturns}</p>{/if}
+        {#if exploring}
+          <p>{text.playOn}</p>
+          <ExploreTools {exploring} />
+        {/if}
         {#if isDone}
           <p class="all-done">{text.rightOnFirstTry(exercise.progress.rightFirstTry, exercise.progress.total)}</p>
         {/if}

@@ -512,6 +512,8 @@ export const text = {
     better: "The better move",
   },
   boardShows: "The board shows",
+  /** After an Exercise from the player's own game. */
+  playOn: "Play on from here for both sides, or see what the engine would play.",
   whatWouldYouPlay: (side: Side) => `Your move as ${sideName(side)}. What would you play?`,
   engineMove: "The engine's move",
   showEngineMove: "Show the engine's move",
