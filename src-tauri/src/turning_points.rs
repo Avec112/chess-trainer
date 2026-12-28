@@ -9,7 +9,7 @@ use std::{
         Arc, Mutex,
         atomic::{AtomicBool, Ordering},
     },
-    time::Instant,
+    time::{Duration, Instant},
 };
 
 use jiff::{Timestamp, tz::TimeZone};
@@ -50,6 +50,32 @@ pub struct Progress {
     account: Account,
     game: usize,
     games: usize,
+    /// How far the Engine has come within the game. Both are 0 until it has
+    /// begun on it.
+    step: usize,
+    steps: usize,
+    /// For the games of this Account. `None` until one of them is done.
+    seconds_left: Option<u64>,
+}
+
+/// How far the Engine has come with the games of an Account.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+struct Step {
+    /// Counted from 1.
+    game: usize,
+    step: usize,
+    steps: usize,
+    seconds_left: Option<u64>,
+}
+
+/// What the Engine got done with the games of an Account.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct Judged {
+    games: usize,
+    /// Those the page shows at the player's Level.
+    turning_points: usize,
+    /// It stopped before the last game.
+    is_stopped: bool,
 }
 
 /// How it went. What was done before it ended is kept.
@@ -64,6 +90,8 @@ pub struct Run {
     engine_failed: bool,
     /// The games that were gone through.
     games: usize,
+    /// The Turning Points it found that the page shows at the player's Level.
+    turning_points: usize,
 }
 
 /// How far back a run came for an Account on Chess.com, when it gave up before
@@ -135,8 +163,8 @@ pub async fn go_through_games(
     let client = games::client(&app)?;
     // Before any site is asked: its answer is of no use without the Engine.
     let cores = with_trainer(&trainer, |trainer| trainer.engine_cores())?;
-    let threads = engine::threads_for(cores, engine::computer_threads());
-    let Some(engine) = start_engine(&app, threads).await? else {
+    let computer = engine::computer_threads();
+    let Some(engine) = start_engine(&app, engine::threads_for(cores, computer)).await? else {
         return Ok(Run {
             engine_failed: true,
             ..Run::default()
@@ -144,17 +172,19 @@ pub async fn go_through_games(
     };
     let engine = Arc::new(Mutex::new(engine));
     let stop = Arc::new(AtomicBool::new(false));
-    let report = move |account: &Account, game, games| {
-        let account = account.clone();
+    let report = move |account: &Account, games, at: Step| {
         // It goes on even if its progress cannot be shown.
         let _ = on_progress.send(Progress {
-            account,
-            game,
+            account: account.clone(),
+            game: at.game,
             games,
+            step: at.step,
+            steps: at.steps,
+            seconds_left: at.seconds_left,
         });
     };
     let fetch = |account: Account| {
-        report(&account, 0, 0);
+        report(&account, 0, Step::default());
         let (client, trainer, selection) = (&client, &trainer, &selection);
         async move { find_games(client, trainer, &account, selection).await }
     };
@@ -168,13 +198,18 @@ pub async fn go_through_games(
             let mut engine = engine.lock().map_err(logged_failure)?;
             let save = |game: &FetchedGame, found: &[TurningPoint]| {
                 with_trainer(&trainer, |trainer| {
-                    trainer.save_gone_through(&account, game.ended_at, game.speed, found)
+                    trainer.save_gone_through(&account, game.ended_at, game.speed, found)?;
+                    trainer.shown(found)
                 })
             };
-            let find = |game: &FetchedGame| find(&mut engine, &stop, game);
-            go_through(&games, find, save, |game| {
-                report(&account, game, games.len());
-            })
+            let find = |game: &FetchedGame, reached: &mut dyn FnMut(usize, usize)| {
+                // A new choice of cores counts from the next game. If it cannot
+                // be read, storing the game fails too, and ends the run.
+                let cores = with_trainer(&trainer, |trainer| trainer.engine_cores());
+                let threads = engine::threads_for(cores.unwrap_or(None), computer);
+                find(&mut engine, &stop, game, threads, reached)
+            };
+            go_through(&games, find, save, |at| report(&account, games.len(), at))
         });
         async { judging.await.map_err(logged_failure)? }
     };
@@ -187,8 +222,8 @@ pub async fn go_through_games(
 }
 
 /// Goes through the games of one Account at a time: `fetch` finds them, and
-/// `judge` tells how many the Engine was done with, and whether it stopped
-/// before the last. It does when `stop` is set.
+/// `judge` tells what the Engine got done. It stops before the last game when
+/// `stop` is set.
 async fn go_through_accounts<F, J>(
     selection: &Selection,
     sites: &Sites,
@@ -199,7 +234,7 @@ async fn go_through_accounts<F, J>(
 ) -> Result<Run, Failure>
 where
     F: Future<Output = Result<Found, Failed>>,
-    J: Future<Output = Result<(usize, bool), Failure>>,
+    J: Future<Output = Result<Judged, Failure>>,
 {
     let mut run = Run::default();
     let mut accounts = selection.accounts.clone();
@@ -242,8 +277,13 @@ where
             }
             judged = &mut judging => judged,
         };
-        let (done, is_stopped) = judged?;
-        run.games += done;
+        let Judged {
+            games,
+            turning_points,
+            is_stopped,
+        } = judged?;
+        run.games += games;
+        run.turning_points += turning_points;
         run.lookups.push(GameLookup {
             account,
             failure: None,
@@ -317,7 +357,13 @@ fn judge_once(program: Option<&Path>, position: &str) -> Result<Vec<JudgedLine>,
     })?;
     let stop = AtomicBool::new(false);
     let ask = |position: &str, nodes, lines| engine.judge(position, nodes, lines);
-    let judged = EngineJudge { ask, stop: &stop }.judge(position, Care::Careful);
+    let reached = |_, _| {};
+    let mut judge = EngineJudge {
+        ask,
+        stop: &stop,
+        reached,
+    };
+    let judged = judge.judge(position, Care::Careful);
     judged.map_err(|Stopped| Judging::Busy)
 }
 
@@ -435,29 +481,58 @@ fn with_end(games: Vec<PlayedGame>) -> Vec<FetchedGame> {
 
 /// Finds the Turning Points in one game at a time and stores them before the
 /// next, so that the games that are done are kept whatever happens then.
-/// Returns how many were done, and whether it stopped before the last.
+/// Tells where it is when a game begins and as the Engine comes further in it.
 fn go_through(
     games: &[FetchedGame],
-    mut find: impl FnMut(&FetchedGame) -> Result<Vec<TurningPoint>, Stopped>,
-    save: impl Fn(&FetchedGame, &[TurningPoint]) -> Result<(), Failure>,
-    report: impl Fn(usize),
-) -> Result<(usize, bool), Failure> {
+    mut find: impl FnMut(
+        &FetchedGame,
+        &mut dyn FnMut(usize, usize),
+    ) -> Result<Vec<TurningPoint>, Stopped>,
+    // Returns how many of the Turning Points the page shows.
+    save: impl Fn(&FetchedGame, &[TurningPoint]) -> Result<usize, Failure>,
+    report: impl Fn(Step),
+) -> Result<Judged, Failure> {
+    let started = Instant::now();
+    let mut judged = Judged::default();
     for (done, game) in games.iter().enumerate() {
-        report(done + 1);
-        let Ok(found) = find(game) else {
-            return Ok((done, true));
+        // Once a game: worked out again within one, it would only grow.
+        let seconds_left = seconds_left(started.elapsed(), done, games.len());
+        let mut reached = |step, steps| {
+            report(Step {
+                game: done + 1,
+                step,
+                steps,
+                seconds_left,
+            });
         };
-        save(game, &found)?;
+        reached(0, 0);
+        let Ok(found) = find(game, &mut reached) else {
+            judged.is_stopped = true;
+            break;
+        };
+        judged.turning_points += save(game, &found)?;
+        judged.games += 1;
     }
-    Ok((games.len(), false))
+    Ok(judged)
 }
 
-/// The Turning Points in a game, as the Engine judges it.
+/// How long the rest of the games take if they take as long as those that are
+/// done did together. `None` until one is done.
+fn seconds_left(elapsed: Duration, done: usize, games: usize) -> Option<u64> {
+    let left = games.saturating_sub(done) as u64;
+    (done > 0).then(|| elapsed.as_secs() * left / done as u64)
+}
+
+/// The Turning Points in a game, as the Engine judges it with so many threads.
+/// `reached` is told how far it has come in the game.
 fn find(
     engine: &mut Engine,
     stop: &AtomicBool,
     game: &FetchedGame,
+    threads: usize,
+    reached: &mut dyn FnMut(usize, usize),
 ) -> Result<Vec<TurningPoint>, Stopped> {
+    engine.set_threads(threads).map_err(gave_up)?;
     engine.new_game().map_err(gave_up)?;
     let ask = |position: &str, nodes, lines| engine.judge(position, nodes, lines);
     // The Opening and the day say nothing about its Turning Points.
@@ -468,18 +543,29 @@ fn find(
         result: game.result,
         played_on: None,
     };
-    trainer::turning_points(&game, &mut EngineJudge { ask, stop })
+    let mut judge = EngineJudge { ask, stop, reached };
+    trainer::turning_points(&game, &mut judge)
 }
 
 /// The Engine as the Trainer asks it, until `stop` is set. The Engine cannot be
 /// stopped while it judges a position, which takes less than a second.
-struct EngineJudge<'a, A> {
+struct EngineJudge<'a, A, R> {
     /// Judges a position with so many positions searched and lines returned.
     ask: A,
     stop: &'a AtomicBool,
+    /// Told how far a game has come.
+    reached: R,
 }
 
-impl<A: FnMut(&str, u32, u32) -> io::Result<Vec<Line>>> Judge for EngineJudge<'_, A> {
+impl<A, R> Judge for EngineJudge<'_, A, R>
+where
+    A: FnMut(&str, u32, u32) -> io::Result<Vec<Line>>,
+    R: FnMut(usize, usize),
+{
+    fn reached(&mut self, step: usize, steps: usize) {
+        (self.reached)(step, steps);
+    }
+
     fn judge(&mut self, position: &str, care: Care) -> Result<Vec<JudgedLine>, Stopped> {
         if self.stop.load(Ordering::Relaxed) {
             return Err(Stopped);
@@ -507,6 +593,7 @@ mod tests {
         cell::{Cell, RefCell},
         future::{pending, ready},
         path::Path,
+        time::Duration,
     };
 
     use serde_json::json;
@@ -572,10 +659,10 @@ mod tests {
     ) -> (Run, Vec<i64>) {
         let judged = RefCell::new(vec![]);
         let judge = |_, games: Vec<FetchedGame>| {
-            let find = |_: &FetchedGame| Ok(vec![]);
+            let find = |_: &FetchedGame, _: &mut dyn FnMut(usize, usize)| Ok(vec![]);
             let save = |game: &FetchedGame, _: &[TurningPoint]| {
                 judged.borrow_mut().push(game.ended_at.as_second());
-                Ok(())
+                Ok(0)
             };
             ready(go_through(&games, find, save, |_| {}))
         };
@@ -761,7 +848,7 @@ mod tests {
         let (trainer, _) = with_account(Site::Lichess);
         let (sites, stop) = (Sites::default(), AtomicBool::new(false));
         let fetch = |_| ready(Err(Failed::Trainer(Failure::Progress)));
-        let judge = |_, _| ready(Ok((0, false)));
+        let judge = |_, _| ready(Ok(Judged::default()));
         let selection = selection(&trainer);
         let running = go_through_accounts(&selection, &sites, pending(), &stop, fetch, judge);
         assert!(matches!(block_on(running), Err(Failure::Progress)));
@@ -785,13 +872,21 @@ mod tests {
             let (cancel, stop) = (&cancel, &stop);
             async move {
                 if !is_cancelled {
-                    return Ok((2, true));
+                    return Ok(Judged {
+                        games: 2,
+                        turning_points: 5,
+                        is_stopped: true,
+                    });
                 }
                 cancel.notify_one();
                 // Lets the run see the cancel while the Engine still judges.
                 tokio::task::yield_now().await;
                 let is_stopped = stop.load(Ordering::Relaxed);
-                Ok((3, is_stopped))
+                Ok(Judged {
+                    games: 3,
+                    turning_points: 0,
+                    is_stopped,
+                })
             }
         };
         let cancelled = cancel.notified();
@@ -813,7 +908,75 @@ mod tests {
         let (run, is_stopped, fetches) = run_that_ends_early(false);
         assert!(!is_stopped);
         assert_eq!((run.games, run.lookups.len(), fetches), (2, 1, 1));
+        assert_eq!(run.turning_points, 5, "what it found before is kept");
         assert!(run.engine_failed);
+    }
+
+    #[test]
+    fn a_run_counts_the_turning_points_it_found() {
+        let (trainer, _) = with_account(Site::Lichess);
+        let other = Account::new(Site::Lichess, "other").unwrap();
+        with_trainer(&trainer, |trainer| trainer.add_account(&other)).unwrap();
+        let selection = selection(&trainer);
+        let (sites, stop) = (Sites::default(), AtomicBool::new(false));
+        let fetch = |_| ready(Ok(Found::default()));
+        let found = Cell::new(3);
+        let judge = |_, _| {
+            let turning_points = found.replace(4);
+            ready(Ok(Judged {
+                games: 1,
+                turning_points,
+                is_stopped: false,
+            }))
+        };
+        let running = go_through_accounts(&selection, &sites, pending(), &stop, fetch, judge);
+        let run = block_on(running).unwrap();
+        assert_eq!((run.games, run.turning_points), (2, 7));
+    }
+
+    #[test]
+    fn the_time_left_is_worked_out_from_the_games_that_are_done() {
+        let minute = Duration::from_secs(60);
+        assert_eq!(seconds_left(minute, 0, 20), None, "not before one is done");
+        assert_eq!(seconds_left(minute, 1, 20), Some(19 * 60));
+        assert_eq!(seconds_left(10 * minute, 10, 20), Some(600));
+        assert_eq!(seconds_left(minute, 20, 20), Some(0));
+    }
+
+    /// What a run tells while the Engine goes through three games of an
+    /// Account and is told twice how far each has come.
+    fn steps_of_three_games() -> Vec<Step> {
+        let games: Vec<_> = (1..=3).map(fetched).collect();
+        let told = RefCell::new(vec![]);
+        let find = |_: &FetchedGame, reached: &mut dyn FnMut(usize, usize)| {
+            reached(1, 4);
+            reached(3, 4);
+            Ok(vec![])
+        };
+        let save = |_: &FetchedGame, _: &[TurningPoint]| Ok(0);
+        go_through(&games, find, save, |step| told.borrow_mut().push(step)).unwrap();
+        told.into_inner()
+    }
+
+    #[test]
+    fn a_run_tells_how_far_it_is_within_a_game() {
+        let told = steps_of_three_games();
+        let within: Vec<_> = told.iter().map(|at| (at.game, at.step, at.steps)).collect();
+        let game = |game| [(game, 0, 0), (game, 1, 4), (game, 3, 4)];
+        assert_eq!(within, [game(1), game(2), game(3)].concat());
+    }
+
+    #[test]
+    fn the_time_left_starts_over_for_the_next_account() {
+        // The games of each Account are gone through by themselves.
+        for _account in 0..2 {
+            let told = steps_of_three_games();
+            let (first, later) = told.split_at(3);
+            assert!(first.iter().all(|at| at.seconds_left.is_none()));
+            assert!(later.iter().all(|at| at.seconds_left.is_some()));
+            // The same through a game: worked out within one, it would grow.
+            assert_eq!(later[0].seconds_left, later[2].seconds_left);
+        }
     }
 
     #[test]
@@ -841,7 +1004,7 @@ mod tests {
         let go_through = |stops_at: usize| {
             let (stored, reported) = (RefCell::new(vec![]), RefCell::new(vec![]));
             let mut asked = 0;
-            let find = |_: &FetchedGame| {
+            let find = |_: &FetchedGame, _: &mut dyn FnMut(usize, usize)| {
                 asked += 1;
                 if asked == stops_at {
                     Err(Stopped)
@@ -851,15 +1014,17 @@ mod tests {
             };
             let save = |game: &FetchedGame, _: &[TurningPoint]| {
                 stored.borrow_mut().push(game.ended_at.as_second());
-                Ok(())
+                // Two of its Turning Points are shown.
+                Ok(2)
             };
-            let report = |game| reported.borrow_mut().push(game);
+            let report = |at: Step| reported.borrow_mut().push(at.game);
             let done = go_through(&games, find, save, report).unwrap();
+            let done = (done.games, done.turning_points, done.is_stopped);
             (done, stored.into_inner(), reported.into_inner())
         };
-        assert_eq!(go_through(2), ((1, true), vec![1], vec![1, 2]));
-        assert_eq!(go_through(1), ((0, true), vec![], vec![1]));
-        assert_eq!(go_through(4), ((3, false), vec![1, 2, 3], vec![1, 2, 3]));
+        assert_eq!(go_through(2), ((1, 2, true), vec![1], vec![1, 2]));
+        assert_eq!(go_through(1), ((0, 0, true), vec![], vec![1]));
+        assert_eq!(go_through(4), ((3, 6, false), vec![1, 2, 3], vec![1, 2, 3]));
     }
 
     #[test]
@@ -882,7 +1047,15 @@ mod tests {
                 },
             ])
         };
-        let mut judge = EngineJudge { ask, stop: &stop };
+        let told = RefCell::new(vec![]);
+        let reached = |step, steps| told.borrow_mut().push((step, steps));
+        let mut judge = EngineJudge {
+            ask,
+            stop: &stop,
+            reached,
+        };
+        judge.reached(3, 80);
+        assert_eq!(*told.borrow(), [(3, 80)]);
         let lines = [
             JudgedLine {
                 score: Score::Mate(-2),
@@ -915,11 +1088,20 @@ mod tests {
             account: account.clone(),
             game: 7,
             games: 20,
+            step: 3,
+            steps: 80,
+            seconds_left: Some(300),
         };
         assert_eq!(
             serde_json::to_string(&progress).unwrap(),
-            r#"{"account":{"site":"chess-com","username":"someone"},"game":7,"games":20}"#
+            r#"{"account":{"site":"chess-com","username":"someone"},"game":7,"games":20,"step":3,"steps":80,"secondsLeft":300}"#
         );
+        let unknown = Progress {
+            seconds_left: None,
+            ..progress
+        };
+        let unknown = serde_json::to_value(&unknown).unwrap();
+        assert_eq!(unknown["secondsLeft"], json!(null));
         let run = Run {
             lookups: vec![GameLookup {
                 account: account.clone(),
@@ -931,10 +1113,11 @@ mod tests {
             }],
             engine_failed: false,
             games: 3,
+            turning_points: 5,
         };
         assert_eq!(
             serde_json::to_string(&run).unwrap(),
-            r#"{"lookups":[{"account":{"site":"chess-com","username":"someone"},"failure":"tooManyRequests"}],"limits":[{"account":{"site":"chess-com","username":"someone"},"month":"2024-02"}],"engineFailed":false,"games":3}"#
+            r#"{"lookups":[{"account":{"site":"chess-com","username":"someone"},"failure":"tooManyRequests"}],"limits":[{"account":{"site":"chess-com","username":"someone"},"month":"2024-02"}],"engineFailed":false,"games":3,"turningPoints":5}"#
         );
     }
 
@@ -1091,7 +1274,11 @@ mod tests {
             game.fetched().unwrap()
         };
 
-        let found = find(&mut engine, &stop, &mated(Side::Black)).unwrap();
+        // With another number of threads than it was started with.
+        let mut told = vec![];
+        let mut reached = |step, steps| told.push((step, steps));
+        let found = find(&mut engine, &stop, &mated(Side::Black), 2, &mut reached).unwrap();
+        assert_eq!((told[0], told.last()), ((0, 16), Some(&(14, 16))));
         let [point] = &found[..] else {
             panic!("{found:?}");
         };
@@ -1104,9 +1291,10 @@ mod tests {
         assert!(matches!(point.score_before, Some(Score::Pawns(_))));
         assert_eq!(point.score_after, Some(Score::Mate(-1)));
 
-        assert_eq!(find(&mut engine, &stop, &mated(Side::White)), Ok(vec![]));
+        let mut find = |side| find(&mut engine, &stop, &mated(side), 1, &mut |_, _| {});
+        assert_eq!(find(Side::White), Ok(vec![]));
         stop.store(true, Ordering::Relaxed);
-        assert_eq!(find(&mut engine, &stop, &mated(Side::Black)), Err(Stopped));
+        assert_eq!(find(Side::Black), Err(Stopped));
     }
 
     #[test]
@@ -1220,10 +1408,11 @@ mod tests {
                 );
                 let save = |game: &FetchedGame, found: &[TurningPoint]| {
                     with_trainer(&trainer, |trainer| {
-                        trainer.save_gone_through(&account, game.ended_at, game.speed, found)
+                        trainer.save_gone_through(&account, game.ended_at, game.speed, found)?;
+                        trainer.shown(found)
                     })
                 };
-                ready(go_through(&games, |_| Ok(vec![]), save, |_| {}))
+                ready(go_through(&games, |_, _| Ok(vec![]), save, |_| {}))
             };
             let stop = AtomicBool::new(false);
             let running = go_through_accounts(&chosen, &sites, pending(), &stop, fetch, judge);

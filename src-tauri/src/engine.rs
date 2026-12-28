@@ -70,10 +70,6 @@ pub struct Engine {
     /// How many lines it was last told to give.
     lines: u32,
     /// How many threads it was last told to use.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "the run reads it from the next commit")
-    )]
     threads: usize,
 }
 
@@ -116,10 +112,6 @@ impl Engine {
     }
 
     /// Changes how many threads it uses, between two positions.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "the run calls it from the next commit")
-    )]
     pub fn set_threads(&mut self, threads: usize) -> io::Result<()> {
         if threads != self.threads {
             let option = format!("setoption name Threads value {threads}\nisready");
