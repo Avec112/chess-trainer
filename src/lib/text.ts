@@ -440,8 +440,8 @@ export const text = {
     const better = numbered(best.san, step);
     if (!gain || (!missed && !answer)) return `${youPlayed} The engine prefers ${better}, and we cannot say why in words.`;
     const what = gain === "mate-in-one" ? "mate" : gain === "mate-in-two" ? "mate in two" : gain !== "piece" && named(gain);
-    if (missed) return `${youPlayed} ${better} ${what ? `was ${what}` : "won a piece"}.`;
-    return `${youPlayed} Then ${numbered(answer!.san, step + 1)} ${what ? `is ${what}` : "wins a piece"}. ${better} was better.`;
+    if (missed) return `${youPlayed} ${better} ${what ? `was ${what}` : "won material"}.`;
+    return `${youPlayed} Then ${numbered(answer!.san, step + 1)} ${what ? `is ${what}` : "wins material"}. ${better} was better.`;
   },
   outlooks: {
     winning: "winning",
