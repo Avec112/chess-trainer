@@ -1,6 +1,6 @@
 # Turning points: learning from the player's own games
 
-Issue: #ISSUE. Terms follow `GLOSSARY.md`. "Decided" marks what the owner decided earlier. The rest is a proposal for discussion, built on a branch while the owner was away, with no questions asked. [The assumptions](#assumptions) are listed so each can be turned down.
+Issue: #40. Terms follow `GLOSSARY.md`. "Decided" marks what the owner decided earlier. The rest is a proposal for discussion, built on a branch while the owner was away, with no questions asked. [The assumptions](#assumptions) are listed so each can be turned down.
 
 ## Why
 
@@ -15,7 +15,13 @@ The owner wants the app to go through the player's finished games, find what wen
 
 | Finding | Used for | How sure |
 |---|---|---|
-| RESEARCH-ROWS | | |
+| [Being wrong and then shown the right answer helps learning, most of all when one was sure](https://doi.org/10.1146/annurev-psych-010416-044022) | The player sees their own move beside the better one, and then finds it themselves | Good, but facts and concepts in the laboratory, not chess |
+| [Testing oneself and spreading it over time are the two best-supported ways to learn](https://doi.org/10.1177/1529100612453266) | Turning Points become Exercises that return after 1, 3 and 7 days | Strong, but school subjects |
+| [Serious study alone predicts chess skill best](https://doi.org/10.1002/acp.1106), though [another study found games played matter most and study little](https://doi.org/10.1002/acp.1834) | Training between games as an addition to playing, with no promise | Mixed: what players remember of their hours, no experiment |
+| [Among 44,000 players, deliberate practice went with faster gains than playing](https://doi.org/10.1177/09567976261452568) | The same | Abstract only; not about going through one's own games |
+| [What makes a position hard explains more of the big slips than rating or time does](https://arxiv.org/abs/1606.04956) | One line for everybody, not one per Level. Clocks are left out | Good, but endgames with six pieces in fast games |
+| [Lichess calls a drop of 15 points in the chance of winning a blunder](https://github.com/lichess-org/lila), and [a study of human play used 10](https://arxiv.org/abs/2006.01855) | Where the line for a Turning Point goes | A convention, fitted on strong players' games. Not shown to be right for learning |
+| [Lichess makes its puzzles only where the best move is more than 35 points ahead of the second](https://github.com/ornicar/lichess-puzzler) | When a Turning Point becomes an Exercise, so a good move is never called wrong | A working practice behind millions of puzzles, not research |
 
 Read as summaries and abstracts, not in full: `docs/research/2026-12-28-game-review.md` has the quotes, the links and what we could not confirm. We found no study showing that going through one's own games with an engine makes a player better. So this is a hypothesis that the app measures ([Does it work?](#does-it-work)), and the texts promise nothing.
 
@@ -45,7 +51,7 @@ From your games                              23 positions, 4 due
   ...
 ```
 
-1. **Without the Engine** the page explains what it is and offers **Download Stockfish, about N MB**. Nothing is downloaded by itself. Settings shows the Engine too, with **Remove**.
+1. **Without the Engine** the page explains what it is and offers **Download Stockfish, about 80 MB**. Nothing is downloaded by itself. Settings shows the Engine too, with **Remove**.
 2. **Go through my last games** fetches the newest rated blitz and rapid games of each Account, up to 20, that have not been gone through, and lets the Engine judge them, one game at a time. It shows "Game 7 of 20" and can be cancelled. What is done is kept.
 3. **A Turning Point** is shown on the board: the position, the move the player played and what followed, and the move the Engine prefers with its line. The words name what was there when the rules of chess can tell: mate, a Motif, or a piece that could be taken. Otherwise they say that the Engine prefers another move, and that we cannot say why.
 4. **What comes back** names at most three things that returned in several games, each with one sentence of advice and one button to train it: the Motif that fits, or the player's own positions.
@@ -58,22 +64,22 @@ The page never calls a move a mistake or a blunder, and never shows the opponent
 ## Rules
 
 - **Whose moves:** only the player's. The opponent's moves are judged to know the position, never shown as theirs to blame.
-- **The chance of winning** is worked out from the Engine's score with the formula Lichess uses: `WIN-FORMULA`. Mate counts as 100 or 0.
-- **A Turning Point** is a move by the player after which their chance of winning is at least THRESHOLD points lower than after the Engine's best move. That is the line Lichess draws for a blunder. Smaller differences are left out for everybody: they are less certain, and harder to explain.
-- **Twice:** every position gets a quick judgement (QUICK-NODES positions searched). Those that look like Turning Points get a careful one (CAREFUL-NODES, the two best moves), also of the position after the player's move. Only the careful one counts.
+- **The chance of winning** is worked out from the Engine's score with the formula Lichess uses: `100 / (1 + e^(-0.00368208 * centipawns))`, with at most 10 pawns either way. Mate counts as 100 or 0.
+- **A Turning Point** is a move by the player after which their chance of winning is at least 15 points lower than after the Engine's best move. That is the line Lichess draws for a blunder. Smaller differences are left out for everybody: they are less certain, and harder to explain.
+- **Twice:** every position gets a quick judgement (150,000 positions searched). Those that look like Turning Points get a careful one (1,500,000, with the two best moves), also of the position after the player's move. Only the careful one counts.
 - **A chance missed or a move that cost:** it is a chance missed when the player is about as well off after their move as before the opponent's last move (within 5 points). The opponent gave something, and it was not taken. Otherwise the move cost something.
 - **What was there**, from the Engine's line of three moves: the best line for a chance missed, and the opponent's answer for a move that cost.
   - Mate in one or two.
   - A Fork, Pin, Skewer or Discovered Attack, by the same rules as when we make Packs.
   - A piece that could be taken: the line starts by taking a piece or a pawn, and its side is at least two pawns ahead of before after three moves.
   - Otherwise nothing is named.
-- **An Exercise** is made when one move is clearly best: the second best move is at least EXERCISE-MARGIN points behind, as when Lichess makes its puzzles. For a chance missed it is the best move. For a move that cost, it is the opponent's best answer, and if that is not clear, the player's best move. Any mate is right, as in other Exercises.
+- **An Exercise** is made when one move is clearly best: the second best move is more than 35 points behind, as when Lichess makes its puzzles. For a chance missed it is the best move. For a move that cost, it is the opponent's best answer, and if that is not clear, the player's best move. Any mate is right, as in other Exercises.
 - **What comes back** counts, in the 40 games last gone through, the games with each thing: what was there, and whether it was missed or cost something. At least 3 games, and at most three pieces of advice, most games first. Mate missed leads to Mate in one or Mate in two, mate allowed to Defend against mate, a Motif to that Motif, and a piece that could be taken to From your games.
 - **Level** changes what is shown, not what is stored, so changing Level needs no new run.
 
 ## The Engine
 
-- **Which:** ENGINE-VERSION, the official program from the Stockfish project on GitHub, for the player's computer. The app knows the address, size and SHA-256 of each file in advance, and a file that does not match is thrown away, as for Packs.
+- **Which:** Stockfish 19, the official program from the Stockfish project on GitHub, for the player's computer. The app knows the address, size and SHA-256 of each file in advance, and a file that does not match is thrown away, as for Packs.
 - **How it runs:** as a program of its own that the app starts and talks to with text (UCI). It is not built into the app, and the app does not include or pass on a copy: the player's computer fetches it from Stockfish. Stockfish is GPL-3.0, the app is not (decided, #22; ADR 0005).
 - **Fetching rules**, as for Packs: only when the player presses the button, a wait of 10 minutes after a fetch, doubling after failures up to a day, and stored so a restart does not end it.
 - **Load:** half the cores of the computer, at most 4, and 64 MB of memory. One game takes about GAME-SECONDS seconds on the machine we measured on.
