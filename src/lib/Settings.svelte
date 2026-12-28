@@ -169,7 +169,7 @@
         <!-- Takes over the focus from the button that is gone when the Engine is fetched or removed. -->
         {#key engine.state.installed}
           <p tabindex="-1" {@attach takeLostFocus}>
-            {engine.state.installed ? text.engineInstalled(engine.state.megabytes) : text.engineNotInstalled}
+            {engine.state.installed ? text.engineInstalled : text.engineNotInstalled}
             {engine.state.installed && run.progress ? text.engineBusy : ""}
           </p>
         {/key}

@@ -376,7 +376,7 @@ export const text = {
   engineHint:
     "Turning points uses Stockfish to judge the positions of your games. Nothing else needs it, and it is never used during a game.",
   engineUnavailable: "Stockfish is not available for this kind of computer, so turning points cannot be found here.",
-  engineInstalled: (megabytes: number) => `Stockfish is on your computer, about ${megabytes} MB.`,
+  engineInstalled: "Stockfish is on your computer.",
   engineNotInstalled: "Stockfish is not on your computer.",
   engineBusy: "It is going through your games, and cannot be removed until that is done.",
   downloadEngine: (megabytes: number) => `Download Stockfish, about ${megabytes} MB`,
