@@ -60,7 +60,7 @@ From your games                              23 positions, 4 due
 7. **A Beginner** sees only the Turning Points that can be named, with a count of the others and a way to show them. The other Levels see all.
 
 8. **On the board** the player can try a move before anything is shown, and the app says what it was: the move they played in the game, the move the Engine prefers, another move that also costs, or one that holds. They can go on from there, with their own moves or the Engine's, one move at a time, and take moves back (decided, after the owner tried the page).
-9. **A bar** to the left of the board shows the Engine's judgement of White against Black in the position on the board. It moves when the board goes from the position to what the player played (decided).
+9. **A bar** to the left of the board shows the Engine's judgement of White against Black in the position on the board. It moves when the board goes from the position to what the player played. Inside it is the Engine's score in pawns, such as 1.8, or M3 for mate in three: at the bottom, on the player's side, when they are ahead, and at the top when the opponent is (decided).
 
 The page never calls a move a mistake or a blunder, and never shows the opponent.
 
@@ -87,7 +87,7 @@ The page never calls a move a mistake or a blunder, and never shows the opponent
 - **Off those lines** the Engine judges the position then and there, with a careful judgement. Without the Engine, or while it goes through games, such a move can be played but is not judged, and the page says so.
 - **The first move tried** gets one of four answers: the move played in the game, the move the Engine prefers, a move that also costs (at least 15 points below the best move, the line for a Turning Point), or a move that holds.
 - **The arrow** shows the Engine's move for the opponent. For the player's own side it is shown only when they ask for it, so they can think first.
-- **The bar** is filled by White's chance of winning in the position on the board. It shows no number, and is left empty where the position is not judged.
+- **The bar** is filled by White's chance of winning in the position on the board, and the number in it is the Engine's own score. It is left empty where the position is not judged. Along a stored line, a mate comes one move closer for each move the mating side plays.
 - **Nothing is stored**, and a move tried here is not a try at an Exercise.
 
 ## The Engine
@@ -103,7 +103,7 @@ The page never calls a move a mistake or a blunder, and never shows the opponent
 On the player's computer, in the same file as the rest:
 
 - For each game gone through: the Account and when the game ended. This is how the app knows which games are new.
-- For each Turning Point: the position, the opponent's last move, the move the player played, the Engine's two lines, the chances before and after, what was there, and whether it is an Exercise.
+- For each Turning Point: the position, the opponent's last move, the move the player played, the Engine's two lines, the chances and the Engine's scores before and after, what was there, and whether it is an Exercise.
 - Tries at the Exercises, like all others.
 
 Not stored: whole games, the opponent's name or rating, clocks, and links to the games. The games are thrown away after the Engine has judged them, as after counting. Removing the Account removes all of it. **Reset progress** removes the tries and keeps the Turning Points, as it keeps the counts.
@@ -149,7 +149,7 @@ Made without asking. Each is easy to change, and the first three are the ones th
 9. **The Engine is checked when it is fetched**, not each time it runs.
 10. **Free.** Nothing here is behind payment, and nothing prepares for it (D-18, H-19).
 11. **The player moves for both sides** when trying the position, and the Engine never answers by itself. The player presses for its move, or plays another.
-12. **The bar shows the chance of winning**, not pawns, and no number, like the words Before and After. The same judgement is behind both.
+12. **The bar is filled by the chance of winning**, like the words Before and After, since that is what a Turning Point is measured by. The number in it is in pawns, as players know it from other places (the number decided by the owner).
 13. **Trying before being shown** builds on the same finding as the Exercises: being wrong and then shown the right answer helps. For going on through a line we have no research.
 
 ## Left out
