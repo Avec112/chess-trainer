@@ -1501,8 +1501,20 @@ fn the_better_move_is_found_after_the_opponents_last_move() {
     let result = trainer.play_exercise_move("b1", "c3", 0).unwrap();
     assert!(matches!(result.outcome, MoveOutcome::WrongMove { .. }));
     let solved = solve(&mut trainer, &view);
-    assert_eq!(solved.position.last_move.unwrap().san, "Nxh4");
-    assert_eq!(solved.in_game, Some(in_game));
+    assert_eq!(solved.position.last_move.as_ref().unwrap().san, "Nxh4");
+    assert_eq!(solved.in_game, Some(in_game.clone()));
+
+    // The player can go on from there at the Turning Point: no move leads to
+    // where the Exercise starts, and the move that solved it to where it ends.
+    let point = &trainer.turning_points().unwrap().turning_points[0];
+    assert_eq!(in_game.turning_point, point.id);
+    assert_eq!(in_game.before, [] as [&str; 0]);
+    let line = ["f3h4".to_owned()];
+    let (explored, _) = trainer
+        .explore_turning_point(in_game.turning_point, &line)
+        .unwrap()
+        .unwrap();
+    assert_eq!(explored.steps[0].position, solved.position);
 }
 
 #[test]
@@ -1525,7 +1537,17 @@ fn the_answer_is_found_from_the_opponents_side() {
     );
     assert_eq!((in_game.san.as_str(), in_game.move_number), ("Nf6", 3));
     let solved = solve(&mut trainer, &view);
-    assert_eq!(solved.position.last_move.unwrap().san, "Qxf7#");
+    assert_eq!(solved.position.last_move.as_ref().unwrap().san, "Qxf7#");
+
+    // At the Turning Point, the player's own move leads to where the Exercise
+    // starts.
+    assert_eq!(in_game.before, ["g8f6"]);
+    let line = ["g8f6".to_owned(), "h5f7".to_owned()];
+    let (explored, _) = trainer
+        .explore_turning_point(in_game.turning_point, &line)
+        .unwrap()
+        .unwrap();
+    assert_eq!(explored.steps[1].position, solved.position);
 }
 
 #[test]

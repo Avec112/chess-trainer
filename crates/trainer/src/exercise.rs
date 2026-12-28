@@ -104,6 +104,12 @@ pub struct PlayedInGame {
     pub move_number: u32,
     /// The day the game ended where the player is, such as `2026-12-27`.
     pub day: String,
+    /// The Turning Point it is made from, as `explore_turning_point` takes it.
+    pub turning_point: i64,
+    /// The moves from the position of the Turning Point to where the Exercise
+    /// starts, written as `e2e4`. With the move that solves it, they are where
+    /// the player goes on from.
+    pub before: Vec<String>,
 }
 
 /// The Exercises for one Motif at one Level.

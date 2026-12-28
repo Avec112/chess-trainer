@@ -542,6 +542,11 @@ pub(crate) fn exercise(stored: &StoredTurningPoint, zone: &TimeZone) -> Option<E
         san: scene.played.san,
         move_number: point.move_number,
         day: day(stored.ended_at, zone),
+        turning_point: stored.id,
+        before: match kind {
+            ExerciseKind::Better => vec![],
+            ExerciseKind::Answer => vec![point.played.clone()],
+        },
     };
     Exercise::from_game(stored.id.to_string(), &point.start, &moves, in_game)
 }
