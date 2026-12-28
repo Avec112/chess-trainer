@@ -116,6 +116,10 @@ pub async fn fetch_engine(
     let Some(_running) = engine_use.0.start() else {
         return Ok(Some(EngineFailure::Waiting));
     };
+    // It is there already, so no wait is started for it.
+    if installed(&folder).is_some() {
+        return Ok(None);
+    }
     if !with_trainer(&trainer, |trainer| trainer.start_engine_fetch())? {
         return Ok(Some(EngineFailure::Waiting));
     }
