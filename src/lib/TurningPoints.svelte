@@ -118,19 +118,19 @@
     list?.querySelectorAll("button")[points.findIndex(({ gain }) => gain === null)]?.focus();
   }
 
-  function step(change: number) {
-    const next = points[points.indexOf(selected!) + change];
-    if (next) select(next.id);
-  }
-
   function onkeydown(event: KeyboardEvent) {
     if (!selected || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const shows = VIEWS.indexOf(view);
-    if (event.key === "ArrowUp") step(-1);
-    else if (event.key === "ArrowDown") step(1);
-    else if (event.key === "ArrowLeft") view = VIEWS[Math.max(shows - 1, 0)];
-    else if (event.key === "ArrowRight") view = VIEWS[Math.min(shows + 1, VIEWS.length - 1)];
-    else return;
+    const change = event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 1;
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      const next = points[points.indexOf(selected) + change];
+      // At the ends of the list, the key scrolls the page as usual.
+      if (!next) return;
+      select(next.id);
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      const next = VIEWS[VIEWS.indexOf(view) + change];
+      if (!next) return;
+      view = next;
+    } else return;
     event.preventDefault();
   }
 </script>
