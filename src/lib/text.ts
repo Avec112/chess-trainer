@@ -409,7 +409,7 @@ export const text = {
   adviceFound: ({ gain, missed, games, ofGames }: Advice) => {
     const where = `in ${games} of ${countOfGames(ofGames)}`;
     if (gain === "piece") {
-      return missed ? `You missed a piece you could take ${where}.` : `You left a piece that could be taken ${where}.`;
+      return missed ? `You missed material you could take ${where}.` : `You left material that could be taken ${where}.`;
     }
     return `You ${missed ? "missed" : "allowed"} ${named(gain)} ${where}.`;
   },
