@@ -2,8 +2,6 @@
 //! gets the program from the Stockfish project. The app has no copy of its own
 //! to pass on (ADR 0005).
 
-#![allow(dead_code, reason = "the commands that use this come next")]
-
 use std::{
     env::consts::{ARCH, EXE_SUFFIX, OS},
     fmt::Display,
@@ -17,10 +15,13 @@ use flate2::read::GzDecoder;
 use reqwest::{Client, StatusCode};
 use ring::digest::{Context, SHA256};
 use serde::Serialize;
-use tauri::async_runtime::spawn_blocking;
+use tauri::{AppHandle, Manager, State, async_runtime::spawn_blocking, ipc::Channel};
 use zip::ZipArchive;
 
-use crate::accounts::client_builder;
+use crate::{
+    Failure, SharedTrainer, accounts::client_builder, games::GameSearch, logged_failure,
+    with_trainer,
+};
 
 /// The version the app knows the files of. Another one needs another version
 /// of the app.
@@ -55,14 +56,100 @@ impl EngineFile {
 
 /// Why the Engine was not fetched.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "kebab-case")]
 pub enum EngineFailure {
     NoConnection,
     /// GitHub answered with something else than a file.
     Site,
     /// The file was not the one the app knows, or it could not be stored or
     /// unpacked.
+    #[serde(rename = "file")]
     Unusable,
+    /// Nothing was asked for: the wait is not over, or the Engine is in use.
+    Waiting,
+}
+
+/// Whether the Engine is in use: it is fetched or removed, or games are gone
+/// through with it. One of them at a time, since a program that runs cannot be
+/// replaced or removed on Windows.
+#[derive(Default)]
+pub struct EngineUse(pub GameSearch);
+
+/// What the UI needs to offer the Engine.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EngineStatus {
+    /// Whether Stockfish has a file for this computer.
+    available: bool,
+    installed: bool,
+    /// How much there is to fetch.
+    megabytes: u64,
+    /// `None` when it may be fetched now.
+    opens_in_minutes: Option<u32>,
+}
+
+#[tauri::command]
+pub fn engine(app: AppHandle, trainer: SharedTrainer) -> Result<EngineStatus, Failure> {
+    let file = file();
+    Ok(EngineStatus {
+        available: file.is_some(),
+        installed: installed(&folder(&app)?).is_some(),
+        megabytes: file.map_or(0, |file| file.megabytes()),
+        opens_in_minutes: with_trainer(&trainer, |trainer| {
+            trainer.engine_fetch_opens_in_minutes()
+        })?,
+    })
+}
+
+/// Fetches the Engine, and reports the percentage fetched. Returns what went
+/// wrong, if anything did. Nothing is fetched unless the player asks for it.
+#[tauri::command]
+pub async fn fetch_engine(
+    app: AppHandle,
+    trainer: SharedTrainer<'_>,
+    engine_use: State<'_, EngineUse>,
+    on_progress: Channel<u64>,
+) -> Result<Option<EngineFailure>, Failure> {
+    let file = file().ok_or_else(|| logged_failure("there is no engine for this computer"))?;
+    let folder = folder(&app)?;
+    let client = client(&app.package_info().version.to_string()).map_err(logged_failure)?;
+    let Some(_running) = engine_use.0.start() else {
+        return Ok(Some(EngineFailure::Waiting));
+    };
+    if !with_trainer(&trainer, |trainer| trainer.start_engine_fetch())? {
+        return Ok(Some(EngineFailure::Waiting));
+    }
+    let mut reported = None;
+    let on_progress = |bytes, total: u64| {
+        let percent = bytes * 100 / total.max(1);
+        if reported != Some(percent) {
+            reported = Some(percent);
+            // The fetch goes on even if its progress cannot be shown.
+            let _ = on_progress.send(percent);
+        }
+    };
+    match fetch(&client, file, &folder, on_progress).await {
+        Ok(_) => {
+            with_trainer(&trainer, |trainer| trainer.engine_fetched())?;
+            Ok(None)
+        }
+        Err(failure) => Ok(Some(failure)),
+    }
+}
+
+/// Removes the Engine from the computer. Does nothing while it is in use.
+#[tauri::command]
+pub fn remove_engine(app: AppHandle, engine_use: State<EngineUse>) -> Result<(), Failure> {
+    let Some(_running) = engine_use.0.start() else {
+        return Ok(());
+    };
+    remove(&folder(&app)?).map_err(logged_failure)
+}
+
+/// Where the Engine is kept.
+pub fn folder(app: &AppHandle) -> Result<PathBuf, Failure> {
+    let data = app.path().app_data_dir().map_err(logged_failure)?;
+    Ok(data.join("engine"))
 }
 
 /// The file for this computer. `None` where Stockfish has none, so the Engine
@@ -367,6 +454,28 @@ mod tests {
             assert!(names(folder.path()).is_empty(), "{name}");
             remove(folder.path()).unwrap();
         }
+    }
+
+    #[test]
+    fn the_ui_gets_the_names_it_knows() {
+        let names = [
+            EngineFailure::NoConnection,
+            EngineFailure::Site,
+            EngineFailure::Unusable,
+            EngineFailure::Waiting,
+        ]
+        .map(|failure| serde_json::to_value(failure).unwrap());
+        assert_eq!(names, ["no-connection", "site", "file", "waiting"]);
+        let status = EngineStatus {
+            available: true,
+            installed: false,
+            megabytes: 81,
+            opens_in_minutes: Some(10),
+        };
+        assert_eq!(
+            serde_json::to_string(&status).unwrap(),
+            r#"{"available":true,"installed":false,"megabytes":81,"opensInMinutes":10}"#
+        );
     }
 
     #[test]

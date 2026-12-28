@@ -352,6 +352,7 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(games::GameSearch::default())
         .manage(sites::Sites::default())
+        .manage(stockfish::EngineUse::default())
         .manage(updates::Updates::default())
         .setup(|app| {
             let package = app.package_info();
@@ -417,6 +418,9 @@ fn main() {
             exercises_screen,
             examples,
             packs::fetch_pack,
+            stockfish::engine,
+            stockfish::fetch_engine,
+            stockfish::remove_engine,
             start_exercises,
             start_due_exercises,
             next_exercise,

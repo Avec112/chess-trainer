@@ -37,7 +37,7 @@ pub struct GameSearch(Mutex<Option<Arc<Notify>>>);
 
 impl GameSearch {
     /// `None` if a search is running already.
-    fn start(&self) -> Option<Running<'_>> {
+    pub fn start(&self) -> Option<Running<'_>> {
         let mut running = self.lock();
         if running.is_some() {
             return None;
@@ -50,7 +50,7 @@ impl GameSearch {
         })
     }
 
-    fn cancel(&self) {
+    pub fn cancel(&self) {
         if let Some(cancel) = &*self.lock() {
             cancel.notify_one();
         }
@@ -62,9 +62,9 @@ impl GameSearch {
 }
 
 /// A search in progress. Another can start when it is dropped.
-struct Running<'a> {
+pub struct Running<'a> {
     search: &'a GameSearch,
-    cancel: Arc<Notify>,
+    pub cancel: Arc<Notify>,
 }
 
 impl Drop for Running<'_> {
