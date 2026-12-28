@@ -79,18 +79,15 @@
 </div>
 
 <style>
+  /* The words have a row of their own, so the track is as wide whatever they say. */
   .period {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 16px;
+    display: grid;
+    gap: 4px;
   }
 
   /* The two inputs lie on top of each other, on one line. */
   .track {
     position: relative;
-    flex: 1;
-    min-width: 200px;
     height: 24px;
   }
 

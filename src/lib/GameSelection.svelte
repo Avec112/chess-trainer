@@ -18,6 +18,9 @@
 
   const SPEEDS = Object.keys(text.speeds) as Speed[];
 
+  /** A stored month counts in a run also when there is no slider to show it on. */
+  const isStored = $derived(selection.fromMonth !== null || selection.toMonth !== null);
+
   const isTicked = ({ site, username }: Account) =>
     selection.accounts.some((ticked) => ticked.site === site && ticked.username === username);
 
@@ -66,21 +69,31 @@
     </div>
   </div>
 
-  <div class="group" role="group" aria-labelledby="selection-period">
-    <span id="selection-period">{text.selectionPeriod}</span>
-    {#if firstMonth}
-      <MonthRange
-        first={firstMonth}
-        last={thisMonth}
-        from={selection.fromMonth}
-        to={selection.toMonth}
-        {disabled}
-        onchange={(fromMonth, toMonth) => onchange({ ...selection, fromMonth, toMonth })}
-      />
-    {:else}
-      <span class="later">{text.periodAfterFirstRun}</span>
-    {/if}
-  </div>
+  <!-- With no Account ticked and no month stored, there is nothing to say. -->
+  {#if firstMonth || isStored || selection.accounts.length > 0}
+    <div class="group" role="group" aria-labelledby="selection-period">
+      <span id="selection-period">{text.selectionPeriod}</span>
+      {#if firstMonth}
+        <MonthRange
+          first={firstMonth}
+          last={thisMonth}
+          from={selection.fromMonth}
+          to={selection.toMonth}
+          {disabled}
+          onchange={(fromMonth, toMonth) => onchange({ ...selection, fromMonth, toMonth })}
+        />
+      {:else}
+        <div class="choices">
+          {#if isStored}
+            <span>{text.period(selection.fromMonth, selection.toMonth)}</span>
+          {/if}
+          {#if selection.accounts.length > 0}
+            <span class="later">{text.periodAfterFirstRun}</span>
+          {/if}
+        </div>
+      {/if}
+    </div>
+  {/if}
 </fieldset>
 
 <style>
