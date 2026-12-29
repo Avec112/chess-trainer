@@ -97,6 +97,16 @@ moves = [
   ["Nc6", "Develop your other knight. Your c-pawn is gone, so this square is free."],
   ["Bf4", "White brings the bishop out before moving the e-pawn."],
   ["Bf5", "Do the same. Your bishop comes out before you play e6."],
+  ["e3", "White opens the way for the other bishop."],
+  ["e6", "Defend d5 and open the way for yours."],
+  ["Bd3", "White offers to trade bishops."],
+  ["Bxd3", "Trade and make White's attack weaker."],
+  ["Qxd3", "White takes back with the queen."],
+  ["Bd6", "Offer to trade the other bishops too."],
+  ["Bxd6", "White trades."],
+  ["Qxd6", "Take back and develop your queen."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. The position is even, and all your pieces are out."],
 ]
 
 [[lines]]
@@ -110,4 +120,341 @@ moves = [
   ["Nd7", "Defend e5, and attack the pawn on c5 together with your bishop."],
   ["Nf3", "White develops a knight and attacks e5 again."],
   ["e4", "Push past and attack the knight. You have more space in the center."],
+]
+
+[[lines]]
+id = "slav-nc3-e3-bd3"
+name = "Nc3 and e3, with Bd3"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6",
+  ["e3", "White defends c4 with the bishop, but shuts in the one on c1."],
+  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
+  ["Bd3", "White offers to trade bishops at once."],
+  ["Bxd3", "Trade. Your pawns stand on light squares, so this bishop would soon have little to do."],
+  ["Qxd3", "White takes back with the queen."],
+  ["e6", "Defend d5 again and open the way for your other bishop."],
+  ["Nf3", "White develops the other knight."],
+  ["Bb4", "Develop your bishop and pin the knight on c3 to the king."],
+  ["O-O", "White castles out of the pin."],
+  ["O-O", "Castle too. Your center is solid, and all that is left is the knight on b8."],
+]
+
+[[lines]]
+id = "slav-nc3-e3-nf3"
+name = "Nc3 and e3, with cxd5"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6", "e3", "Bf5",
+  ["Nf3", "White develops the other knight."],
+  ["e6", "Defend d5 again and open the way for your other bishop."],
+  ["cxd5", "White trades pawns in the center."],
+  ["cxd5", "Take back with the c-pawn. Your knight can now go to c6."],
+  ["Bd3", "White offers to trade bishops."],
+  ["Bxd3", "Trade. Your bishop has done its job."],
+  ["Qxd3", "White takes back with the queen."],
+  ["Nc6", "Develop your knight and attack d4."],
+  ["O-O", "White castles."],
+  ["Bd6", "Develop your bishop. You are ready to castle, and all your pieces have good squares."],
+]
+
+[[lines]]
+id = "slav-nc3-e3-nh4"
+name = "Nc3 and e3, with Nh4"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6", "e3", "Bf5", "Nf3", "e6",
+  ["Nh4", "White goes after your bishop."],
+  ["Bg6", "Step back and let White trade."],
+  ["Nxg6", "White takes the bishop with the knight."],
+  ["hxg6", "Take back toward the center. The h-file is now open for your rook."],
+  ["Bd3", "White develops the bishop."],
+  ["Nbd7", "Develop your last knight and support the one on f6."],
+  ["O-O", "White castles, right in front of your open h-file."],
+  ["Bd6", "Point your bishop at h2, where your rook is aiming too."],
+]
+
+[[lines]]
+id = "slav-nc3-bf4-e3"
+name = "Nc3 and Bf4, with e3"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6",
+  ["Bf4", "White develops the bishop, but leaves c4 undefended."],
+  ["dxc4", "Take the pawn. White has no quick way to win it back."],
+  ["e3", "White attacks c4 with the bishop."],
+  ["b5", "Defend your extra pawn. Your pawn on c6 protects this one."],
+  ["a4", "White attacks b5."],
+  ["Qb6", "Defend b5 once more, so you need not push or trade."],
+  ["Nf3", "White develops a knight."],
+  ["e6", "Open the way for your bishop."],
+  ["Be2", "White develops the bishop and gets ready to castle."],
+  ["Bb4", "Pin the knight on c3, so it puts less pressure on b5."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. You are a pawn ahead, and White must prove it is worth something."],
+]
+
+[[lines]]
+id = "slav-nc3-bf4-e4"
+name = "Nc3 and Bf4, with e4"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6", "Bf4", "dxc4",
+  ["e4", "White takes the whole center and attacks c4 with the bishop."],
+  ["b5", "Defend your extra pawn. Your pawn on c6 protects this one."],
+  ["e5", "White attacks your knight, but this is a mistake. It gives you the square d5."],
+  ["Nd5", "Move the knight to the center, where it also attacks the bishop on f4."],
+  ["Nxd5", "White trades knights. This is another mistake, because it mends your pawns."],
+  ["cxd5", "Take back. You are a pawn ahead, and your pawns on b5, c4 and d5 hold each other up."],
+]
+
+[[lines]]
+id = "slav-nc3-bf4-nf3"
+name = "Nc3 and Bf4, with Nf3"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6", "Bf4", "dxc4",
+  ["Nf3", "White develops and leaves the pawn for now."],
+  ["b5", "Defend your extra pawn. Your pawn on c6 protects this one."],
+  ["e4", "White takes the whole center in return for the pawn."],
+  ["e6", "Hold back d5 and open the way for your bishop."],
+  ["Be2", "White gets ready to castle."],
+  ["Bb7", "Develop your bishop. It comes to life once you can push c5."],
+  ["O-O", "White castles."],
+  ["Be7", "Get ready to castle. You are a pawn ahead, so White has to find an attack."],
+]
+
+[[lines]]
+id = "slav-nc3-cxd5-bg5"
+name = "Exchange Variation, with Bg5"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6",
+  ["cxd5", "White trades pawns in the center."],
+  ["cxd5", "Take back with the c-pawn and keep a pawn in the center."],
+  ["Bg5", "White develops the bishop and attacks your knight."],
+  ["Nc6", "Develop your other knight. Your c-pawn is gone, so this square is free."],
+  ["e3", "White opens the way for the other bishop."],
+  ["e6", "Defend d5 and open the way for your bishop."],
+  ["Nf3", "White develops the other knight."],
+  ["Be7", "Develop your bishop and break the pin on your knight."],
+  ["Bd3", "White develops the bishop toward your king."],
+  ["O-O", "Castle. Your king is safe."],
+  ["O-O", "White castles."],
+  ["h6", "Ask the bishop to decide. This also keeps White's pieces from meeting on h7."],
+]
+
+[[lines]]
+id = "slav-bg5-e3"
+name = "Slav Defense, with Bg5 and e3"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6", "Bg5", "dxc4",
+  ["e3", "White attacks c4 with the bishop."],
+  ["b5", "Defend your extra pawn. Your pawn on c6 protects this one."],
+  ["Nf3", "White develops the other knight."],
+  ["e6", "Support your center and open the way for your bishop."],
+  ["Be2", "White gets ready to castle."],
+  ["Bb7", "Develop your bishop and defend c6."],
+  ["O-O", "White castles."],
+  ["Be7", "Break the pin and get ready to castle. You are still a pawn ahead."],
+]
+
+[[lines]]
+id = "slav-bg5-bxf6"
+name = "Slav Defense, with Bg5 and Bxf6"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6", "Bg5", "dxc4",
+  ["Bxf6", "White trades the bishop for your knight. This is a mistake, because it does not win the pawn back."],
+  ["exf6", "Take back and open the way for your bishop on f8."],
+  ["e3", "White attacks c4 with the bishop."],
+  ["Be6", "Defend your extra pawn and develop."],
+  ["Nf3", "White develops the other knight."],
+  ["Nd7", "Develop your knight. It can go to b6 and defend c4 once more."],
+  ["Be2", "White gets ready to castle."],
+  ["Bd6", "Develop your bishop. You are ready to castle."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. You have an extra pawn and both bishops."],
+]
+
+[[lines]]
+id = "slav-nf3-e3-nc3"
+name = "Main Line, with e3"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6", "Nf3", "dxc4",
+  ["e3", "White goes for the pawn at once instead of stopping b5."],
+  ["b5", "Defend your extra pawn. Your pawn on c6 protects this one."],
+  ["a4", "White attacks b5."],
+  ["b4", "Push past and chase the knight away from the center."],
+  ["Na2", "White moves the knight, but it stands badly on the edge."],
+  ["e6", "Give the pawn back and finish your development instead."],
+  ["Bxc4", "White wins the pawn back."],
+  ["Be7", "Get ready to castle."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your next goal is c5, which frees your pieces."],
+]
+
+[[lines]]
+id = "slav-nf3-bg5"
+name = "Main Line, with Bg5"
+moves = [
+  "d4", "d5", "c4", "c6", "Nc3", "Nf6", "Nf3", "dxc4",
+  ["Bg5", "White develops the bishop and leaves the pawn."],
+  ["b5", "Defend your extra pawn. Your pawn on c6 protects this one."],
+  ["e4", "White takes the whole center."],
+  ["b4", "Chase the knight, which defends e4."],
+  ["Na4", "White moves the knight, and nothing defends e4 any more."],
+  ["Nxe4", "Take the pawn and attack the bishop on g5. You are two pawns ahead."],
+]
+
+[[lines]]
+id = "slav-nf3-e3"
+name = "Nf3 and e3, with Bd3"
+moves = [
+  "d4", "d5", "c4", "c6", "Nf3", "Nf6",
+  ["e3", "White defends c4, but shuts in the bishop on c1."],
+  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
+  ["Bd3", "White offers to trade bishops."],
+  ["Bxd3", "Trade. White loses the bishop that stands best."],
+  ["Qxd3", "White takes back with the queen."],
+  ["e6", "Defend d5 again and open the way for your other bishop."],
+  ["O-O", "White castles."],
+  ["Nbd7", "Develop your knight and prepare c5 or e5 later."],
+  ["Nc3", "White develops the last knight."],
+  ["Bb4", "Develop your bishop and put pressure on the knight. You are ready to castle."],
+]
+
+[[lines]]
+id = "slav-nf3-g3"
+name = "Nf3, with g3"
+moves = [
+  "d4", "d5", "c4", "c6", "Nf3", "Nf6",
+  ["g3", "White prepares to put the bishop on g2."],
+  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
+  ["Bg2", "White's bishop looks at your pawn on d5."],
+  ["e6", "Defend d5 again. The bishop on g2 now bites on a wall of pawns."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your bishop and get ready to castle."],
+  ["Nc3", "White develops the last knight and attacks d5 again."],
+  ["O-O", "Castle. Your center is solid, and your bishop stands well on f5."],
+]
+
+[[lines]]
+id = "slav-nf3-bf4"
+name = "Nf3, with Bf4"
+moves = [
+  "d4", "d5", "c4", "c6", "Nf3", "Nf6",
+  ["Bf4", "White develops the bishop, but leaves c4 undefended."],
+  ["dxc4", "Take the pawn. White has no quick way to win it back."],
+  ["e3", "White attacks c4 with the bishop."],
+  ["b5", "Defend your extra pawn. Your pawn on c6 protects this one."],
+  ["a4", "White attacks b5."],
+  ["e6", "Open the way for your bishop, so you can castle soon."],
+  ["Be2", "White gets ready to castle."],
+  ["Bb4+", "Give check and develop at the same time."],
+  ["Nc3", "White blocks the check."],
+  ["O-O", "Castle. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "slav-e3-nc3"
+name = "Slav Defense, with e3 and Qb3"
+moves = [
+  "d4", "d5", "c4", "c6", "e3", "Nf6",
+  ["Nc3", "White develops a knight and attacks d5 once more."],
+  ["Bf5", "Bring your bishop out before you play e6, which would shut it in."],
+  ["cxd5", "White trades pawns, to hit the squares your bishop has left."],
+  ["cxd5", "Take back with the c-pawn and keep a pawn in the center."],
+  ["Qb3", "White attacks both b7 and d5."],
+  ["Nc6", "Develop and let White take on b7. The queen will lose time there."],
+  ["Qxb7", "White takes the pawn."],
+  ["Bd7", "Defend the knight. Now you threaten Rb8, which chases the queen."],
+  ["Qb3", "White brings the queen back to safety."],
+  ["e5", "Open the center while White is behind in development."],
+  ["dxe5", "White takes the pawn."],
+  ["Nxe5", "Take back. You are a pawn behind, but your pieces are out and White's king is still in the center."],
+]
+
+[[lines]]
+id = "slav-exchange-bg5"
+name = "Exchange Variation, with Bxf6"
+moves = [
+  "d4", "d5", "c4", "c6", "cxd5", "cxd5", "Nc3", "Nf6",
+  ["Bg5", "White develops the bishop and attacks your knight."],
+  ["Nc6", "Develop your other knight. Your c-pawn is gone, so this square is free."],
+  ["Bxf6", "White trades the bishop to double your pawns."],
+  ["exf6", "Take back and open the way for your bishop on f8."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Be6", "Defend d5. You have both bishops, and Bd6 and castling come next."],
+]
+
+[[lines]]
+id = "slav-exchange-e3"
+name = "Exchange Variation, with e3"
+moves = [
+  "d4", "d5", "c4", "c6", "cxd5", "cxd5", "Nc3", "Nf6", "Nf3", "Nc6",
+  ["e3", "White defends d4, but shuts in the bishop on c1."],
+  ["e6", "Defend d5 and open the way for your bishop."],
+  ["Bd3", "White develops the bishop toward your king."],
+  ["Bd6", "Do the same with yours."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. The position is even, and you can prepare e5 to free your bishop on c8."],
+]
+
+[[lines]]
+id = "slav-exchange-bf4"
+name = "Exchange Variation, with Bf4"
+moves = [
+  "d4", "d5", "c4", "c6", "cxd5", "cxd5", "Nc3", "Nf6",
+  ["Bf4", "White brings the bishop out before moving the e-pawn."],
+  ["Nc6", "Develop your other knight. Your c-pawn is gone, so this square is free."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Bf5", "Do as White did. Your bishop comes out before you play e6."],
+  ["Bd3", "White offers to trade bishops."],
+  ["Bxd3", "Trade and make White's attack weaker."],
+  ["Qxd3", "White takes back with the queen."],
+  ["e6", "Defend d5 and open the way for your other bishop."],
+  ["Nf3", "White develops the last knight."],
+  ["Bd6", "Offer to trade White's other good bishop too. You are ready to castle."],
+]
+
+[[lines]]
+id = "slav-c5-dxe5"
+name = "Slav Defense, with c5 and dxe5"
+moves = [
+  "d4", "d5", "c4", "c6", "c5", "e5",
+  ["dxe5", "White takes the pawn, but gives up the one on c5."],
+  ["Bxc5", "Take back with your bishop. It points at f2."],
+  ["Nf3", "White develops and defends e5."],
+  ["Ne7", "Develop your knight. From here it can go to g6 and attack e5."],
+  ["e3", "White closes the way to f2."],
+  ["O-O", "Castle. Your king is safe before you go after e5."],
+  ["Bd3", "White develops the bishop toward your king."],
+  ["Ng6", "Attack e5 and guard your kingside. You stand better in the center."],
+]
+
+[[lines]]
+id = "slav-bf4"
+name = "Slav Defense, with an Early Bf4"
+moves = [
+  "d4", "d5", "c4", "c6",
+  ["Bf4", "White develops the bishop, but leaves c4 undefended."],
+  ["dxc4", "Take the pawn. White has no quick way to win it back."],
+  ["e3", "White attacks c4 with the bishop."],
+  ["b5", "Defend your extra pawn. Your pawn on c6 protects this one."],
+  ["a4", "White attacks b5."],
+  ["Bb7", "Defend c6, so your pawns stay together after a trade on b5."],
+  ["Nf3", "White develops a knight."],
+  ["e6", "Open the way for your other bishop."],
+  ["Be2", "White gets ready to castle."],
+  ["Bb4+", "Give check and develop at the same time."],
+  ["Nc3", "White blocks the check."],
+  ["Nf6", "Develop your knight. You are a pawn ahead and ready to castle."],
+]
+
+[[lines]]
+id = "slav-e4"
+name = "Slav Defense, with e4"
+moves = [
+  "d4", "d5", "c4", "c6",
+  ["e4", "White gives up a pawn to open the center. This is risky."],
+  ["dxe4", "Take the pawn."],
+  ["Nc3", "White attacks your pawn on e4."],
+  ["Nf6", "Defend it and develop."],
+  ["f3", "White offers the pawn for good, to get pieces out quickly."],
+  ["exf3", "Take it. You are now ahead, and White must hurry."],
+  ["Nxf3", "White takes back with the knight."],
+  ["Bg4", "Develop your bishop and put pressure on the knight that defends d4. You are a pawn ahead."],
 ]

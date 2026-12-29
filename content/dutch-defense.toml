@@ -1,0 +1,701 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+# Black plays the Stonewall when White's bishop is shut in by e3, or stands on g2.
+# When White's bishop on c1 can come out, Black plays Be7 or Bb4, with b6 and Bb7.
+id = "dutch-defense"
+name = "Dutch Defense"
+eco = "A80"
+article = "https://en.wikipedia.org/wiki/Dutch_Defence"
+side = "black"
+group = "black-vs-d4"
+shows = 2
+description = "Answer 1. d4 with 1...f5, take control of e4 and attack on the kingside. The plans are clear, but the f-pawn leaves your king a little open."
+recommended_by = ["https://www.chess.com/article/view/black-chess-openings-for-beginners"]
+recommended_as = "Stonewall Setup"
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "moderate-to-high"
+ratings = [800, 2200]
+page = "https://taketaketake.com/openings/dutch-defence"
+
+[[lines]]
+id = "dutch-stonewall"
+name = "Stonewall Variation"
+moves = [
+  ["d4", "White takes space in the center and opens the way for the bishop on c1."],
+  ["f5", "Take control of e4 with a pawn. Your game will be on the kingside, but take care of your king."],
+  ["c4", "White takes more space and controls d5."],
+  ["Nf6", "Develop a knight and take more control of e4."],
+  ["g3", "White prepares to put the bishop on g2."],
+  ["e6", "Open the way for your bishop and prepare d5."],
+  ["Bg2", "White's bishop looks at e4 and d5."],
+  ["d5", "Build your wall. The pawns on d5 and f5 hold e4 together."],
+  ["Nf3", "White develops a knight."],
+  ["c6", "Complete the Stonewall. The pawns on c6, d5, e6 and f5 defend each other and stop White's bishop."],
+  ["O-O", "White castles."],
+  ["Bd6", "Develop your bishop to its best square and point it at White's king."],
+  ["b3", "White wants to trade off your good bishop with Ba3."],
+  ["Qe7", "Stop Ba3 and get ready to castle."],
+  ["Bb2", "White puts the bishop on the long diagonal instead."],
+  ["O-O", "Castle. Your king is safe behind the wall."],
+  ["Nbd2", "White develops the last knight."],
+  ["Ne4", "Put your knight on the square your pawns have secured. This is the point of the Stonewall."],
+]
+
+[[lines]]
+id = "dutch-c4-e3"
+name = "Stonewall, with c4 and e3"
+moves = [
+  "d4", "f5", "c4", "Nf6",
+  ["Nc3", "White develops a knight and looks at e4 and d5."],
+  ["e6", "Open the way for your bishop and prepare d5."],
+  ["e3", "White opens the way for one bishop, but shuts in the other."],
+  ["d5", "Build the Stonewall. White's bishop on c1 cannot come out and trouble you."],
+  ["Nf3", "White develops the other knight."],
+  ["c6", "Complete the wall. The pawns on c6, d5, e6 and f5 defend each other."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Bd6", "Develop your bishop to its best square and point it at the kingside."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your king is safe behind the wall."],
+  ["Qc2", "White looks at e4 and f5."],
+  ["Ne4", "Put your knight on the square your pawns have secured. Next, your queen can go to f6 and h6."],
+]
+
+[[lines]]
+id = "dutch-c4-nf3"
+name = "c4 and Nc3, with Nf3"
+moves = [
+  "d4", "f5", "c4", "Nf6", "Nc3", "e6",
+  ["Nf3", "White keeps the way open for the bishop on c1, so the Stonewall works less well here."],
+  ["Bb4", "Pin the knight that fights for e4."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["O-O", "White castles."],
+  ["Bb7", "Develop your bishop. Your pawn, knight and bishop all control e4."],
+  ["Qc2", "White looks at e4 too."],
+  ["Bxc3", "Trade your bishop for the knight that controls e4."],
+  ["bxc3", "White takes back."],
+  ["Ne4", "Put your knight on the square you have fought for."],
+]
+
+[[lines]]
+id = "dutch-c4-nf3-bd2"
+name = "c4 and Nc3, with Bd2"
+moves = [
+  "d4", "f5", "c4", "Nf6", "Nc3", "e6", "Nf3", "Bb4",
+  ["Bd2", "White breaks the pin."],
+  ["O-O", "Castle. Your king is safe."],
+  ["e3", "White opens the way for the other bishop."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Bb7", "Develop your bishop. Your pawn, knight and bishop all control e4."],
+  ["O-O", "White castles."],
+  ["Bxc3", "Trade your bishop for the knight that controls e4."],
+  ["Bxc3", "White takes back."],
+  ["Ne4", "Put your knight in the center, where it also attacks the bishop on c3."],
+]
+
+[[lines]]
+id = "dutch-c4-bg5"
+name = "c4 and Nc3, with Bg5"
+moves = [
+  "d4", "f5", "c4", "Nf6", "Nc3", "e6",
+  ["Bg5", "White pins your knight to the queen."],
+  ["Be7", "Break the pin and get ready to castle."],
+  ["e3", "White opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nf3", "White develops the other knight."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Bb7", "Develop your bishop. Your pawn, knight and bishop all control e4."],
+  ["O-O", "White castles."],
+  ["Ne4", "Go to the square you control and offer to trade pieces."],
+  ["Bxe7", "White trades bishops."],
+  ["Qxe7", "Take back. Your pieces are out, and your knight stands strong on e4."],
+]
+
+[[lines]]
+id = "dutch-c4-bg5-bxf6"
+name = "c4 and Nc3, with Bxf6"
+moves = [
+  "d4", "f5", "c4", "Nf6", "Nc3", "e6", "Bg5", "Be7",
+  ["Bxf6", "White trades the bishop for your knight."],
+  ["Bxf6", "Take back with the bishop. It now looks at d4."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle. Your king is safe."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["d6", "Prepare to push e5."],
+  ["Bd3", "White develops the bishop."],
+  ["Nc6", "Develop your knight and support e5."],
+  ["O-O", "White castles."],
+  ["e5", "Open the way for your bishops. You have both of them, and White does not."],
+]
+
+[[lines]]
+id = "dutch-c4-bf4"
+name = "c4 and Nc3, with Bf4"
+moves = [
+  "d4", "f5", "c4", "Nf6", "Nc3", "e6",
+  ["Bf4", "White develops the bishop before moving the e-pawn."],
+  ["Bb4", "Pin the knight that fights for e4."],
+  ["e3", "White opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nf3", "White develops the other knight."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Bb7", "Develop your bishop. Your pawn, knight and bishop all control e4."],
+  ["O-O", "White castles."],
+  ["Bxc3", "Trade your bishop for the knight that controls e4."],
+  ["bxc3", "White takes back."],
+  ["Ne4", "Put your knight on the square you have fought for."],
+]
+
+[[lines]]
+id = "dutch-c4-nf3-e3"
+name = "Stonewall, with c4 and Nf3"
+moves = [
+  "d4", "f5", "c4", "Nf6",
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["e6", "Open the way for your bishop and prepare d5."],
+  ["e3", "White opens the way for one bishop, but shuts in the other."],
+  ["d5", "Build the Stonewall. White's bishop on c1 cannot come out and trouble you."],
+  ["Nc3", "White develops the other knight."],
+  ["c6", "Complete the wall. The pawns on c6, d5, e6 and f5 defend each other."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Bd6", "Develop your bishop to its best square and point it at the kingside."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your king is safe behind the wall."],
+  ["b3", "White prepares to develop the last bishop."],
+  ["Ne4", "Put your knight on the square your pawns have secured."],
+]
+
+[[lines]]
+id = "dutch-c4-early-e3"
+name = "Stonewall, with c4 and an Early e3"
+moves = [
+  "d4", "f5", "c4", "Nf6",
+  ["e3", "White opens the way for one bishop, but shuts in the other."],
+  ["e6", "Open the way for your bishop and prepare d5."],
+  ["Nc3", "White develops a knight."],
+  ["d5", "Build the Stonewall. White's bishop on c1 cannot come out and trouble you."],
+  ["Nf3", "White develops the other knight."],
+  ["c6", "Complete the wall. The pawns on c6, d5, e6 and f5 defend each other."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Bd6", "Develop your bishop to its best square and point it at the kingside."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Next, put your knight on e4."],
+]
+
+[[lines]]
+id = "dutch-bf4-nf3"
+name = "London System, with Nf3"
+moves = [
+  "d4", "f5",
+  ["Bf4", "White develops the bishop first. This is the London System."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["e3", "White opens the way for the other bishop."],
+  ["e6", "Open the way for your bishop."],
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["Be7", "Get ready to castle. The Stonewall works less well when White's bishop is already out."],
+  ["Be2", "White gets ready to castle."],
+  ["O-O", "Castle. Your king is safe."],
+  ["O-O", "White castles too."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["c4", "White takes more space."],
+  ["Bb7", "Develop your bishop. Your pawn, knight and bishop all control e4."],
+  ["Nc3", "White develops the last knight."],
+  ["Ne4", "Put your knight on the square you control."],
+]
+
+[[lines]]
+id = "dutch-bf4-bd3"
+name = "London System, with Bd3"
+moves = [
+  "d4", "f5", "Bf4", "Nf6", "e3", "e6",
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Be7", "Get ready to castle. The Stonewall works less well when White's bishop is already out."],
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["O-O", "Castle. Your king is safe."],
+  ["O-O", "White castles too."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Nbd2", "White fights for e4."],
+  ["Bb7", "Develop your bishop and win that fight."],
+  ["c4", "White takes more space."],
+  ["Nh5", "Go after the bishop on f4, so you get both bishops."],
+]
+
+[[lines]]
+id = "dutch-bf4-nc3"
+name = "London System, with Nc3"
+moves = [
+  "d4", "f5", "Bf4", "Nf6",
+  ["Nc3", "White develops a knight and wants to push e4."],
+  ["e6", "Open the way for your bishop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Bb4", "Pin the knight that fights for e4."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Bxc3+", "Trade your bishop for the knight that controls e4."],
+  ["bxc3", "White takes back."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["O-O", "White castles."],
+  ["Bb7", "Develop your bishop. You control e4, and White has doubled pawns."],
+]
+
+[[lines]]
+id = "dutch-nf3-bf4"
+name = "Nf3, with Bf4"
+moves = [
+  "d4", "f5",
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["Bf4", "White brings the bishop out before moving the e-pawn."],
+  ["e6", "Open the way for your bishop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Be7", "Get ready to castle. The Stonewall works less well when White's bishop is already out."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["O-O", "Castle. Your king is safe."],
+  ["O-O", "White castles too."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["c4", "White takes more space."],
+  ["Bb7", "Develop your bishop. Your pawn, knight and bishop all control e4."],
+  ["Nc3", "White develops the last knight."],
+  ["Ne4", "Put your knight on the square you control."],
+]
+
+[[lines]]
+id = "dutch-nf3-e3"
+name = "Stonewall, with Nf3 and e3"
+moves = [
+  "d4", "f5", "Nf3", "Nf6",
+  ["e3", "White opens the way for one bishop, but shuts in the other."],
+  ["e6", "Open the way for your bishop and prepare d5."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["d5", "Build the Stonewall. White's bishop on c1 cannot come out and trouble you."],
+  ["O-O", "White castles."],
+  ["Bd6", "Develop your bishop to its best square and point it at White's king."],
+  ["c4", "White attacks your center."],
+  ["c6", "Complete the wall. The pawns on c6, d5, e6 and f5 defend each other."],
+  ["b3", "White wants to trade off your good bishop with Ba3."],
+  ["Qe7", "Stop Ba3 and get ready to castle."],
+  ["Bb2", "White puts the bishop on the long diagonal instead."],
+  ["O-O", "Castle. Next, put your knight on e4."],
+]
+
+[[lines]]
+id = "dutch-nf3-bg5"
+name = "Nf3, with Bg5"
+moves = [
+  "d4", "f5", "Nf3", "Nf6",
+  ["Bg5", "White attacks your knight."],
+  ["e6", "Open the way for your bishop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Be7", "Break the pin and get ready to castle."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["O-O", "Castle. Your king is safe."],
+  ["O-O", "White castles too."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Nbd2", "White fights for e4."],
+  ["Bb7", "Develop your bishop and win that fight."],
+  ["c4", "White takes more space."],
+  ["Ne4", "Go to the square you control and offer to trade pieces."],
+]
+
+[[lines]]
+id = "dutch-nf3-bg5-bxf6"
+name = "Nf3, with Bg5 and Bxf6"
+moves = [
+  "d4", "f5", "Nf3", "Nf6", "Bg5", "e6",
+  ["Bxf6", "White trades the bishop for your knight."],
+  ["Qxf6", "Take back with the queen, which stands well here."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Bd3", "White develops the bishop."],
+  ["Bb7", "Develop your bishop to the long diagonal."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your other bishop and get ready to castle."],
+  ["Nbd2", "White fights for e4."],
+  ["O-O", "Castle. You have both bishops."],
+]
+
+[[lines]]
+id = "dutch-nf3-nc3"
+name = "Nf3, with Nc3"
+moves = [
+  "d4", "f5", "Nf3", "Nf6",
+  ["Nc3", "White wants to push e4."],
+  ["e6", "Open the way for your bishop."],
+  ["Bg5", "White pins your knight to the queen, to push e4 next."],
+  ["Bb4", "Pin the knight that fights for e4."],
+  ["e3", "White opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Bxc3+", "Trade your bishop for the knight that controls e4."],
+  ["bxc3", "White takes back."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bxf6", "White takes your knight."],
+  ["Qxf6", "Take back with the queen. White has doubled pawns, and d6 and e5 come next."],
+]
+
+[[lines]]
+id = "dutch-nf3-g3"
+name = "Stonewall, with Nf3 and g3"
+moves = [
+  "d4", "f5", "Nf3", "Nf6",
+  ["g3", "White prepares to put the bishop on g2."],
+  ["e6", "Open the way for your bishop and prepare d5."],
+  ["Bg2", "White's bishop looks at e4 and d5."],
+  ["d5", "Build your wall. The pawns on d5 and f5 hold e4 together."],
+  ["O-O", "White castles."],
+  ["Bd6", "Develop your bishop to its best square and point it at White's king."],
+  ["c4", "White attacks your center."],
+  ["c6", "Complete the Stonewall. The pawns on c6, d5, e6 and f5 defend each other."],
+  ["Nc3", "White develops the last knight."],
+  ["O-O", "Castle. Next, put your knight on e4."],
+]
+
+[[lines]]
+id = "dutch-e3-bd3"
+name = "Stonewall, with e3 and Bd3"
+moves = [
+  "d4", "f5",
+  ["e3", "White opens the way for one bishop, but shuts in the other."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["e6", "Defend f5 and prepare d5."],
+  ["Nf3", "White develops a knight."],
+  ["d5", "Build the Stonewall. White's bishop on c1 cannot come out and trouble you."],
+  ["O-O", "White castles."],
+  ["Bd6", "Develop your bishop to its best square and point it at White's king."],
+  ["c4", "White attacks your center."],
+  ["c6", "Complete the wall. The pawns on c6, d5, e6 and f5 defend each other."],
+  ["Nc3", "White develops the last knight."],
+  ["O-O", "Castle. Your king is safe behind the wall."],
+  ["b3", "White prepares to develop the last bishop."],
+  ["Ne4", "Put your knight on the square your pawns have secured."],
+]
+
+[[lines]]
+id = "dutch-e3-nf3"
+name = "Stonewall, with e3 and Nf3"
+moves = [
+  "d4", "f5", "e3", "Nf6",
+  ["Nf3", "White develops a knight."],
+  ["e6", "Open the way for your bishop and prepare d5."],
+  ["c4", "White takes more space and controls d5."],
+  ["d5", "Build the Stonewall. White's bishop on c1 cannot come out and trouble you."],
+  ["Nc3", "White develops the other knight."],
+  ["c6", "Complete the wall. The pawns on c6, d5, e6 and f5 defend each other."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Bd6", "Develop your bishop to its best square and point it at the kingside."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Next, put your knight on e4."],
+]
+
+[[lines]]
+id = "dutch-e3-f4"
+name = "White's Stonewall, with e3 and f4"
+moves = [
+  "d4", "f5", "e3", "Nf6",
+  ["f4", "White builds a wall too and shuts in the bishop on c1."],
+  ["e6", "Open the way for your bishop."],
+  ["Nf3", "White develops a knight and looks at e5."],
+  ["b6", "Make room for your bishop on b7. White cannot push e4 to close its way."],
+  ["Bd3", "White develops the bishop."],
+  ["Bb7", "Develop your bishop to the long diagonal, where it is much better than White's on c1."],
+  ["O-O", "White castles."],
+  ["c5", "Attack White's center from the side."],
+  ["c3", "White supports d4."],
+  ["Be7", "Get ready to castle."],
+  ["Nbd2", "White develops the last knight."],
+  ["O-O", "Castle. You control e4, and your bishop is the best piece on the board."],
+]
+
+[[lines]]
+id = "dutch-f4"
+name = "White's Stonewall, with an Early f4"
+moves = [
+  "d4", "f5",
+  ["f4", "White stops your f-pawn, but gives you the square e4."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["Nf3", "White develops a knight and looks at e5."],
+  ["e6", "Open the way for your bishop."],
+  ["e3", "White defends d4 and f4, but shuts in the bishop on c1."],
+  ["b6", "Make room for your bishop on b7. White cannot push e4 to close its way."],
+  ["Bd3", "White develops the bishop."],
+  ["Bb7", "Develop your bishop to the long diagonal."],
+  ["O-O", "White castles."],
+  ["c5", "Attack White's center from the side. You have the better bishop."],
+]
+
+[[lines]]
+id = "dutch-nc3-bg5"
+name = "Nc3, with Bg5"
+moves = [
+  "d4", "f5",
+  ["Nc3", "White wants to push e4 at once."],
+  ["Nf6", "Develop a knight and stop it."],
+  ["Bg5", "White attacks the knight that stops e4."],
+  ["d5", "Stop e4 with a pawn too."],
+  ["Bxf6", "White trades the bishop to double your pawns."],
+  ["exf6", "Take back and open the way for your bishop on f8."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Be6", "Defend d5 and develop."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Qd7", "Defend f5 and make room to castle on the queenside."],
+  ["Nf3", "White develops the last knight."],
+  ["g6", "Defend f5 with a pawn too."],
+  ["O-O", "White castles."],
+  ["Bd6", "Develop your last bishop. You have both of them, and White cannot push e4."],
+]
+
+[[lines]]
+id = "dutch-nc3-bf4"
+name = "Nc3, with Bf4"
+moves = [
+  "d4", "f5", "Nc3", "Nf6",
+  ["Bf4", "White develops the bishop before moving the e-pawn."],
+  ["e6", "Open the way for your bishop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Bb4", "Pin the knight that fights for e4."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Bxc3+", "Trade your bishop for the knight that controls e4."],
+  ["bxc3", "White takes back."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["O-O", "White castles."],
+  ["Bb7", "Develop your bishop. You control e4, and White has doubled pawns."],
+]
+
+[[lines]]
+id = "dutch-nc3-e4"
+name = "Nc3, with e4"
+moves = [
+  "d4", "f5", "Nc3", "Nf6",
+  ["e4", "White gives up a pawn to open the game."],
+  ["fxe4", "Take the pawn."],
+  ["Bg5", "White attacks the knight that defends e4."],
+  ["g6", "Prepare to put your bishop on g7. White can win the pawn back, but you get a good position."],
+  ["Bxf6", "White takes the knight."],
+  ["exf6", "Take back and open the way for your bishop and queen."],
+  ["Nxe4", "White wins the pawn back."],
+  ["d5", "Chase the knight and take the center."],
+  ["Ng3", "White moves the knight to safety."],
+  ["Bg7", "Get ready to castle. You have both bishops and a pawn in the center."],
+]
+
+[[lines]]
+id = "dutch-staunton"
+name = "Staunton Gambit"
+moves = [
+  "d4", "f5",
+  ["e4", "White gives up a pawn to open the game. This is the Staunton Gambit."],
+  ["fxe4", "Take the pawn."],
+  ["Nc3", "White attacks e4."],
+  ["Nf6", "Defend the pawn and develop."],
+  ["Bg5", "White attacks the knight that defends e4."],
+  ["g6", "Prepare to put your bishop on g7. White can win the pawn back, but you get a good position."],
+  ["Bxf6", "White takes the knight."],
+  ["exf6", "Take back and open the way for your bishop and queen."],
+  ["Nxe4", "White wins the pawn back."],
+  ["d5", "Chase the knight and take the center."],
+  ["Ng3", "White moves the knight to safety."],
+  ["Bg7", "Get ready to castle."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle. You have both bishops and a safe king."],
+]
+
+[[lines]]
+id = "dutch-staunton-f3"
+name = "Staunton Gambit, with Nc3 and f3"
+moves = [
+  "d4", "f5", "e4", "fxe4", "Nc3", "Nf6",
+  ["f3", "White offers the pawn for good, to get pieces out quickly."],
+  ["d5", "Defend e4 and take space in the center. It is safer than taking on f3."],
+  ["fxe4", "White takes back."],
+  ["dxe4", "Take back. You are still a pawn ahead."],
+  ["Bg5", "White attacks the knight that defends e4."],
+  ["Bf5", "Defend e4 with the bishop and develop."],
+  ["Nge2", "White brings the knight to g3, to attack e4 and your bishop."],
+  ["e6", "Defend your bishop and open the way for the other one."],
+  ["Ng3", "White attacks e4 a second time."],
+  ["Be7", "Break the pin and get ready to castle."],
+]
+
+[[lines]]
+id = "dutch-e4-f3"
+name = "Staunton Gambit, with an Early f3"
+moves = [
+  "d4", "f5", "e4", "fxe4",
+  ["f3", "White offers the pawn for good, to get pieces out quickly."],
+  ["d5", "Defend e4 and take space in the center."],
+  ["fxe4", "White takes back."],
+  ["dxe4", "Take back. You are still a pawn ahead."],
+  ["Nc3", "White attacks e4."],
+  ["Nf6", "Defend the pawn and develop."],
+  ["Bg5", "White attacks the knight that defends e4."],
+  ["Bf5", "Defend e4 with the bishop and develop."],
+  ["Nge2", "White brings the knight to g3, to attack e4 and your bishop."],
+  ["e6", "Defend your bishop and open the way for the other one. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "dutch-e4-qh5-qe5"
+name = "Staunton Gambit, with Qh5+ and Qe5"
+moves = [
+  "d4", "f5", "e4", "fxe4",
+  ["Qh5+", "White gives check, but the queen comes out too early."],
+  ["g6", "Block the check and attack the queen."],
+  ["Qe5", "White attacks the rook on h8, but this is a mistake."],
+  ["Nf6", "Close the way to the rook and develop."],
+  ["Nc3", "White attacks e4, but this is a mistake. The queen has few squares left."],
+  ["Nc6", "Develop and attack the queen again."],
+  ["Qf4", "White saves the queen, but this is a mistake. Nothing defends d4."],
+  ["Nxd4", "Take a second pawn. You also threaten a fork of king and rook on c2."],
+]
+
+[[lines]]
+id = "dutch-e4-qh5-qd5"
+name = "Staunton Gambit, with Qh5+ and Qd5"
+moves = [
+  "d4", "f5", "e4", "fxe4", "Qh5+", "g6",
+  ["Qd5", "White attacks e4, but this is a mistake. The queen is chased again."],
+  ["Nf6", "Develop, defend e4 and attack the queen."],
+  ["Qe5", "White moves the queen once more."],
+  ["Nc6", "Develop and attack the queen again."],
+  ["Qf4", "White saves the queen, but this is a mistake. Nothing defends d4."],
+  ["Nxd4", "Take a second pawn. You also threaten a fork of king and rook on c2."],
+]
+
+[[lines]]
+id = "dutch-bg5-bg3"
+name = "Bg5, with Bh4 and Bg3"
+moves = [
+  "d4", "f5",
+  ["Bg5", "White makes it hard to play e6, since your queen would be under attack."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bh4", "White keeps the bishop on the diagonal."],
+  ["g5", "Chase it again."],
+  ["Bg3", "White moves the bishop to safety."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["e3", "White opens the way for the queen and the bishop."],
+  ["d6", "Take control of e5, where White's pieces want to go."],
+  ["h4", "White attacks your pawns on the kingside."],
+  ["Rg8", "Defend g5 with the rook."],
+  ["hxg5", "White opens the h-file."],
+  ["hxg5", "Take back."],
+  ["Nc3", "White develops a knight."],
+  ["e6", "Defend f5 and give your king room. You have more space on the kingside."],
+]
+
+[[lines]]
+id = "dutch-bg5-e3"
+name = "Bg5, with Bh4 and e3"
+moves = [
+  "d4", "f5", "Bg5", "h6", "Bh4", "g5",
+  ["e3", "White sets a trap. If you take the bishop, Qh5 is checkmate."],
+  ["Nf6", "Guard h5 and develop. Now you really threaten the bishop."],
+  ["Bg3", "White saves the bishop."],
+  ["d6", "Take control of e5, where White's pieces want to go."],
+  ["Nf3", "White develops a knight."],
+  ["Bg7", "Develop your bishop. You can castle next."],
+]
+
+[[lines]]
+id = "dutch-bg5-e4"
+name = "Bg5, with Bh4 and e4"
+moves = [
+  "d4", "f5", "Bg5", "h6", "Bh4", "g5",
+  ["e4", "White sets a trap. If you take the bishop, Qh5 is checkmate."],
+  ["Nf6", "Guard h5 and develop. Now you really threaten the bishop."],
+  ["Bg3", "White saves the bishop."],
+  ["fxe4", "Take the pawn. You are ahead, and White has to prove it is worth something."],
+]
+
+[[lines]]
+id = "dutch-bg5-bf4"
+name = "Bg5, with Bf4"
+moves = [
+  "d4", "f5", "Bg5", "h6",
+  ["Bf4", "White steps back to the center."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["e3", "White opens the way for the other bishop."],
+  ["e6", "Open the way for your bishop."],
+  ["Nf3", "White develops a knight."],
+  ["g5", "Chase the bishop and take space."],
+  ["Bg3", "White keeps the bishop on the diagonal."],
+  ["Bg7", "Develop your bishop to the long diagonal. You are ready to castle."],
+]
+
+[[lines]]
+id = "dutch-bg5-bd2"
+name = "Bg5, with Bd2"
+moves = [
+  "d4", "f5", "Bg5", "h6",
+  ["Bd2", "White steps all the way back. The bishop is in the way there."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["e3", "White opens the way for the other bishop."],
+  ["e6", "Open the way for your bishop."],
+  ["Nf3", "White develops a knight."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Bd3", "White develops the bishop and looks at f5."],
+  ["Bb7", "Develop your bishop to the long diagonal."],
+  ["O-O", "White castles."],
+  ["Be7", "Get ready to castle. Your pieces have good squares."],
+]
+
+[[lines]]
+id = "dutch-g3"
+name = "Stonewall, with an Early g3"
+moves = [
+  "d4", "f5",
+  ["g3", "White prepares to put the bishop on g2."],
+  ["Nf6", "Develop a knight and take control of e4."],
+  ["Bg2", "White's bishop looks at e4 and d5."],
+  ["e6", "Open the way for your bishop and prepare d5."],
+  ["Nf3", "White develops a knight."],
+  ["d5", "Build your wall. The pawns on d5 and f5 hold e4 together."],
+  ["O-O", "White castles."],
+  ["Bd6", "Develop your bishop to its best square and point it at White's king."],
+  ["c4", "White attacks your center."],
+  ["c6", "Complete the Stonewall. The pawns on c6, d5, e6 and f5 defend each other."],
+  ["Nc3", "White develops the last knight."],
+  ["O-O", "Castle. Next, put your knight on e4."],
+]
+
+[[lines]]
+id = "dutch-d5-c4"
+name = "d5, with c4"
+moves = [
+  "d4", "f5",
+  ["d5", "White takes space, but the pawn needs help."],
+  ["Nf6", "Attack the pawn and develop."],
+  ["c4", "White defends it."],
+  ["e6", "Attack it once more and open the way for your bishop."],
+  ["Nc3", "White defends it again."],
+  ["Bb4", "Pin the knight that defends d5."],
+  ["Bd2", "White breaks the pin."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nf3", "White develops the other knight."],
+  ["d6", "Defend e6 and prepare to push e5. White's pawn on d5 is still under pressure."],
+]
+
+[[lines]]
+id = "dutch-d5-nc3"
+name = "d5, with Nc3"
+moves = [
+  "d4", "f5", "d5", "Nf6",
+  ["Nc3", "White defends the pawn with the knight."],
+  ["e6", "Attack it once more and open the way for your bishop."],
+  ["dxe6", "White trades it off."],
+  ["dxe6", "Take back. You have good squares for your pieces."],
+  ["Qxd8+", "White trades queens."],
+  ["Kxd8", "Take back. Without queens, your king is safe in the center."],
+  ["Bg5", "White pins your knight to the king."],
+  ["Be7", "Break the pin and develop."],
+]

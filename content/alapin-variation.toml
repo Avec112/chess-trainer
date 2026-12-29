@@ -1,0 +1,810 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+# When Black has a knight on c6, White nearly always chases it with d5.
+id = "alapin-variation"
+name = "Sicilian Defense, Alapin"
+eco = "B22"
+article = "https://en.wikipedia.org/wiki/Sicilian_Defence,_Alapin_Variation"
+side = "white"
+group = "white"
+shows = 3
+description = "Answer the Sicilian, 1. e4 c5, with 2. c3 and build a center with d4. You avoid the lines that Black knows best, and get the same plan against most replies."
+
+[[lines]]
+id = "alapin-d5"
+name = "Main Line, with d5"
+moves = [
+  ["e4", "Take space in the center and open the way for your bishop and queen."],
+  ["c5", "Black takes control of d4 from the side. This is the Sicilian Defense."],
+  ["c3", "Prepare d4. If Black trades there, your c-pawn takes back, and you have two pawns side by side in the center."],
+  ["d5", "Black attacks e4 at once. Your knight cannot come to c3 to chase the queen."],
+  ["exd5", "Take the pawn."],
+  ["Qxd5", "Black takes back with the queen."],
+  ["d4", "Take space in the center and open the way for your bishop on c1."],
+  ["Nf6", "Black develops a knight."],
+  ["Nf3", "Develop a knight and defend d4 once more."],
+  ["Bg4", "Black pins your knight to the queen."],
+  ["Be2", "Break the pin and get ready to castle."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nc6", "Black attacks d4 once more."],
+  ["h3", "Ask the bishop to decide."],
+  ["Bh5", "Black keeps the pin."],
+  ["Be3", "Develop your bishop and defend d4."],
+  ["cxd4", "Black trades pawns in the center."],
+  ["cxd4", "Take back with the c-pawn. Now c3 is free for your knight."],
+  ["Be7", "Black gets ready to castle."],
+  ["Nc3", "Develop with an attack on the queen. All your minor pieces are out."],
+]
+
+[[lines]]
+id = "alapin-d5-nc6"
+name = "d5, with Nc6 and Nf6"
+moves = [
+  "e4", "c5", "c3", "d5", "exd5", "Qxd5", "d4",
+  ["Nc6", "Black develops and attacks d4."],
+  ["Nf3", "Develop a knight and defend d4 once more."],
+  ["Nf6", "Black develops the other knight."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["O-O", "Castle. Your king is safe."],
+  ["cxd4", "Black trades pawns in the center."],
+  ["cxd4", "Take back with the c-pawn. Now c3 is free for your knight."],
+  ["Be7", "Black gets ready to castle."],
+  ["Nc3", "Develop with an attack on the queen. You have more space in the center."],
+]
+
+[[lines]]
+id = "alapin-d5-nc6-bg4"
+name = "d5, with Nc6 and Bg4"
+moves = [
+  "e4", "c5", "c3", "d5", "exd5", "Qxd5", "d4", "Nc6", "Nf3",
+  ["Bg4", "Black pins your knight and puts pressure on d4."],
+  ["Be2", "Break the pin and get ready to castle."],
+  ["cxd4", "Black trades pawns in the center."],
+  ["cxd4", "Take back with the c-pawn. Now c3 is free for your knight."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["Nc3", "Develop with an attack on the queen."],
+  ["Bb4", "Black pins the knight, so the queen can stay."],
+  ["O-O", "Castle out of the pin. The queen on d5 is under attack again."],
+]
+
+[[lines]]
+id = "alapin-d5-cxd4-e5"
+name = "d5, with cxd4 and e5"
+moves = [
+  "e4", "c5", "c3", "d5", "exd5", "Qxd5", "d4",
+  ["cxd4", "Black trades pawns in the center."],
+  ["cxd4", "Take back with the c-pawn. Now c3 is free for your knight."],
+  ["Nc6", "Black develops and attacks d4."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["e5", "Black attacks d4 once more."],
+  ["Nc3", "Develop with an attack on the queen."],
+  ["Bb4", "Black pins the knight to save the queen from moving."],
+  ["Bd2", "Break the pin. The queen is under attack again."],
+  ["Bxc3", "Black takes the knight."],
+  ["Bxc3", "Take back and keep both e5 and d4 in sight."],
+  ["e4", "Black pushes past and attacks your knight."],
+  ["Ne5", "Jump to the center. Your bishops will be strong in the open position."],
+]
+
+[[lines]]
+id = "alapin-d5-cxd4-bg4"
+name = "d5, with cxd4 and Bg4"
+moves = [
+  "e4", "c5", "c3", "d5", "exd5", "Qxd5", "d4", "cxd4", "cxd4", "Nc6", "Nf3",
+  ["Bg4", "Black pins your knight and puts pressure on d4."],
+  ["Nc3", "Develop with an attack on the queen."],
+  ["Bxf3", "Black takes your knight first."],
+  ["gxf3", "Take back. Your d-pawn falls, but you get open lines for your pieces."],
+  ["Qxd4", "Black takes the pawn."],
+  ["Qxd4", "Trade queens, before Black can use hers."],
+  ["Nxd4", "Black takes back with the knight."],
+  ["Nb5", "Attack the knight on d4 and threaten a fork of king and rook on c7."],
+]
+
+[[lines]]
+id = "alapin-d5-cxd4-nf6"
+name = "d5, with cxd4 and Nf6"
+moves = [
+  "e4", "c5", "c3", "d5", "exd5", "Qxd5", "d4", "cxd4", "cxd4",
+  ["Nf6", "Black develops a knight."],
+  ["Nc3", "Develop with an attack on the queen."],
+  ["Qa5", "Black moves the queen to safety and pins your knight."],
+  ["Nf3", "Develop your other knight and defend d4."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Bd3", "Develop your bishop and point it at h7."],
+  ["Be7", "Black gets ready to castle."],
+  ["O-O", "Castle out of the pin. You have more space, and your pieces point at Black's king."],
+]
+
+[[lines]]
+id = "alapin-d5-e6"
+name = "d5, with e6"
+moves = [
+  "e4", "c5", "c3", "d5", "exd5", "Qxd5", "d4",
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["Nf6", "Black develops a knight."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["Be7", "Black gets ready to castle."],
+  ["O-O", "Castle. Your king is safe."],
+  ["O-O", "Black castles too."],
+  ["Be3", "Develop your bishop and defend d4 once more."],
+  ["cxd4", "Black trades pawns in the center."],
+  ["cxd4", "Take back with the c-pawn. Next comes Nc3 with an attack on the queen."],
+]
+
+[[lines]]
+id = "alapin-d5-nf6"
+name = "d5, with Nf6"
+moves = [
+  "e4", "c5", "c3", "d5", "exd5",
+  ["Nf6", "Black wants to take back with the knight."],
+  ["c4", "Defend your extra pawn."],
+  ["e6", "Black offers the pawn to get pieces out quickly."],
+  ["dxe6", "Take it."],
+  ["Bxe6", "Black takes back and develops."],
+  ["Nf3", "Develop your knight and take control of d4."],
+  ["Nc6", "Black develops the other knight."],
+  ["Be2", "Get ready to castle. You are a pawn ahead, and a safe king comes first."],
+]
+
+[[lines]]
+id = "alapin-nc6-d5-qd8"
+name = "Nc6, with d5 and Qd8"
+moves = [
+  "e4", "c5", "c3",
+  ["Nc6", "Black develops a knight and guards d4."],
+  ["d4", "Take the center. This is what c3 prepared."],
+  ["cxd4", "Black trades pawns."],
+  ["cxd4", "Take back. You have two pawns side by side in the center."],
+  ["d5", "Black attacks e4 before you can chase the knight."],
+  ["exd5", "Take the pawn."],
+  ["Qxd5", "Black takes back with the queen."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["Bg4", "Black pins your knight and puts pressure on d4."],
+  ["Nc3", "Develop with an attack on the queen."],
+  ["Qd8", "Black moves the queen back, but this is a mistake. Your d-pawn can now attack the knight."],
+  ["d5", "Chase the knight that Black needs in the defense."],
+  ["Ne5", "Black adds pressure on your pinned knight, but this is another mistake."],
+  ["Nxe5", "Take the knight and let the queen go. You will get it back."],
+  ["Bxd1", "Black takes the queen."],
+  ["Bb5+", "Give check. Black can only block with the queen."],
+  ["Qd7", "Black has no other move."],
+  ["Bxd7+", "Take the queen."],
+  ["Kd8", "Black moves the king away from your bishop."],
+  ["Nxf7+", "Take a pawn with check before you take the bishop on d1."],
+  ["Kxd7", "Black takes your bishop."],
+  ["Nxd1", "Take the bishop. You are a piece and a pawn ahead, and your knight on f7 attacks the rook."],
+]
+
+[[lines]]
+id = "alapin-nc6-d5-qa5"
+name = "Nc6, with d5 and Qa5"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4", "d5", "exd5", "Qxd5", "Nf3", "Bg4", "Nc3",
+  ["Qa5", "Black pins your knight, but this is a mistake. Your d-pawn can attack the other knight."],
+  ["d5", "Chase the knight that Black needs in the defense."],
+  ["O-O-O", "Black castles and pins the pawn to your queen."],
+  ["Bd2", "Break both pins at once. Now your pawn really threatens the knight on c6, and your knight can move with an attack on the queen."],
+]
+
+[[lines]]
+id = "alapin-nc6-d5-bxf3"
+name = "Nc6, with d5 and Bxf3"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4", "d5", "exd5", "Qxd5", "Nf3", "Bg4", "Nc3",
+  ["Bxf3", "Black takes your knight before moving the queen."],
+  ["gxf3", "Take back. Your d-pawn falls, but you get open lines for your pieces."],
+  ["Qxd4", "Black takes the pawn."],
+  ["Qxd4", "Trade queens, before Black can use hers."],
+  ["Nxd4", "Black takes back with the knight."],
+  ["Nb5", "Attack the knight on d4 and threaten a fork of king and rook on c7."],
+]
+
+[[lines]]
+id = "alapin-nc6-d5-e6"
+name = "Nc6, with d5 and e6"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4", "d5", "exd5", "Qxd5", "Nf3",
+  ["e6", "Black defends the queen and opens the way for the bishop on f8."],
+  ["Nc3", "Develop with an attack on the queen."],
+  ["Bb4", "Black pins the knight, so the queen can stay."],
+  ["Bd3", "Develop your bishop and get ready to castle."],
+  ["Nf6", "Black develops the last knight."],
+  ["O-O", "Castle out of the pin. The queen is under attack again."],
+  ["Bxc3", "Black takes the knight, but this is a mistake. You get both bishops and a strong center."],
+  ["bxc3", "Take back and support d4."],
+  ["O-O", "Black castles."],
+  ["Re1", "Put your rook on the open file. Your bishops point at Black's king."],
+]
+
+[[lines]]
+id = "alapin-nc6-d5-e5"
+name = "Nc6, with d5 and e5"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4", "d5", "exd5", "Qxd5", "Nf3",
+  ["e5", "Black attacks d4 once more."],
+  ["Nc3", "Develop with an attack on the queen."],
+  ["Bb4", "Black pins the knight to save the queen from moving."],
+  ["Bd2", "Break the pin. The queen is under attack again."],
+  ["Bxc3", "Black takes the knight."],
+  ["Bxc3", "Take back and keep both e5 and d4 in sight."],
+  ["e4", "Black pushes past and attacks your knight."],
+  ["Ne5", "Jump to the center. Your bishops will be strong in the open position."],
+]
+
+[[lines]]
+id = "alapin-nc6-d5-nf6"
+name = "Nc6, with d5 and Nf6"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4", "d5", "exd5", "Qxd5", "Nf3",
+  ["Nf6", "Black develops, but this is a mistake. You win time against the queen, and then your d-pawn chases the knight."],
+  ["Nc3", "Develop with an attack on the queen."],
+  ["Qa5", "Black moves the queen and pins your knight."],
+  ["d5", "Attack the knight on c6."],
+  ["Nb4", "Black goes forward, but this is a mistake. It has too little support there."],
+  ["a3", "Attack the knight. If it goes to a6, Bb5+ keeps Black's king in the center."],
+]
+
+[[lines]]
+id = "alapin-nc6-e6"
+name = "Nc6, with e6 and exd5"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4",
+  ["e6", "Black prepares d5."],
+  ["d5", "Push first and chase the knight."],
+  ["exd5", "Black trades pawns."],
+  ["exd5", "Take back. The knight must still move."],
+  ["Ne5", "Black puts the knight in the center."],
+  ["Nf3", "Develop and offer to trade the knight away."],
+  ["Nxf3+", "Black trades."],
+  ["Qxf3", "Take back. Your queen comes out where no knight can chase it."],
+  ["d6", "Black stops your pawn from going further."],
+  ["Bd3", "Develop your bishop."],
+  ["Nf6", "Black develops the other knight."],
+  ["O-O", "Castle. Your pawn on d5 cramps Black, and you are ahead in development."],
+]
+
+[[lines]]
+id = "alapin-nc6-e6-nce7"
+name = "Nc6, with e6 and Nce7"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4", "e6", "d5",
+  ["Nce7", "Black moves the knight back, but this is a mistake. It shuts in the bishop and the queen."],
+  ["d6", "Attack the knight and lock in Black's pieces."],
+  ["Nc6", "Black moves the knight once more."],
+  ["Nc3", "Develop your knight. It can jump to b5."],
+  ["a6", "Black guards b5."],
+  ["Nf3", "Develop the other knight. Your pawn on d6 keeps Black's bishops at home."],
+]
+
+[[lines]]
+id = "alapin-nc6-d6"
+name = "Nc6, with d6"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4",
+  ["d6", "Black guards e5, but this is a mistake. It lets you chase the knight."],
+  ["d5", "Chase the knight and take space."],
+  ["Ne5", "Black puts the knight in the center."],
+  ["f4", "Chase it again."],
+  ["Nd7", "Black moves back and is in the way of the bishop on c8."],
+  ["Nc3", "Develop your knight and support the center."],
+  ["Ngf6", "Black develops, but this is a mistake. Your e-pawn will chase this knight too."],
+  ["Nf3", "Develop your other knight and prepare e5."],
+  ["g6", "Another mistake. Black has no time for this."],
+  ["e5", "Break through in the center."],
+  ["dxe5", "Black takes."],
+  ["fxe5", "Take back and attack the knight. When it moves, e6 breaks Black's position apart."],
+]
+
+[[lines]]
+id = "alapin-nc6-g6"
+name = "Nc6, with g6 and Ne5"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4",
+  ["g6", "Black prepares to put the bishop on g7, but this is a mistake. The knight on c6 is in the way of your pawn."],
+  ["d5", "Chase the knight and take space."],
+  ["Ne5", "Black goes forward, but this is a mistake. The knight has no way back."],
+  ["f4", "Attack the knight. Every square it can go to is covered, so you win a piece."],
+]
+
+[[lines]]
+id = "alapin-nc6-g6-nb8"
+name = "Nc6, with g6 and Nb8"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4", "g6", "d5",
+  ["Nb8", "Black puts the knight back where it started."],
+  ["Qd4", "Attack the rook on h8 before the bishop comes to g7."],
+  ["Nf6", "Black blocks the way."],
+  ["e5", "Attack the knight."],
+  ["Ng8", "Black has now put both knights back."],
+  ["Nc3", "Develop your knight. You have the whole center, and Black has nothing out."],
+]
+
+[[lines]]
+id = "alapin-nc6-e5"
+name = "Nc6, with e5 and Nd4"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4",
+  ["e5", "Black attacks d4 once more."],
+  ["d5", "Push past and attack the knight."],
+  ["Nd4", "Black puts the knight in the center."],
+  ["Nf3", "Offer to trade the knight away."],
+  ["Nxf3+", "Black trades."],
+  ["Qxf3", "Take back and develop your queen."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["Be3", "Take control of the squares c5 and d4, where Black wants the bishop."],
+  ["d6", "Black opens the way for the bishop on c8."],
+  ["Nc3", "Develop and defend e4. You have more space."],
+]
+
+[[lines]]
+id = "alapin-nc6-e5-nce7"
+name = "Nc6, with e5 and Nce7"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4", "e5", "d5",
+  ["Nce7", "Black moves the knight back, but this is a mistake. It is in the way of the bishop."],
+  ["Nc3", "Develop your knight and support the center."],
+  ["Ng6", "Black moves the knight once more, to let the bishop out."],
+  ["d6", "Lock in Black's pieces. If the bishop takes the pawn, your queen takes back."],
+]
+
+[[lines]]
+id = "alapin-nc6-nf6"
+name = "Nc6, with Nf6"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4", "cxd4", "cxd4",
+  ["Nf6", "Black attacks e4, but this is a mistake. Your pawns can chase both knights."],
+  ["d5", "Chase the first knight."],
+  ["Ne5", "Black puts it in the center."],
+  ["f4", "Chase it again."],
+  ["Ng6", "Black moves it away, but this is a mistake."],
+  ["e5", "Now chase the other knight."],
+  ["Ng8", "Black puts it back where it started."],
+  ["Nf3", "Develop your knight. Your pawns own the center, and Black has only moved knights."],
+]
+
+[[lines]]
+id = "alapin-nc6-early-e6"
+name = "Nc6, with an Early e6"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4",
+  ["e6", "Black guards d5 and leaves the pawns where they are."],
+  ["d5", "Push and chase the knight."],
+  ["exd5", "Black trades pawns."],
+  ["exd5", "Take back. The knight must still move."],
+  ["Ne5", "Black puts the knight in the center."],
+  ["Nf3", "Develop and offer to trade the knight away."],
+  ["Nxf3+", "Black trades."],
+  ["Qxf3", "Take back. Your queen comes out where no knight can chase it."],
+  ["d6", "Black stops your pawn from going further."],
+  ["Bd3", "Develop your bishop and get ready to bring your king to safety. You have more space."],
+]
+
+[[lines]]
+id = "alapin-nc6-early-d5"
+name = "Nc6, with an Early d5"
+moves = [
+  "e4", "c5", "c3", "Nc6", "d4",
+  ["d5", "Black attacks e4 and leaves the pawns on c5 and d4."],
+  ["exd5", "Take the pawn."],
+  ["Qxd5", "Black takes back with the queen."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["Bg4", "Black pins your knight and puts pressure on d4."],
+  ["Be2", "Break the pin and get ready to castle."],
+  ["cxd4", "Black trades pawns in the center."],
+  ["cxd4", "Take back with the c-pawn. Now c3 is free for your knight."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["Nc3", "Develop with an attack on the queen."],
+  ["Bb4", "Black pins the knight, so the queen can stay."],
+  ["O-O", "Castle out of the pin. The queen on d5 is under attack again."],
+]
+
+[[lines]]
+id = "alapin-e6-d5"
+name = "e6, with d5 and Qb6"
+moves = [
+  "e4", "c5", "c3",
+  ["e6", "Black prepares d5."],
+  ["d4", "Take the center. This is what c3 prepared."],
+  ["d5", "Black attacks e4. This is now the same position as in the French Defense."],
+  ["e5", "Push past and take space. Your pawns on d4 and c3 hold it up."],
+  ["Nc6", "Black develops and attacks d4."],
+  ["Nf3", "Develop your knight and defend d4."],
+  ["Qb6", "Black attacks d4 and b2."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["Bd7", "Black develops the bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nge7", "Black brings the knight toward f5, to attack d4."],
+  ["Na3", "Bring your knight to c2, where it defends d4."],
+]
+
+[[lines]]
+id = "alapin-e6-cxd4-d5"
+name = "e6, with cxd4 and d5"
+moves = [
+  "e4", "c5", "c3", "e6", "d4",
+  ["cxd4", "Black trades pawns."],
+  ["cxd4", "Take back. You have two pawns side by side in the center."],
+  ["d5", "Black attacks e4."],
+  ["e5", "Push past and take space."],
+  ["Nc6", "Black develops and attacks d4."],
+  ["Nf3", "Develop your knight and defend d4."],
+  ["Nge7", "Black brings the knight toward f5, to attack d4."],
+  ["Bd3", "Develop your bishop and take control of f5."],
+  ["Nf5", "Black goes there anyway."],
+  ["Bxf5", "Take the knight that attacks d4."],
+  ["exf5", "Black takes back and gets doubled pawns."],
+  ["Nc3", "Develop and attack d5, which no pawn can defend any more."],
+]
+
+[[lines]]
+id = "alapin-e6-cxd4-bb4"
+name = "e6, with cxd4 and Bb4+"
+moves = [
+  "e4", "c5", "c3", "e6", "d4", "cxd4", "cxd4", "d5", "e5",
+  ["Bb4+", "Black gives check and develops."],
+  ["Nc3", "Block the check and develop."],
+  ["Ne7", "Black develops the knight. No knight can come to f6, so Black's king has few defenders."],
+  ["Nf3", "Develop your other knight. It can go to g5."],
+  ["O-O", "Black castles."],
+  ["Bd3", "Point your bishop at h7. You threaten to take there."],
+  ["Nbc6", "Black develops, but this is a mistake. It does nothing about the threat."],
+  ["Bxh7+", "Give up your bishop to pull the king out."],
+  ["Kxh7", "Black takes the bishop."],
+  ["Ng5+", "Give check. Your queen comes to h5 or g4 next, and Black's king has nowhere to hide."],
+]
+
+[[lines]]
+id = "alapin-e6-a6"
+name = "e6, with a6"
+moves = [
+  "e4", "c5", "c3", "e6", "d4", "cxd4", "cxd4",
+  ["a6", "Black prepares b5."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["b5", "Black takes space on the queenside."],
+  ["Bd3", "Develop your bishop and defend e4 in good time."],
+  ["Bb7", "Black attacks e4."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nf6", "Black attacks e4 once more."],
+  ["Re1", "Defend e4 with the rook. You have the whole center and a safe king."],
+]
+
+[[lines]]
+id = "alapin-e6-nf6"
+name = "e6, with Nf6"
+moves = [
+  "e4", "c5", "c3", "e6", "d4", "cxd4", "cxd4",
+  ["Nf6", "Black attacks e4."],
+  ["Nc3", "Develop and defend the pawn."],
+  ["Bb4", "Black pins your knight and attacks e4 again."],
+  ["Bd3", "Defend e4 and develop."],
+  ["O-O", "Black castles."],
+  ["Nf3", "Develop your last knight."],
+  ["d5", "Black attacks e4 once more."],
+  ["e5", "Push past and chase the knight away from the king."],
+  ["Ne4", "Black jumps forward and attacks c3."],
+  ["O-O", "Castle, and let Black take on c3 if they like. Your center gets even stronger."],
+]
+
+[[lines]]
+id = "alapin-e6-nc6"
+name = "e6, with cxd4 and Nc6"
+moves = [
+  "e4", "c5", "c3", "e6", "d4", "cxd4", "cxd4",
+  ["Nc6", "Black develops and attacks d4."],
+  ["d5", "Push and chase the knight."],
+  ["exd5", "Black trades pawns."],
+  ["exd5", "Take back. The knight must still move."],
+  ["Ne5", "Black puts the knight in the center."],
+  ["Nf3", "Develop and offer to trade the knight away."],
+  ["Nxf3+", "Black trades."],
+  ["Qxf3", "Take back. Your queen comes out where no knight can chase it."],
+  ["d6", "Black stops your pawn from going further."],
+  ["Bd3", "Develop your bishop. You have more space and are ahead in development."],
+]
+
+[[lines]]
+id = "alapin-e6-d6"
+name = "e6, with d6"
+moves = [
+  "e4", "c5", "c3", "e6", "d4", "cxd4", "cxd4",
+  ["d6", "Black guards e5."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["Bd3", "Defend e4 and develop."],
+  ["Be7", "Black gets ready to castle."],
+  ["O-O", "Castle. Your king is safe."],
+  ["O-O", "Black castles too."],
+  ["Nc3", "Develop your other knight. You have the whole center, and e5 can come soon."],
+]
+
+[[lines]]
+id = "alapin-d6-g6"
+name = "d6, with g6"
+moves = [
+  "e4", "c5", "c3",
+  ["d6", "Black guards e5 and opens the way for the bishop on c8."],
+  ["d4", "Take the center. This is what c3 prepared."],
+  ["cxd4", "Black trades pawns."],
+  ["cxd4", "Take back. You have two pawns side by side in the center."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["Nc3", "Develop a knight and defend e4."],
+  ["g6", "Black prepares to put the bishop on g7."],
+  ["Nf3", "Develop your other knight."],
+  ["Bg7", "Black looks at your center from a distance."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle too. Your two center pawns give you more space."],
+]
+
+[[lines]]
+id = "alapin-d6-nf6-e6"
+name = "d6, with Nf6 and e6"
+moves = [
+  "e4", "c5", "c3", "d6", "d4", "cxd4", "cxd4", "Nf6", "Nc3",
+  ["e6", "Black guards d5."],
+  ["Nf3", "Develop your other knight."],
+  ["Be7", "Black gets ready to castle."],
+  ["Bd3", "Develop your bishop and point it at h7."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle too. Your king is safe."],
+  ["Nc6", "Black develops and attacks d4."],
+  ["a3", "Keep Black's knight away from b4, so your bishop stays on its good square."],
+]
+
+[[lines]]
+id = "alapin-d6-nf6-nc6"
+name = "d6, with Nf6 and Nc6"
+moves = [
+  "e4", "c5", "c3", "d6", "d4", "cxd4", "cxd4", "Nf6", "Nc3",
+  ["Nc6", "Black develops and attacks d4."],
+  ["d5", "Chase the knight and take space."],
+  ["Ne5", "Black puts it in the center, but this is a mistake. Your f-pawn can chase it again."],
+  ["f4", "Chase it again."],
+  ["Ng6", "Black moves the knight away."],
+  ["Nf3", "Develop your other knight. Next, e5 breaks through."],
+]
+
+[[lines]]
+id = "alapin-d6-a6"
+name = "d6, with Nf6 and a6"
+moves = [
+  "e4", "c5", "c3", "d6", "d4", "cxd4", "cxd4", "Nf6", "Nc3",
+  ["a6", "Black keeps your pieces away from b5."],
+  ["Nf3", "Develop your other knight."],
+  ["e6", "Black guards d5."],
+  ["Bd3", "Develop your bishop and point it at h7."],
+  ["Be7", "Black gets ready to castle."],
+  ["O-O", "Castle. You have the whole center and are ahead in development."],
+]
+
+[[lines]]
+id = "alapin-d6-nc6"
+name = "d6, with Nc6"
+moves = [
+  "e4", "c5", "c3", "d6", "d4", "cxd4", "cxd4",
+  ["Nc6", "Black develops and attacks d4."],
+  ["d5", "Chase the knight and take space."],
+  ["Ne5", "Black puts it in the center."],
+  ["f4", "Chase it again."],
+  ["Nd7", "Black moves back and is in the way of the bishop on c8."],
+  ["Nc3", "Develop your knight. You have the whole center, and Nf3 and e5 come next."],
+]
+
+[[lines]]
+id = "alapin-d6-e6"
+name = "d6, with e6"
+moves = [
+  "e4", "c5", "c3", "d6", "d4", "cxd4", "cxd4",
+  ["e6", "Black guards d5."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["Bd3", "Defend e4 and develop."],
+  ["Be7", "Black gets ready to castle."],
+  ["O-O", "Castle. Your king is safe."],
+  ["O-O", "Black castles too."],
+  ["Nc3", "Develop your other knight. You have more space, and e5 can come soon."],
+]
+
+[[lines]]
+id = "alapin-d6-early-nf6"
+name = "d6, with an Early Nf6"
+moves = [
+  "e4", "c5", "c3", "d6", "d4",
+  ["Nf6", "Black attacks e4 and leaves the pawns on c5 and d4."],
+  ["Bd3", "Defend e4. Your knight cannot use c3 while your pawn stands there."],
+  ["cxd4", "Black trades pawns."],
+  ["cxd4", "Take back. Now c3 is free for your knight."],
+  ["e6", "Black guards d5."],
+  ["Nf3", "Develop a knight."],
+  ["Be7", "Black gets ready to castle."],
+  ["O-O", "Castle. Next, Nc3 completes a strong center."],
+]
+
+[[lines]]
+id = "alapin-nf6-d6"
+name = "Nf6, with d6"
+moves = [
+  "e4", "c5", "c3",
+  ["Nf6", "Black attacks e4, since your knight cannot defend it from c3."],
+  ["e5", "Chase the knight and take space."],
+  ["Nd5", "Black puts the knight in the center."],
+  ["d4", "Support e5 and take the center."],
+  ["cxd4", "Black trades pawns."],
+  ["cxd4", "Take back. Your pawns stand side by side again."],
+  ["d6", "Black attacks e5."],
+  ["Nf3", "Develop a knight and defend e5."],
+  ["Nc6", "Black attacks e5 once more."],
+  ["Bc4", "Develop your bishop and attack the knight on d5."],
+  ["Nb6", "Black moves the knight and attacks your bishop."],
+  ["Bb5", "Pin the knight on c6, which attacks e5."],
+  ["dxe5", "Black takes the pawn."],
+  ["Nxe5", "Take back and attack the pinned knight a second time."],
+  ["Bd7", "Black defends it."],
+  ["Nxd7", "Trade your knight for the bishop."],
+  ["Qxd7", "Black takes back."],
+  ["Nc3", "Develop your last knight. You are ready to castle, and your bishops have open lines."],
+]
+
+[[lines]]
+id = "alapin-nf6-nc6"
+name = "Nf6, with Nc6"
+moves = [
+  "e4", "c5", "c3", "Nf6", "e5", "Nd5", "d4", "cxd4", "cxd4",
+  ["Nc6", "Black develops and attacks d4."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["e6", "Black defends the knight on d5."],
+  ["Bc4", "Develop your bishop and attack the knight."],
+  ["Nb6", "Black moves the knight and attacks your bishop."],
+  ["Bb3", "Step back and keep the bishop on its good diagonal."],
+  ["d6", "Black attacks e5."],
+  ["exd6", "Trade pawns, so Black cannot win e5."],
+  ["Qxd6", "Black takes back with the queen."],
+  ["O-O", "Castle. Next, Nc3 aims at b5 and e4, where it attacks the queen."],
+]
+
+[[lines]]
+id = "alapin-nf6-e6"
+name = "Nf6, with e6 and b6"
+moves = [
+  "e4", "c5", "c3", "Nf6", "e5", "Nd5", "d4", "cxd4", "cxd4",
+  ["e6", "Black defends the knight and opens the way for the bishop on f8."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["b6", "Black wants the bishop on b7."],
+  ["Bc4", "Develop your bishop and attack the knight."],
+  ["Bb7", "Black defends it with the bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Be7", "Black gets ready to castle."],
+  ["Bxd5", "Take the knight. Black takes back with the bishop, and Nc3 attacks it."],
+]
+
+[[lines]]
+id = "alapin-g6-nc6"
+name = "g6, with Nc6"
+moves = [
+  "e4", "c5", "c3",
+  ["g6", "Black prepares to put the bishop on g7."],
+  ["d4", "Take the center. This is what c3 prepared."],
+  ["cxd4", "Black trades pawns."],
+  ["cxd4", "Take back. You have two pawns side by side in the center."],
+  ["Bg7", "Black attacks d4 from a distance."],
+  ["Nc3", "Develop a knight and support your center."],
+  ["Nc6", "Black attacks d4 once more, but this is a mistake. Your pawn can chase the knight."],
+  ["d5", "Chase the knight and take space."],
+  ["Ne5", "Black goes forward, but this is a mistake. The knight has no way back."],
+  ["f4", "Attack the knight. Every square it can go to is covered, so you win a piece."],
+]
+
+[[lines]]
+id = "alapin-g6-d5"
+name = "g6, with d5"
+moves = [
+  "e4", "c5", "c3", "g6", "d4", "cxd4", "cxd4",
+  ["d5", "Black attacks e4."],
+  ["e5", "Push past and take space. The bishop on g7 will look at a wall of pawns."],
+  ["Nc6", "Black develops and attacks d4."],
+  ["Nc3", "Develop and attack d5."],
+  ["Bg7", "Black attacks e5 from a distance."],
+  ["h3", "Keep the bishop on c8 from pinning your knight when it comes to f3."],
+  ["Nh6", "Black brings the knight toward f5, to attack d4."],
+  ["Nf3", "Develop your knight and defend both d4 and e5. Your center stands firm."],
+]
+
+[[lines]]
+id = "alapin-g6-bg7"
+name = "g6, with Bg7"
+moves = [
+  "e4", "c5", "c3", "g6", "d4",
+  ["Bg7", "Black attacks d4 from a distance."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["cxd4", "Black trades pawns."],
+  ["cxd4", "Take back. You have two pawns side by side in the center."],
+  ["d6", "Black guards e5."],
+  ["Nc3", "Develop your other knight. You have the whole center."],
+]
+
+[[lines]]
+id = "alapin-e5-nf6"
+name = "e5, with Nf6"
+moves = [
+  "e4", "c5", "c3",
+  ["e5", "Black stops d4, but no pawn can guard d5 any more."],
+  ["Nf3", "Develop a knight and attack e5."],
+  ["Nc6", "Black defends the pawn."],
+  ["Bc4", "Point your bishop at f7 and take control of d5."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["d3", "Defend e4 and open the way for your bishop on c1."],
+  ["Be7", "Black gets ready to castle."],
+  ["O-O", "Castle. Your king is safe."],
+  ["O-O", "Black castles too."],
+  ["Re1", "Defend e4 once more. Then your knight can go by d2 and f1 toward d5."],
+]
+
+[[lines]]
+id = "alapin-e5-h6"
+name = "e5, with h6"
+moves = [
+  "e4", "c5", "c3", "e5", "Nf3", "Nc6", "Bc4",
+  ["h6", "Black keeps your knight away from g5, but it costs time."],
+  ["O-O", "Castle. Your king is safe, and you can open the center."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["d4", "Open the center while Black's king is still there."],
+  ["cxd4", "Black takes."],
+  ["cxd4", "Take back and attack e5."],
+  ["exd4", "Black takes once more."],
+  ["e5", "Attack the knight instead of taking back. Black's king is in danger on the open files."],
+]
+
+[[lines]]
+id = "alapin-e5-d6"
+name = "e5, with d6"
+moves = [
+  "e4", "c5", "c3", "e5", "Nf3",
+  ["d6", "Black defends the pawn, but shuts in the bishop on f8."],
+  ["Bc4", "Point your bishop at f7 and take control of d5."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["d4", "Open the center and attack e5."],
+  ["cxd4", "Black takes."],
+  ["cxd4", "Take back."],
+  ["exd4", "Black takes once more."],
+  ["O-O", "Castle first. The pawn on d4 will not run away, and your rook can come to e1."],
+]
+
+[[lines]]
+id = "alapin-a6"
+name = "Alapin Variation, with a6"
+moves = [
+  "e4", "c5", "c3",
+  ["a6", "Black prepares b5."],
+  ["d4", "Take the center. This is what c3 prepared."],
+  ["cxd4", "Black trades pawns."],
+  ["cxd4", "Take back. You have two pawns side by side in the center."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Nf3", "Develop a knight and defend d4."],
+  ["b5", "Black takes space on the queenside."],
+  ["Bd3", "Develop your bishop and defend e4 in good time."],
+  ["Bb7", "Black attacks e4."],
+  ["O-O", "Castle. You have the whole center and a safe king."],
+]
+
+[[lines]]
+id = "alapin-b6"
+name = "Alapin Variation, with b6"
+moves = [
+  "e4", "c5", "c3",
+  ["b6", "Black prepares to put the bishop on b7."],
+  ["d4", "Take the center. This is what c3 prepared."],
+  ["cxd4", "Black trades pawns."],
+  ["cxd4", "Take back. You have two pawns side by side in the center."],
+  ["Bb7", "Black attacks e4."],
+  ["Nc3", "Develop a knight and defend e4."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["Nf3", "Develop your other knight."],
+  ["Bb4", "Black pins the knight that defends e4."],
+  ["Bd3", "Defend e4 with the bishop."],
+  ["Nf6", "Black attacks e4 once more."],
+  ["Qe2", "Defend e4 again. You can castle next, and your center stands firm."],
+]

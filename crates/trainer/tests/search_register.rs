@@ -28,7 +28,11 @@ fn an_opening_is_found_by_any_part_of_its_name() {
         "defense sicilian",
     ] {
         let found = ids(&trainer, query);
-        assert_eq!(found, ["sicilian-defense", "e4-other-replies"], "{query}");
+        assert_eq!(
+            found,
+            ["alapin-variation", "sicilian-defense", "e4-other-replies"],
+            "{query}"
+        );
     }
     assert_eq!(ids(&trainer, "caro kann")[0], "caro-kann-defense");
     assert_eq!(ids(&trainer, "english"), ["english-opening", "c4-replies"]);
@@ -53,7 +57,10 @@ fn an_opening_is_found_by_its_eco_code() {
 fn a_line_is_found_by_its_name() {
     let trainer = trainer();
     assert_eq!(line(&trainer, "fried"), Some("Fried Liver Attack".into()));
-    assert_eq!(line(&trainer, "alapin"), Some("Alapin Variation".into()));
+    assert_eq!(
+        line(&trainer, "bowdler attack with"),
+        Some("Bowdler Attack, with Qf3".into())
+    );
     assert_eq!(
         line(&trainer, "french tarrasch"),
         Some("Tarrasch Variation".into())
@@ -64,7 +71,7 @@ fn a_line_is_found_by_its_name() {
 #[test]
 fn openings_are_found_by_their_first_moves() {
     let trainer = trainer_with_whole_lines();
-    let sicilian = ["sicilian-defense", "e4-other-replies"];
+    let sicilian = ["alapin-variation", "sicilian-defense", "e4-other-replies"];
     for query in ["e4 c5", "1. e4 c5", "1.e4 c5", "E4 C5"] {
         let mut found = ids(&trainer, query);
         found.sort_by_key(|id| sicilian.iter().position(|other| other == id));

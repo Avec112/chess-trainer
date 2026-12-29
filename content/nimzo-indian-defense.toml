@@ -1,0 +1,913 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+# Black plays Bb4 whenever it pins a knight on c3 or gives check. Without c4, Black plays d5.
+id = "nimzo-indian-defense"
+name = "Nimzo-Indian Defense"
+eco = "E20"
+article = "https://en.wikipedia.org/wiki/Nimzo-Indian_Defence"
+side = "black"
+group = "black-vs-d4"
+shows = 4
+description = "Answer 1. d4 with Nf6 and e6, and pin White's knight with Bb4. You castle early and fight for the square e4. When White gives you no knight to pin, you play d5."
+
+[assessment]
+author = "GM David Howell"
+learning_curve = "moderate-to-high"
+ratings = [1000, 2800]
+page = "https://taketaketake.com/openings/nimzo-indian-defence"
+
+[[lines]]
+id = "nimzo-e3"
+name = "Rubinstein System"
+moves = [
+  ["d4", "White takes space in the center and opens the way for the bishop on c1."],
+  ["Nf6", "Develop a knight and stop White from pushing a pawn to e4."],
+  ["c4", "White takes more space and controls d5."],
+  ["e6", "Open the way for your bishop and take control of d5."],
+  ["Nc3", "White develops a knight and wants to push e4."],
+  ["Bb4", "Pin the knight, so e4 would lose a pawn. This is the Nimzo-Indian."],
+  ["e3", "White opens the way for the bishop on f1, but shuts in the other."],
+  ["O-O", "Castle. Your king is safe before the center opens."],
+  ["Bd3", "White develops the bishop and looks at e4."],
+  ["d5", "Stop e4 with a pawn too and attack c4."],
+  ["Nf3", "White develops the other knight."],
+  ["c5", "Attack the center from the other side."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop your knight and attack d4 once more."],
+  ["a3", "White asks your bishop to decide."],
+  ["Bxc3", "Trade it for the knight and give White doubled pawns."],
+  ["bxc3", "White takes back."],
+  ["dxc4", "Take the pawn, so White's bishop has to move again."],
+  ["Bxc4", "White takes back."],
+  ["Qc7", "Look at the bishop on c4 and prepare e5. Your bishop on c8 comes out next."],
+]
+
+[[lines]]
+id = "nimzo-nf3-bg5"
+name = "Nf3, with Bg5"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4",
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bg5", "White pins your knight to the queen."],
+  ["c5", "Attack the center from the side."],
+  ["e3", "White defends d4."],
+  ["cxd4", "Trade pawns and open the c-file."],
+  ["exd4", "White takes back with a pawn."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bh4", "White keeps the pin."],
+  ["d5", "Take your share of the center and attack c4."],
+  ["Bd3", "White develops the bishop."],
+  ["dxc4", "Take, so the bishop has to move again. White's pawn on d4 now stands alone."],
+  ["Bxc4", "White takes back."],
+  ["Nc6", "Develop your knight and attack the lonely pawn on d4."],
+]
+
+[[lines]]
+id = "nimzo-nf3-a3"
+name = "Nf3, with a3"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Nf3", "O-O",
+  ["a3", "White asks your bishop to decide."],
+  ["Bxc3+", "Trade it for the knight and give White doubled pawns."],
+  ["bxc3", "White takes back."],
+  ["c5", "Hold the doubled pawns in place, so they stay weak."],
+  ["e3", "White defends d4."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Bd3", "White develops the bishop and looks at e4."],
+  ["Bb7", "Develop your bishop to the long diagonal."],
+  ["O-O", "White castles."],
+  ["d6", "Support your center. Your knight goes to d7, and c4 is a target for the rest of the game."],
+]
+
+[[lines]]
+id = "nimzo-nf3-g3"
+name = "Nf3, with g3"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Nf3", "O-O",
+  ["g3", "White prepares to put the bishop on g2."],
+  ["d5", "Take your share of the center and attack c4."],
+  ["Bg2", "White develops the bishop."],
+  ["dxc4", "Take the pawn. White's bishop has left the diagonal that defends it."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop your knight and put pressure on d4."],
+  ["a3", "White asks your bishop to decide."],
+  ["Be7", "Step back. You are a pawn ahead, and your pieces have good squares."],
+]
+
+[[lines]]
+id = "nimzo-nf3-qc2"
+name = "Nf3, with Qc2"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Nf3", "O-O",
+  ["Qc2", "White looks at e4 and avoids doubled pawns."],
+  ["d5", "Stop e4 with a pawn too."],
+  ["a3", "White asks your bishop to decide."],
+  ["Bxc3+", "Trade it for the knight that fights for e4."],
+  ["Qxc3", "White takes back with the queen."],
+  ["b6", "Make room for your bishop on b7."],
+  ["Bg5", "White pins your knight to the queen."],
+  ["Bb7", "Develop your bishop to the long diagonal. Next come Nbd7 and c5."],
+]
+
+[[lines]]
+id = "nimzo-nf3-bd2"
+name = "Nf3, with Bd2 and g3"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Nf3", "O-O",
+  ["Bd2", "White breaks the pin."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["g3", "White prepares to put the bishop on g2."],
+  ["Bb7", "Take the long diagonal first."],
+  ["Bg2", "White develops the bishop."],
+  ["d5", "Take your share of the center. Your king is safe, and White still has to castle."],
+]
+
+[[lines]]
+id = "nimzo-bd2-nf3"
+name = "Bd2, with Nf3 and e3"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4",
+  ["Bd2", "White breaks the pin."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nf3", "White develops the other knight."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["Bb7", "Develop your bishop to the long diagonal."],
+  ["Bd3", "White develops the bishop and looks at e4."],
+  ["d5", "Stop e4 and take your share of the center."],
+  ["cxd5", "White trades pawns."],
+  ["exd5", "Take back with the pawn and keep control of e4."],
+  ["O-O", "White castles."],
+  ["Bd6", "Move your bishop to a better square. White no longer threatens e4, and here it points at the king."],
+]
+
+[[lines]]
+id = "nimzo-bd2-e3"
+name = "Bd2, with an Early e3"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Bd2", "O-O",
+  ["e3", "White opens the way for the bishop on f1."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Nf3", "White develops the other knight."],
+  ["Bb7", "Develop your bishop to the long diagonal."],
+  ["Bd3", "White develops the bishop and looks at e4."],
+  ["d5", "Stop e4 and take your share of the center."],
+]
+
+[[lines]]
+id = "nimzo-bd2-a3"
+name = "Bd2, with a3"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Bd2", "O-O",
+  ["a3", "White asks your bishop to decide."],
+  ["Bxc3", "Trade it for the knight that fights for e4."],
+  ["Bxc3", "White takes back with the bishop."],
+  ["Ne4", "Go to the center and attack the bishop."],
+  ["Qc2", "White defends it and attacks your knight."],
+  ["Nxc3", "Take the bishop. White wanted to keep both of them."],
+  ["Qxc3", "White takes back with the queen."],
+  ["b6", "Make room for your bishop on b7."],
+  ["Nf3", "White develops the last knight."],
+  ["Bb7", "Develop your bishop to the long diagonal. White has spent much time on the queen."],
+]
+
+[[lines]]
+id = "nimzo-bd2-e4"
+name = "Bd2, with e4"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Bd2", "O-O",
+  ["e4", "White takes the whole center, but this is a mistake. Only the knight on c3 defends e4."],
+  ["Bxc3", "Take the knight that defends the pawn."],
+  ["Bxc3", "White takes back."],
+  ["Nxe4", "Take the pawn and attack the bishop on c3. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "nimzo-bg5-bh4"
+name = "Leningrad Variation"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4",
+  ["Bg5", "White pins your knight too. This is the Leningrad Variation."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bh4", "White keeps the pin."],
+  ["c5", "Attack the center from the side."],
+  ["e3", "White defends d4."],
+  ["cxd4", "Trade pawns and open the c-file."],
+  ["exd4", "White takes back with a pawn."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nf3", "White develops the other knight."],
+  ["d5", "Take your share of the center and attack c4."],
+  ["Bd3", "White develops the bishop."],
+  ["dxc4", "Take, so the bishop has to move again. White's pawn on d4 now stands alone."],
+  ["Bxc4", "White takes back."],
+  ["Nc6", "Develop your knight and attack the lonely pawn on d4."],
+]
+
+[[lines]]
+id = "nimzo-bg5-bxf6"
+name = "Leningrad Variation, with Bxf6"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Bg5", "h6",
+  ["Bxf6", "White trades the bishop for your knight."],
+  ["Qxf6", "Take back with the queen, which stands well here."],
+  ["e3", "White defends d4."],
+  ["c5", "Attack the center from the side."],
+  ["Nf3", "White develops the other knight and defends d4 again."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd3", "White develops the bishop."],
+  ["d6", "Open the way for your bishop on c8. You have both bishops, and White does not."],
+]
+
+[[lines]]
+id = "nimzo-bg5-d5"
+name = "Leningrad Variation, with d5"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Bg5", "h6", "Bh4", "c5",
+  ["d5", "White pushes past and closes the center."],
+  ["d6", "Support your pawns and open the way for the bishop on c8."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["Bxc3+", "Trade your bishop, which would otherwise end up outside your pawns."],
+  ["bxc3", "White takes back and has doubled pawns."],
+  ["e5", "Close the center. White's bishops have little to do, and the pawn on c4 is weak."],
+]
+
+[[lines]]
+id = "nimzo-a3-e3"
+name = "Sämisch Variation"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4",
+  ["a3", "White asks your bishop to decide at once. This is the Sämisch Variation."],
+  ["Bxc3+", "Trade it for the knight and give White doubled pawns."],
+  ["bxc3", "White takes back and has both bishops."],
+  ["c5", "Hold the doubled pawns in place, so they stay weak."],
+  ["e3", "White defends d4."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Bd3", "White develops the bishop and looks at e4."],
+  ["Bb7", "Develop your bishop to the long diagonal."],
+  ["f3", "White prepares e4."],
+  ["Nc6", "Develop your knight. From a5 it can attack the weak pawn on c4."],
+  ["Ne2", "White develops the last knight."],
+  ["O-O", "Castle. White has the center, and you have a target on c4."],
+]
+
+[[lines]]
+id = "nimzo-a3-nf3"
+name = "Sämisch Variation, with Nf3"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "a3", "Bxc3+", "bxc3", "c5",
+  ["Nf3", "White develops a knight and defends d4."],
+  ["O-O", "Castle. Your king is safe."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Bd3", "White develops the bishop and looks at e4."],
+  ["Bb7", "Develop your bishop. You control e4, and White's doubled pawns are weak."],
+]
+
+[[lines]]
+id = "nimzo-qc2-a3"
+name = "Classical Variation"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4",
+  ["Qc2", "White looks at e4 and avoids doubled pawns. This is the Classical Variation."],
+  ["O-O", "Castle. Your king is safe."],
+  ["a3", "White asks your bishop to decide."],
+  ["Bxc3+", "Trade it for the knight that fights for e4."],
+  ["Qxc3", "White takes back with the queen."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["Bg5", "White pins your knight to the queen."],
+  ["Bb7", "Develop your bishop to the long diagonal."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["d6", "Open the way for your last knight."],
+  ["Nf3", "White develops the knight."],
+  ["Nbd7", "Develop yours and support the one on f6. White has both bishops, but you are ahead in development."],
+]
+
+[[lines]]
+id = "nimzo-qc2-e4"
+name = "Classical Variation, with e4"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Qc2", "O-O",
+  ["e4", "White takes the whole center."],
+  ["d5", "Strike back at once."],
+  ["e5", "White pushes past and attacks your knight."],
+  ["Ne4", "Jump to the center, where your pawn defends the knight."],
+  ["Bd3", "White attacks it."],
+  ["c5", "Attack the center from the side too."],
+  ["Nf3", "White develops and defends d4."],
+  ["cxd4", "Open the game while White's king is in the center."],
+  ["Nxd4", "White takes back."],
+  ["Nd7", "Develop your last knight and attack e5. Your pieces are active, and White has not castled."],
+]
+
+[[lines]]
+id = "nimzo-qc2-bg5"
+name = "Classical Variation, with Bg5"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Qc2", "O-O",
+  ["Bg5", "White pins your knight to the queen."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bh4", "White keeps the pin."],
+  ["c5", "Attack d4, which the queen no longer defends."],
+  ["dxc5", "White takes the pawn."],
+  ["Na6", "Go after c5 with the knight."],
+  ["a3", "White asks your bishop to decide."],
+  ["Bxc3+", "Trade it for the knight."],
+  ["Qxc3", "White takes back with the queen."],
+  ["Nxc5", "Win the pawn back. Your knight stands well and controls e4."],
+]
+
+[[lines]]
+id = "nimzo-qc2-e3"
+name = "Classical Variation, with e3"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Qc2", "O-O",
+  ["e3", "White opens the way for the bishop on f1."],
+  ["d5", "Stop e4 with a pawn too."],
+  ["Nf3", "White develops the other knight."],
+  ["c5", "Attack the center from the side."],
+  ["dxc5", "White takes the pawn."],
+  ["Bxc5", "Take back. Your pieces come out easily, and your king is safe."],
+]
+
+[[lines]]
+id = "nimzo-qb3-a3"
+name = "Spielmann Variation, with a3"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4",
+  ["Qb3", "White attacks your bishop and avoids doubled pawns."],
+  ["c5", "Defend the bishop and attack d4."],
+  ["a3", "White asks your bishop to decide."],
+  ["Bxc3+", "Trade it for the knight."],
+  ["Qxc3", "White takes back with the queen."],
+  ["cxd4", "Take the pawn. The queen has to come out to win it back."],
+  ["Qxd4", "White takes back."],
+  ["Nc6", "Develop with an attack on the queen."],
+  ["Qd1", "White moves the queen home. It has moved four times."],
+  ["d5", "Take the center. You are far ahead in development."],
+]
+
+[[lines]]
+id = "nimzo-qb3-dxc5"
+name = "Spielmann Variation, with dxc5"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Qb3", "c5",
+  ["dxc5", "White takes the pawn."],
+  ["Nc6", "Develop and defend the bishop once more. The pawn on c5 will not run away."],
+  ["Nf3", "White develops a knight."],
+  ["Ne4", "Attack c3 and c5 at the same time."],
+  ["Bd2", "White defends c3."],
+  ["Nxc5", "Win the pawn back and attack the queen."],
+  ["Qc2", "White moves the queen again."],
+  ["O-O", "Castle. Your pieces are out, and White's king is still in the center."],
+]
+
+[[lines]]
+id = "nimzo-e4-qg4"
+name = "e4, with Qg4"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4",
+  ["e4", "White takes the center, but this is a mistake. The pinned knight does not defend the pawn."],
+  ["Nxe4", "Take the pawn."],
+  ["Qg4", "White attacks your knight and g7."],
+  ["Nxc3", "Take the knight."],
+  ["bxc3", "White takes back, but this is a mistake. Your bishop now comes with check."],
+  ["Bxc3+", "Attack king and rook at the same time."],
+  ["Kd1", "White moves the king."],
+  ["Qf6", "Defend g7 first. The rook on a1 cannot get away."],
+]
+
+[[lines]]
+id = "nimzo-e4-qc2"
+name = "e4, with Qc2"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "e4", "Nxe4",
+  ["Qc2", "White attacks your knight."],
+  ["Nxc3", "Trade it. You keep the extra pawn."],
+  ["bxc3", "White takes back and attacks your bishop."],
+  ["Be7", "Step back to safety, where the bishop protects your kingside."],
+  ["Nf3", "White develops a knight."],
+  ["b6", "Make room for your bishop on b7."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["Bb7", "Develop your bishop to the long diagonal. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "nimzo-e4-bd2"
+name = "e4, with Bd2"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "e4", "Nxe4",
+  ["Bd2", "White breaks the pin, but this is a mistake. The pawn is gone for good."],
+  ["Nxd2", "Trade your knight for the bishop."],
+  ["Qxd2", "White takes back."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nf3", "White develops the other knight."],
+  ["b6", "Make room for your bishop on b7."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["Bb7", "Develop your bishop to the long diagonal. You have an extra pawn and both bishops."],
+]
+
+[[lines]]
+id = "nimzo-f3-a3"
+name = "f3, with a3"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4",
+  ["f3", "White prepares e4, but takes the best square from the knight on g1."],
+  ["d5", "Stop e4 with a pawn."],
+  ["a3", "White asks your bishop to decide."],
+  ["Bxc3+", "Trade it for the knight and give White doubled pawns."],
+  ["bxc3", "White takes back."],
+  ["c5", "Attack the center from the side."],
+  ["e3", "White defends d4."],
+  ["O-O", "Castle. Your king is safe."],
+  ["cxd5", "White gets rid of the doubled pawn."],
+  ["exd5", "Take back and keep control of e4. You are ahead in development."],
+]
+
+[[lines]]
+id = "nimzo-f3-bg5"
+name = "f3, with Bg5"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "f3", "d5",
+  ["Bg5", "White pins your knight, but this is a mistake. White needed the time to hold the center."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bxf6", "White trades the bishop for your knight."],
+  ["Qxf6", "Take back with the queen. You have both bishops, and f3 has left White's king weak."],
+]
+
+[[lines]]
+id = "nimzo-bf4"
+name = "Nimzo-Indian Defense, with Bf4"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nc3", "Bb4",
+  ["Bf4", "White develops the bishop before moving the e-pawn."],
+  ["O-O", "Castle. Your king is safe."],
+  ["e3", "White opens the way for the other bishop."],
+  ["d5", "Take your share of the center and attack c4."],
+  ["Nf3", "White develops the other knight."],
+  ["c5", "Attack the center from the side."],
+  ["dxc5", "White takes the pawn."],
+  ["Nc6", "Develop first. White has trouble keeping the pawn on c5."],
+]
+
+[[lines]]
+id = "nimzo-bogo-bd2"
+name = "Bogo-Indian, with Bd2"
+moves = [
+  "d4", "Nf6", "c4", "e6",
+  ["Nf3", "White stops the pin by leaving the knight on b1."],
+  ["Bb4+", "Give check anyway. This is the Bogo-Indian Defense, a sister of the Nimzo-Indian."],
+  ["Bd2", "White blocks the check."],
+  ["Bxd2+", "Trade bishops. You have less space, so trades make it easier to develop."],
+  ["Qxd2", "White takes back."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nc3", "White develops the last knight."],
+  ["d5", "Take your share of the center and stop e4."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["b6", "Make room for your bishop on b7."],
+  ["Be2", "White gets ready to castle."],
+  ["Bb7", "Develop your bishop to the long diagonal."],
+  ["O-O", "White castles."],
+  ["Nbd7", "Develop your last knight and prepare c5."],
+]
+
+[[lines]]
+id = "nimzo-bogo-nbd2"
+name = "Bogo-Indian, with Nbd2"
+moves = [
+  "d4", "Nf6", "c4", "e6", "Nf3", "Bb4+",
+  ["Nbd2", "White blocks the check with the knight."],
+  ["O-O", "Castle. Your king is safe."],
+  ["a3", "White asks your bishop to decide."],
+  ["Bxd2+", "Trade it for the knight."],
+  ["Bxd2", "White takes back with the bishop."],
+  ["b6", "Make room for your bishop on b7, where it takes control of e4."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["Bb7", "Develop your bishop to the long diagonal."],
+  ["Bd3", "White develops the bishop and looks at e4."],
+  ["d6", "Open the way for your last knight."],
+  ["O-O", "White castles."],
+  ["Nbd7", "Develop your knight. From here it supports both e5 and c5."],
+]
+
+[[lines]]
+id = "nimzo-early-a3"
+name = "Early a3"
+moves = [
+  "d4", "Nf6", "c4", "e6",
+  ["a3", "White stops Bb4, but spends a move on it."],
+  ["d5", "Use the time to take your share of the center."],
+  ["Nc3", "White develops a knight and attacks d5."],
+  ["Be7", "Get ready to castle."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bf4", "White develops the bishop."],
+  ["c5", "Attack the center from the side."],
+  ["dxc5", "White takes the pawn."],
+  ["Bxc5", "Take back and develop your bishop to a good square."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["Nc6", "Develop your knight. You are ahead in development."],
+]
+
+[[lines]]
+id = "nimzo-early-e3"
+name = "Early e3"
+moves = [
+  "d4", "Nf6", "c4", "e6",
+  ["e3", "White defends c4, but shuts in the bishop on c1."],
+  ["Bb4+", "Give check and develop."],
+  ["Bd2", "White blocks the check."],
+  ["Bxd2+", "Trade bishops, so you can develop more easily."],
+  ["Qxd2", "White takes back."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nf3", "White develops a knight."],
+  ["d5", "Take your share of the center and stop e4."],
+  ["Nc3", "White develops the other knight."],
+  ["b6", "Make room for your bishop on b7. Your center is solid."],
+]
+
+[[lines]]
+id = "nimzo-early-g3"
+name = "Early g3"
+moves = [
+  "d4", "Nf6", "c4", "e6",
+  ["g3", "White prepares to put the bishop on g2. This is the Catalan."],
+  ["Bb4+", "Give check and develop."],
+  ["Bd2", "White blocks the check."],
+  ["Bxd2+", "Trade bishops, so you can develop more easily."],
+  ["Qxd2", "White takes back."],
+  ["d5", "Take your share of the center and close the way for the bishop on g2."],
+  ["Bg2", "White develops the bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nf3", "White develops a knight."],
+  ["Nbd7", "Develop your knight and support c5 or e5."],
+  ["O-O", "White castles."],
+  ["c6", "Make your center solid. White's bishop now looks at a wall of pawns."],
+]
+
+[[lines]]
+id = "nimzo-early-bf4"
+name = "Early Bf4"
+moves = [
+  "d4", "Nf6", "c4", "e6",
+  ["Bf4", "White develops the bishop before the knights."],
+  ["Bb4+", "Give check and develop."],
+  ["Nc3", "White blocks the check, and you have your pin."],
+  ["O-O", "Castle. Your king is safe."],
+  ["e3", "White opens the way for the other bishop."],
+  ["d5", "Take your share of the center and attack c4."],
+  ["Nf3", "White develops the other knight."],
+  ["c5", "Attack the center from the side."],
+]
+
+[[lines]]
+id = "nimzo-d5"
+name = "Early d5"
+moves = [
+  "d4", "Nf6", "c4", "e6",
+  ["d5", "White pushes past, but the pawn is hard to defend there."],
+  ["exd5", "Trade pawns and open the e-file."],
+  ["cxd5", "White takes back."],
+  ["Bb4+", "Give check and develop."],
+  ["Nc3", "White blocks the check and defends d5."],
+  ["O-O", "Castle. Next, Re8 and c6 attack White's center, and White's king is still there."],
+]
+
+[[lines]]
+id = "nimzo-london-nf3"
+name = "London System, with Nf3"
+moves = [
+  "d4", "Nf6",
+  ["Bf4", "White develops the bishop first. This is the London System."],
+  ["e6", "Open the way for your bishop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["d5", "There is no knight to pin on c3, so take your share of the center instead."],
+  ["Nf3", "White develops a knight and takes control of e5."],
+  ["Bd6", "Offer to trade White's best bishop."],
+  ["Bg3", "White keeps the bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["c5", "Attack the center from the side."],
+  ["c3", "White supports d4."],
+  ["Nc6", "Develop your knight and attack d4 once more."],
+  ["Nbd2", "White develops the last knight."],
+  ["b6", "Make room for your bishop on b7."],
+]
+
+[[lines]]
+id = "nimzo-london-bd3"
+name = "London System, with Bd3"
+moves = [
+  "d4", "Nf6", "Bf4", "e6", "e3", "d5",
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["Bd6", "Offer to trade White's other good bishop."],
+  ["Bg3", "White keeps the bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["f4", "White takes control of e5, but shuts in the bishop on g3."],
+  ["c5", "Attack the center from the side. White's bishop on g3 has nothing to do."],
+]
+
+[[lines]]
+id = "nimzo-london-nc3"
+name = "London System, with Nc3"
+moves = [
+  "d4", "Nf6", "Bf4", "e6",
+  ["Nc3", "White develops a knight and wants to push e4."],
+  ["d5", "Stop e4 with a pawn."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Bd6", "Offer to trade White's best bishop."],
+  ["Bg3", "White keeps the bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nf3", "White develops the other knight."],
+  ["c5", "Attack the center. The knight on c3 is in the way of the pawn that should support it."],
+]
+
+[[lines]]
+id = "nimzo-nf3-early-e3"
+name = "Colle System"
+moves = [
+  "d4", "Nf6",
+  ["Nf3", "White develops a knight and waits with c4."],
+  ["e6", "Open the way for your bishop."],
+  ["e3", "White shuts in the bishop on c1. This is often the Colle System."],
+  ["d5", "There is no knight to pin on c3, so take your share of the center instead."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["Bd6", "Do the same with yours."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your king is safe."],
+  ["Nbd2", "White prepares e4."],
+  ["c5", "Attack the center from the side before White gets there."],
+  ["c3", "White supports d4."],
+  ["Nc6", "Develop your knight and attack d4 once more."],
+  ["dxc5", "White takes, to push e4 next."],
+  ["Bxc5", "Take back."],
+  ["e4", "White opens the game."],
+  ["Qc7", "Take control of e5, so White's pawn cannot chase your knight."],
+]
+
+[[lines]]
+id = "nimzo-nf3-early-bf4"
+name = "Nf3, with an Early Bf4"
+moves = [
+  "d4", "Nf6", "Nf3", "e6",
+  ["Bf4", "White brings the bishop out before moving the e-pawn."],
+  ["d5", "There is no knight to pin on c3, so take your share of the center instead."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Bd6", "Offer to trade White's best bishop."],
+  ["Bg3", "White keeps the bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["c5", "Attack the center from the side."],
+]
+
+[[lines]]
+id = "nimzo-nf3-early-bg5"
+name = "Torre Attack"
+moves = [
+  "d4", "Nf6", "Nf3", "e6",
+  ["Bg5", "White pins your knight to the queen. This is the Torre Attack."],
+  ["d5", "There is no knight to pin on c3, so take your share of the center instead."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Be7", "Break the pin and get ready to castle."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Nbd2", "White prepares e4."],
+  ["c5", "Attack the center from the side."],
+  ["c3", "White supports d4."],
+  ["Nc6", "Develop your knight and attack d4 once more."],
+]
+
+[[lines]]
+id = "nimzo-nf3-early-g3"
+name = "Nf3, with an Early g3"
+moves = [
+  "d4", "Nf6", "Nf3", "e6",
+  ["g3", "White prepares to put the bishop on g2."],
+  ["d5", "There is no knight to pin on c3, so take your share of the center instead."],
+  ["Bg2", "White develops the bishop."],
+  ["Be7", "Get ready to castle."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your king is safe."],
+  ["c4", "White attacks your center."],
+  ["dxc4", "Take the pawn. White needs time to win it back."],
+  ["Qc2", "White goes after it with the queen."],
+  ["a6", "Prepare b5. White has to stop it or lose the pawn, and meanwhile you develop."],
+]
+
+[[lines]]
+id = "nimzo-nc3-bf4"
+name = "Early Nc3, with Bf4"
+moves = [
+  "d4", "Nf6",
+  ["Nc3", "White wants to push e4 at once."],
+  ["d5", "Stop it with a pawn. White's c-pawn is stuck behind the knight, so this is safe."],
+  ["Bf4", "White develops the bishop."],
+  ["e6", "Open the way for your bishop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Bd6", "Offer to trade White's best bishop."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["c5", "Attack the center. The knight on c3 is in the way of the pawn that should support it."],
+]
+
+[[lines]]
+id = "nimzo-nc3-nf3"
+name = "Early Nc3, with Nf3"
+moves = [
+  "d4", "Nf6", "Nc3", "d5",
+  ["Nf3", "White develops the other knight."],
+  ["e6", "Open the way for your bishop."],
+  ["Bg5", "White pins your knight to the queen."],
+  ["Be7", "Break the pin and get ready to castle."],
+  ["e3", "White opens the way for the other bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["c5", "Attack the center. The knight on c3 is in the way of the pawn that should support it."],
+]
+
+[[lines]]
+id = "nimzo-nc3-bg5"
+name = "Early Nc3, with Bg5 and Bh4"
+moves = [
+  "d4", "Nf6", "Nc3", "d5",
+  ["Bg5", "White attacks the knight that stops e4."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bh4", "White keeps the bishop on the diagonal."],
+  ["e6", "Open the way for your bishop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Be7", "Break the pin and get ready to castle."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["c5", "Attack the center. The knight on c3 is in the way of the pawn that should support it."],
+]
+
+[[lines]]
+id = "nimzo-nc3-bg5-bxf6"
+name = "Early Nc3, with Bg5 and Bxf6"
+moves = [
+  "d4", "Nf6", "Nc3", "d5", "Bg5", "h6",
+  ["Bxf6", "White trades the bishop to double your pawns."],
+  ["exf6", "Take back and open the way for your bishop on f8."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Bb4", "Pin the knight on c3."],
+  ["Bd3", "White develops the bishop."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Ne2", "White defends the pinned knight."],
+  ["c6", "Make your center solid. You have both bishops, and White cannot push e4."],
+]
+
+[[lines]]
+id = "nimzo-nc3-e4-f3"
+name = "Blackmar-Diemer Gambit"
+moves = [
+  "d4", "Nf6", "Nc3", "d5",
+  ["e4", "White gives up a pawn to get pieces out quickly. This is risky."],
+  ["dxe4", "Take the pawn."],
+  ["f3", "White offers it for good."],
+  ["exf3", "Take again. White gets open lines, but you get a real pawn."],
+  ["Nxf3", "White takes back."],
+  ["e6", "Open the way for your bishop. A safe king matters most here."],
+  ["Bg5", "White pins your knight to the queen."],
+  ["Be7", "Break the pin and get ready to castle."],
+  ["Bd3", "White looks at h7, so wait a little with castling."],
+  ["Nc6", "Develop with an attack on d4. White has to defend instead of attacking."],
+]
+
+[[lines]]
+id = "nimzo-nc3-e4-bg5"
+name = "Early Nc3, with e4 and Bg5"
+moves = [
+  "d4", "Nf6", "Nc3", "d5", "e4", "dxe4",
+  ["Bg5", "White attacks the knight that defends e4."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bxf6", "White takes the knight."],
+  ["exf6", "Take back. If White takes on e4, you have both bishops and open lines for them."],
+]
+
+[[lines]]
+id = "nimzo-e3-early-bd3"
+name = "e3, with Bd3 and Nf3"
+moves = [
+  "d4", "Nf6",
+  ["e3", "White shuts in the bishop on c1."],
+  ["e6", "Open the way for your bishop."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["d5", "There is no knight to pin on c3, so take your share of the center instead."],
+  ["Nf3", "White develops a knight."],
+  ["Bd6", "Develop your bishop and point it at White's king."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. Your king is safe."],
+  ["Nbd2", "White prepares e4."],
+  ["c5", "Attack the center from the side before White gets there."],
+  ["c3", "White supports d4."],
+  ["Nc6", "Develop your knight and attack d4 once more."],
+  ["dxc5", "White takes, to push e4 next."],
+  ["Bxc5", "Take back."],
+  ["e4", "White opens the game."],
+  ["Qc7", "Take control of e5, so White's pawn cannot chase your knight."],
+]
+
+[[lines]]
+id = "nimzo-e3-f4"
+name = "Stonewall Attack"
+moves = [
+  "d4", "Nf6", "e3", "e6",
+  ["f4", "White builds a wall of pawns and shuts in the bishop on c1."],
+  ["d5", "Stop White from ever pushing e4."],
+  ["Nf3", "White develops a knight and looks at e5."],
+  ["c5", "Attack the center from the side."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["Nc6", "Develop your knight and attack d4 once more. You also guard e5."],
+]
+
+[[lines]]
+id = "nimzo-trompowsky-e3"
+name = "Trompowsky Attack, with e3"
+moves = [
+  "d4", "Nf6",
+  ["Bg5", "White attacks your knight at once. This is the Trompowsky Attack."],
+  ["e6", "Defend the knight and open the way for your bishop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["h6", "Ask the bishop to decide."],
+  ["Bh4", "White keeps the pin."],
+  ["d5", "There is no knight to pin on c3, so take your share of the center instead."],
+  ["Nf3", "White develops a knight."],
+  ["Be7", "Break the pin and get ready to castle."],
+  ["Bd3", "White develops the bishop."],
+  ["O-O", "Castle. Next, c5 attacks the center."],
+]
+
+[[lines]]
+id = "nimzo-trompowsky-bxf6"
+name = "Trompowsky Attack, with Bxf6"
+moves = [
+  "d4", "Nf6", "Bg5", "e6",
+  ["Bxf6", "White trades the bishop for your knight."],
+  ["Qxf6", "Take back with the queen."],
+  ["e4", "White takes the center."],
+  ["d5", "Take your share of it."],
+  ["e5", "White attacks your queen."],
+  ["Qd8", "Step back. You have both bishops, and next c5 attacks White's center."],
+]
+
+[[lines]]
+id = "nimzo-early-d5-c4"
+name = "d5 on Move 2, with c4"
+moves = [
+  "d4", "Nf6",
+  ["d5", "White pushes past before developing."],
+  ["e6", "Attack the pawn and open the way for your bishop."],
+  ["c4", "White defends it."],
+  ["exd5", "Trade pawns and open the e-file."],
+  ["cxd5", "White takes back."],
+  ["Bb4+", "Give check and develop."],
+  ["Nc3", "White blocks the check and defends d5."],
+  ["O-O", "Castle. Next, Re8 and c6 attack White's center, and White's king is still there."],
+]
+
+[[lines]]
+id = "nimzo-early-d5-dxe6"
+name = "d5 on Move 2, with dxe6"
+moves = [
+  "d4", "Nf6", "d5", "e6",
+  ["dxe6", "White trades the pawn off."],
+  ["dxe6", "Take back and open the way for your bishops."],
+  ["Qxd8+", "White trades queens."],
+  ["Kxd8", "Take back. Without queens, your king is safe in the center."],
+  ["Nf3", "White develops a knight."],
+  ["Ke8", "Step off the open file. The position is even and simple."],
+]
+
+[[lines]]
+id = "nimzo-early-f3"
+name = "f3 on Move 2"
+moves = [
+  "d4", "Nf6",
+  ["f3", "White prepares e4, but takes the best square from the knight on g1."],
+  ["d5", "Stop e4 with a pawn."],
+  ["e4", "White pushes anyway and gives up a pawn. This is risky."],
+  ["dxe4", "Take the pawn."],
+  ["Nc3", "White attacks e4."],
+  ["exf3", "Take again. White gets open lines, but you get a real pawn."],
+  ["Nxf3", "White takes back."],
+  ["e6", "Open the way for your bishop. A safe king matters most here."],
+  ["Bd3", "White develops the bishop and looks at h7."],
+  ["Nc6", "Develop with an attack on d4. White has to defend instead of attacking."],
+]
+
+[[lines]]
+id = "nimzo-early-e4"
+name = "e4 on Move 2"
+moves = [
+  "d4", "Nf6",
+  ["e4", "White overlooks your knight. This is a mistake."],
+  ["Nxe4", "Take the pawn."],
+  ["Bd3", "White attacks your knight."],
+  ["d5", "Defend it and take the center."],
+  ["Nf3", "White develops a knight."],
+  ["Bf5", "Develop your bishop and defend the knight once more."],
+  ["O-O", "White castles."],
+  ["e6", "Open the way for your other bishop. You are a pawn ahead."],
+]

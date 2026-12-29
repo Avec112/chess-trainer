@@ -118,3 +118,489 @@ moves = [
   ["O-O", "Black stops the checkmate, but cannot save the knight too."],
   ["Qxe4", "Take the knight. You are a whole piece ahead."],
 ]
+
+[[lines]]
+id = "scotch-trade-c5"
+name = "Knight Trade, with c5 and d6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nxd4", "Qxd4",
+  ["c5", "Black chases your queen, but this is a mistake. No pawn can guard d5 or defend d6 any more."],
+  ["Qe3", "Move the queen to safety. It still helps you defend e4."],
+  ["d6", "Black opens the way for the bishop on c8."],
+  ["Nc3", "Develop your knight. It can jump to d5, where no pawn can chase it."],
+  ["Nf6", "Black develops and guards d5."],
+  ["Be2", "Develop your bishop and get ready to castle."],
+  ["Be7", "Black gets ready to castle."],
+  ["Qg3", "Attack g7 and the weak pawn on d6."],
+  ["O-O", "Black castles and defends g7."],
+  ["Bf4", "Develop with a second attack on d6. Black has to defend that pawn for the rest of the game."],
+]
+
+[[lines]]
+id = "scotch-trade-c5-nf6"
+name = "Knight Trade, with c5 and Nf6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nxd4", "Qxd4", "c5", "Qe3",
+  ["Nf6", "Black develops and attacks e4."],
+  ["e5", "Attack the knight. Your queen protects the pawn."],
+  ["Nd5", "Black attacks your queen."],
+  ["Qf3", "Save the queen and attack the knight. The queen also looks at f7."],
+  ["Nc7", "Black moves the knight to safety."],
+  ["Bc4", "Develop your bishop and threaten checkmate on f7."],
+]
+
+[[lines]]
+id = "scotch-trade-qf6"
+name = "Knight Trade, with Qf6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nxd4", "Qxd4",
+  ["Qf6", "Black offers to trade queens."],
+  ["e5", "Attack the queen and gain space."],
+  ["Qb6", "Black offers the trade again."],
+  ["Qxb6", "Trade queens. Black's pawns get worse."],
+  ["axb6", "Black takes back and has doubled pawns on the b-file."],
+  ["Nc3", "Develop your knight. It is on its way to d5 or b5, where it attacks c7."],
+  ["Bb4", "Black pins your knight to the king."],
+  ["Bd2", "Break the pin and develop. You have more space and better pawns."],
+]
+
+[[lines]]
+id = "scotch-trade-b6"
+name = "Knight Trade, with b6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nxd4", "Qxd4",
+  ["b6", "Black prepares to put the bishop on b7, but this is a mistake. It is too slow, and your queen stands well in the center."],
+  ["Nc3", "Develop your knight and defend e4."],
+  ["Bb7", "Black puts the bishop on the long diagonal and looks at e4."],
+  ["Bf4", "Develop your bishop and point it at c7."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["O-O-O", "Castle on the queenside. Your rook joins the queen on the d-file."],
+  ["Be7", "Black gets ready to castle."],
+  ["e5", "Chase the knight before Black can castle. All your pieces work, and Black's do not."],
+]
+
+[[lines]]
+id = "scotch-trade-b6-bc5"
+name = "Knight Trade, with b6 and Bc5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nxd4", "Qxd4", "b6", "Nc3",
+  ["Bc5", "Black attacks your queen, but this is a mistake. Nothing guards g7 now."],
+  ["Qxg7", "Take the pawn and attack the rook on h8. Black's kingside falls apart."],
+]
+
+[[lines]]
+id = "scotch-trade-qe7"
+name = "Knight Trade, with Qe7"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nxd4", "Qxd4",
+  ["Qe7", "Black attacks e4, but this is a mistake. The queen shuts in the bishop on f8."],
+  ["Nc3", "Develop and defend e4. Next you can jump to d5 and attack the queen and c7."],
+  ["Nf6", "Black develops and guards d5."],
+  ["Bf4", "Develop your bishop and attack c7."],
+  ["d6", "Black closes the way to c7."],
+  ["O-O-O", "Castle on the queenside. Next, e5 will open the d-file against a king that is stuck."],
+]
+
+[[lines]]
+id = "scotch-trade-ne7"
+name = "Knight Trade, with Ne7"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nxd4", "Qxd4",
+  ["Ne7", "Black brings the other knight toward c6, to attack your queen."],
+  ["Nc3", "Develop your knight and defend e4."],
+  ["Nc6", "Black attacks your queen."],
+  ["Qe3", "Move the queen to a safe square."],
+  ["Bb4", "Black pins your knight to the king."],
+  ["Bd2", "Break the pin and make room to castle on the queenside."],
+  ["O-O", "Black castles."],
+  ["O-O-O", "Castle on the other side. You can push your kingside pawns at Black's king."],
+]
+
+[[lines]]
+id = "scotch-trade-nf6-qe7"
+name = "Knight Trade, with Nf6 and Qe7"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nxd4", "Qxd4", "Nf6", "e5",
+  ["Qe7", "Black pins your pawn, so it cannot take the knight. It is another mistake, since you can break the pin."],
+  ["Be3", "Block the e-file. Now your pawn really threatens the knight."],
+  ["Ng8", "Black has to put the knight back where it started."],
+  ["Nc3", "Develop your knight. It threatens to jump to d5 or b5."],
+  ["c6", "Black guards both squares."],
+  ["O-O-O", "Castle. Your pieces are out, and Black has only moved the queen."],
+]
+
+[[lines]]
+id = "scotch-trade-nf6-c5"
+name = "Knight Trade, with Nf6 and c5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nxd4", "Qxd4", "Nf6", "e5",
+  ["c5", "Black attacks your queen instead of moving the knight."],
+  ["Qe3", "Save the queen and keep e5 protected. The knight is still under attack."],
+  ["Nd5", "Black attacks your queen again."],
+  ["Qf3", "Save the queen and attack the knight."],
+  ["Nb4", "Black threatens to take on c2 with a fork of king and rook."],
+  ["Bc4", "Threaten checkmate on f7 at once. If Black takes on c2 with check, your king goes to d1 and attacks the knight."],
+]
+
+[[lines]]
+id = "scotch-early-trade"
+name = "Early Trade, with Nxd4"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4",
+  ["Nxd4", "Black takes with the knight instead of the pawn."],
+  ["Nxd4", "Take back."],
+  ["exd4", "Black takes your knight."],
+  ["Qxd4", "Take back. Your queen stands well in the center, and no knight can chase it."],
+  ["d6", "Black stops your pawn from going to e5."],
+  ["Nc3", "Develop a knight and defend e4."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["Bf4", "Develop your bishop and make room to castle on the queenside."],
+  ["Be7", "Black gets ready to castle."],
+  ["O-O-O", "Castle. Your rook joins the queen on the d-file."],
+  ["O-O", "Black castles."],
+  ["e5", "Break through in the center. The pawn on d6 is pinned to the queen, so Black is under pressure."],
+]
+
+[[lines]]
+id = "scotch-qf6"
+name = "Scotch Game, with Qf6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4",
+  ["Qf6", "Black attacks your knight a second time."],
+  ["Be3", "Defend the knight and develop."],
+  ["Bc5", "Black attacks the knight a third time."],
+  ["c3", "Defend it once more and close the queen's way to b2."],
+  ["Nge7", "Black develops the other knight and gets ready to castle."],
+  ["Bc4", "Develop your bishop and point it at f7."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle too. Your knight stands firm on d4, and Black's queen can become a target."],
+]
+
+[[lines]]
+id = "scotch-qh4"
+name = "Scotch Game, with Qh4"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4",
+  ["Qh4", "Black attacks e4 with the queen."],
+  ["Nc3", "Defend the pawn and develop."],
+  ["Bb4", "Black pins your knight, so it no longer really defends e4."],
+  ["Be2", "Let the pawn go and develop. You will win time against the queen."],
+  ["Qxe4", "Black takes the pawn."],
+  ["Nb5", "Attack c7, where your knight would fork king and rook."],
+  ["Bxc3+", "Black takes the other knight first."],
+  ["bxc3", "Take back. The threat on c7 is still there."],
+  ["Kd8", "Black has to defend c7 with the king and can no longer castle."],
+  ["O-O", "Castle. You are a pawn behind, but Black's king is stuck in the center."],
+]
+
+[[lines]]
+id = "scotch-ne5-bc5"
+name = "Scotch Game, with Ne5 and Bxd4"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4",
+  ["Ne5", "Black avoids the trade, but this is a mistake. Your f-pawn can chase the knight."],
+  ["Nc3", "Develop first. The knight will not run away."],
+  ["Bc5", "Black attacks your knight."],
+  ["f4", "Attack the knight and gain space."],
+  ["Bxd4", "Black takes your knight before moving, but this is a mistake."],
+  ["Qxd4", "Take back. Your queen now attacks both the knight and g7."],
+  ["Nc6", "Black attacks your queen, but this is another mistake. Nothing guards g7."],
+  ["Qxg7", "Take the pawn and attack the rook on h8. You win material."],
+]
+
+[[lines]]
+id = "scotch-ne5-bb4"
+name = "Scotch Game, with Ne5 and Bb4"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Ne5", "Nc3",
+  ["Bb4", "Black pins your knight to the king."],
+  ["f4", "Chase the knight and gain space."],
+  ["Nc6", "Black goes back. The knight has used three moves for nothing."],
+  ["Nxc6", "Trade knights and spoil Black's pawns."],
+  ["bxc6", "Black takes back."],
+  ["Qd4", "Attack both the bishop on b4 and the pawn on g7."],
+]
+
+[[lines]]
+id = "scotch-bb4"
+name = "Scotch Game, with Bb4+"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4",
+  ["Bb4+", "Black gives check before deciding where the bishop belongs."],
+  ["c3", "Block with the pawn and attack the bishop."],
+  ["Bc5", "Black attacks your knight instead."],
+  ["Be3", "Defend the knight and develop."],
+  ["Qf6", "Black attacks it once more."],
+  ["Bc4", "Develop your bishop. The pawn on c3 already defends the knight."],
+  ["Nge7", "Black gets ready to castle."],
+  ["O-O", "Castle. You have a strong center and a safe king."],
+]
+
+[[lines]]
+id = "scotch-knight-d6"
+name = "Scotch Game, with exd4 and d6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4",
+  ["d6", "Black opens the way for the bishop on c8 and stops e5."],
+  ["Nc3", "Develop your other knight and defend e4."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["Bb5", "Pin the knight on c6 to the king."],
+  ["Bd7", "Black breaks the pin."],
+  ["Bxc6", "Trade the bishop for the knight, before Black can trade more pieces."],
+  ["bxc6", "Black takes back with a pawn."],
+  ["O-O", "Castle. Your king is safe."],
+  ["Be7", "Black gets ready to castle."],
+  ["Bf4", "Develop your last bishop and support e5. You have more space."],
+]
+
+[[lines]]
+id = "scotch-nge7"
+name = "Scotch Game, with Nge7"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4",
+  ["Nge7", "Black develops, but this is a mistake. The knight shuts in the bishop on f8."],
+  ["Nc3", "Develop your other knight. It is on its way to d5."],
+  ["g6", "Black wants the bishop on g7, but this is a mistake. The square f6 is now weak."],
+  ["Bg5", "Pin the knight on e7 to the queen and look at f6."],
+  ["Bg7", "Black develops the bishop and attacks your knight on d4."],
+  ["Nd5", "Go for f6. If the bishop takes on d4, your queen takes back. If the knight then takes her, Nf6+ and Bh6 is checkmate."],
+]
+
+[[lines]]
+id = "scotch-classical-bxd4"
+name = "Classical Variation, with Bxd4"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Bc5", "Be3",
+  ["Bxd4", "Black gives up the bishop for your knight."],
+  ["Bxd4", "Take back. Your bishop looks at g7."],
+  ["Nxd4", "Black trades the last piece in the center."],
+  ["Qxd4", "Take back. Your queen stands well and attacks g7."],
+  ["Qf6", "Black defends g7 and offers to trade queens."],
+  ["e5", "Attack the queen and gain space."],
+  ["Qb6", "Black offers the trade again."],
+  ["Qxb6", "Trade queens. Black's pawns get worse."],
+  ["axb6", "Black takes back and has doubled pawns."],
+  ["Nc3", "Develop your knight. It can jump to b5 or d5 and attack c7."],
+]
+
+[[lines]]
+id = "scotch-classical-nxd4"
+name = "Classical Variation, with Nxd4"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Bc5", "Be3",
+  ["Nxd4", "Black trades knights."],
+  ["Bxd4", "Take back and attack the bishop on c5."],
+  ["Bxd4", "Black trades bishops too."],
+  ["Qxd4", "Take back. Your queen attacks g7."],
+  ["Nf6", "Black closes the way to g7, but this is a mistake. Your pawn can chase the knight."],
+  ["e5", "Attack the knight."],
+  ["Qe7", "Black pins your pawn, so it cannot take the knight."],
+  ["Be2", "Block the e-file. Now your pawn really threatens the knight."],
+  ["Ng8", "Black puts the knight back where it started. This is another mistake, since it costs too much time."],
+  ["Nc3", "Develop your knight. You are far ahead in development."],
+]
+
+[[lines]]
+id = "scotch-classical-bb6"
+name = "Classical Variation, with Bb6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Bc5", "Be3",
+  ["Bb6", "Black takes the bishop out of your range."],
+  ["Nf5", "Jump forward and attack g7."],
+  ["Qf6", "Black defends g7."],
+  ["Bxb6", "Trade bishops. Your knight stays on its strong square."],
+  ["axb6", "Black takes back."],
+  ["Nc3", "Develop your other knight. It threatens to go to d5 and attack the queen and c7."],
+]
+
+[[lines]]
+id = "scotch-classical-d6"
+name = "Classical Variation, with d6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Bc5", "Be3",
+  ["d6", "Black defends the bishop, but this is a mistake. The pawn will be pulled away."],
+  ["Nxc6", "Take the knight and attack the queen."],
+  ["bxc6", "Black takes back."],
+  ["Bxc5", "Take the bishop. If the pawn takes back, the queens come off and Black has three weak pawns on the c-file."],
+  ["dxc5", "Black takes back and opens the d-file."],
+  ["Qxd8+", "Trade queens."],
+  ["Kxd8", "Black takes back with the king."],
+  ["Nd2", "Develop your knight, which can go to b3 and attack c5. Black's pawns are weak, and the king can no longer castle."],
+]
+
+[[lines]]
+id = "scotch-four-knights-bc5"
+name = "Scotch Four Knights, with Bc5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nf6", "Nc3",
+  ["Bc5", "Black develops the bishop and attacks your knight."],
+  ["Be3", "Defend the knight. Your bishop also attacks the one on c5."],
+  ["O-O", "Black castles, but this is a mistake. Nothing defends the bishop on c5."],
+  ["Nxc6", "Take the knight. Now you attack the queen, and your bishop attacks the one on c5."],
+  ["bxc6", "Black takes back, but cannot save the bishop too."],
+  ["Bxc5", "Take the bishop. You are a whole piece ahead."],
+]
+
+[[lines]]
+id = "scotch-d6-nxe5"
+name = "Scotch Game, with d6 and Nxe5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "d6", "dxe5",
+  ["Nxe5", "Black takes back with the knight."],
+  ["Nxe5", "Trade knights."],
+  ["dxe5", "Black takes back with the pawn."],
+  ["Qxd8+", "Trade queens, so Black's king has to come out."],
+  ["Kxd8", "Black takes back and can no longer castle."],
+  ["Bc4", "Attack f7, which the king no longer defends."],
+  ["f6", "Black takes the pawn out of danger and defends e5."],
+  ["Be3", "Develop your other bishop. You are ahead in development, and Black's king is still in the center."],
+]
+
+[[lines]]
+id = "scotch-d6-bg4"
+name = "Scotch Game, with d6 and Bg4"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "d6", "dxe5",
+  ["Bg4", "Black pins your knight instead of taking back."],
+  ["exd6", "Take another pawn."],
+  ["Bxd6", "Black takes back, but you are a pawn ahead."],
+  ["Nc3", "Develop a knight and defend e4."],
+  ["Nf6", "Black develops and gets ready to castle."],
+  ["h3", "Ask the bishop to decide."],
+  ["Bxf3", "Black trades it for your knight."],
+  ["Qxf3", "Take back. You have both bishops as well."],
+  ["O-O", "Black castles."],
+  ["Be3", "Develop your bishop and guard d4, where Black's knight wants to go. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "scotch-d6-kxd8"
+name = "Scotch Game, with d6 and Kxd8"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "d6", "dxe5", "dxe5", "Qxd8+",
+  ["Kxd8", "Black defends e5 this way, but can no longer castle."],
+  ["Nc3", "Develop a knight, which can jump to d5."],
+  ["Bg4", "Black develops the bishop and attacks your knight."],
+  ["Bg5+", "Develop your bishop with check."],
+  ["Nf6", "Black blocks the check, but this is a mistake. The knight is pinned to the king."],
+  ["Nd5", "Attack the pinned knight a second time. Black's king is in trouble in the center."],
+]
+
+[[lines]]
+id = "scotch-f6"
+name = "Scotch Game, with f6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4",
+  ["f6", "Black defends e5, but this is a mistake. It opens the way to the king and takes the knight's best square."],
+  ["dxe5", "Take the pawn and open the center."],
+  ["fxe5", "Black takes back."],
+  ["Bc4", "Develop your bishop. Now Black cannot castle on the kingside."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["Ng5", "Go for f7, where your knight would fork queen and rook."],
+]
+
+[[lines]]
+id = "scotch-f6-nxe5"
+name = "Scotch Game, with f6 and Nxe5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "f6", "dxe5",
+  ["Nxe5", "Black takes with the knight, but this is a mistake. The king is open."],
+  ["Nxe5", "Take the knight."],
+  ["fxe5", "Black takes back and opens the way to the king."],
+  ["Qh5+", "Give check. If the king moves to e7, Qxe5+ follows."],
+  ["g6", "Black blocks, but loses more."],
+  ["Qxe5+", "Take the pawn with check, and attack the rook on h8 too. You win the rook."],
+]
+
+[[lines]]
+id = "scotch-d5"
+name = "Scotch Game, with d5"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4",
+  ["d5", "Black strikes back in the center, but this is a mistake. The pawn on e5 falls."],
+  ["Nxe5", "Take the pawn and attack the knight on c6."],
+  ["Nxe5", "Black trades knights."],
+  ["dxe5", "Take back."],
+  ["dxe4", "Black wins the pawn back."],
+  ["Qxd8+", "Trade queens, so Black can no longer castle."],
+  ["Kxd8", "Black takes back with the king."],
+  ["Nc3", "Develop and attack e4. Black's king is in the center, and your pieces come out quickly."],
+]
+
+[[lines]]
+id = "scotch-d5-d4"
+name = "Scotch Game, with d5 and d4"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "d5", "Nxe5", "Nxe5", "dxe5",
+  ["d4", "Black pushes past, but this is a mistake. You are a pawn ahead."],
+  ["c3", "Attack the pawn on d4 and open lines for your pieces."],
+  ["dxc3", "Another mistake. It helps you develop."],
+  ["Qxd8+", "Trade queens, so Black can no longer castle."],
+  ["Kxd8", "Black takes back with the king."],
+  ["Nxc3", "Take the pawn and develop. You are a pawn ahead, and Black's king is in the center."],
+]
+
+[[lines]]
+id = "scotch-d5-dxe4"
+name = "Scotch Game, with d5 and dxe4"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "d5", "Nxe5",
+  ["dxe4", "Black takes the other pawn."],
+  ["Bb5", "Pin the knight on c6 and attack it twice."],
+  ["Bd7", "Black breaks the pin."],
+  ["Nxd7", "Trade your knight for the bishop."],
+  ["Qxd7", "Black takes back."],
+  ["c3", "Defend d4 with a pawn, since Black's queen and knight both aim at it."],
+  ["O-O-O", "Black castles and puts a rook on the d-file."],
+  ["O-O", "Castle too. You have both bishops, and the pawn on e4 is weak."],
+]
+
+[[lines]]
+id = "scotch-bd6"
+name = "Scotch Game, with Bd6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4",
+  ["Bd6", "Black defends e5, but this is a mistake. The bishop blocks the d-pawn."],
+  ["dxe5", "Trade in the center."],
+  ["Nxe5", "Black takes back with the knight."],
+  ["Nxe5", "Trade knights."],
+  ["Bxe5", "Black takes back with the bishop."],
+  ["f4", "Chase the bishop and take the center. You have more space, and it is easy to develop."],
+]
+
+[[lines]]
+id = "scotch-nf6-ng4"
+name = "Scotch Game, with Nf6 and Ng4"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4", "Nf6", "dxe5",
+  ["Ng4", "Black attacks e5 a second time."],
+  ["Bf4", "Defend your extra pawn and develop."],
+  ["Bc5", "Black attacks f2 together with the knight, but this is a mistake. Your bishop can defend both f2 and e5."],
+  ["Bg3", "Defend f2 and keep an eye on e5. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "scotch-early-bb4"
+name = "Scotch Game, with an Early Bb4+"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4",
+  ["Bb4+", "Black gives check, but this is a mistake. Your pawn gains time against the bishop."],
+  ["c3", "Block with the pawn and attack the bishop."],
+  ["Ba5", "Black saves the bishop, but this is a mistake. Now e5 falls."],
+  ["d5", "Chase away the knight that defends e5."],
+  ["Nce7", "Black moves the knight."],
+  ["Nxe5", "Take the pawn. You are ahead, with a big center."],
+]
+
+[[lines]]
+id = "scotch-early-qf6"
+name = "Scotch Game, with an Early Qf6"
+moves = [
+  "e4", "e5", "Nf3", "Nc6", "d4",
+  ["Qf6", "Black defends e5 with the queen, but this is a mistake. It takes the knight's best square."],
+  ["d5", "Attack the knight and gain space."],
+  ["Nd4", "Black offers to trade knights."],
+  ["Nxd4", "Take the knight."],
+  ["exd4", "Black takes back, but the pawn on d4 is far from help."],
+  ["Bd3", "Defend e4 and get ready to castle. Next, Nd2 and Nf3 will attack d4."],
+]

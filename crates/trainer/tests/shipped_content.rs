@@ -1342,9 +1342,93 @@ fn the_slav_defense_has_its_lines() {
             ),
             (
                 "Exchange Variation",
-                "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 Nc6 Bf4 Bf5",
+                "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 Nc6 Bf4 Bf5 e3 e6 Bd3 Bxd3 Qxd3 Bd6 Bxd6 Qxd6 O-O O-O",
             ),
             ("Slav Defense, with c5", "d4 d5 c4 c6 c5 e5 e3 Nd7 Nf3 e4"),
+            (
+                "Nc3 and e3, with Bd3",
+                "d4 d5 c4 c6 Nc3 Nf6 e3 Bf5 Bd3 Bxd3 Qxd3 e6 Nf3 Bb4 O-O O-O",
+            ),
+            (
+                "Nc3 and e3, with cxd5",
+                "d4 d5 c4 c6 Nc3 Nf6 e3 Bf5 Nf3 e6 cxd5 cxd5 Bd3 Bxd3 Qxd3 Nc6 O-O Bd6",
+            ),
+            (
+                "Nc3 and e3, with Nh4",
+                "d4 d5 c4 c6 Nc3 Nf6 e3 Bf5 Nf3 e6 Nh4 Bg6 Nxg6 hxg6 Bd3 Nbd7 O-O Bd6",
+            ),
+            (
+                "Nc3 and Bf4, with e3",
+                "d4 d5 c4 c6 Nc3 Nf6 Bf4 dxc4 e3 b5 a4 Qb6 Nf3 e6 Be2 Bb4 O-O O-O",
+            ),
+            (
+                "Nc3 and Bf4, with e4",
+                "d4 d5 c4 c6 Nc3 Nf6 Bf4 dxc4 e4 b5 e5 Nd5 Nxd5 cxd5",
+            ),
+            (
+                "Nc3 and Bf4, with Nf3",
+                "d4 d5 c4 c6 Nc3 Nf6 Bf4 dxc4 Nf3 b5 e4 e6 Be2 Bb7 O-O Be7",
+            ),
+            (
+                "Exchange Variation, with Bg5",
+                "d4 d5 c4 c6 Nc3 Nf6 cxd5 cxd5 Bg5 Nc6 e3 e6 Nf3 Be7 Bd3 O-O O-O h6",
+            ),
+            (
+                "Slav Defense, with Bg5 and e3",
+                "d4 d5 c4 c6 Nc3 Nf6 Bg5 dxc4 e3 b5 Nf3 e6 Be2 Bb7 O-O Be7",
+            ),
+            (
+                "Slav Defense, with Bg5 and Bxf6",
+                "d4 d5 c4 c6 Nc3 Nf6 Bg5 dxc4 Bxf6 exf6 e3 Be6 Nf3 Nd7 Be2 Bd6 O-O O-O",
+            ),
+            (
+                "Main Line, with e3",
+                "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e3 b5 a4 b4 Na2 e6 Bxc4 Be7 O-O O-O",
+            ),
+            (
+                "Main Line, with Bg5",
+                "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 Bg5 b5 e4 b4 Na4 Nxe4",
+            ),
+            (
+                "Nf3 and e3, with Bd3",
+                "d4 d5 c4 c6 Nf3 Nf6 e3 Bf5 Bd3 Bxd3 Qxd3 e6 O-O Nbd7 Nc3 Bb4",
+            ),
+            (
+                "Nf3, with g3",
+                "d4 d5 c4 c6 Nf3 Nf6 g3 Bf5 Bg2 e6 O-O Be7 Nc3 O-O",
+            ),
+            (
+                "Nf3, with Bf4",
+                "d4 d5 c4 c6 Nf3 Nf6 Bf4 dxc4 e3 b5 a4 e6 Be2 Bb4+ Nc3 O-O",
+            ),
+            (
+                "Slav Defense, with e3 and Qb3",
+                "d4 d5 c4 c6 e3 Nf6 Nc3 Bf5 cxd5 cxd5 Qb3 Nc6 Qxb7 Bd7 Qb3 e5 dxe5 Nxe5",
+            ),
+            (
+                "Exchange Variation, with Bxf6",
+                "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Bg5 Nc6 Bxf6 exf6 e3 Be6",
+            ),
+            (
+                "Exchange Variation, with e3",
+                "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 Nc6 e3 e6 Bd3 Bd6 O-O O-O",
+            ),
+            (
+                "Exchange Variation, with Bf4",
+                "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Bf4 Nc6 e3 Bf5 Bd3 Bxd3 Qxd3 e6 Nf3 Bd6",
+            ),
+            (
+                "Slav Defense, with c5 and dxe5",
+                "d4 d5 c4 c6 c5 e5 dxe5 Bxc5 Nf3 Ne7 e3 O-O Bd3 Ng6",
+            ),
+            (
+                "Slav Defense, with an Early Bf4",
+                "d4 d5 c4 c6 Bf4 dxc4 e3 b5 a4 Bb7 Nf3 e6 Be2 Bb4+ Nc3 Nf6",
+            ),
+            (
+                "Slav Defense, with e4",
+                "d4 d5 c4 c6 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 Bg4",
+            ),
         ],
     );
 }
@@ -1520,6 +1604,142 @@ fn the_scotch_game_has_its_lines() {
             (
                 "Scotch Game, with Nf6",
                 "e4 e5 Nf3 Nc6 d4 Nf6 dxe5 Nxe4 Bc4 Bc5 Qd5 O-O Qxe4",
+            ),
+            (
+                "Knight Trade, with c5 and d6",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 c5 Qe3 d6 Nc3 Nf6 Be2 Be7 Qg3 O-O Bf4",
+            ),
+            (
+                "Knight Trade, with c5 and Nf6",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 c5 Qe3 Nf6 e5 Nd5 Qf3 Nc7 Bc4",
+            ),
+            (
+                "Knight Trade, with Qf6",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Qf6 e5 Qb6 Qxb6 axb6 Nc3 Bb4 Bd2",
+            ),
+            (
+                "Knight Trade, with b6",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 b6 Nc3 Bb7 Bf4 Nf6 O-O-O Be7 e5",
+            ),
+            (
+                "Knight Trade, with b6 and Bc5",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 b6 Nc3 Bc5 Qxg7",
+            ),
+            (
+                "Knight Trade, with Qe7",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Qe7 Nc3 Nf6 Bf4 d6 O-O-O",
+            ),
+            (
+                "Knight Trade, with Ne7",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Ne7 Nc3 Nc6 Qe3 Bb4 Bd2 O-O O-O-O",
+            ),
+            (
+                "Knight Trade, with Nf6 and Qe7",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Qe7 Be3 Ng8 Nc3 c6 O-O-O",
+            ),
+            (
+                "Knight Trade, with Nf6 and c5",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 c5 Qe3 Nd5 Qf3 Nb4 Bc4",
+            ),
+            (
+                "Early Trade, with Nxd4",
+                "e4 e5 Nf3 Nc6 d4 Nxd4 Nxd4 exd4 Qxd4 d6 Nc3 Nf6 Bf4 Be7 O-O-O O-O e5",
+            ),
+            (
+                "Scotch Game, with Qf6",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Qf6 Be3 Bc5 c3 Nge7 Bc4 O-O O-O",
+            ),
+            (
+                "Scotch Game, with Qh4",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Qh4 Nc3 Bb4 Be2 Qxe4 Nb5 Bxc3+ bxc3 Kd8 O-O",
+            ),
+            (
+                "Scotch Game, with Ne5 and Bxd4",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Ne5 Nc3 Bc5 f4 Bxd4 Qxd4 Nc6 Qxg7",
+            ),
+            (
+                "Scotch Game, with Ne5 and Bb4",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Ne5 Nc3 Bb4 f4 Nc6 Nxc6 bxc6 Qd4",
+            ),
+            (
+                "Scotch Game, with Bb4+",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bb4+ c3 Bc5 Be3 Qf6 Bc4 Nge7 O-O",
+            ),
+            (
+                "Scotch Game, with exd4 and d6",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 d6 Nc3 Nf6 Bb5 Bd7 Bxc6 bxc6 O-O Be7 Bf4",
+            ),
+            (
+                "Scotch Game, with Nge7",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nge7 Nc3 g6 Bg5 Bg7 Nd5",
+            ),
+            (
+                "Classical Variation, with Bxd4",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Bxd4 Bxd4 Nxd4 Qxd4 Qf6 e5 Qb6 Qxb6 axb6 Nc3",
+            ),
+            (
+                "Classical Variation, with Nxd4",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Nxd4 Bxd4 Bxd4 Qxd4 Nf6 e5 Qe7 Be2 Ng8 Nc3",
+            ),
+            (
+                "Classical Variation, with Bb6",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Bb6 Nf5 Qf6 Bxb6 axb6 Nc3",
+            ),
+            (
+                "Classical Variation, with d6",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 d6 Nxc6 bxc6 Bxc5 dxc5 Qxd8+ Kxd8 Nd2",
+            ),
+            (
+                "Scotch Four Knights, with Bc5",
+                "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bc5 Be3 O-O Nxc6 bxc6 Bxc5",
+            ),
+            (
+                "Scotch Game, with d6 and Nxe5",
+                "e4 e5 Nf3 Nc6 d4 d6 dxe5 Nxe5 Nxe5 dxe5 Qxd8+ Kxd8 Bc4 f6 Be3",
+            ),
+            (
+                "Scotch Game, with d6 and Bg4",
+                "e4 e5 Nf3 Nc6 d4 d6 dxe5 Bg4 exd6 Bxd6 Nc3 Nf6 h3 Bxf3 Qxf3 O-O Be3",
+            ),
+            (
+                "Scotch Game, with d6 and Kxd8",
+                "e4 e5 Nf3 Nc6 d4 d6 dxe5 dxe5 Qxd8+ Kxd8 Nc3 Bg4 Bg5+ Nf6 Nd5",
+            ),
+            (
+                "Scotch Game, with f6",
+                "e4 e5 Nf3 Nc6 d4 f6 dxe5 fxe5 Bc4 Nf6 Ng5",
+            ),
+            (
+                "Scotch Game, with f6 and Nxe5",
+                "e4 e5 Nf3 Nc6 d4 f6 dxe5 Nxe5 Nxe5 fxe5 Qh5+ g6 Qxe5+",
+            ),
+            (
+                "Scotch Game, with d5",
+                "e4 e5 Nf3 Nc6 d4 d5 Nxe5 Nxe5 dxe5 dxe4 Qxd8+ Kxd8 Nc3",
+            ),
+            (
+                "Scotch Game, with d5 and d4",
+                "e4 e5 Nf3 Nc6 d4 d5 Nxe5 Nxe5 dxe5 d4 c3 dxc3 Qxd8+ Kxd8 Nxc3",
+            ),
+            (
+                "Scotch Game, with d5 and dxe4",
+                "e4 e5 Nf3 Nc6 d4 d5 Nxe5 dxe4 Bb5 Bd7 Nxd7 Qxd7 c3 O-O-O O-O",
+            ),
+            (
+                "Scotch Game, with Bd6",
+                "e4 e5 Nf3 Nc6 d4 Bd6 dxe5 Nxe5 Nxe5 Bxe5 f4",
+            ),
+            (
+                "Scotch Game, with Nf6 and Ng4",
+                "e4 e5 Nf3 Nc6 d4 Nf6 dxe5 Ng4 Bf4 Bc5 Bg3",
+            ),
+            (
+                "Scotch Game, with an Early Bb4+",
+                "e4 e5 Nf3 Nc6 d4 Bb4+ c3 Ba5 d5 Nce7 Nxe5",
+            ),
+            (
+                "Scotch Game, with an Early Qf6",
+                "e4 e5 Nf3 Nc6 d4 Qf6 d5 Nd4 Nxd4 exd4 Bd3",
             ),
         ],
     );
@@ -2568,6 +2788,589 @@ fn the_kings_indian_defense_has_its_lines() {
     );
 }
 
+#[test]
+fn the_alapin_variation_has_its_lines() {
+    assert_opening(
+        RegisterGroup::White,
+        "alapin-variation",
+        "Sicilian Defense, Alapin",
+        "B22",
+        &[
+            (
+                "Main Line, with d5",
+                "e4 c5 c3 d5 exd5 Qxd5 d4 Nf6 Nf3 Bg4 Be2 e6 O-O Nc6 h3 Bh5 Be3 cxd4 cxd4 Be7 Nc3",
+            ),
+            (
+                "d5, with Nc6 and Nf6",
+                "e4 c5 c3 d5 exd5 Qxd5 d4 Nc6 Nf3 Nf6 Be2 e6 O-O cxd4 cxd4 Be7 Nc3",
+            ),
+            (
+                "d5, with Nc6 and Bg4",
+                "e4 c5 c3 d5 exd5 Qxd5 d4 Nc6 Nf3 Bg4 Be2 cxd4 cxd4 e6 Nc3 Bb4 O-O",
+            ),
+            (
+                "d5, with cxd4 and e5",
+                "e4 c5 c3 d5 exd5 Qxd5 d4 cxd4 cxd4 Nc6 Nf3 e5 Nc3 Bb4 Bd2 Bxc3 Bxc3 e4 Ne5",
+            ),
+            (
+                "d5, with cxd4 and Bg4",
+                "e4 c5 c3 d5 exd5 Qxd5 d4 cxd4 cxd4 Nc6 Nf3 Bg4 Nc3 Bxf3 gxf3 Qxd4 Qxd4 Nxd4 Nb5",
+            ),
+            (
+                "d5, with cxd4 and Nf6",
+                "e4 c5 c3 d5 exd5 Qxd5 d4 cxd4 cxd4 Nf6 Nc3 Qa5 Nf3 e6 Bd3 Be7 O-O",
+            ),
+            (
+                "d5, with e6",
+                "e4 c5 c3 d5 exd5 Qxd5 d4 e6 Nf3 Nf6 Be2 Be7 O-O O-O Be3 cxd4 cxd4",
+            ),
+            (
+                "d5, with Nf6",
+                "e4 c5 c3 d5 exd5 Nf6 c4 e6 dxe6 Bxe6 Nf3 Nc6 Be2",
+            ),
+            (
+                "Nc6, with d5 and Qd8",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 Bg4 Nc3 Qd8 d5 Ne5 Nxe5 Bxd1 Bb5+ Qd7 Bxd7+ Kd8 Nxf7+ Kxd7 Nxd1",
+            ),
+            (
+                "Nc6, with d5 and Qa5",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 Bg4 Nc3 Qa5 d5 O-O-O Bd2",
+            ),
+            (
+                "Nc6, with d5 and Bxf3",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 Bg4 Nc3 Bxf3 gxf3 Qxd4 Qxd4 Nxd4 Nb5",
+            ),
+            (
+                "Nc6, with d5 and e6",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 e6 Nc3 Bb4 Bd3 Nf6 O-O Bxc3 bxc3 O-O Re1",
+            ),
+            (
+                "Nc6, with d5 and e5",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 e5 Nc3 Bb4 Bd2 Bxc3 Bxc3 e4 Ne5",
+            ),
+            (
+                "Nc6, with d5 and Nf6",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 Nf6 Nc3 Qa5 d5 Nb4 a3",
+            ),
+            (
+                "Nc6, with e6 and exd5",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 e6 d5 exd5 exd5 Ne5 Nf3 Nxf3+ Qxf3 d6 Bd3 Nf6 O-O",
+            ),
+            (
+                "Nc6, with e6 and Nce7",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 e6 d5 Nce7 d6 Nc6 Nc3 a6 Nf3",
+            ),
+            (
+                "Nc6, with d6",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 d6 d5 Ne5 f4 Nd7 Nc3 Ngf6 Nf3 g6 e5 dxe5 fxe5",
+            ),
+            (
+                "Nc6, with g6 and Ne5",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 g6 d5 Ne5 f4",
+            ),
+            (
+                "Nc6, with g6 and Nb8",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 g6 d5 Nb8 Qd4 Nf6 e5 Ng8 Nc3",
+            ),
+            (
+                "Nc6, with e5 and Nd4",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 e5 d5 Nd4 Nf3 Nxf3+ Qxf3 Nf6 Be3 d6 Nc3",
+            ),
+            (
+                "Nc6, with e5 and Nce7",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 e5 d5 Nce7 Nc3 Ng6 d6",
+            ),
+            (
+                "Nc6, with Nf6",
+                "e4 c5 c3 Nc6 d4 cxd4 cxd4 Nf6 d5 Ne5 f4 Ng6 e5 Ng8 Nf3",
+            ),
+            (
+                "Nc6, with an Early e6",
+                "e4 c5 c3 Nc6 d4 e6 d5 exd5 exd5 Ne5 Nf3 Nxf3+ Qxf3 d6 Bd3",
+            ),
+            (
+                "Nc6, with an Early d5",
+                "e4 c5 c3 Nc6 d4 d5 exd5 Qxd5 Nf3 Bg4 Be2 cxd4 cxd4 e6 Nc3 Bb4 O-O",
+            ),
+            (
+                "e6, with d5 and Qb6",
+                "e4 c5 c3 e6 d4 d5 e5 Nc6 Nf3 Qb6 Be2 Bd7 O-O Nge7 Na3",
+            ),
+            (
+                "e6, with cxd4 and d5",
+                "e4 c5 c3 e6 d4 cxd4 cxd4 d5 e5 Nc6 Nf3 Nge7 Bd3 Nf5 Bxf5 exf5 Nc3",
+            ),
+            (
+                "e6, with cxd4 and Bb4+",
+                "e4 c5 c3 e6 d4 cxd4 cxd4 d5 e5 Bb4+ Nc3 Ne7 Nf3 O-O Bd3 Nbc6 Bxh7+ Kxh7 Ng5+",
+            ),
+            (
+                "e6, with a6",
+                "e4 c5 c3 e6 d4 cxd4 cxd4 a6 Nf3 b5 Bd3 Bb7 O-O Nf6 Re1",
+            ),
+            (
+                "e6, with Nf6",
+                "e4 c5 c3 e6 d4 cxd4 cxd4 Nf6 Nc3 Bb4 Bd3 O-O Nf3 d5 e5 Ne4 O-O",
+            ),
+            (
+                "e6, with cxd4 and Nc6",
+                "e4 c5 c3 e6 d4 cxd4 cxd4 Nc6 d5 exd5 exd5 Ne5 Nf3 Nxf3+ Qxf3 d6 Bd3",
+            ),
+            (
+                "e6, with d6",
+                "e4 c5 c3 e6 d4 cxd4 cxd4 d6 Nf3 Nf6 Bd3 Be7 O-O O-O Nc3",
+            ),
+            (
+                "d6, with g6",
+                "e4 c5 c3 d6 d4 cxd4 cxd4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O",
+            ),
+            (
+                "d6, with Nf6 and e6",
+                "e4 c5 c3 d6 d4 cxd4 cxd4 Nf6 Nc3 e6 Nf3 Be7 Bd3 O-O O-O Nc6 a3",
+            ),
+            (
+                "d6, with Nf6 and Nc6",
+                "e4 c5 c3 d6 d4 cxd4 cxd4 Nf6 Nc3 Nc6 d5 Ne5 f4 Ng6 Nf3",
+            ),
+            (
+                "d6, with Nf6 and a6",
+                "e4 c5 c3 d6 d4 cxd4 cxd4 Nf6 Nc3 a6 Nf3 e6 Bd3 Be7 O-O",
+            ),
+            (
+                "d6, with Nc6",
+                "e4 c5 c3 d6 d4 cxd4 cxd4 Nc6 d5 Ne5 f4 Nd7 Nc3",
+            ),
+            (
+                "d6, with e6",
+                "e4 c5 c3 d6 d4 cxd4 cxd4 e6 Nf3 Nf6 Bd3 Be7 O-O O-O Nc3",
+            ),
+            (
+                "d6, with an Early Nf6",
+                "e4 c5 c3 d6 d4 Nf6 Bd3 cxd4 cxd4 e6 Nf3 Be7 O-O",
+            ),
+            (
+                "Nf6, with d6",
+                "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Nf3 Nc6 Bc4 Nb6 Bb5 dxe5 Nxe5 Bd7 Nxd7 Qxd7 Nc3",
+            ),
+            (
+                "Nf6, with Nc6",
+                "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 Nc6 Nf3 e6 Bc4 Nb6 Bb3 d6 exd6 Qxd6 O-O",
+            ),
+            (
+                "Nf6, with e6 and b6",
+                "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 e6 Nf3 b6 Bc4 Bb7 O-O Be7 Bxd5",
+            ),
+            (
+                "g6, with Nc6",
+                "e4 c5 c3 g6 d4 cxd4 cxd4 Bg7 Nc3 Nc6 d5 Ne5 f4",
+            ),
+            (
+                "g6, with d5",
+                "e4 c5 c3 g6 d4 cxd4 cxd4 d5 e5 Nc6 Nc3 Bg7 h3 Nh6 Nf3",
+            ),
+            ("g6, with Bg7", "e4 c5 c3 g6 d4 Bg7 Nf3 cxd4 cxd4 d6 Nc3"),
+            (
+                "e5, with Nf6",
+                "e4 c5 c3 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O Re1",
+            ),
+            (
+                "e5, with h6",
+                "e4 c5 c3 e5 Nf3 Nc6 Bc4 h6 O-O Nf6 d4 cxd4 cxd4 exd4 e5",
+            ),
+            (
+                "e5, with d6",
+                "e4 c5 c3 e5 Nf3 d6 Bc4 Nf6 d4 cxd4 cxd4 exd4 O-O",
+            ),
+            (
+                "Alapin Variation, with a6",
+                "e4 c5 c3 a6 d4 cxd4 cxd4 e6 Nf3 b5 Bd3 Bb7 O-O",
+            ),
+            (
+                "Alapin Variation, with b6",
+                "e4 c5 c3 b6 d4 cxd4 cxd4 Bb7 Nc3 e6 Nf3 Bb4 Bd3 Nf6 Qe2",
+            ),
+        ],
+    );
+}
+
+#[test]
+fn the_nimzo_indian_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsD4,
+        "nimzo-indian-defense",
+        "Nimzo-Indian Defense",
+        "E20",
+        &[
+            (
+                "Rubinstein System",
+                "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6 a3 Bxc3 bxc3 dxc4 Bxc4 Qc7",
+            ),
+            (
+                "Nf3, with Bg5",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Nf3 O-O Bg5 c5 e3 cxd4 exd4 h6 Bh4 d5 Bd3 dxc4 Bxc4 Nc6",
+            ),
+            (
+                "Nf3, with a3",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Nf3 O-O a3 Bxc3+ bxc3 c5 e3 b6 Bd3 Bb7 O-O d6",
+            ),
+            (
+                "Nf3, with g3",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Nf3 O-O g3 d5 Bg2 dxc4 O-O Nc6 a3 Be7",
+            ),
+            (
+                "Nf3, with Qc2",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Nf3 O-O Qc2 d5 a3 Bxc3+ Qxc3 b6 Bg5 Bb7",
+            ),
+            (
+                "Nf3, with Bd2 and g3",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Nf3 O-O Bd2 b6 g3 Bb7 Bg2 d5",
+            ),
+            (
+                "Bd2, with Nf3 and e3",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Bd2 O-O Nf3 b6 e3 Bb7 Bd3 d5 cxd5 exd5 O-O Bd6",
+            ),
+            (
+                "Bd2, with an Early e3",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Bd2 O-O e3 b6 Nf3 Bb7 Bd3 d5",
+            ),
+            (
+                "Bd2, with a3",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Bd2 O-O a3 Bxc3 Bxc3 Ne4 Qc2 Nxc3 Qxc3 b6 Nf3 Bb7",
+            ),
+            (
+                "Bd2, with e4",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Bd2 O-O e4 Bxc3 Bxc3 Nxe4",
+            ),
+            (
+                "Leningrad Variation",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Bg5 h6 Bh4 c5 e3 cxd4 exd4 O-O Nf3 d5 Bd3 dxc4 Bxc4 Nc6",
+            ),
+            (
+                "Leningrad Variation, with Bxf6",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Bg5 h6 Bxf6 Qxf6 e3 c5 Nf3 O-O Bd3 d6",
+            ),
+            (
+                "Leningrad Variation, with d5",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Bg5 h6 Bh4 c5 d5 d6 e3 Bxc3+ bxc3 e5",
+            ),
+            (
+                "Sämisch Variation",
+                "d4 Nf6 c4 e6 Nc3 Bb4 a3 Bxc3+ bxc3 c5 e3 b6 Bd3 Bb7 f3 Nc6 Ne2 O-O",
+            ),
+            (
+                "Sämisch Variation, with Nf3",
+                "d4 Nf6 c4 e6 Nc3 Bb4 a3 Bxc3+ bxc3 c5 Nf3 O-O e3 b6 Bd3 Bb7",
+            ),
+            (
+                "Classical Variation",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Qc2 O-O a3 Bxc3+ Qxc3 b6 Bg5 Bb7 e3 d6 Nf3 Nbd7",
+            ),
+            (
+                "Classical Variation, with e4",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Qc2 O-O e4 d5 e5 Ne4 Bd3 c5 Nf3 cxd4 Nxd4 Nd7",
+            ),
+            (
+                "Classical Variation, with Bg5",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Qc2 O-O Bg5 h6 Bh4 c5 dxc5 Na6 a3 Bxc3+ Qxc3 Nxc5",
+            ),
+            (
+                "Classical Variation, with e3",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Qc2 O-O e3 d5 Nf3 c5 dxc5 Bxc5",
+            ),
+            (
+                "Spielmann Variation, with a3",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Qb3 c5 a3 Bxc3+ Qxc3 cxd4 Qxd4 Nc6 Qd1 d5",
+            ),
+            (
+                "Spielmann Variation, with dxc5",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Qb3 c5 dxc5 Nc6 Nf3 Ne4 Bd2 Nxc5 Qc2 O-O",
+            ),
+            (
+                "e4, with Qg4",
+                "d4 Nf6 c4 e6 Nc3 Bb4 e4 Nxe4 Qg4 Nxc3 bxc3 Bxc3+ Kd1 Qf6",
+            ),
+            (
+                "e4, with Qc2",
+                "d4 Nf6 c4 e6 Nc3 Bb4 e4 Nxe4 Qc2 Nxc3 bxc3 Be7 Nf3 b6 Bd3 Bb7",
+            ),
+            (
+                "e4, with Bd2",
+                "d4 Nf6 c4 e6 Nc3 Bb4 e4 Nxe4 Bd2 Nxd2 Qxd2 O-O Nf3 b6 Bd3 Bb7",
+            ),
+            (
+                "f3, with a3",
+                "d4 Nf6 c4 e6 Nc3 Bb4 f3 d5 a3 Bxc3+ bxc3 c5 e3 O-O cxd5 exd5",
+            ),
+            (
+                "f3, with Bg5",
+                "d4 Nf6 c4 e6 Nc3 Bb4 f3 d5 Bg5 h6 Bxf6 Qxf6",
+            ),
+            (
+                "Nimzo-Indian Defense, with Bf4",
+                "d4 Nf6 c4 e6 Nc3 Bb4 Bf4 O-O e3 d5 Nf3 c5 dxc5 Nc6",
+            ),
+            (
+                "Bogo-Indian, with Bd2",
+                "d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 Bxd2+ Qxd2 O-O Nc3 d5 e3 b6 Be2 Bb7 O-O Nbd7",
+            ),
+            (
+                "Bogo-Indian, with Nbd2",
+                "d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2 O-O a3 Bxd2+ Bxd2 b6 e3 Bb7 Bd3 d6 O-O Nbd7",
+            ),
+            (
+                "Early a3",
+                "d4 Nf6 c4 e6 a3 d5 Nc3 Be7 Nf3 O-O Bf4 c5 dxc5 Bxc5 e3 Nc6",
+            ),
+            (
+                "Early e3",
+                "d4 Nf6 c4 e6 e3 Bb4+ Bd2 Bxd2+ Qxd2 O-O Nf3 d5 Nc3 b6",
+            ),
+            (
+                "Early g3",
+                "d4 Nf6 c4 e6 g3 Bb4+ Bd2 Bxd2+ Qxd2 d5 Bg2 O-O Nf3 Nbd7 O-O c6",
+            ),
+            ("Early Bf4", "d4 Nf6 c4 e6 Bf4 Bb4+ Nc3 O-O e3 d5 Nf3 c5"),
+            ("Early d5", "d4 Nf6 c4 e6 d5 exd5 cxd5 Bb4+ Nc3 O-O"),
+            (
+                "London System, with Nf3",
+                "d4 Nf6 Bf4 e6 e3 d5 Nf3 Bd6 Bg3 O-O Bd3 c5 c3 Nc6 Nbd2 b6",
+            ),
+            (
+                "London System, with Bd3",
+                "d4 Nf6 Bf4 e6 e3 d5 Bd3 Bd6 Bg3 O-O f4 c5",
+            ),
+            (
+                "London System, with Nc3",
+                "d4 Nf6 Bf4 e6 Nc3 d5 e3 Bd6 Bg3 O-O Nf3 c5",
+            ),
+            (
+                "Colle System",
+                "d4 Nf6 Nf3 e6 e3 d5 Bd3 Bd6 O-O O-O Nbd2 c5 c3 Nc6 dxc5 Bxc5 e4 Qc7",
+            ),
+            (
+                "Nf3, with an Early Bf4",
+                "d4 Nf6 Nf3 e6 Bf4 d5 e3 Bd6 Bg3 O-O Bd3 c5",
+            ),
+            (
+                "Torre Attack",
+                "d4 Nf6 Nf3 e6 Bg5 d5 e3 Be7 Bd3 O-O Nbd2 c5 c3 Nc6",
+            ),
+            (
+                "Nf3, with an Early g3",
+                "d4 Nf6 Nf3 e6 g3 d5 Bg2 Be7 O-O O-O c4 dxc4 Qc2 a6",
+            ),
+            (
+                "Early Nc3, with Bf4",
+                "d4 Nf6 Nc3 d5 Bf4 e6 e3 Bd6 Nf3 O-O Bd3 c5",
+            ),
+            (
+                "Early Nc3, with Nf3",
+                "d4 Nf6 Nc3 d5 Nf3 e6 Bg5 Be7 e3 O-O Bd3 c5",
+            ),
+            (
+                "Early Nc3, with Bg5 and Bh4",
+                "d4 Nf6 Nc3 d5 Bg5 h6 Bh4 e6 e3 Be7 Nf3 O-O Bd3 c5",
+            ),
+            (
+                "Early Nc3, with Bg5 and Bxf6",
+                "d4 Nf6 Nc3 d5 Bg5 h6 Bxf6 exf6 e3 Bb4 Bd3 O-O Ne2 c6",
+            ),
+            (
+                "Blackmar-Diemer Gambit",
+                "d4 Nf6 Nc3 d5 e4 dxe4 f3 exf3 Nxf3 e6 Bg5 Be7 Bd3 Nc6",
+            ),
+            (
+                "Early Nc3, with e4 and Bg5",
+                "d4 Nf6 Nc3 d5 e4 dxe4 Bg5 h6 Bxf6 exf6",
+            ),
+            (
+                "e3, with Bd3 and Nf3",
+                "d4 Nf6 e3 e6 Bd3 d5 Nf3 Bd6 O-O O-O Nbd2 c5 c3 Nc6 dxc5 Bxc5 e4 Qc7",
+            ),
+            ("Stonewall Attack", "d4 Nf6 e3 e6 f4 d5 Nf3 c5 Bd3 Nc6"),
+            (
+                "Trompowsky Attack, with e3",
+                "d4 Nf6 Bg5 e6 e3 h6 Bh4 d5 Nf3 Be7 Bd3 O-O",
+            ),
+            (
+                "Trompowsky Attack, with Bxf6",
+                "d4 Nf6 Bg5 e6 Bxf6 Qxf6 e4 d5 e5 Qd8",
+            ),
+            (
+                "d5 on Move 2, with c4",
+                "d4 Nf6 d5 e6 c4 exd5 cxd5 Bb4+ Nc3 O-O",
+            ),
+            (
+                "d5 on Move 2, with dxe6",
+                "d4 Nf6 d5 e6 dxe6 dxe6 Qxd8+ Kxd8 Nf3 Ke8",
+            ),
+            (
+                "f3 on Move 2",
+                "d4 Nf6 f3 d5 e4 dxe4 Nc3 exf3 Nxf3 e6 Bd3 Nc6",
+            ),
+            ("e4 on Move 2", "d4 Nf6 e4 Nxe4 Bd3 d5 Nf3 Bf5 O-O e6"),
+        ],
+    );
+}
+
+#[test]
+fn the_dutch_defense_has_its_lines() {
+    assert_opening(
+        RegisterGroup::BlackVsD4,
+        "dutch-defense",
+        "Dutch Defense",
+        "A80",
+        &[
+            (
+                "Stonewall Variation",
+                "d4 f5 c4 Nf6 g3 e6 Bg2 d5 Nf3 c6 O-O Bd6 b3 Qe7 Bb2 O-O Nbd2 Ne4",
+            ),
+            (
+                "Stonewall, with c4 and e3",
+                "d4 f5 c4 Nf6 Nc3 e6 e3 d5 Nf3 c6 Bd3 Bd6 O-O O-O Qc2 Ne4",
+            ),
+            (
+                "c4 and Nc3, with Nf3",
+                "d4 f5 c4 Nf6 Nc3 e6 Nf3 Bb4 e3 O-O Bd3 b6 O-O Bb7 Qc2 Bxc3 bxc3 Ne4",
+            ),
+            (
+                "c4 and Nc3, with Bd2",
+                "d4 f5 c4 Nf6 Nc3 e6 Nf3 Bb4 Bd2 O-O e3 b6 Bd3 Bb7 O-O Bxc3 Bxc3 Ne4",
+            ),
+            (
+                "c4 and Nc3, with Bg5",
+                "d4 f5 c4 Nf6 Nc3 e6 Bg5 Be7 e3 O-O Nf3 b6 Bd3 Bb7 O-O Ne4 Bxe7 Qxe7",
+            ),
+            (
+                "c4 and Nc3, with Bxf6",
+                "d4 f5 c4 Nf6 Nc3 e6 Bg5 Be7 Bxf6 Bxf6 Nf3 O-O e3 d6 Bd3 Nc6 O-O e5",
+            ),
+            (
+                "c4 and Nc3, with Bf4",
+                "d4 f5 c4 Nf6 Nc3 e6 Bf4 Bb4 e3 O-O Nf3 b6 Bd3 Bb7 O-O Bxc3 bxc3 Ne4",
+            ),
+            (
+                "Stonewall, with c4 and Nf3",
+                "d4 f5 c4 Nf6 Nf3 e6 e3 d5 Nc3 c6 Bd3 Bd6 O-O O-O b3 Ne4",
+            ),
+            (
+                "Stonewall, with c4 and an Early e3",
+                "d4 f5 c4 Nf6 e3 e6 Nc3 d5 Nf3 c6 Bd3 Bd6 O-O O-O",
+            ),
+            (
+                "London System, with Nf3",
+                "d4 f5 Bf4 Nf6 e3 e6 Nf3 Be7 Be2 O-O O-O b6 c4 Bb7 Nc3 Ne4",
+            ),
+            (
+                "London System, with Bd3",
+                "d4 f5 Bf4 Nf6 e3 e6 Bd3 Be7 Nf3 O-O O-O b6 Nbd2 Bb7 c4 Nh5",
+            ),
+            (
+                "London System, with Nc3",
+                "d4 f5 Bf4 Nf6 Nc3 e6 e3 Bb4 Nf3 O-O Bd3 Bxc3+ bxc3 b6 O-O Bb7",
+            ),
+            (
+                "Nf3, with Bf4",
+                "d4 f5 Nf3 Nf6 Bf4 e6 e3 Be7 Bd3 O-O O-O b6 c4 Bb7 Nc3 Ne4",
+            ),
+            (
+                "Stonewall, with Nf3 and e3",
+                "d4 f5 Nf3 Nf6 e3 e6 Bd3 d5 O-O Bd6 c4 c6 b3 Qe7 Bb2 O-O",
+            ),
+            (
+                "Nf3, with Bg5",
+                "d4 f5 Nf3 Nf6 Bg5 e6 e3 Be7 Bd3 O-O O-O b6 Nbd2 Bb7 c4 Ne4",
+            ),
+            (
+                "Nf3, with Bg5 and Bxf6",
+                "d4 f5 Nf3 Nf6 Bg5 e6 Bxf6 Qxf6 e3 b6 Bd3 Bb7 O-O Be7 Nbd2 O-O",
+            ),
+            (
+                "Nf3, with Nc3",
+                "d4 f5 Nf3 Nf6 Nc3 e6 Bg5 Bb4 e3 O-O Bd3 Bxc3+ bxc3 h6 Bxf6 Qxf6",
+            ),
+            (
+                "Stonewall, with Nf3 and g3",
+                "d4 f5 Nf3 Nf6 g3 e6 Bg2 d5 O-O Bd6 c4 c6 Nc3 O-O",
+            ),
+            (
+                "Stonewall, with e3 and Bd3",
+                "d4 f5 e3 Nf6 Bd3 e6 Nf3 d5 O-O Bd6 c4 c6 Nc3 O-O b3 Ne4",
+            ),
+            (
+                "Stonewall, with e3 and Nf3",
+                "d4 f5 e3 Nf6 Nf3 e6 c4 d5 Nc3 c6 Bd3 Bd6 O-O O-O",
+            ),
+            (
+                "White's Stonewall, with e3 and f4",
+                "d4 f5 e3 Nf6 f4 e6 Nf3 b6 Bd3 Bb7 O-O c5 c3 Be7 Nbd2 O-O",
+            ),
+            (
+                "White's Stonewall, with an Early f4",
+                "d4 f5 f4 Nf6 Nf3 e6 e3 b6 Bd3 Bb7 O-O c5",
+            ),
+            (
+                "Nc3, with Bg5",
+                "d4 f5 Nc3 Nf6 Bg5 d5 Bxf6 exf6 e3 Be6 Bd3 Qd7 Nf3 g6 O-O Bd6",
+            ),
+            (
+                "Nc3, with Bf4",
+                "d4 f5 Nc3 Nf6 Bf4 e6 e3 Bb4 Nf3 O-O Bd3 Bxc3+ bxc3 b6 O-O Bb7",
+            ),
+            (
+                "Nc3, with e4",
+                "d4 f5 Nc3 Nf6 e4 fxe4 Bg5 g6 Bxf6 exf6 Nxe4 d5 Ng3 Bg7",
+            ),
+            (
+                "Staunton Gambit",
+                "d4 f5 e4 fxe4 Nc3 Nf6 Bg5 g6 Bxf6 exf6 Nxe4 d5 Ng3 Bg7 Nf3 O-O",
+            ),
+            (
+                "Staunton Gambit, with Nc3 and f3",
+                "d4 f5 e4 fxe4 Nc3 Nf6 f3 d5 fxe4 dxe4 Bg5 Bf5 Nge2 e6 Ng3 Be7",
+            ),
+            (
+                "Staunton Gambit, with an Early f3",
+                "d4 f5 e4 fxe4 f3 d5 fxe4 dxe4 Nc3 Nf6 Bg5 Bf5 Nge2 e6",
+            ),
+            (
+                "Staunton Gambit, with Qh5+ and Qe5",
+                "d4 f5 e4 fxe4 Qh5+ g6 Qe5 Nf6 Nc3 Nc6 Qf4 Nxd4",
+            ),
+            (
+                "Staunton Gambit, with Qh5+ and Qd5",
+                "d4 f5 e4 fxe4 Qh5+ g6 Qd5 Nf6 Qe5 Nc6 Qf4 Nxd4",
+            ),
+            (
+                "Bg5, with Bh4 and Bg3",
+                "d4 f5 Bg5 h6 Bh4 g5 Bg3 Nf6 e3 d6 h4 Rg8 hxg5 hxg5 Nc3 e6",
+            ),
+            (
+                "Bg5, with Bh4 and e3",
+                "d4 f5 Bg5 h6 Bh4 g5 e3 Nf6 Bg3 d6 Nf3 Bg7",
+            ),
+            (
+                "Bg5, with Bh4 and e4",
+                "d4 f5 Bg5 h6 Bh4 g5 e4 Nf6 Bg3 fxe4",
+            ),
+            ("Bg5, with Bf4", "d4 f5 Bg5 h6 Bf4 Nf6 e3 e6 Nf3 g5 Bg3 Bg7"),
+            (
+                "Bg5, with Bd2",
+                "d4 f5 Bg5 h6 Bd2 Nf6 e3 e6 Nf3 b6 Bd3 Bb7 O-O Be7",
+            ),
+            (
+                "Stonewall, with an Early g3",
+                "d4 f5 g3 Nf6 Bg2 e6 Nf3 d5 O-O Bd6 c4 c6 Nc3 O-O",
+            ),
+            ("d5, with c4", "d4 f5 d5 Nf6 c4 e6 Nc3 Bb4 Bd2 O-O Nf3 d6"),
+            (
+                "d5, with Nc3",
+                "d4 f5 d5 Nf6 Nc3 e6 dxe6 dxe6 Qxd8+ Kxd8 Bg5 Be7",
+            ),
+        ],
+    );
+}
+
 /// The clear errors by the opponent that Stockfish 19 found when the Openings
 /// were added. Extend the list when a new Line relies on one.
 /// Gambits and early queen moves get a description of what is wrong instead of
@@ -3073,6 +3876,68 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("e4-other-replies", "e4-alekhine-ne4", "Ne4", "risky"),
         ("e4-other-replies", "e4-alekhine-ne4", "Ne4", "mistake"),
         ("e4-other-replies", "e4-alekhine-ne4", "Ng5", "mistake"),
+        ("slav-defense", "slav-nc3-bf4-e4", "e5", "mistake"),
+        ("slav-defense", "slav-nc3-bf4-e4", "Nxd5", "mistake"),
+        ("slav-defense", "slav-bg5-bxf6", "Bxf6", "mistake"),
+        ("slav-defense", "slav-e4", "e4", "risky"),
+        ("scotch-game", "scotch-trade-c5", "c5", "mistake"),
+        ("scotch-game", "scotch-trade-b6", "b6", "mistake"),
+        ("scotch-game", "scotch-trade-b6-bc5", "Bc5", "mistake"),
+        ("scotch-game", "scotch-trade-qe7", "Qe7", "mistake"),
+        ("scotch-game", "scotch-trade-nf6-qe7", "Qe7", "mistake"),
+        ("scotch-game", "scotch-ne5-bc5", "Ne5", "mistake"),
+        ("scotch-game", "scotch-ne5-bc5", "Bxd4", "mistake"),
+        ("scotch-game", "scotch-ne5-bc5", "Nc6", "mistake"),
+        ("scotch-game", "scotch-nge7", "Nge7", "mistake"),
+        ("scotch-game", "scotch-nge7", "g6", "mistake"),
+        ("scotch-game", "scotch-classical-nxd4", "Nf6", "mistake"),
+        ("scotch-game", "scotch-classical-nxd4", "Ng8", "mistake"),
+        ("scotch-game", "scotch-classical-d6", "d6", "mistake"),
+        ("scotch-game", "scotch-four-knights-bc5", "O-O", "mistake"),
+        ("scotch-game", "scotch-d6-kxd8", "Nf6", "mistake"),
+        ("scotch-game", "scotch-f6", "f6", "mistake"),
+        ("scotch-game", "scotch-f6-nxe5", "Nxe5", "mistake"),
+        ("scotch-game", "scotch-d5", "d5", "mistake"),
+        ("scotch-game", "scotch-d5-d4", "d4", "mistake"),
+        ("scotch-game", "scotch-d5-d4", "dxc3", "mistake"),
+        ("scotch-game", "scotch-bd6", "Bd6", "mistake"),
+        ("scotch-game", "scotch-nf6-ng4", "Bc5", "mistake"),
+        ("scotch-game", "scotch-early-bb4", "Bb4+", "mistake"),
+        ("scotch-game", "scotch-early-bb4", "Ba5", "mistake"),
+        ("scotch-game", "scotch-early-qf6", "Qf6", "mistake"),
+        ("alapin-variation", "alapin-nc6-d5-qd8", "Qd8", "mistake"),
+        ("alapin-variation", "alapin-nc6-d5-qd8", "Ne5", "mistake"),
+        ("alapin-variation", "alapin-nc6-d5-qa5", "Qa5", "mistake"),
+        ("alapin-variation", "alapin-nc6-d5-e6", "Bxc3", "mistake"),
+        ("alapin-variation", "alapin-nc6-d5-nf6", "Nf6", "mistake"),
+        ("alapin-variation", "alapin-nc6-d5-nf6", "Nb4", "mistake"),
+        ("alapin-variation", "alapin-nc6-e6-nce7", "Nce7", "mistake"),
+        ("alapin-variation", "alapin-nc6-d6", "d6", "mistake"),
+        ("alapin-variation", "alapin-nc6-d6", "Ngf6", "mistake"),
+        ("alapin-variation", "alapin-nc6-d6", "g6", "mistake"),
+        ("alapin-variation", "alapin-nc6-g6", "g6", "mistake"),
+        ("alapin-variation", "alapin-nc6-g6", "Ne5", "mistake"),
+        ("alapin-variation", "alapin-nc6-e5-nce7", "Nce7", "mistake"),
+        ("alapin-variation", "alapin-nc6-nf6", "Nf6", "mistake"),
+        ("alapin-variation", "alapin-nc6-nf6", "Ng6", "mistake"),
+        ("alapin-variation", "alapin-e6-cxd4-bb4", "Nbc6", "mistake"),
+        ("alapin-variation", "alapin-d6-nf6-nc6", "Ne5", "mistake"),
+        ("alapin-variation", "alapin-g6-nc6", "Nc6", "mistake"),
+        ("alapin-variation", "alapin-g6-nc6", "Ne5", "mistake"),
+        ("nimzo-indian-defense", "nimzo-bd2-e4", "e4", "mistake"),
+        ("nimzo-indian-defense", "nimzo-e4-qg4", "e4", "mistake"),
+        ("nimzo-indian-defense", "nimzo-e4-qg4", "bxc3", "mistake"),
+        ("nimzo-indian-defense", "nimzo-e4-bd2", "Bd2", "mistake"),
+        ("nimzo-indian-defense", "nimzo-f3-bg5", "Bg5", "mistake"),
+        ("nimzo-indian-defense", "nimzo-nc3-e4-f3", "e4", "risky"),
+        ("nimzo-indian-defense", "nimzo-early-f3", "e4", "risky"),
+        ("nimzo-indian-defense", "nimzo-early-e4", "e4", "mistake"),
+        ("dutch-defense", "dutch-e4-qh5-qe5", "Qh5+", "too early"),
+        ("dutch-defense", "dutch-e4-qh5-qe5", "Qe5", "mistake"),
+        ("dutch-defense", "dutch-e4-qh5-qe5", "Nc3", "mistake"),
+        ("dutch-defense", "dutch-e4-qh5-qe5", "Qf4", "mistake"),
+        ("dutch-defense", "dutch-e4-qh5-qd5", "Qd5", "mistake"),
+        ("dutch-defense", "dutch-e4-qh5-qd5", "Qf4", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
@@ -3120,6 +3985,9 @@ fn every_opening_has_an_article_to_read() {
         ("pirc-defense", "Pirc_Defence"),
         ("modern-defense", "Modern_Defense"),
         ("kings-indian-defense", "King%27s_Indian_Defence"),
+        ("alapin-variation", "Sicilian_Defence,_Alapin_Variation"),
+        ("nimzo-indian-defense", "Nimzo-Indian_Defence"),
+        ("dutch-defense", "Dutch_Defence"),
     ] {
         let expected = format!("https://en.wikipedia.org/wiki/{article}");
         assert_eq!(opening(id).article, expected);
@@ -3155,6 +4023,9 @@ fn every_opening_shows_its_typical_position() {
         ("pirc-defense", 2, "d6"),
         ("modern-defense", 2, "g6"),
         ("kings-indian-defense", 2, "Nf6"),
+        ("alapin-variation", 3, "c3"),
+        ("nimzo-indian-defense", 4, "e6"),
+        ("dutch-defense", 2, "f5"),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, shows, san) in expected {
@@ -3168,7 +4039,7 @@ fn every_opening_shows_its_typical_position() {
     }
 }
 
-/// Read on 2026-12-24 and 2026-12-25.
+/// Read on 2026-12-24, 2026-12-25 and 2026-12-29.
 #[test]
 fn every_opening_has_the_assessment_of_its_source() {
     const HOWELL: &str = "GM David Howell";
@@ -3245,6 +4116,15 @@ fn every_opening_has_the_assessment_of_its_source() {
             "kings-indian-defense",
             Some((HOWELL, High, [900, 2200], "kings-indian-defence")),
         ),
+        ("alapin-variation", None),
+        (
+            "nimzo-indian-defense",
+            Some((HOWELL, ModerateToHigh, [1000, 2800], "nimzo-indian-defence")),
+        ),
+        (
+            "dutch-defense",
+            Some((HOWELL, ModerateToHigh, [800, 2200], "dutch-defence")),
+        ),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for (id, expected) in expected {
@@ -3263,7 +4143,7 @@ fn every_opening_has_the_assessment_of_its_source() {
 /// The name and the address of a source.
 type Source = (&'static str, &'static str);
 
-/// Read on 2026-12-24 and 2026-12-25.
+/// Read on 2026-12-24, 2026-12-25 and 2026-12-29.
 #[test]
 fn every_opening_names_who_recommends_it() {
     const CHESS_COM: Source = (
@@ -3330,6 +4210,9 @@ fn every_opening_names_who_recommends_it() {
         ("pirc-defense", &[], None),
         ("modern-defense", &[], None),
         ("kings-indian-defense", &[], None),
+        ("alapin-variation", &[], None),
+        ("nimzo-indian-defense", &[], None),
+        ("dutch-defense", &[CHESS_COM_BLACK], Some("Stonewall Setup")),
     ];
     assert_eq!(trainer().openings().unwrap().len(), expected.len());
     for &(id, sources, name) in expected {
