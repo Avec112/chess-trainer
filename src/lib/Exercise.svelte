@@ -17,7 +17,7 @@
   import Board from "./Board.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
   import ExploreTools from "./ExploreTools.svelte";
-  import { Exploring } from "./exploring.svelte";
+  import { Exploring, quitEngine } from "./exploring.svelte";
   import { afterLastMove, moveSound, stepSound, type Sound } from "./sound";
   import { text } from "./text";
   import * as trainer from "./trainer";
@@ -120,6 +120,7 @@
       if (made) setTimeout(() => left || onsound(made), shown === 0 ? AFTER_START_MS : 0);
       exercise = next;
       // A new one for each Exercise, with the box unticked: the player tries first.
+      exploring?.leave();
       exploring = board;
       if (board) follow(board, next);
       objection = null;
@@ -240,7 +241,11 @@
     if (isDone) return afterLastMove(onsound);
   });
 
-  onDestroy(() => (left = true));
+  onDestroy(() => {
+    left = true;
+    exploring?.leave();
+    quitEngine(onfail);
+  });
 
   onMount(() => {
     if (request.motif && request.showsExamples) ask(trainer.examples(request.motif), (found) => (examples = found));

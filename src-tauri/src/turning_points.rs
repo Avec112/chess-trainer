@@ -27,7 +27,7 @@ use crate::{
     Failure, SharedTrainer,
     accounts::{self, LookupFailure},
     chess_com,
-    engine::{self, Engine, Line},
+    engine::{self, Engine, KeptEngine, Line},
     games::{self, GameLookup, LichessAnswer, PlayedGame},
     logged_failure,
     sites::Sites,
@@ -330,9 +330,10 @@ pub async fn explore_turning_point(
         Some(_running) => {
             let program = stockfish::installed(&stockfish::folder(&app)?);
             let position = unjudged.position();
-            // The Engine thinks on a thread of its own, and has quit there
-            // before `_running` lets it be removed.
-            let judging = spawn_blocking(move || judge_once(program.as_deref(), &position));
+            // The Engine thinks on a thread of its own.
+            let judging = spawn_blocking(move || {
+                judge_one(&app.state::<KeptEngine>(), program.as_deref(), &position)
+            });
             judging.await.map_err(logged_failure)?
         }
     };
@@ -345,36 +346,51 @@ pub async fn explore_turning_point(
     }))
 }
 
-/// A careful judgement of one position, by an Engine that is started for it
-/// and has quit when this returns. Otherwise why there is none: the Engine is
-/// not on the computer, or it does not start or answer.
-// shortcut: the Engine is started for every move tried, about half a second; keep one running while the page is open if that feels slow
-fn judge_once(program: Option<&Path>, position: &str) -> Result<Vec<JudgedLine>, Judging> {
+/// Lets the Engine that judges the moves tried quit, when the player leaves the
+/// board.
+#[tauri::command]
+pub async fn quit_engine(app: AppHandle) -> Result<(), Failure> {
+    // It may be judging, which a thread like this one must not wait for.
+    let quitting = spawn_blocking(move || app.state::<KeptEngine>().quit());
+    quitting.await.map_err(logged_failure)
+}
+
+/// A careful judgement of one position. Otherwise why there is none: the Engine
+/// is not on the computer, or it does not start or answer.
+fn judge_one(
+    kept: &KeptEngine,
+    program: Option<&Path>,
+    position: &str,
+) -> Result<Vec<JudgedLine>, Judging> {
     let program = program.ok_or(Judging::NoEngine)?;
     // One position the player waits for: as fast as before there was a choice.
     let threads = engine::threads_before_the_choice(engine::computer_threads());
-    let mut engine = Engine::start(program, threads).map_err(|error| {
+    let judged = kept.with(program, threads, |engine| {
+        let mut judge = EngineJudge {
+            ask: |position: &str, nodes, lines| engine.judge(position, nodes, lines),
+            stop: &AtomicBool::new(false),
+            reached: |_, _| {},
+        };
+        judge.judge(position, Care::Careful)
+    });
+    let judged = judged.map_err(|error| {
         eprintln!("could not start the engine: {error}");
         Judging::Busy
     })?;
-    let stop = AtomicBool::new(false);
-    let ask = |position: &str, nodes, lines| engine.judge(position, nodes, lines);
-    let reached = |_, _| {};
-    let mut judge = EngineJudge {
-        ask,
-        stop: &stop,
-        reached,
-    };
-    let judged = judge.judge(position, Care::Careful);
     judged.map_err(|Stopped| Judging::Busy)
 }
 
+/// The Engine for a run. The one that judges the moves tried quits first.
 /// `None` if the Engine is not fetched, or does not start.
 async fn start_engine(app: &AppHandle, threads: usize) -> Result<Option<Engine>, Failure> {
     let Some(program) = stockfish::installed(&stockfish::folder(app)?) else {
         return Ok(None);
     };
-    let started = spawn_blocking(move || Engine::start(&program, threads));
+    let app = app.clone();
+    let started = spawn_blocking(move || {
+        app.state::<KeptEngine>().quit();
+        Engine::start(&program, threads)
+    });
     let started = started.await.map_err(logged_failure)?;
     Ok(started
         .inspect_err(|error| eprintln!("could not start the engine: {error}"))
@@ -1257,10 +1273,14 @@ mod tests {
     #[test]
     fn a_position_is_not_judged_when_the_engine_is_not_there_or_does_not_start() {
         let position = "r1b1kbnr/ppppqppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4";
-        assert_eq!(judge_once(None, position), Err(Judging::NoEngine));
+        let kept = KeptEngine::default();
+        assert_eq!(judge_one(&kept, None, position), Err(Judging::NoEngine));
         let folder = tempfile::tempdir().unwrap();
         let no_program = folder.path().join("stockfish");
-        assert_eq!(judge_once(Some(&no_program), position), Err(Judging::Busy));
+        assert_eq!(
+            judge_one(&kept, Some(&no_program), position),
+            Err(Judging::Busy)
+        );
     }
 
     /// Run it by hand:
@@ -1306,7 +1326,8 @@ mod tests {
         // Qe7 defends f7 too.
         let (explored, unjudged) = explore(mate_allowed(), &["d8e7"]);
         let unjudged = unjudged.unwrap();
-        let lines = judge_once(Some(Path::new(&program)), &unjudged.position()).unwrap();
+        let kept = KeptEngine::default();
+        let lines = judge_one(&kept, Some(Path::new(&program)), &unjudged.position()).unwrap();
         let explored = explored.judged(&unjudged, &lines);
         assert_eq!(explored.judging, Judging::Engine);
         assert!(matches!(explored.white, Some(30..=70)), "{explored:?}");

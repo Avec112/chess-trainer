@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { tick, untrack } from "svelte";
+  import { onDestroy, tick, untrack } from "svelte";
   import { cancelGoingThrough, engine, goThroughGames, refreshEngine, run } from "./engine.svelte";
   import EngineCores from "./EngineCores.svelte";
   import EngineDownload from "./EngineDownload.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
   import ExploreTools from "./ExploreTools.svelte";
-  import { Exploring } from "./exploring.svelte";
+  import { Exploring, quitEngine } from "./exploring.svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
   import { takeLostFocus } from "./focus";
   import GameSelection from "./GameSelection.svelte";
@@ -91,11 +91,12 @@
   // Another Turning Point starts with its position, and the player thinks before the Engine's move is shown.
   $effect(() => {
     if (shownId === undefined) return void (exploring = null);
-    untrack(() => {
-      exploring = new Exploring(selected!, onfail, onsound);
-      exploring.explore([]);
-    });
+    const board = untrack(() => new Exploring(selected!, onfail, onsound));
+    exploring = board;
+    untrack(() => board.explore([]));
+    return () => board.leave();
   });
+  onDestroy(() => quitEngine(onfail));
 
   const summaryOf = (motif: trainer.Motif) => motifs.find((summary) => summary.motif === motif);
 

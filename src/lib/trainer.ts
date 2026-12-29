@@ -743,5 +743,7 @@ export const cancelGoingThrough = () => invoke<void>("cancel_going_through");
  */
 export const exploreTurningPoint = (id: number, moves: string[], judges: boolean) =>
   invoke<Explored | null>("explore_turning_point", { id, moves, judges });
+/** The Engine that judges the moves tried runs on until this is called. The next move that needs it starts it again. */
+export const quitEngine = () => invoke<void>("quit_engine");
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");

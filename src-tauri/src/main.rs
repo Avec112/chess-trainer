@@ -361,6 +361,7 @@ fn main() {
         .manage(games::GameSearch::default())
         .manage(sites::Sites::default())
         .manage(stockfish::EngineUse::default())
+        .manage(engine::KeptEngine::default())
         .manage(updates::Updates::default())
         .setup(|app| {
             let package = app.package_info();
@@ -435,6 +436,7 @@ fn main() {
             turning_points::go_through_games,
             turning_points::cancel_going_through,
             turning_points::explore_turning_point,
+            turning_points::quit_engine,
             start_exercises,
             start_due_exercises,
             next_exercise,

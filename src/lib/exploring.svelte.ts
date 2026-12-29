@@ -22,6 +22,9 @@ function inTurn<T>(ask: () => Promise<T>): Promise<T> {
   return answer;
 }
 
+/** For when the player leaves the boards: the Engine runs on between moves, and takes much memory. */
+export const quitEngine = (onfail: (error: unknown) => void) => inTurn(trainer.quitEngine).catch(onfail);
+
 /** The board with a piece moved. Castling, en passant and promotion come with the Trainer's answer. */
 const moved = ({ pieces }: trainer.Position, { from, to }: trainer.SquareMove): trainer.Position => ({
   pieces: pieces
@@ -54,6 +57,8 @@ export class Exploring {
   readonly #answers = new Map<string, trainer.Explored>();
   /** Whether this one is asking the Engine. It goes on with the line the player has come to. */
   #isAsking = false;
+  /** Whether the player has left this board. Then the Engine is not asked about it again. */
+  #isLeft = false;
 
   readonly steps = $derived(this.explored?.steps ?? []);
   /** The Engine's move in the position on the board. Not known while the Trainer answers or the Engine judges. */
@@ -139,7 +144,7 @@ export class Exploring {
     try {
       const answer = await trainer.exploreTurningPoint(this.point.id, moves, false);
       // Not if the player has gone on to another line in the meantime.
-      if (this.tried !== moves) return;
+      if (this.tried !== moves || this.#isLeft) return;
       if (!answer || answer.judging === "stored") {
         if (answer) this.#remember(answer);
         return this.#show(answer ?? this.explored, isHeard);
@@ -152,6 +157,10 @@ export class Exploring {
     }
   }
 
+  leave() {
+    this.#isLeft = true;
+  }
+
   /** Asks the Engine about the line on the board, and about the one the player has come to when it answers. */
   async #judge() {
     this.#isUnjudged = true;
@@ -162,7 +171,7 @@ export class Exploring {
     if (this.#isAsking) return;
     this.#isAsking = true;
     try {
-      while (this.#isUnjudged) {
+      while (this.#isUnjudged && !this.#isLeft) {
         const asked = this.tried;
         const answer = await inTurn(() => trainer.exploreTurningPoint(this.point.id, asked, true));
         // Where the Engine could not judge, it may the next time.

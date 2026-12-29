@@ -5,7 +5,10 @@ use std::{
     io::{self, BufRead, BufReader, Write},
     path::Path,
     process::{Child, ChildStdin, Command, Stdio},
-    sync::mpsc::{self, Receiver, RecvTimeoutError},
+    sync::{
+        Mutex, MutexGuard, PoisonError,
+        mpsc::{self, Receiver, RecvTimeoutError},
+    },
     thread,
     time::{Duration, Instant},
 };
@@ -118,6 +121,10 @@ impl Engine {
         Ok(engine)
     }
 
+    fn is_running(&mut self) -> bool {
+        matches!(self.process.try_wait(), Ok(None))
+    }
+
     /// Changes how many threads it uses, between two positions.
     pub fn set_threads(&mut self, threads: usize) -> io::Result<()> {
         if threads != self.threads {
@@ -201,6 +208,52 @@ impl Drop for Engine {
         }
         let _ = self.process.kill();
         let _ = self.process.wait();
+    }
+}
+
+/// The Engine that judges the moves the player tries. It starts at the first one
+/// that needs it, and runs until the player leaves the board: starting takes
+/// about as long as judging. When the app closes, or crashes, its input ends,
+/// and then Stockfish quits by itself.
+#[derive(Default)]
+pub struct KeptEngine(Mutex<Option<Engine>>);
+
+impl KeptEngine {
+    /// Uses the Engine that runs, or starts the program if none does. It is not
+    /// kept if `ask` fails. The outer error is that it did not start.
+    pub fn with<T, E>(
+        &self,
+        program: &Path,
+        threads: usize,
+        ask: impl FnOnce(&mut Engine) -> Result<T, E>,
+    ) -> io::Result<Result<T, E>> {
+        let mut kept = self.lock();
+        let mut engine = match kept.take() {
+            Some(mut engine) => {
+                if engine.is_running() {
+                    engine
+                } else {
+                    Engine::start(program, threads)?
+                }
+            }
+            None => Engine::start(program, threads)?,
+        };
+        let answer = ask(&mut engine);
+        if answer.is_ok() {
+            *kept = Some(engine);
+        }
+        Ok(answer)
+    }
+
+    /// The Engine has quit when this returns, also if it was judging.
+    pub fn quit(&self) {
+        // Locked until it has quit.
+        let mut kept = self.lock();
+        drop(kept.take());
+    }
+
+    fn lock(&self) -> MutexGuard<'_, Option<Engine>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
 
@@ -416,6 +469,41 @@ mod tests {
     fn a_program_that_stops_is_an_error() {
         assert!(Engine::start(Path::new("true"), 1).is_err());
         assert!(Engine::start(Path::new("/no/such/program"), 1).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_engine_is_kept_until_it_quits_or_stops() {
+        let program = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fake-engine.sh"));
+        let kept = KeptEngine::default();
+        let judge = || {
+            let ask = |engine: &mut Engine| {
+                engine.judge(START, 1, 1)?;
+                Ok::<_, io::Error>(engine.process.id())
+            };
+            kept.with(program, 1, ask).unwrap().unwrap()
+        };
+        let first = judge();
+        assert_eq!(judge(), first);
+
+        // It stopped by itself, so the next question gets a new one.
+        {
+            let mut engine = kept.lock();
+            let process = &mut engine.as_mut().unwrap().process;
+            process.kill().unwrap();
+            process.wait().unwrap();
+        }
+        let second = judge();
+        assert_ne!(second, first);
+
+        kept.quit();
+        assert!(kept.lock().is_none());
+        assert_ne!(judge(), second);
+
+        // Its next answer could not be trusted.
+        let failed = kept.with(program, 1, |_| Err::<(), _>("it gave up"));
+        assert_eq!(failed.unwrap(), Err("it gave up"));
+        assert!(kept.lock().is_none());
     }
 
     /// Run it by hand: `cargo test -p chess-trainer -- --ignored never_answers`.

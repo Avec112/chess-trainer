@@ -18,7 +18,8 @@ use tauri::{AppHandle, Manager, State, async_runtime::spawn_blocking, ipc::Chann
 use zip::ZipArchive;
 
 use crate::{
-    Failure, SharedTrainer, engine,
+    Failure, SharedTrainer,
+    engine::{self, KeptEngine},
     games::{self, GameSearch},
     logged_failure,
     packs::hex,
@@ -161,10 +162,16 @@ pub async fn fetch_engine(
 
 /// Removes the Engine from the computer. Does nothing while it is in use.
 #[tauri::command]
-pub fn remove_engine(app: AppHandle, engine_use: State<EngineUse>) -> Result<(), Failure> {
+pub fn remove_engine(
+    app: AppHandle,
+    engine_use: State<EngineUse>,
+    kept: State<KeptEngine>,
+) -> Result<(), Failure> {
     let Some(_running) = engine_use.0.start() else {
         return Ok(());
     };
+    // Windows cannot remove a program that runs.
+    kept.quit();
     remove(&folder(&app)?).map_err(logged_failure)
 }
 
