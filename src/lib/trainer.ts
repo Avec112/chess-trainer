@@ -279,6 +279,20 @@ export interface Opening extends OpeningInfo {
   lines: Line[];
 }
 
+/** A move in the tree of all Openings for a Side. The first node is the starting position. */
+export interface MoveNode {
+  /** Explained as in the first Opening with the move. */
+  position: Position;
+  /** The index of the node before. `null` for the starting position. */
+  parent: number | null;
+  /** Indexes of the moves that can follow. */
+  children: number[];
+  /** The ids of the Openings that go through it. */
+  openings: string[];
+  /** How often, from 0 to 1, the move is played. Without the Levels where it is not known. */
+  shares: Partial<Record<Level, number>>;
+}
+
 /** How to show the moves of an Opening to a player at one Level. */
 export interface Guide {
   /** Every opponent reply in the tree. Replies to the same position are in display order. */
@@ -657,6 +671,7 @@ export const openings = () => invoke<OpeningSummary[]>("openings");
 export const search = (query: string) => invoke<SearchResult[]>("search", { query });
 export const opening = (id: string) => invoke<Opening | null>("opening", { id });
 /** Follows the player's Level, Amount and progress. */
+export const openingTree = (side: Side) => invoke<MoveNode[]>("opening_tree", { side });
 export const guide = (openingId: string) => invoke<Guide>("guide", { openingId });
 /** Opens a page the Opening links to in the browser. */
 export const openPage = (openingId: string, address: string) =>

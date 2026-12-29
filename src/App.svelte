@@ -7,6 +7,7 @@
   import Menu from "./lib/Menu.svelte";
   import { news } from "./lib/news";
   import Openings from "./lib/Openings.svelte";
+  import OpeningTree from "./lib/OpeningTree.svelte";
   import Session, { type SessionRequest } from "./lib/Session.svelte";
   import Settings from "./lib/Settings.svelte";
   import { playSound, type Sound } from "./lib/sound";
@@ -32,7 +33,7 @@
   /** The version with news the player has not read, if any. */
   let unreadNews = $state<string | null>(null);
   /** A page without a session. `accounts` is the place in Settings where they are added. */
-  type Page = "start" | "openings" | "yourGames" | "exercises" | "turningPoints" | "settings" | "accounts" | "about";
+  type Page = "start" | "openings" | "openingTree" | "yourGames" | "exercises" | "turningPoints" | "settings" | "accounts" | "about";
   /** The Motif whose page is open under Exercises. */
   let motif = $state<trainer.Motif | null>(null);
   /** What is shown when there is no session. An Opening is being browsed. */
@@ -46,6 +47,8 @@
   /** The guide to the Opening being browsed. Follows the player's progress. */
   let guide = $state.raw<trainer.Guide | null>(null);
   let lineIndex = $state(0);
+  /** Where in the Line the page of the Opening begins, when the player came from the Opening Tree. */
+  let startStep = $state<number | null>(null);
   /** The session asked for last. A new object starts a new session, also for the same Line. */
   let requestedSession = $state.raw<SessionRequest | null>(null);
   /** The session with Exercises, if there is one. */
@@ -77,8 +80,17 @@
     return lines.findIndex(({ id }) => id === shown);
   }
 
-  /** Shows an Opening, at one of its Lines if the player searched for it. */
-  async function openOpening(id: string, line?: number) {
+  /** The most common Line that begins with these moves. */
+  function lineWith({ lines, tree }: trainer.Opening, { lines: inOrder }: trainer.Guide, moves: string[]) {
+    const shown = inOrder.find(({ id }) => {
+      const { path } = lines.find((line) => line.id === id)!;
+      return moves.every((san, index) => tree[path[index + 1]]?.position.lastMove?.san === san);
+    });
+    return lines.findIndex(({ id }) => id === shown?.id);
+  }
+
+  /** Shows an Opening, at one of its Lines if the player searched for it, or where these moves lead. */
+  async function openOpening(id: string, line?: number, moves?: string[]) {
     requestedOpening = id;
     try {
       const [chosen, chosenGuide] = await Promise.all([trainer.opening(id), trainer.guide(id)]);
@@ -86,7 +98,8 @@
       if (!chosen) throw new Error(`Unknown opening: ${id}`);
       place = chosen;
       guide = chosenGuide;
-      lineIndex = line ?? lineToShow(chosen, chosenGuide);
+      lineIndex = moves ? lineWith(chosen, chosenGuide, moves) : (line ?? lineToShow(chosen, chosenGuide));
+      startStep = moves?.length ?? null;
       leaveSession();
     } catch (error) {
       fail(error);
@@ -199,6 +212,7 @@
     if ("lineId" in request && request.openingId === opening?.id) {
       lineIndex = opening.lines.findIndex(({ id }) => id === request.lineId);
     }
+    startStep = null;
     requestedSession = request;
   }
 
@@ -245,7 +259,7 @@
   <main>
     <Menu
       totalDue={screen.dueLines + screen.dueExercises}
-      selected={typeof place === "object" || place === "yourGames"
+      selected={typeof place === "object" || place === "yourGames" || place === "openingTree"
         ? "openings"
         : place === "turningPoints"
           ? "exercises"
@@ -289,6 +303,7 @@
           {guide}
           suits={openings.find(({ id }) => id === opening.id)?.suits ?? null}
           bind:lineIndex
+          {startStep}
           onstart={startSession}
           onall={() => open("openings")}
           onsound={play}
@@ -303,7 +318,17 @@
         onagainste4change={changeAgainstE4}
         onselect={openOpening}
         onyourgames={() => open("yourGames")}
+        ontree={() => open("openingTree")}
         onfail={fail}
+      />
+    {:else if place === "openingTree"}
+      <OpeningTree
+        {openings}
+        {level}
+        onopen={(id, moves) => openOpening(id, undefined, moves)}
+        onall={() => open("openings")}
+        onfail={fail}
+        onsound={play}
       />
     {:else if place === "exercises"}
       <Exercises

@@ -71,6 +71,8 @@ The app contacts the two sites only when you choose **Find my level**. It sends 
 
 ### Your games
 
+**Openings > Opening tree** shows all openings for White or Black as one tree of moves, to look around in. You see which replies are common at each level, and which opening each choice leads to.
+
 **Openings > Your games** shows which openings you play and meet, and where training helps most. The page of an opening shows the positions where you most often leave its lines, and lets you practice those you have learned. It needs an account on Lichess or Chess.com, added as above. You choose whether both use the games of the last 3 months (the default), the last 12 months, or all of them; with too few games in the period, they use the next longer one.
 
 The app contacts the two sites only when you choose **Look up my games**. It sends the same as when it finds your level, and fetches the last rated blitz and rapid games of each account: up to 200 on Lichess, and up to 1000 on Chess.com. There it looks through the last 12 months with games, or further if it has fewer than 200 games, but never more than 24. The games are thrown away once they are counted. For Your games, only counts are stored, with the month of the games and the date you looked them up, also of the positions where you left the lines and the moves you played there, on your computer, until you look up the games again or remove the account. [Turning points](#turning-points) stores more.
@@ -127,7 +129,7 @@ To build a package on your own computer, run `npm run tauri build`. The AppImage
 
 ### Counting moves
 
-`content/frequencies.toml` holds how often opponents play each reply in our lines, at three levels. Count again after adding lines. Until then, the app shows the new replies last and without a number.
+`content/frequencies.toml` holds how often opponents play each reply in our lines, at three levels. It also has the positions where our lines for one side have more than one move for the player, for the opening tree. Count again after adding lines. Until then, the app shows the new replies last and without a number.
 
 You need `zstd` and the start of a month from the [Lichess database](https://database.lichess.org/), outside this repository. The first 1.5 GB is enough:
 

@@ -40,6 +40,7 @@
     /** The Line is the index of the one the player searched for. */
     onselect: (id: string, line?: number) => void;
     onyourgames: () => void;
+    ontree: () => void;
     onfail: (error: unknown) => void;
   }
 
@@ -51,6 +52,7 @@
     onagainste4change,
     onselect,
     onyourgames,
+    ontree,
     onfail,
   }: Props = $props();
 
@@ -219,6 +221,15 @@
     >
       {text.yourGames}
     </button>
+    <button
+      {@attach left === "tree" && takeLostFocus}
+      onclick={() => {
+        left = "tree";
+        ontree();
+      }}
+    >
+      {text.openingTree}
+    </button>
     <div class="level">
       <label>
         {text.level}
@@ -295,19 +306,42 @@
     grid-column: 2 / -1;
   }
 
-  /* The search and the button are in the middle, whatever the width of the heading. */
+  /* The search and the buttons are in the middle, whatever the width of the heading. */
   header {
     /* The course must still fit in the smallest window. */
     --air: min(10vh - 8px, 80px);
     display: grid;
-    grid-template-columns: 1fr minmax(0, 220px) auto 1fr;
+    grid-template-columns: 1fr minmax(0, 220px) auto auto 1fr;
     align-items: start;
     gap: 12px;
     margin-bottom: var(--air);
   }
 
+  /* Above the others, so that they have the whole width in the smallest window. */
+  header h1 {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  /* Named, since the heading already has every column. */
+  header > input {
+    grid-column: 2;
+  }
+
+  header > button {
+    grid-column: 3;
+  }
+
+  header > button + button {
+    grid-column: 4;
+  }
+
+  header > .level {
+    grid-column: 5;
+  }
+
   /* Lower than the heading, with room above and below. */
   header > :not(h1) {
+    grid-row: 1;
     margin-top: var(--air);
   }
 

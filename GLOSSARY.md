@@ -22,6 +22,10 @@ _Avoid_: Player colour, team
 The browsable collection of all **Openings**, grouped as White, Black vs 1. e4, Black vs 1. d4 and Black vs other moves. In each group, the most played at the player's **Level** come first, and answers to particular moves last. **Openings** for a higher **Level** are folded together, one click away, unless the player has started them.
 _Avoid_: Library, catalogue, repertoire
 
+**Opening Tree**:
+All **Openings** for one **Side** as one tree of moves, with one move in each node. It is for looking around, not for training, and never says that a move is missing.
+_Avoid_: Explorer, move tree
+
 **Course**:
 The **Openings** the app recommends learning first, in a fixed order. **Openings** that are learned side by side share a place. Against 1. e4, the player chooses between two. The page shows them first, and not again in their group.
 _Avoid_: Curriculum, path, programme
@@ -117,5 +121,5 @@ How much the player wants to learn: how many **Lines** the app suggests in each 
 _Avoid_: Depth, limit
 
 **Frequency**:
-How often opponents at a **Level** play a move in a position. For an **Opening**, how many of the counted games at the **Level** reach its typical position.
+How often players at a **Level** play a move in a position. It is known for the opponent's replies, and where the player chooses between **Openings**. For an **Opening**, how many of the counted games at the **Level** reach its typical position.
 _Avoid_: Popularity

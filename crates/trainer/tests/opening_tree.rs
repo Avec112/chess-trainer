@@ -128,9 +128,9 @@ fn the_shipped_third_moves_have_numbers_at_every_level() {
     }
 }
 
-/// After the player has chosen, only the opponent does.
+/// Further on, some positions are too rare to have numbers.
 #[test]
-fn the_shipped_choices_of_the_player_are_all_counted() {
+fn the_first_choices_of_the_player_are_all_counted() {
     for side in [Side::White, Side::Black] {
         let tree = trainer().opening_tree(side);
         let mut waiting = vec![(0, 0)];

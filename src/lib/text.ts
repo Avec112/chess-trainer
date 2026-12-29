@@ -114,6 +114,35 @@ export const text = {
   start: "Starting position",
   startHint: "Choose a move below, or step forward.",
   keysHint: "Arrow keys: left and right to step, up and down to change line.",
+  openingTree: "Opening tree",
+  side: "Side",
+  sides: { white: "White", black: "Black" } satisfies Record<Side, string>,
+  /** Whose turn it is, beside a row in the tree. */
+  you: "You",
+  treeStart: "Start",
+  treeStartHint: "Choose a move in the tree or on the board.",
+  treeKeysHint: "Arrow keys: up and down to step, left and right to change move. You can also move the pieces.",
+  moreMoves: (count: number) => `+${count} more`,
+  openingCount: (openings: number) => (openings === 1 ? "1 opening" : `${openings} openings`),
+  /** Without the last word that says what it is, since there is little room under a move. */
+  shortOpeningName: (name: string) => name.replace(/ \(.*\)$/, "").replace(/ (Opening|Defense|Game|Variation)$/, ""),
+  howOften: (side: Side) => `How often ${sideName(side)} plays it, by rating`,
+  /** The ratings of the games counted at each Level. */
+  countedRatings: {
+    beginner: "600–1099",
+    improving: "1100–1499",
+    experienced: "1500–1999",
+  } satisfies Record<Level, string>,
+  chanceUnknown: "Too few games here to say how often it happens.",
+  /** `part` is from 0 to 1. */
+  chance: (part: number) =>
+    part >= 0.1
+      ? `You get here in about ${Math.round(100 * part)} of 100 games, if you play these moves.`
+      : part >= 0.001
+        ? `You get here in about 1 of ${Math.round(1 / part)} games, if you play these moves.`
+        : "Hardly any games get here.",
+  leadsTo: (openings: string[]) => `Leads to ${openings.join(", ")}.`,
+  goToOpening: (opening: string) => `Go to ${opening}`,
   back: "Back",
   forward: "Forward",
   failures: {

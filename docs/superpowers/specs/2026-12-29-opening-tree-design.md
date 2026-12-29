@@ -1,6 +1,6 @@
 # All Openings as one tree of moves
 
-**Status: approved by the owner on 2026-12-29, not built.** Issue #42. The owner tried a clickable prototype and said that it is what they had in mind. The next step is a plan for building it. Terms follow `GLOSSARY.md`.
+**Status: approved by the owner and built on 2026-12-29.** Issue #42. The owner tried a clickable prototype and said that it is what they had in mind. Terms follow `GLOSSARY.md`.
 
 ## Why
 
@@ -32,7 +32,7 @@ It is not a form of training, and we do not claim that it makes anyone better. L
 4. **How often a move is played** stands on every node that has a number, at the Level chosen, and thicker lines mean more common. This also goes for Beginner, where the rest of the app shows no numbers. Where the player chooses between Openings, the name stands under the move and the number beside it.
 5. **Pointing at a move**, or reaching it with the Tab key, shows the position before it with one arrow, in the colors Learn has: one for the player's moves and one for the opponent's. The piece itself is not marked, because the arrow tells both which piece and where to. Clicking plays the move.
 6. **Beside the board** are the explanation, how often the move is played at all three Levels, how many of 100 games get there, and the Openings it leads to.
-7. **Go to the Opening.** Once only one Opening is left, a button opens its page at this position.
+7. **Go to the Opening.** Once only one Opening is left, a button opens its page at this position. Three Lines are in two Openings to the end, and there both have a button.
 8. Pieces can be moved on the board, and the arrow keys step: up and down along the tree, left and right between the moves beside each other. Moves are heard as on other boards.
 9. **The scroll wheel** moves the tree sideways when it can only scroll sideways: up goes left and down goes right. When it can also scroll up and down, the wheel does that, and the player scrolls sideways by hand.
 

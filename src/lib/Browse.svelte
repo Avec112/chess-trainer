@@ -16,16 +16,18 @@
     /** `null` for an answer to particular moves. */
     suits: Level | null;
     lineIndex: number;
+    /** Where in the Line to begin. The Opening's typical position if it is `null`. */
+    startStep: number | null;
     onstart: (request: SessionRequest) => void;
     /** Called when the player goes back to the page with all Openings. */
     onall: () => void;
     onsound: (sound: Sound) => void;
   }
 
-  let { opening, guide, suits, lineIndex = $bindable(), onstart, onall, onsound }: Props = $props();
+  let { opening, guide, suits, lineIndex = $bindable(), startStep, onstart, onall, onsound }: Props = $props();
 
-  // Starts at the Opening's typical position, also when the player comes back from a session.
-  let step = $state(untrack(() => Math.min(opening.shows, opening.lines[lineIndex].path.length - 1)));
+  // Starts at the Opening's typical position unless the player came from another one, also when the player comes back from a session.
+  let step = $state(untrack(() => Math.min(startStep ?? opening.shows, opening.lines[lineIndex].path.length - 1)));
   /** The address that could not be opened. */
   let failedAddress = $state<string | null>(null);
   /** The least height of the window, in pixels, where the rows and the buttons both fit. */
