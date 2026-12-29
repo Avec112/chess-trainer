@@ -739,8 +739,9 @@ export const cancelGoingThrough = () => invoke<void>("cancel_going_through");
 /**
  * Plays `moves` from the position of a Turning Point, written as `e2e4`, and as `e7e8` for a pawn that becomes a queen.
  * Off the lines that are stored, the Engine judges the position, which takes a moment. `null` if a move is not legal.
+ * Without `judges` the answer comes at once, and is not judged unless its `judging` is `stored`.
  */
-export const exploreTurningPoint = (id: number, moves: string[]) =>
-  invoke<Explored | null>("explore_turning_point", { id, moves });
+export const exploreTurningPoint = (id: number, moves: string[], judges: boolean) =>
+  invoke<Explored | null>("explore_turning_point", { id, moves, judges });
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");

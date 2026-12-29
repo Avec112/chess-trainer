@@ -307,7 +307,8 @@ pub fn cancel_going_through(engine_use: State<EngineUse>) {
 /// Where the player comes by trying moves from a Turning Point, written as
 /// `e2e4` for both sides in turn. The Engine judges the position when what is
 /// stored does not, unless it is in use. `None` if there is no such Turning
-/// Point, or a move is not legal.
+/// Point, or a move is not legal. Without `judges` the Engine is not asked, so
+/// the answer comes at once, and is not judged unless it is `Judging::Stored`.
 #[tauri::command]
 pub async fn explore_turning_point(
     app: AppHandle,
@@ -315,12 +316,13 @@ pub async fn explore_turning_point(
     engine_use: State<'_, EngineUse>,
     id: i64,
     moves: Vec<String>,
+    judges: bool,
 ) -> Result<Option<Explored>, Failure> {
     let explored = with_trainer(&trainer, |trainer| {
         trainer.explore_turning_point(id, &moves)
     })?;
     let (explored, unjudged) = match explored {
-        Some((explored, Some(unjudged))) => (explored, unjudged),
+        Some((explored, Some(unjudged))) if judges => (explored, unjudged),
         known => return Ok(known.map(|(explored, _)| explored)),
     };
     let judged = match engine_use.0.start() {

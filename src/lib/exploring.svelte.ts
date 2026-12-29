@@ -13,7 +13,7 @@ const JUDGING_AFTER_MS = 200;
 export type View = keyof typeof text.turningPointViews;
 export const VIEWS = Object.keys(text.turningPointViews) as View[];
 
-/** The last question to the Trainer. One at a time: a second line that needs the Engine would find it busy. */
+/** The last question to the Engine. One at a time: a second one would find it busy. */
 let asking: Promise<unknown> = Promise.resolve();
 
 function inTurn<T>(ask: () => Promise<T>): Promise<T> {
@@ -34,15 +34,16 @@ export class Exploring {
   readonly point: trainer.TurningPointView;
   readonly #onfail: (error: unknown) => void;
   readonly #onsound: (sound: Sound) => void;
-  /** Whether the line asked for is heard when the Trainer answers, which knows what its last move is. */
-  #isHeard = false;
   /** The moves tried, as the Trainer takes them. */
   tried = $state.raw<string[]>([]);
-  /** What the Trainer says about them. About the moves before, while it answers. */
+  /** What the Trainer says about them. About the moves before, while it answers. The bar stays as it was while the Engine judges. */
   explored = $state.raw<trainer.Explored | null>(null);
   /** The board with the move just made, until the Trainer answers with the position. */
   #ahead = $state.raw<trainer.Position | null>(null);
+  /** Whether the Trainer has yet to say where the moves lead. It does at once. */
   isWaiting = $state(false);
+  /** Whether the Engine has yet to judge the position. The player can go on meanwhile. */
+  #isUnjudged = $state(false);
   /** Whether the answer takes so long that the Engine must be at it. */
   isJudging = $state(false);
   /** What the first move tried is. It stays while the line goes on from that move. */
@@ -51,17 +52,18 @@ export class Exploring {
   showsEngineMove = $state(false);
   /** What the Trainer has said about each line tried here, so that taking a move back does not ask the Engine again. */
   readonly #answers = new Map<string, trainer.Explored>();
-  /** Whether this one is asking the Trainer. It goes on with the line the player has come to. */
+  /** Whether this one is asking the Engine. It goes on with the line the player has come to. */
   #isAsking = false;
 
   readonly steps = $derived(this.explored?.steps ?? []);
-  /** The Engine's move in the position on the board. Not known while the Trainer answers. */
+  /** The Engine's move in the position on the board. Not known while the Trainer answers or the Engine judges. */
   readonly next = $derived(this.isWaiting ? null : (this.explored?.next ?? null));
   /** The opponent's move shows what a move allows. The player's own is shown when they ask. */
   readonly shownNext = $derived(this.next && (!this.isOwnTurn || this.showsEngineMove) ? this.next : null);
   /** Why the position on the board is not judged, if the Engine was needed and could not. */
   readonly unjudged = $derived(
     !this.isWaiting &&
+      !this.#isUnjudged &&
       this.explored &&
       !this.explored.ended &&
       (this.explored.judging === "no-engine" || this.explored.judging === "busy")
@@ -104,18 +106,18 @@ export class Exploring {
   }
 
   /** `null`: the Trainer knows no such line, so the board stays as it was. */
-  #show(answer: trainer.Explored | null) {
+  #show(answer: trainer.Explored | null, isHeard = false) {
     const line = (explored: trainer.Explored | null) => explored?.steps.map(({ uci }) => uci).join() ?? "";
     // Not when the board stays as it was.
-    if (this.#isHeard && answer && line(answer) !== line(this.explored)) {
+    if (isHeard && answer && line(answer) !== line(this.explored)) {
       this.#onsound(stepSound(answer.steps.at(-1)?.position ?? this.point.position, this.point.side));
     }
-    this.#isHeard = false;
     this.explored = answer;
     // As the Trainer writes the moves, which is how it writes the two that are stored.
     this.tried = (answer?.steps ?? []).map(({ uci }) => uci);
     this.#ahead = null;
     this.isWaiting = false;
+    this.#isUnjudged = false;
     this.isJudging = false;
     if (answer && this.tried.length <= 1) this.verdict = answer.verdict;
   }
@@ -127,34 +129,55 @@ export class Exploring {
   async explore(moves: string[], position: trainer.Position | null = null, isHeard = true) {
     // What is said about one first move is not said about another.
     if (moves[0] !== this.tried[0]) this.verdict = null;
-    this.#isHeard = isHeard;
     this.tried = moves;
+    this.#isUnjudged = false;
     this.isJudging = false;
     const known = this.#answers.get(moves.join());
-    if (known) return this.#show(known);
+    if (known) return this.#show(known, isHeard);
     this.#ahead = position;
     this.isWaiting = true;
+    try {
+      const answer = await trainer.exploreTurningPoint(this.point.id, moves, false);
+      // Not if the player has gone on to another line in the meantime.
+      if (this.tried !== moves) return;
+      if (!answer || answer.judging === "stored") {
+        if (answer) this.#remember(answer);
+        return this.#show(answer ?? this.explored, isHeard);
+      }
+      const { white = null, score = null } = this.explored ?? {};
+      this.#show({ ...answer, white, score }, isHeard);
+      await this.#judge();
+    } catch (error) {
+      this.#onfail(error);
+    }
+  }
+
+  /** Asks the Engine about the line on the board, and about the one the player has come to when it answers. */
+  async #judge() {
+    this.#isUnjudged = true;
+    const line = this.tried;
     setTimeout(() => {
-      if (this.tried === moves && this.isWaiting) this.isJudging = true;
+      if (this.tried === line && this.#isUnjudged) this.isJudging = true;
     }, JUDGING_AFTER_MS);
     if (this.#isAsking) return;
     this.#isAsking = true;
     try {
-      while (this.isWaiting) {
+      while (this.#isUnjudged) {
         const asked = this.tried;
-        const answer = await inTurn(() => trainer.exploreTurningPoint(this.point.id, asked));
+        const answer = await inTurn(() => trainer.exploreTurningPoint(this.point.id, asked, true));
         // Where the Engine could not judge, it may the next time.
-        if (answer && (answer.judging === "stored" || answer.judging === "engine")) {
-          this.#answers.set(answer.steps.map(({ uci }) => uci).join(), answer);
-        }
-        // Not if the player has gone on to another line in the meantime.
+        if (answer?.judging === "engine") this.#remember(answer);
         if (this.tried === asked) this.#show(answer ?? this.explored);
+        // What the first move is, is still told if the player went on from it before the Engine was done.
+        else if (answer && asked.length === 1 && this.tried[0] === asked[0]) this.verdict = answer.verdict;
       }
-    } catch (error) {
-      this.#onfail(error);
     } finally {
       this.#isAsking = false;
     }
+  }
+
+  #remember(answer: trainer.Explored) {
+    this.#answers.set(answer.steps.map(({ uci }) => uci).join(), answer);
   }
 
   play = ({ from, to }: trainer.SquareMove) => {
