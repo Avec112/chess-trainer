@@ -105,7 +105,8 @@ export const text = {
   moreForLevel: "More openings for your level",
   orderHint: "In each group, the most played at your level come first.",
   selectionHint:
-    "We chose these from what published sources recommend for beginners and how hard they say each opening is to learn.",
+    "The level on each card is our choice, based on what published sources recommend for beginners and how hard they say the opening is to learn.",
+  suits: "The level it suits from",
   foldedOpenings: (count: number) =>
     `${count} more ${count === 1 ? "opening" : "openings"}, for later or if you are curious`,
   moves: "Moves",
@@ -669,7 +670,8 @@ export const text = {
     everything: "Everything (all lines)",
   } satisfies Record<Amount, string>,
   againstE4: "Your opening against 1. e4",
-  changeAgainstE4: "Change your opening against 1. e4",
+  againstE4Help: "Which one should I choose?",
+  useInCourse: (opening: string) => `Use the ${opening} in the course`,
   againstE4Why:
     "1. e4 is the most common first move, and you only need one good reply to it. Both of these are recommended for beginners, and about equally hard to learn, so pick the one you like. You can change it at any time, and nothing you have learned is lost.",
   againstE4Differences: {

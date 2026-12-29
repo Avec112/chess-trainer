@@ -23,7 +23,7 @@
 
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
-  import AgainstE4Choice from "./AgainstE4.svelte";
+  import AgainstE4Help from "./AgainstE4.svelte";
   import { takeLostFocus } from "./focus";
   import OpeningPreview from "./OpeningPreview.svelte";
   import { text } from "./text";
@@ -60,6 +60,8 @@
   let preview = $state.raw<{ opening: Opening; line?: number; card: DOMRect } | null>(null);
   let previewTimer: ReturnType<typeof setTimeout> | undefined;
 
+  /** The Openings the player chooses between in the Course, always in the same order. */
+  const choices = $derived(openings.filter(({ id }) => isChoice(id)).sort((a, b) => b.id.localeCompare(a.id)));
   /** The Openings in each step of the Course. */
   const course = $derived.by(() => {
     const steps: OpeningSummary[][] = [];
@@ -70,7 +72,7 @@
   });
   /** Whether there are Lines that the app does not suggest. */
   const hasMore = $derived(course.flat().some(({ suggestedLines, lines }) => suggestedLines < lines));
-  const others = $derived(openings.filter(({ courseNumber }) => courseNumber === null));
+  const others = $derived(openings.filter(({ id, courseNumber }) => courseNumber === null && !isChoice(id)));
   const shown = $derived(others.filter(({ isFolded }) => !isFolded));
   const folded = $derived(others.filter(({ isFolded }) => isFolded));
   const found = $derived(
@@ -79,6 +81,8 @@
       return opening ? [{ opening, line: line ?? undefined }] : [];
     }),
   );
+
+  const isChoice = (id: string) => id in text.againstE4Openings;
 
   onMount(() => {
     page.scrollTop = scrollTop;
@@ -144,7 +148,7 @@
 
 {#snippet card(
   list: string,
-  { id, name, answers, learnedLines, learnedSuggested, suggestedLines, dueLines, learningCurve }: OpeningSummary,
+  { id, name, suits, answers, learnedLines, learnedSuggested, suggestedLines, dueLines, learningCurve }: OpeningSummary,
   line?: number,
 )}
   <button
@@ -157,7 +161,14 @@
     onblur={hidePreview}
   >
     <span class="name">{name}</span>
-    {#if answers}<span class="hint">{text.answers(answers)}</span>{/if}
+    {#if suits}
+      <span class="hint {suits}" title={text.suits}>
+        <span class="steps" aria-hidden="true"><i></i><i></i><i></i></span>
+        {text.levelNames[suits]}
+      </span>
+    {:else if answers}
+      <span class="hint">{text.answers(answers)}</span>
+    {/if}
     <span class="bar"><span style:width="{suggestedLines && (100 * learnedSuggested) / suggestedLines}%"></span></span>
     <span class="row">
       <span>{text.learnedCount(learnedSuggested, suggestedLines, learnedLines - learnedSuggested)}</span>
@@ -235,16 +246,32 @@
       {#each course as members, index (index)}
         <li>
           <h3>{text.courseStep(index + 1, text.situations[members[0].group])}</h3>
-          {#each members as opening (opening.id)}{@render card("course", opening)}{/each}
-          {#if members.some(({ id }) => id in text.againstE4Openings)}
-            <AgainstE4Choice {againstE4} onchange={onagainste4change} />
+          {#if members.some(({ id }) => isChoice(id))}
+            <!-- The one that is not chosen can still be opened. -->
+            {#each choices as opening (opening.id)}
+              <div class={["choice", { off: opening.id !== againstE4 }]}>
+                {@render card("course", opening)}
+                <label title={text.useInCourse(opening.name)}>
+                  <input
+                    type="radio"
+                    name="against-e4"
+                    aria-label={text.useInCourse(opening.name)}
+                    checked={opening.id === againstE4}
+                    onchange={() => onagainste4change(opening.id as AgainstE4)}
+                  />
+                </label>
+              </div>
+            {/each}
+            <AgainstE4Help />
+          {:else}
+            {#each members as opening (opening.id)}{@render card("course", opening)}{/each}
           {/if}
         </li>
       {/each}
     </ol>
     {#if shown.length > 0}
       <h2>{text.moreForLevel}</h2>
-      <p>{text.orderHint} {folded.length > 0 ? text.selectionHint : ""}</p>
+      <p>{text.orderHint} {text.selectionHint}</p>
       {@render grouped(shown)}
     {/if}
     {#if folded.length > 0}
@@ -290,6 +317,7 @@
 
   header select {
     height: 44px;
+    padding-block: 0;
   }
 
   h1 {
@@ -337,6 +365,83 @@
     color: var(--muted);
   }
 
+  .beginner {
+    color: var(--success);
+  }
+
+  .improving {
+    color: var(--improving);
+  }
+
+  .experienced {
+    color: var(--experienced);
+  }
+
+  /* One, two or three filled steps, so the Level does not depend on the color. */
+  .steps {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    margin-right: 4px;
+  }
+
+  .steps i {
+    box-sizing: border-box;
+    width: 5px;
+    height: 5px;
+    border: 1px solid;
+    border-radius: 1px;
+  }
+
+  .steps i:nth-child(2) {
+    height: 8px;
+  }
+
+  .steps i:nth-child(3) {
+    height: 11px;
+  }
+
+  .steps i:first-child,
+  .improving i:nth-child(2),
+  .experienced i {
+    background: currentColor;
+  }
+
+  .choice {
+    position: relative;
+    display: grid;
+  }
+
+  .choice label {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 10px 12px;
+    line-height: 0;
+    cursor: pointer;
+  }
+
+  .choice input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  .choice .card {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .off .card {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--faded);
+  }
+
+  .off .name {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
   details {
     margin: 24px 0 8px;
   }
@@ -347,7 +452,7 @@
     cursor: pointer;
   }
 
-  input {
+  input[type="search"] {
     box-sizing: border-box;
     width: 100%;
     height: 44px;

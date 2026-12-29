@@ -350,6 +350,8 @@ pub struct OpeningSummary {
     pub due_lines: usize,
     /// Whether the page folds the Opening away, since it is for a higher Level.
     pub is_folded: bool,
+    /// The lowest Level it suits. `None` for an answer to particular moves.
+    pub suits: Option<Level>,
     /// The moves it answers. `None` for an Opening to choose first.
     pub answers: Option<String>,
 }
@@ -440,6 +442,7 @@ impl Trainer {
                 learned_lines: learned.count(),
                 due_lines: due.count(),
                 is_folded: plan.is_folded(opening),
+                suits: opening.answers.is_none().then(|| guidance::suits(opening)),
                 answers: opening.answers.clone(),
             }
         };

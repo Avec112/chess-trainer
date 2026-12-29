@@ -82,6 +82,13 @@ A group with nothing to show has no heading. The folded part has the same groups
 - An Opening with a Learned Line is never in it.
 - Search finds every Opening, as today.
 
+## Changed after the owner saw it (2026-12-29)
+
+- **Both Openings against 1. e4 stand in step 2**, with a radio button each, instead of **Change**. The chosen one has a frame, the other is toned down but can still be opened and learned. Neither is repeated in its group. "Which one should I choose?" opens the explanation.
+- **Each card shows the lowest Level the Opening suits**, with one to three steps, the name and a color. The steps and the name tell the same without the color. An answer to particular moves shows what it answers instead, since its Level would say Experienced even in the Course for beginners.
+- **All cards have the same size**, since they now have the same lines.
+- The learning curve stays, in the author's words. It can differ from the Level: the Queen's Gambit is easy to learn, but no source recommends it for beginners.
+
 ## Which Openings suit which Level
 
 From `recommended_by` and `assessment.learning_curve`. Checked against the content on 2026-12-29:
@@ -92,7 +99,7 @@ From `recommended_by` and `assessment.learning_curve`. Checked against the conte
 | Improving adds | A learning curve up to moderate (easy to start counts), or no assessment but a recommendation | Scotch, Vienna, Queen's Gambit, English, French, King's Pawn Game (1...e5) |
 | Experienced adds | The rest | Ruy Lopez, King's Gambit, Bishop's Opening, Pirc, Modern, Sicilian, Slav, King's Indian, Nimzo-Indian, Dutch, and the eight answers below |
 
-At Experienced, nothing is folded. The page says: "We chose these from what published sources recommend for beginners and how hard they say each opening is to learn."
+At Experienced, nothing is folded. The page says: "The level on each card is our choice, based on what published sources recommend for beginners and how hard they say the opening is to learn."
 
 ### Answers
 

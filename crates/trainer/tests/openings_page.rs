@@ -126,6 +126,20 @@ fn lines_beyond_the_suggested_ones_do_not_move_the_goal() {
     assert_eq!(counts(&trainer, "caro-kann-defense"), (5, 5, 6));
 }
 
+#[test]
+fn an_opening_tells_the_lowest_level_it_suits_unless_it_is_an_answer() {
+    let mut trainer = trainer();
+    for level in Level::ALL {
+        trainer.set_level(level).unwrap();
+        let suits = |id: &str| summary(&trainer, id).suits;
+        assert_eq!(suits("italian-game"), Some(Level::Beginner));
+        assert_eq!(suits("french-defense"), Some(Level::Improving));
+        assert_eq!(suits("ruy-lopez"), Some(Level::Experienced));
+        // It is in the course for beginners.
+        assert_eq!(suits("e4-other-replies"), None);
+    }
+}
+
 fn in_group(trainer: &Trainer, group: RegisterGroup) -> Vec<String> {
     let openings = trainer.openings().unwrap();
     let members = openings.into_iter().filter(|o| o.group == group);

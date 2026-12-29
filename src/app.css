@@ -104,6 +104,9 @@
 }
 
 :root {
+  /* The Levels of the Openings, with --success for Beginner. The same in every theme. */
+  --improving: #7fb4ff;
+  --experienced: #cba6ff;
   color-scheme: dark;
   font: 16px/1.5 system-ui, sans-serif;
   color: var(--text);
@@ -112,6 +115,8 @@
 
 /* Checkboxes, lists and scrollbars follow. */
 [data-theme$="-light"] {
+  --improving: #1d5fc4;
+  --experienced: #6b35b0;
   color-scheme: light;
 }
 
