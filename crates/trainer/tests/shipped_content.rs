@@ -187,6 +187,18 @@ fn the_italian_game_has_its_lines() {
                 "Damiano Defense",
                 "e4 e5 Nf3 f6 Nxe5 fxe5 Qh5+ g6 Qxe5+ Qe7 Qxh8",
             ),
+            (
+                "Gunderam Defense, with h6",
+                "e4 e5 Nf3 Qe7 Bc4 h6 d4 exd4 O-O Qxe4 Re1",
+            ),
+            (
+                "Gunderam Defense, with d6",
+                "e4 e5 Nf3 Qe7 Bc4 d6 d4 exd4 O-O Nc6 Nxd4 Nf6 Nc3",
+            ),
+            (
+                "King's Knight Opening, with Qh4",
+                "e4 e5 Nf3 Qh4 Nxh4 Be7 Nf3 Nf6 Nc3",
+            ),
         ],
     );
 }
@@ -331,6 +343,18 @@ fn the_other_replies_to_e4_have_their_lines() {
             (
                 "Caro-Kann Defense, with Qxd5",
                 "e4 c6 d4 d5 exd5 Qxd5 Nc3 Qd8 Nf3 Bg4 Be2 e6 O-O",
+            ),
+            (
+                "Goldsmith Defense, with h4 and h3",
+                "e4 h5 d4 h4 Nc3 h3 Nxh3 d6 Ng5",
+            ),
+            (
+                "Goldsmith Defense, with h4 and e6",
+                "e4 h5 d4 h4 Nc3 e6 Nf3 d6 h3 Be7 Bd3 Nc6 O-O",
+            ),
+            (
+                "Goldsmith Defense, with d5",
+                "e4 h5 d4 d5 exd5 Qxd5 Nc3 Qe6+ Be2 c6 Nf3 Nf6 Ng5",
             ),
         ],
     );
@@ -5391,6 +5415,11 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("nh3-replies", "nh3-g3", "O-O", "mistake"),
         ("nh3-replies", "nh3-f4", "f4", "mistake"),
         ("nh3-replies", "nh3-f4", "fxe5", "mistake"),
+        ("italian-game", "italian-gunderam-h6", "Qxe4", "mistake"),
+        ("italian-game", "italian-qh4", "Qh4", "mistake"),
+        ("e4-other-replies", "e4-goldsmith-h3", "h5", "mistake"),
+        ("e4-other-replies", "e4-goldsmith-h3", "h3", "mistake"),
+        ("e4-other-replies", "e4-goldsmith-d5", "Qe6+", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();

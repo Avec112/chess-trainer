@@ -63,7 +63,7 @@ fn shared_moves_appear_once_and_the_tree_splits_at_the_opponents_replies() {
     assert_eq!(replies(&italian, ""), ["e4"]);
     assert_eq!(
         replies(&italian, "e4 e5 Nf3"),
-        ["Nc6", "d6", "Nf6", "Bc5", "d5", "Qf6", "f6"]
+        ["Nc6", "d6", "Nf6", "Bc5", "d5", "Qf6", "f6", "Qe7", "Qh4"]
     );
     assert_eq!(
         replies(&italian, "e4 e5 Nf3 Nc6 Bc4"),

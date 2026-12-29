@@ -134,6 +134,23 @@ fn a_player_who_answers_the_first_move_otherwise_has_left_the_lines() {
     assert_eq!(left(&trainer, black("c4 e5 g3 Nf6")), (0, 1));
 }
 
+/// The opponent's move is in the Lines of this Opening only, so it is the one the
+/// player left.
+#[test]
+fn a_player_who_answers_the_opponents_reply_otherwise_has_left_the_lines() {
+    let trainer = trainer_with_whole_lines();
+    let italian = Some("italian-game".to_owned());
+    for moves in ["e4 e5 Nf3 Qe7 h3 d6", "e4 e5 Nf3 d5 Nc3 d4"] {
+        assert_eq!(id(&trainer, white(moves)), italian, "{moves}");
+        assert_eq!(left(&trainer, white(moves)), (1, 0), "{moves}");
+    }
+    assert_eq!(left(&trainer, white("e4 e5 Nf3 Qe7")), (0, 0), "ended");
+    // Several Openings have the last move that is in any Lines.
+    for moves in ["d4 e6 h3 d5", "e4 e5 Nf3 Nc6 h3 Nf6"] {
+        assert_eq!(id(&trainer, white(moves)), None, "{moves}");
+    }
+}
+
 #[test]
 fn another_order_of_moves_to_the_same_position_is_no_deviation() {
     let file = opening("white", &[("a", "d4 d5 Nf3 Nf6 Bf4 e6 e3")]);

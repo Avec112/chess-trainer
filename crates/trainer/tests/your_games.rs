@@ -2,9 +2,9 @@
 
 mod common;
 
-use common::{Calendar, environment, trainer};
+use common::{Calendar, environment, opening, trainer};
 use jiff::civil::{Date, date};
-use trainer::{Account, CountedAccount, Game, GameResult, Period, Side, Site, Trainer};
+use trainer::{Account, Content, CountedAccount, Game, GameResult, Period, Side, Site, Trainer};
 
 fn lichess(username: &str) -> Account {
     Account::new(Site::Lichess, username).unwrap()
@@ -52,6 +52,7 @@ fn counted(account: &Account, games: u32, days_ago: i32) -> CountedAccount {
         account: account.clone(),
         games,
         counted_days_ago: Some(days_ago),
+        is_outdated: false,
     }
 }
 
@@ -142,6 +143,38 @@ fn games_from_both_sites_are_added_up() {
     assert_eq!(yours.report.games, 10);
 }
 
+#[test]
+fn counts_made_with_other_openings_are_outdated_until_a_new_lookup() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let (first, second) = (lichess("zoe"), lichess("adam"));
+    let open = |lines: &[(&str, &str)]| {
+        let file = opening("white", lines);
+        let content = Content {
+            openings: &[&file],
+            ..Content::default()
+        };
+        Trainer::with_content(environment(&database), content).unwrap()
+    };
+    let outdated = |trainer: &Trainer| {
+        let accounts = trainer.your_games().unwrap().accounts;
+        accounts.iter().map(|it| it.is_outdated).collect::<Vec<_>>()
+    };
+    let mut trainer = open(&[("a", "e4 e5 Nf3")]);
+    trainer.add_account(&first).unwrap();
+    trainer.add_account(&second).unwrap();
+    assert_eq!(outdated(&trainer), [false, false], "not counted yet");
+    save(&mut trainer, &first, &games());
+    save(&mut trainer, &second, &games());
+    drop(trainer);
+
+    assert_eq!(outdated(&open(&[("a", "e4 e5 Nf3")])), [false, false]);
+    let mut trainer = open(&[("a", "e4 e5 Nf3"), ("b", "e4 c5 Nf3")]);
+    assert_eq!(outdated(&trainer), [true, true]);
+    save(&mut trainer, &first, &games());
+    assert_eq!(outdated(&trainer), [false, true]);
+}
+
 /// The database of version 0.2.0, the last one without counts.
 #[test]
 fn accounts_from_before_there_were_counts_are_kept() {
@@ -155,7 +188,8 @@ fn accounts_from_before_there_were_counts_are_kept() {
     rusqlite::Connection::open(&database)
         .unwrap()
         .execute_batch(
-            "ALTER TABLE settings DROP COLUMN against_e4;
+            "ALTER TABLE account DROP COLUMN counted_with;
+             ALTER TABLE settings DROP COLUMN against_e4;
              ALTER TABLE settings DROP COLUMN engine_asked_at;
              ALTER TABLE settings DROP COLUMN engine_failures;
              DROP TABLE turning_point;
@@ -323,7 +357,8 @@ fn counts_from_before_there_were_months_are_kept_under_all() {
     rusqlite::Connection::open(&database)
         .unwrap()
         .execute_batch(
-            "ALTER TABLE settings DROP COLUMN against_e4;
+            "ALTER TABLE account DROP COLUMN counted_with;
+             ALTER TABLE settings DROP COLUMN against_e4;
              ALTER TABLE settings DROP COLUMN engine_asked_at;
              ALTER TABLE settings DROP COLUMN engine_failures;
              DROP TABLE turning_point;
@@ -355,6 +390,7 @@ fn counts_from_before_there_were_months_are_kept_under_all() {
 
     let mut trainer = Trainer::open(environment(&database)).unwrap();
     assert_eq!(shown(&trainer), (5, Period::All, 5));
+    assert!(trainer.your_games().unwrap().accounts[0].is_outdated);
     let mut recent = games_on(20, Some(date(2026, 1, 1)));
     recent.extend(games());
     save(&mut trainer, &account, &recent);

@@ -501,3 +501,46 @@ moves = [
   ["Qe7", "Black blocks the check and offers to trade queens."],
   ["Qxh8", "Take the rook. You are well ahead."],
 ]
+
+[[lines]]
+id = "italian-gunderam-h6"
+name = "Gunderam Defense, with h6"
+moves = [
+  "e4", "e5", "Nf3",
+  ["Qe7", "Black defends e5 with the queen, which blocks the bishop on f8."],
+  ["Bc4", "Develop as usual and aim at f7."],
+  ["h6", "Black stops Ng5, but develops nothing."],
+  ["d4", "Open the center while Black's king is stuck behind the queen."],
+  ["exd4", "Black takes the pawn."],
+  ["O-O", "Castle instead of taking back. Your rook can now use the e-file."],
+  ["Qxe4", "A mistake. Black takes a pawn, but the queen stands in line with the king."],
+  ["Re1", "Pin the queen to the king. You win it for a rook."],
+]
+
+[[lines]]
+id = "italian-gunderam-d6"
+name = "Gunderam Defense, with d6"
+moves = [
+  "e4", "e5", "Nf3", "Qe7", "Bc4",
+  ["d6", "Black supports e5 and opens the way for the bishop on c8."],
+  ["d4", "Open the center. Black's bishop on f8 has no way out yet."],
+  ["exd4", "Black takes the pawn."],
+  ["O-O", "Castle first. If the queen ever takes on e4, Re1 pins it to the king."],
+  ["Nc6", "Black develops and defends the pawn on d4."],
+  ["Nxd4", "Take the pawn back. Your knight stands well in the center."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["Nc3", "Develop and defend e4. You are castled, while Black's queen still blocks the bishop."],
+]
+
+[[lines]]
+id = "italian-qh4"
+name = "King's Knight Opening, with Qh4"
+moves = [
+  "e4", "e5", "Nf3",
+  ["Qh4", "A mistake. Black brings the queen out where your knight can take it."],
+  ["Nxh4", "Take the queen. Always look at what your opponent's last move left undefended."],
+  ["Be7", "Black develops and attacks your knight."],
+  ["Nf3", "Bring the knight back to safety. It attacks e5 again."],
+  ["Nf6", "Black develops and attacks e4."],
+  ["Nc3", "Develop and defend e4. You are a queen ahead, so trade pieces when you can."],
+]

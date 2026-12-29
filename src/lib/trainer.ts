@@ -73,6 +73,8 @@ export interface CountedAccount {
   games: number;
   /** `null` if its games are not counted yet. */
   countedDaysAgo: number | null;
+  /** Whether its games were counted with other Openings than the app has now. */
+  isOutdated: boolean;
 }
 
 /** Which games the player learns from. */

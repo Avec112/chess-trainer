@@ -284,6 +284,30 @@ impl GameCounts {
     }
 }
 
+/// Raise it when a change to how games are recognised makes stored counts outdated.
+const RULE: u32 = 1;
+
+/// Identifies what games are counted with: the moves of the Openings, and how
+/// games are recognised. Texts do not count.
+pub(crate) fn counted_with(openings: &[Opening]) -> String {
+    let mut all = RULE.to_string();
+    for opening in openings {
+        all += &format!("\n{} {:?} {}", opening.id, opening.side, opening.shows);
+        for line in &opening.lines {
+            all.push('\n');
+            for &node in &line.path[1..] {
+                all += opening.san(node);
+                all.push(' ');
+            }
+        }
+    }
+    // FNV-1a, since the hash of the standard library may change with its version.
+    let hash = all.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+        (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+    });
+    format!("{hash:016x}")
+}
+
 /// The positions in an Opening, so that games are recognised also when they
 /// reach them through another order of moves.
 struct Book<'a> {
@@ -295,6 +319,8 @@ struct Book<'a> {
     /// The positions after the player's moves that do not lead to the typical one,
     /// such as when the opponent answers another way.
     aside: HashSet<u64>,
+    /// The positions after the opponent's moves that do not lead to it.
+    replies: HashSet<u64>,
     /// The length of the longest Line, in moves by White and Black.
     longest: usize,
 }
@@ -304,6 +330,7 @@ impl<'a> Book<'a> {
         let mut goes_on = HashMap::new();
         let mut typical = 0;
         let mut aside = HashSet::new();
+        let mut replies = HashSet::new();
         let to_typical = &opening.lines[0].path[..=opening.shows];
         for (index, line) in opening.lines.iter().enumerate() {
             let mut board = Board::default();
@@ -315,8 +342,12 @@ impl<'a> Book<'a> {
                 }
                 let key = position_key(&board);
                 *goes_on.entry(key).or_insert(false) |= step < line.end();
-                if step > 0 && opening.side.plays_after(step - 1) && !to_typical.contains(&node) {
-                    aside.insert(key);
+                if step > 0 && !to_typical.contains(&node) {
+                    if opening.side.plays_after(step - 1) {
+                        aside.insert(key);
+                    } else {
+                        replies.insert(key);
+                    }
                 }
                 if index == 0 && step == opening.shows {
                     typical = key;
@@ -328,6 +359,7 @@ impl<'a> Book<'a> {
             goes_on,
             typical,
             aside,
+            replies,
             longest: opening
                 .lines
                 .iter()
@@ -394,6 +426,9 @@ fn topic(books: &[Book], game: &Game) -> Option<(Topic, Vec<Board>)> {
             found = Some((reached, Topic::Taught { id, left_at }));
         }
     }
+    let found = found
+        .map(|(_, topic)| topic)
+        .or_else(|| left_at_once(books, game.side, &positions));
     let missing = || Topic::Missing {
         name: game.opening.map(main_name),
         is_white: game.side == Side::White,
@@ -404,7 +439,24 @@ fn topic(books: &[Book], game: &Game) -> Option<(Topic, Vec<Board>)> {
             .unwrap_or("")
             .to_owned(),
     };
-    Some((found.map_or_else(missing, |(_, topic)| topic), boards))
+    Some((found.unwrap_or_else(missing), boards))
+}
+
+/// The Opening the player left by not answering the opponent's move as its Lines
+/// do. `None` if the Lines of several Openings have that move, since the player
+/// may have been in any of them.
+fn left_at_once(books: &[Book], side: Side, positions: &[u64]) -> Option<Topic> {
+    let books = || books.iter().filter(|book| book.opening.side == side);
+    let last = positions
+        .iter()
+        .rposition(|key| books().any(|book| book.goes_on.contains_key(key)))?;
+    let mut with_it = books().filter(|book| book.goes_on.contains_key(&positions[last]));
+    let book = with_it.next()?;
+    let is_only = with_it.next().is_none();
+    (is_only && book.replies.contains(&positions[last])).then(|| Topic::Taught {
+        id: book.opening.id.clone(),
+        left_at: (last + 1 < positions.len()).then_some(last + 1),
+    })
 }
 
 /// The name without variations, and without whether a gambit was accepted.
@@ -454,10 +506,17 @@ pub struct CountedAccount {
     pub games: u32,
     /// `None` if its games are not counted yet.
     pub counted_days_ago: Option<i32>,
+    /// Whether its games were counted with other Openings than the app has now.
+    pub is_outdated: bool,
 }
 
 impl CountedAccount {
-    pub(crate) fn new(account: Account, stored: Option<&StoredCounts>, today: Date) -> Self {
+    pub(crate) fn new(
+        account: Account,
+        stored: Option<&StoredCounts>,
+        today: Date,
+        counted_with: &str,
+    ) -> Self {
         Self {
             account,
             games: stored.map_or(0, |stored| stored.counts.games()),
@@ -465,6 +524,8 @@ impl CountedAccount {
                 .map(|stored| (today - stored.counted_on).get_days())
                 // The clock of the computer may have been set back.
                 .map(|days| days.max(0)),
+            is_outdated: stored
+                .is_some_and(|stored| stored.counted_with.as_deref() != Some(counted_with)),
         }
     }
 }
@@ -472,6 +533,8 @@ impl CountedAccount {
 /// The counts of one Account, from the day its games were looked up.
 pub(crate) struct StoredCounts {
     pub(crate) counted_on: Date,
+    /// See `counted_with`. `None` if counted before it was stored.
+    pub(crate) counted_with: Option<String>,
     pub(crate) counts: GameCounts,
 }
 

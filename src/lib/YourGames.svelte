@@ -124,6 +124,9 @@
           <li><span class="name">{counted.account.username}</span> {text.sites[counted.account.site]}: {stateOf(counted)}</li>
         {/each}
       </ul>
+      {#if yours.accounts.some(({ isOutdated }) => isOutdated)}
+        <p>{text.openingsChanged}</p>
+      {/if}
       <div class="controls">
         <!-- Not disabled, so it keeps the focus. -->
         <button aria-disabled={isSearching} bind:this={lookUpButton} onclick={() => lookUp(onfail, onlookedup)}>

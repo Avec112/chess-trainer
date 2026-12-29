@@ -50,7 +50,7 @@ pub use games::{
     CountedAccount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, Period,
     Results, UnusedOpening, YourGames,
 };
-use games::{FEWEST_FOR_ADVICE, Training};
+use games::{FEWEST_FOR_ADVICE, Training, counted_with};
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 pub use names::opening_name;
@@ -912,8 +912,13 @@ impl Trainer {
         let today = self.today();
         let learned_on =
             from_games::learned_on(&self.openings, &self.plan()?, &self.storage.learned_on()?);
-        self.storage
-            .save_game_counts(account, counts, &learned_on, today)
+        self.storage.save_game_counts(
+            account,
+            counts,
+            &learned_on,
+            today,
+            &counted_with(&self.openings),
+        )
     }
 
     /// Where the player's games leave the Lines of an Opening.
@@ -960,6 +965,7 @@ impl Trainer {
     /// What the stored counts of all Accounts tell the player.
     pub fn your_games(&self) -> Result<YourGames, TrainerError> {
         let today = self.today();
+        let counted_with = counted_with(&self.openings);
         let mut all = GameCounts::default();
         let mut accounts = vec![];
         for account in self.accounts()? {
@@ -967,7 +973,12 @@ impl Trainer {
             if let Some(stored) = &stored {
                 all.add(&stored.counts);
             }
-            accounts.push(CountedAccount::new(account, stored.as_ref(), today));
+            accounts.push(CountedAccount::new(
+                account,
+                stored.as_ref(),
+                today,
+                &counted_with,
+            ));
         }
         // Which games are learned from, also on the pages of the Openings.
         let period = self.games_period()?;

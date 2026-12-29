@@ -562,3 +562,50 @@ moves = [
   ["e6", "Black opens the way for the other bishop."],
   ["O-O", "Castle. You have more pieces out, and more space in the center."],
 ]
+
+[[lines]]
+id = "e4-goldsmith-h3"
+name = "Goldsmith Defense, with h4 and h3"
+moves = [
+  "e4",
+  ["h5", "A mistake. Black moves a pawn on the edge and leaves the center to you. This is the Goldsmith Defense."],
+  ["d4", "Take the whole center."],
+  ["h4", "Black moves the same pawn again and still develops nothing."],
+  ["Nc3", "Develop and defend e4. The pawn on h4 is far from home and hard to defend."],
+  ["h3", "A mistake. Black hopes to break up your pawns, but loses this one."],
+  ["Nxh3", "Take the pawn and develop. If the rook takes your knight, your pawn on g2 takes the rook."],
+  ["d6", "Black opens the way for the bishop on c8 and attacks your knight."],
+  ["Ng5", "Move the knight to safety and attack f7. You are a pawn ahead with the better development."],
+]
+
+[[lines]]
+id = "e4-goldsmith-e6"
+name = "Goldsmith Defense, with h4 and e6"
+moves = [
+  "e4", "h5", "d4", "h4", "Nc3",
+  ["e6", "Black opens the way for the bishop on f8 and lets the queen defend h4."],
+  ["Nf3", "Develop and attack the pawn on h4."],
+  ["d6", "Black takes control of e5."],
+  ["h3", "Stop the pawn from going further, so your king is safe on that side."],
+  ["Be7", "Black develops and defends h4 again."],
+  ["Bd3", "Develop and get ready to castle."],
+  ["Nc6", "Black develops a knight at last."],
+  ["O-O", "Castle. You have the center and more pieces out. Black has spent two moves on the h-pawn."],
+]
+
+[[lines]]
+id = "e4-goldsmith-d5"
+name = "Goldsmith Defense, with d5"
+moves = [
+  "e4", "h5", "d4",
+  ["d5", "Black attacks your pawn on e4."],
+  ["exd5", "Take the pawn. Black has to bring the queen out to win it back."],
+  ["Qxd5", "Black takes back with the queen."],
+  ["Nc3", "Develop a knight and attack the queen."],
+  ["Qe6+", "Black gives check, but this is a mistake. The queen can be attacked again here."],
+  ["Be2", "Block the check and develop."],
+  ["c6", "Black takes control of d5 and gives the queen more room."],
+  ["Nf3", "Develop. Black's h-pawn has passed h6, so it can no longer guard g5."],
+  ["Nf6", "Black develops, but gives you time to attack."],
+  ["Ng5", "Attack the queen again. It must move, and you get even further ahead."],
+]

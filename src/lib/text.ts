@@ -393,6 +393,7 @@ export const text = {
   fetchedGames: ({ site, username }: Account, games: number): string =>
     `${username} on ${text.sites[site]}: ${countOfGames(games)}`,
   notCounted: "Not looked up yet",
+  openingsChanged: "The openings have changed since your games were counted. Look them up again.",
   counted: (games: number, days: number) => `${countOfGames(games)}, looked up ${daysAgo(days)}`,
   focusOn: "Focus on",
   oftenLeft: (left: number, games: number, move: number) =>

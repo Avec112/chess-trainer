@@ -252,6 +252,9 @@ const MIGRATIONS: &[&str] = &[
      ALTER TABLE settings ADD COLUMN light_theme TEXT NOT NULL DEFAULT '';
      UPDATE settings SET light_theme = dark_theme",
     "ALTER TABLE settings ADD COLUMN against_e4 TEXT NOT NULL DEFAULT 'scandinavian-defense'",
+    // Identifies the Openings the games were counted with. Unknown for those
+    // counted before.
+    "ALTER TABLE account ADD COLUMN counted_with TEXT",
 ];
 
 pub(crate) struct Storage {
@@ -864,14 +867,15 @@ impl Storage {
         counts: &GameCounts,
         learned_on: &HashMap<(String, String), Date>,
         today: Date,
+        counted_with: &str,
     ) -> Result<(), TrainerError> {
         let transaction = self.connection.unchecked_transaction()?;
         let Some(id) = self.account_id(account)? else {
             return Ok(());
         };
         transaction.execute(
-            "UPDATE account SET counted_on = ?2 WHERE id = ?1",
-            (id, today.to_string()),
+            "UPDATE account SET counted_on = ?2, counted_with = ?3 WHERE id = ?1",
+            (id, today.to_string(), counted_with),
         )?;
         transaction.execute("DELETE FROM game_count WHERE account_id = ?1", [id])?;
         transaction.execute("DELETE FROM game_departure WHERE account_id = ?1", [id])?;
@@ -941,12 +945,13 @@ impl Storage {
         let Some(id) = self.account_id(account)? else {
             return Ok(None);
         };
-        let counted_on = self.connection.query_row(
-            "SELECT counted_on FROM account WHERE id = ?1",
+        let (counted_on, counted_with) = self.connection.query_row(
+            "SELECT counted_on, counted_with FROM account WHERE id = ?1",
             [id],
             |row| {
                 let day: Option<String> = row.get(0)?;
-                day.map(|day| read_date(0, &day)).transpose()
+                let day = day.map(|day| read_date(0, &day)).transpose()?;
+                Ok((day, row.get(1)?))
             },
         )?;
         let Some(counted_on) = counted_on else {
@@ -982,6 +987,7 @@ impl Storage {
             .collect::<Result<_, _>>()?;
         Ok(Some(StoredCounts {
             counted_on,
+            counted_with,
             // The departures are read per Opening, see `departures`.
             counts: GameCounts {
                 topics: counts,
