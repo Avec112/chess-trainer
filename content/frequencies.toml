@@ -6678,19 +6678,84 @@ improving = { games = 8, moves = { e6 = 5, d6 = 1 } }
 experienced = { games = 31, moves = { e6 = 17, d6 = 6 } }
 
 [positions."e4 c5"]
-beginner = { games = 11115, moves = { Nf3 = 4063, Bc4 = 2013, d4 = 1344, Nc3 = 1148, c3 = 263 } }
-improving = { games = 49543, moves = { Nf3 = 22788, Bc4 = 8189, d4 = 4996, Nc3 = 3778, c3 = 2420 } }
-experienced = { games = 139402, moves = { Nf3 = 71497, Bc4 = 13929, Nc3 = 12059, d4 = 11064, c3 = 10148 } }
+beginner = { games = 11115, moves = { Nf3 = 4063, Bc4 = 2013, d4 = 1344, Nc3 = 1148, d3 = 428, Qh5 = 422, c4 = 311, Qf3 = 283, c3 = 263, e5 = 240, f4 = 198, Bb5 = 92, f3 = 61 } }
+improving = { games = 49543, moves = { Nf3 = 22788, Bc4 = 8189, d4 = 4996, Nc3 = 3778, c3 = 2420, f4 = 1778, d3 = 1551, c4 = 853, e5 = 712, Qf3 = 662, Qh5 = 454, Bb5 = 190, f3 = 108 } }
+experienced = { games = 139402, moves = { Nf3 = 71497, Bc4 = 13929, Nc3 = 12059, d4 = 11064, c3 = 10148, f4 = 8732, d3 = 3184, c4 = 1804, e5 = 616, Qf3 = 545, Qh5 = 265, f3 = 172, Bb5 = 170 } }
+
+[positions."e4 c5 Bb5 a6"]
+beginner = { games = 35, moves = { Ba4 = 15, Bc4 = 15 } }
+improving = { games = 103, moves = { Bc4 = 66, Ba4 = 22 } }
+experienced = { games = 81, moves = { Bc4 = 54, Ba4 = 10 } }
+
+[positions."e4 c5 Bb5 a6 Ba4 b5"]
+beginner = { games = 12, moves = { Bb3 = 11 } }
+improving = { games = 21, moves = { Bb3 = 13 } }
+experienced = { games = 10, moves = { Bb3 = 7 } }
+
+[positions."e4 c5 Bb5 a6 Bc4 e6"]
+beginner = { games = 0, moves = { Nf3 = 0 } }
+improving = { games = 15, moves = { Nf3 = 5 } }
+experienced = { games = 15, moves = { Nf3 = 4 } }
+
+[positions."e4 c5 Bb5 a6 Bc4 e6 Nf3 d5"]
+beginner = { games = 0, moves = { exd5 = 0 } }
+improving = { games = 1, moves = { exd5 = 1 } }
+experienced = { games = 1, moves = { exd5 = 1 } }
+
+[positions."e4 c5 Bb5 a6 Bc4 e6 Nf3 d5 exd5 exd5"]
+beginner = { games = 0, moves = { Bb3 = 0 } }
+improving = { games = 1, moves = { Bb3 = 1 } }
+experienced = { games = 1, moves = { Bd3 = 1, Bb3 = 0 } }
+
+[positions."e4 c5 Bb5 a6 Bc4 e6 Nf3 d5 exd5 exd5 Bb3 c4"]
+beginner = { games = 0, moves = { Ba4 = 0 } }
+improving = { games = 1, moves = { c3 = 1, Ba4 = 0 } }
+experienced = { games = 0, moves = { Ba4 = 0 } }
 
 [positions."e4 c5 Bc4 Nc6"]
-beginner = { games = 671, moves = { Nf3 = 208, Qf3 = 152 } }
-improving = { games = 3292, moves = { Nf3 = 1210, Qf3 = 360 } }
-experienced = { games = 5019, moves = { Nf3 = 1430, Qf3 = 296 } }
+beginner = { games = 671, moves = { Nf3 = 208, Qf3 = 152, Qh5 = 97, d3 = 71, Nc3 = 58, c3 = 43 } }
+improving = { games = 3292, moves = { Nf3 = 1210, d3 = 519, Qf3 = 360, c3 = 324, Nc3 = 293, Qh5 = 227 } }
+experienced = { games = 5019, moves = { Nf3 = 1430, d3 = 909, Nc3 = 723, c3 = 541, Qf3 = 296, Qh5 = 270 } }
+
+[positions."e4 c5 Bc4 Nc6 Nc3 g6"]
+beginner = { games = 11, moves = { Nf3 = 5, d3 = 1 } }
+improving = { games = 47, moves = { Nf3 = 18, d3 = 15 } }
+experienced = { games = 131, moves = { d3 = 53 } }
+
+[positions."e4 c5 Bc4 Nc6 Nc3 g6 d3 Bg7"]
+beginner = { games = 1, moves = { Nf3 = 1, f4 = 0 } }
+improving = { games = 12, moves = { Nf3 = 3, f4 = 1 } }
+experienced = { games = 53, moves = { Bd2 = 13, f4 = 2 } }
+
+[positions."e4 c5 Bc4 Nc6 Nc3 g6 d3 Bg7 f4 e6"]
+beginner = { games = 0, moves = { Nf3 = 0 } }
+improving = { games = 1, moves = { Nf3 = 1 } }
+experienced = { games = 2, moves = { Nf3 = 1 } }
+
+[positions."e4 c5 Bc4 Nc6 Nc3 g6 d3 Bg7 f4 e6 Nf3 Nge7"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 1, moves = { a3 = 1, O-O = 0 } }
+experienced = { games = 1, moves = { e5 = 1, O-O = 0 } }
 
 [positions."e4 c5 Bc4 Nc6 Nf3 g6"]
 beginner = { games = 31, moves = { Ng5 = 15, O-O = 5 } }
 improving = { games = 225, moves = { Ng5 = 50, O-O = 37 } }
-experienced = { games = 257, moves = { O-O = 62 } }
+experienced = { games = 257, moves = { O-O = 62, Ng5 = 32 } }
+
+[positions."e4 c5 Bc4 Nc6 Nf3 g6 Ng5 e6"]
+beginner = { games = 11, moves = { Qf3 = 3, d3 = 2 } }
+improving = { games = 42, moves = { d3 = 18 } }
+experienced = { games = 26, moves = { d3 = 11 } }
+
+[positions."e4 c5 Bc4 Nc6 Nf3 g6 Ng5 e6 d3 Bg7"]
+beginner = { games = 2, moves = { O-O = 2, Qf3 = 0 } }
+improving = { games = 14, moves = { Qf3 = 6 } }
+experienced = { games = 8, moves = { Qf3 = 3 } }
+
+[positions."e4 c5 Bc4 Nc6 Nf3 g6 Ng5 e6 d3 Bg7 Qf3 Nf6"]
+beginner = { games = 0, moves = { Qd1 = 0 } }
+improving = { games = 1, moves = { Nc3 = 1, Qd1 = 0 } }
+experienced = { games = 1, moves = { Bf4 = 1, Qd1 = 0 } }
 
 [positions."e4 c5 Bc4 Nc6 Nf3 g6 O-O Bg7"]
 beginner = { games = 5, moves = { d3 = 3 } }
@@ -6717,10 +6782,135 @@ beginner = { games = 0, moves = { Qd1 = 0 } }
 improving = { games = 1, moves = { Qd1 = 1 } }
 experienced = { games = 1, moves = { Qd1 = 1 } }
 
+[positions."e4 c5 Bc4 Nc6 Qh5 e6"]
+beginner = { games = 41, moves = { Nf3 = 19, c3 = 1 } }
+improving = { games = 156, moves = { Nf3 = 53, c3 = 24 } }
+experienced = { games = 218, moves = { Nf3 = 60, c3 = 48 } }
+
+[positions."e4 c5 Bc4 Nc6 Qh5 e6 Nf3 Nf6"]
+beginner = { games = 12, moves = { Qh3 = 5, Qh4 = 5 } }
+improving = { games = 35, moves = { Qh3 = 18, Qh4 = 8 } }
+experienced = { games = 46, moves = { Qh4 = 24, Qh3 = 14 } }
+
+[positions."e4 c5 Bc4 Nc6 Qh5 e6 Nf3 Nf6 Qh3 d5"]
+beginner = { games = 1, moves = { exd5 = 1 } }
+improving = { games = 4, moves = { exd5 = 4 } }
+experienced = { games = 6, moves = { Bb5 = 3, exd5 = 2 } }
+
+[positions."e4 c5 Bc4 Nc6 Qh5 e6 Nf3 Nf6 Qh3 d5 exd5 exd5"]
+beginner = { games = 1, moves = { Bb5 = 1, Qh4 = 0 } }
+improving = { games = 3, moves = { Qh4 = 1 } }
+experienced = { games = 2, moves = { Qh4 = 1 } }
+
+[positions."e4 c5 Bc4 Nc6 Qh5 e6 Nf3 Nf6 Qh4 d5"]
+beginner = { games = 0, moves = { exd5 = 0 } }
+improving = { games = 0, moves = { exd5 = 0 } }
+experienced = { games = 2, moves = { exd5 = 2 } }
+
+[positions."e4 c5 Bc4 Nc6 Qh5 e6 Nf3 Nf6 Qh4 d5 exd5 exd5"]
+beginner = { games = 0, moves = { Bb5 = 0 } }
+improving = { games = 0, moves = { Bb5 = 0 } }
+experienced = { games = 1, moves = { Bb5 = 1 } }
+
+[positions."e4 c5 Bc4 Nc6 Qh5 e6 c3 Nf6"]
+beginner = { games = 1, moves = { Qf3 = 1 } }
+improving = { games = 19, moves = { Qf3 = 14 } }
+experienced = { games = 41, moves = { Qe2 = 20, Qf3 = 14 } }
+
+[positions."e4 c5 Bc4 Nc6 Qh5 e6 c3 Nf6 Qf3 Ne5"]
+beginner = { games = 0, moves = { Qe2 = 0 } }
+improving = { games = 7, moves = { Qe2 = 7 } }
+experienced = { games = 7, moves = { Qe2 = 7 } }
+
+[positions."e4 c5 Bc4 Nc6 Qh5 e6 c3 Nf6 Qf3 Ne5 Qe2 Nxc4"]
+beginner = { games = 0, moves = { Qxc4 = 0 } }
+improving = { games = 3, moves = { Qxc4 = 3 } }
+experienced = { games = 6, moves = { Qxc4 = 6 } }
+
+[positions."e4 c5 Bc4 Nc6 c3 e6"]
+beginner = { games = 15, moves = { Qf3 = 7, Nf3 = 3, d4 = 1 } }
+improving = { games = 118, moves = { Nf3 = 42, d4 = 28 } }
+experienced = { games = 215, moves = { Nf3 = 72, d4 = 34 } }
+
+[positions."e4 c5 Bc4 Nc6 c3 e6 Nf3 d5"]
+beginner = { games = 2, moves = { exd5 = 2 } }
+improving = { games = 17, moves = { exd5 = 17 } }
+experienced = { games = 22, moves = { exd5 = 22 } }
+
+[positions."e4 c5 Bc4 Nc6 c3 e6 Nf3 d5 exd5 exd5"]
+beginner = { games = 2, moves = { Bb5 = 2 } }
+improving = { games = 17, moves = { Bb5 = 7 } }
+experienced = { games = 22, moves = { Bb5 = 11 } }
+
+[positions."e4 c5 Bc4 Nc6 c3 e6 Nf3 d5 exd5 exd5 Bb5 Bd6"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 0, moves = { O-O = 0 } }
+experienced = { games = 1, moves = { Bxc6 = 1, O-O = 0 } }
+
+[positions."e4 c5 Bc4 Nc6 c3 e6 d4 d5"]
+beginner = { games = 1, moves = { exd5 = 1 } }
+improving = { games = 8, moves = { exd5 = 7 } }
+experienced = { games = 8, moves = { exd5 = 8 } }
+
+[positions."e4 c5 Bc4 Nc6 c3 e6 d4 d5 exd5 exd5"]
+beginner = { games = 1, moves = { Bb5 = 1 } }
+improving = { games = 7, moves = { Bb5 = 6 } }
+experienced = { games = 8, moves = { Bb5 = 6 } }
+
+[positions."e4 c5 Bc4 Nc6 c3 e6 d4 d5 exd5 exd5 Bb5 cxd4"]
+beginner = { games = 0, moves = { cxd4 = 0 } }
+improving = { games = 2, moves = { Bxc6 = 1, cxd4 = 0 } }
+experienced = { games = 2, moves = { Qxd4 = 2, cxd4 = 0 } }
+
+[positions."e4 c5 Bc4 Nc6 d3 g6"]
+beginner = { games = 13, moves = { Nf3 = 5, Nc3 = 0 } }
+improving = { games = 120, moves = { Nf3 = 43, Nc3 = 15 } }
+experienced = { games = 177, moves = { Nf3 = 40, Nc3 = 27 } }
+
+[positions."e4 c5 Bc4 Nc6 d3 g6 Nc3 Bg7"]
+beginner = { games = 0, moves = { Be3 = 0 } }
+improving = { games = 14, moves = { Bd2 = 4, Be3 = 3 } }
+experienced = { games = 24, moves = { Nf3 = 6, Be3 = 4 } }
+
+[positions."e4 c5 Bc4 Nc6 d3 g6 Nc3 Bg7 Be3 d6"]
+beginner = { games = 0, moves = { Nf3 = 0 } }
+improving = { games = 1, moves = { Qf3 = 1, Nf3 = 0 } }
+experienced = { games = 2, moves = { Nge2 = 1, Nf3 = 0 } }
+
 [positions."e4 c5 Nc3 Nc6"]
-beginner = { games = 507, moves = { Nf3 = 267, f4 = 23 } }
-improving = { games = 1775, moves = { Nf3 = 798, f4 = 200 } }
-experienced = { games = 5710, moves = { Nf3 = 1799, f4 = 1298 } }
+beginner = { games = 507, moves = { Nf3 = 267, Bc4 = 81, Bb5 = 48, f4 = 23 } }
+improving = { games = 1775, moves = { Nf3 = 798, Bc4 = 309, f4 = 200, Bb5 = 190 } }
+experienced = { games = 5710, moves = { Nf3 = 1799, f4 = 1298, Bc4 = 740, Bb5 = 591 } }
+
+[positions."e4 c5 Nc3 Nc6 Bb5 g6"]
+beginner = { games = 5, moves = { Bxc6 = 3 } }
+improving = { games = 33, moves = { Bxc6 = 25 } }
+experienced = { games = 117, moves = { Bxc6 = 77 } }
+
+[positions."e4 c5 Nc3 Nc6 Bb5 g6 Bxc6 dxc6"]
+beginner = { games = 2, moves = { Nf3 = 1 } }
+improving = { games = 4, moves = { d3 = 2, Nf3 = 0 } }
+experienced = { games = 16, moves = { d3 = 10, Nf3 = 1 } }
+
+[positions."e4 c5 Nc3 Nc6 Bb5 g6 Bxc6 dxc6 Nf3 Bg7"]
+beginner = { games = 1, moves = { e5 = 1, d3 = 0 } }
+improving = { games = 0, moves = { d3 = 0 } }
+experienced = { games = 1, moves = { O-O = 1, d3 = 0 } }
+
+[positions."e4 c5 Nc3 Nc6 Bc4 g6"]
+beginner = { games = 10, moves = { d3 = 4 } }
+improving = { games = 52, moves = { Nf3 = 23, d3 = 13 } }
+experienced = { games = 119, moves = { d3 = 45 } }
+
+[positions."e4 c5 Nc3 Nc6 Bc4 g6 d3 Bg7"]
+beginner = { games = 4, moves = { Nf3 = 2, Nge2 = 0 } }
+improving = { games = 13, moves = { Nf3 = 4, Nge2 = 0 } }
+experienced = { games = 43, moves = { f4 = 9, Nge2 = 6 } }
+
+[positions."e4 c5 Nc3 Nc6 Bc4 g6 d3 Bg7 Nge2 e6"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 0, moves = { O-O = 0 } }
+experienced = { games = 2, moves = { O-O = 2 } }
 
 [positions."e4 c5 Nc3 Nc6 Nf3 g6"]
 beginner = { games = 58, moves = { d4 = 17 } }
@@ -6741,6 +6931,16 @@ experienced = { games = 129, moves = { Nxc6 = 86, Be3 = 42 } }
 beginner = { games = 0, moves = { Bc4 = 0 } }
 improving = { games = 8, moves = { Nxc6 = 4, Bc4 = 1 } }
 experienced = { games = 23, moves = { Bc4 = 7 } }
+
+[positions."e4 c5 Nc3 Nc6 Nf3 g6 d4 cxd4 Nxd4 Bg7 Nxc6 bxc6"]
+beginner = { games = 5, moves = { Bc4 = 3, Bd3 = 0 } }
+improving = { games = 36, moves = { Bd2 = 12, Bd3 = 6 } }
+experienced = { games = 85, moves = { Bd2 = 20, Bd3 = 19 } }
+
+[positions."e4 c5 Nc3 Nc6 Nf3 g6 d4 cxd4 Nxd4 Bg7 Nxc6 bxc6 Bd3 Nf6"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 3, moves = { O-O = 1 } }
+experienced = { games = 7, moves = { O-O = 7 } }
 
 [positions."e4 c5 Nc3 Nc6 f4 g6"]
 beginner = { games = 3, moves = { Nf3 = 1 } }
@@ -6763,14 +6963,14 @@ improving = { games = 22770, moves = { Nc6 = 11228, d6 = 5411, e6 = 3696, g6 = 1
 experienced = { games = 71456, moves = { Nc6 = 33369, d6 = 19307, e6 = 12456, g6 = 3371 } }
 
 [positions."e4 c5 Nf3 Nc6"]
-beginner = { games = 1977, moves = { Bc4 = 700, d4 = 402, Nc3 = 357, Bb5 = 198, c3 = 131 } }
-improving = { games = 11220, moves = { Bc4 = 3455, d4 = 3357, Bb5 = 1437, Nc3 = 1226, c3 = 964 } }
-experienced = { games = 33356, moves = { d4 = 14074, Bc4 = 6292, Bb5 = 4258, c3 = 4221, Nc3 = 2324 } }
+beginner = { games = 1977, moves = { Bc4 = 700, d4 = 402, Nc3 = 357, Bb5 = 198, c3 = 131, d3 = 44, e5 = 32, c4 = 30 } }
+improving = { games = 11220, moves = { Bc4 = 3455, d4 = 3357, Bb5 = 1437, Nc3 = 1226, c3 = 964, d3 = 198, c4 = 120, e5 = 108 } }
+experienced = { games = 33356, moves = { d4 = 14074, Bc4 = 6292, Bb5 = 4258, c3 = 4221, Nc3 = 2324, d3 = 480, c4 = 289, e5 = 123 } }
 
 [positions."e4 c5 Nf3 Nc6 Bb5 g6"]
-beginner = { games = 31, moves = { Bxc6 = 15 } }
-improving = { games = 272, moves = { Bxc6 = 115 } }
-experienced = { games = 864, moves = { Bxc6 = 378 } }
+beginner = { games = 31, moves = { Bxc6 = 15, O-O = 7 } }
+improving = { games = 272, moves = { Bxc6 = 115, O-O = 73 } }
+experienced = { games = 864, moves = { Bxc6 = 378, O-O = 259 } }
 
 [positions."e4 c5 Nf3 Nc6 Bb5 g6 Bxc6 dxc6"]
 beginner = { games = 4, moves = { d3 = 1 } }
@@ -6782,20 +6982,80 @@ beginner = { games = 1, moves = { c3 = 1, O-O = 0 } }
 improving = { games = 3, moves = { c3 = 2, O-O = 0 } }
 experienced = { games = 20, moves = { O-O = 7 } }
 
+[positions."e4 c5 Nf3 Nc6 Bb5 g6 O-O Bg7"]
+beginner = { games = 6, moves = { Nc3 = 2, c3 = 1 } }
+improving = { games = 66, moves = { c3 = 22 } }
+experienced = { games = 250, moves = { c3 = 113 } }
+
+[positions."e4 c5 Nf3 Nc6 Bb5 g6 O-O Bg7 c3 e5"]
+beginner = { games = 0, moves = { d3 = 0 } }
+improving = { games = 1, moves = { Re1 = 1, d3 = 0 } }
+experienced = { games = 17, moves = { d3 = 9 } }
+
+[positions."e4 c5 Nf3 Nc6 Bb5 g6 O-O Bg7 c3 e5 d3 Nge7"]
+beginner = { games = 0, moves = { Be3 = 0 } }
+improving = { games = 0, moves = { Be3 = 0 } }
+experienced = { games = 9, moves = { Be3 = 3 } }
+
 [positions."e4 c5 Nf3 Nc6 Bc4 g6"]
-beginner = { games = 82, moves = { Ng5 = 28, O-O = 12 } }
-improving = { games = 560, moves = { Ng5 = 111, O-O = 110 } }
-experienced = { games = 959, moves = { O-O = 246, Ng5 = 60 } }
+beginner = { games = 82, moves = { Ng5 = 28, d3 = 14, O-O = 12, Nc3 = 10, d4 = 6, c3 = 5 } }
+improving = { games = 560, moves = { Ng5 = 111, O-O = 110, Nc3 = 87, d3 = 81, d4 = 71, c3 = 69 } }
+experienced = { games = 959, moves = { O-O = 246, c3 = 183, d3 = 151, d4 = 142, Nc3 = 124, Ng5 = 60 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 Nc3 Bg7"]
+beginner = { games = 8, moves = { d3 = 2 } }
+improving = { games = 77, moves = { d3 = 44 } }
+experienced = { games = 110, moves = { d3 = 68 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 Nc3 Bg7 d3 e6"]
+beginner = { games = 2, moves = { Bg5 = 1 } }
+improving = { games = 24, moves = { Bg5 = 8 } }
+experienced = { games = 29, moves = { Be3 = 8, Bg5 = 3 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 Nc3 Bg7 d3 e6 Bg5 Nge7"]
+beginner = { games = 1, moves = { Bxe7 = 1, Qd2 = 0 } }
+improving = { games = 7, moves = { O-O = 3, Qd2 = 0 } }
+experienced = { games = 2, moves = { Qd2 = 1 } }
 
 [positions."e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6"]
-beginner = { games = 18, moves = { Qf3 = 5, d3 = 2 } }
-improving = { games = 87, moves = { d3 = 37 } }
-experienced = { games = 52, moves = { d3 = 25 } }
+beginner = { games = 18, moves = { Qf3 = 5, O-O = 3, f4 = 3, d3 = 2 } }
+improving = { games = 87, moves = { d3 = 37, Qf3 = 24, O-O = 10, f4 = 3 } }
+experienced = { games = 52, moves = { d3 = 25, Qf3 = 9, O-O = 0, f4 = 0 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6 O-O Qxg5"]
+beginner = { games = 1, moves = { d3 = 1 } }
+improving = { games = 7, moves = { d4 = 5, d3 = 2 } }
+experienced = { games = 0, moves = { d3 = 0 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6 Qf3 Qxg5"]
+beginner = { games = 1, moves = { O-O = 1, d4 = 0 } }
+improving = { games = 18, moves = { d4 = 8 } }
+experienced = { games = 7, moves = { d4 = 4 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6 Qf3 Qxg5 d4 Qxc1"]
+beginner = { games = 0, moves = { Qd1 = 0 } }
+improving = { games = 5, moves = { Ke2 = 3, Qd1 = 2 } }
+experienced = { games = 1, moves = { Ke2 = 1, Qd1 = 0 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6 Qf3 Qxg5 d4 Qxc1 Qd1 Qxd1"]
+beginner = { games = 0, moves = { Kxd1 = 0 } }
+improving = { games = 1, moves = { Kxd1 = 1 } }
+experienced = { games = 0, moves = { Kxd1 = 0 } }
 
 [positions."e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6 d3 Bg7"]
 beginner = { games = 0, moves = { O-O = 0 } }
 improving = { games = 29, moves = { Qf3 = 13, O-O = 6 } }
 experienced = { games = 19, moves = { Qf3 = 10, O-O = 2 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6 f4 d5"]
+beginner = { games = 0, moves = { exd5 = 0 } }
+improving = { games = 0, moves = { exd5 = 0 } }
+experienced = { games = 0, moves = { exd5 = 0 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 Ng5 e6 f4 d5 exd5 exd5"]
+beginner = { games = 0, moves = { Bb5 = 0 } }
+improving = { games = 0, moves = { Bb5 = 0 } }
+experienced = { games = 0, moves = { Bb5 = 0 } }
 
 [positions."e4 c5 Nf3 Nc6 Bc4 g6 O-O Bg7"]
 beginner = { games = 10, moves = { Nc3 = 4, c3 = 0 } }
@@ -6812,25 +7072,130 @@ beginner = { games = 0, moves = { cxd4 = 0 } }
 improving = { games = 8, moves = { cxd4 = 5 } }
 experienced = { games = 44, moves = { cxd4 = 42 } }
 
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 c3 e6"]
+beginner = { games = 0, moves = { d4 = 0 } }
+improving = { games = 2, moves = { d4 = 1 } }
+experienced = { games = 14, moves = { d4 = 10 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 c3 e6 d4 cxd4"]
+beginner = { games = 0, moves = { cxd4 = 0 } }
+improving = { games = 1, moves = { cxd4 = 1 } }
+experienced = { games = 7, moves = { cxd4 = 7 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 c3 e6 d4 cxd4 cxd4 d5"]
+beginner = { games = 0, moves = { exd5 = 0 } }
+improving = { games = 1, moves = { Bb5 = 1, exd5 = 0 } }
+experienced = { games = 2, moves = { exd5 = 2 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 c3 e6 d4 cxd4 cxd4 d5 exd5 exd5"]
+beginner = { games = 0, moves = { Bb3 = 0 } }
+improving = { games = 0, moves = { Bb3 = 0 } }
+experienced = { games = 2, moves = { Bb3 = 1 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 d3 Bg7"]
+beginner = { games = 12, moves = { c3 = 3 } }
+improving = { games = 73, moves = { Nc3 = 20, c3 = 11 } }
+experienced = { games = 141, moves = { Nc3 = 42, c3 = 36 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 d3 Bg7 c3 e6"]
+beginner = { games = 2, moves = { Be3 = 1, O-O = 0 } }
+improving = { games = 7, moves = { O-O = 3 } }
+experienced = { games = 16, moves = { Be3 = 5, O-O = 1 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 d3 Bg7 c3 e6 O-O Nge7"]
+beginner = { games = 0, moves = { Bb3 = 0 } }
+improving = { games = 3, moves = { Be3 = 1, Bb3 = 0 } }
+experienced = { games = 1, moves = { h3 = 1, Bb3 = 0 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 d4 cxd4"]
+beginner = { games = 4, moves = { Nxd4 = 2 } }
+improving = { games = 61, moves = { Nxd4 = 58 } }
+experienced = { games = 123, moves = { Nxd4 = 109 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 d4 cxd4 Nxd4 Bg7"]
+beginner = { games = 0, moves = { Nxc6 = 0 } }
+improving = { games = 47, moves = { Nxc6 = 35 } }
+experienced = { games = 102, moves = { Nxc6 = 70 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 d4 cxd4 Nxd4 Bg7 Nxc6 bxc6"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 33, moves = { Nc3 = 10, O-O = 8 } }
+experienced = { games = 70, moves = { Nc3 = 19, O-O = 18 } }
+
+[positions."e4 c5 Nf3 Nc6 Bc4 g6 d4 cxd4 Nxd4 Bg7 Nxc6 bxc6 O-O d6"]
+beginner = { games = 0, moves = { Nc3 = 0 } }
+improving = { games = 1, moves = { c3 = 1, Nc3 = 0 } }
+experienced = { games = 5, moves = { Nc3 = 3 } }
+
 [positions."e4 c5 Nf3 Nc6 Nc3 g6"]
-beginner = { games = 73, moves = { Bc4 = 31 } }
-improving = { games = 312, moves = { Bc4 = 103 } }
-experienced = { games = 563, moves = { d4 = 214, Bc4 = 152 } }
+beginner = { games = 73, moves = { Bc4 = 31, Bb5 = 9, d3 = 7 } }
+improving = { games = 312, moves = { Bc4 = 103, Bb5 = 59, d3 = 27 } }
+experienced = { games = 563, moves = { d4 = 214, Bc4 = 152, Bb5 = 82, d3 = 53 } }
+
+[positions."e4 c5 Nf3 Nc6 Nc3 g6 Bb5 Bg7"]
+beginner = { games = 3, moves = { Bxc6 = 2, O-O = 1 } }
+improving = { games = 43, moves = { O-O = 16 } }
+experienced = { games = 65, moves = { Bxc6 = 26, O-O = 21 } }
+
+[positions."e4 c5 Nf3 Nc6 Nc3 g6 Bb5 Bg7 O-O d6"]
+beginner = { games = 0, moves = { d3 = 0 } }
+improving = { games = 2, moves = { Bxc6 = 1, d3 = 0 } }
+experienced = { games = 3, moves = { d4 = 2, d3 = 0 } }
 
 [positions."e4 c5 Nf3 Nc6 Nc3 g6 Bc4 Bg7"]
-beginner = { games = 25, moves = { d3 = 10, O-O = 4 } }
-improving = { games = 87, moves = { d3 = 33, O-O = 23 } }
-experienced = { games = 139, moves = { d3 = 69, O-O = 24 } }
+beginner = { games = 25, moves = { d3 = 10, Ng5 = 7, O-O = 4 } }
+improving = { games = 87, moves = { d3 = 33, O-O = 23, Ng5 = 18 } }
+experienced = { games = 139, moves = { d3 = 69, O-O = 24, Ng5 = 15 } }
+
+[positions."e4 c5 Nf3 Nc6 Nc3 g6 Bc4 Bg7 Ng5 e6"]
+beginner = { games = 7, moves = { d3 = 6 } }
+improving = { games = 13, moves = { d3 = 6 } }
+experienced = { games = 11, moves = { d3 = 7 } }
+
+[positions."e4 c5 Nf3 Nc6 Nc3 g6 Bc4 Bg7 Ng5 e6 d3 Nge7"]
+beginner = { games = 4, moves = { O-O = 2 } }
+improving = { games = 3, moves = { Qf3 = 2, O-O = 0 } }
+experienced = { games = 1, moves = { Nf3 = 1, O-O = 0 } }
 
 [positions."e4 c5 Nf3 Nc6 Nc3 g6 Bc4 Bg7 O-O e6"]
 beginner = { games = 1, moves = { d4 = 1, d3 = 0 } }
 improving = { games = 13, moves = { d3 = 6 } }
 experienced = { games = 14, moves = { Re1 = 4, d3 = 3 } }
 
+[positions."e4 c5 Nf3 Nc6 Nc3 g6 d3 Bg7"]
+beginner = { games = 6, moves = { Bg5 = 3, Be2 = 1 } }
+improving = { games = 25, moves = { Bd2 = 7, Be2 = 4 } }
+experienced = { games = 51, moves = { Be3 = 15, Be2 = 12 } }
+
+[positions."e4 c5 Nf3 Nc6 Nc3 g6 d3 Bg7 Be2 e6"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 2, moves = { Bd2 = 1, O-O = 0 } }
+experienced = { games = 4, moves = { O-O = 1 } }
+
 [positions."e4 c5 Nf3 Nc6 c3 Nf6"]
 beginner = { games = 11, moves = { d4 = 7, e5 = 1 } }
 improving = { games = 90, moves = { d4 = 28, e5 = 22 } }
-experienced = { games = 453, moves = { e5 = 224 } }
+experienced = { games = 453, moves = { e5 = 224, d4 = 49 } }
+
+[positions."e4 c5 Nf3 Nc6 c3 Nf6 d4 cxd4"]
+beginner = { games = 3, moves = { cxd4 = 2 } }
+improving = { games = 15, moves = { cxd4 = 8 } }
+experienced = { games = 30, moves = { cxd4 = 18 } }
+
+[positions."e4 c5 Nf3 Nc6 c3 Nf6 d4 cxd4 cxd4 Nxe4"]
+beginner = { games = 1, moves = { Bd3 = 1, d5 = 0 } }
+improving = { games = 2, moves = { d5 = 1 } }
+experienced = { games = 12, moves = { d5 = 6 } }
+
+[positions."e4 c5 Nf3 Nc6 c3 Nf6 d4 cxd4 cxd4 Nxe4 d5 Qa5"]
+beginner = { games = 0, moves = { Nc3 = 0 } }
+improving = { games = 0, moves = { Nc3 = 0 } }
+experienced = { games = 3, moves = { Nc3 = 1 } }
+
+[positions."e4 c5 Nf3 Nc6 c3 Nf6 d4 cxd4 cxd4 Nxe4 d5 Qa5 Nc3 Nxc3"]
+beginner = { games = 0, moves = { bxc3 = 0 } }
+improving = { games = 0, moves = { bxc3 = 0 } }
+experienced = { games = 1, moves = { bxc3 = 1 } }
 
 [positions."e4 c5 Nf3 Nc6 c3 Nf6 e5 Nd5"]
 beginner = { games = 0, moves = { d4 = 0 } }
@@ -6841,6 +7206,36 @@ experienced = { games = 159, moves = { d4 = 113 } }
 beginner = { games = 0, moves = { cxd4 = 0 } }
 improving = { games = 4, moves = { cxd4 = 4 } }
 experienced = { games = 99, moves = { cxd4 = 97 } }
+
+[positions."e4 c5 Nf3 Nc6 c4 e5"]
+beginner = { games = 4, moves = { Nc3 = 3, d3 = 0 } }
+improving = { games = 21, moves = { Nc3 = 17, d3 = 3 } }
+experienced = { games = 53, moves = { Nc3 = 32, d3 = 16 } }
+
+[positions."e4 c5 Nf3 Nc6 c4 e5 d3 g6"]
+beginner = { games = 0, moves = { Nc3 = 0 } }
+improving = { games = 0, moves = { Nc3 = 0 } }
+experienced = { games = 0, moves = { Nc3 = 0 } }
+
+[positions."e4 c5 Nf3 Nc6 c4 e5 d3 g6 Nc3 Bg7"]
+beginner = { games = 0, moves = { g3 = 0 } }
+improving = { games = 0, moves = { g3 = 0 } }
+experienced = { games = 0, moves = { g3 = 0 } }
+
+[positions."e4 c5 Nf3 Nc6 d3 g6"]
+beginner = { games = 11, moves = { Be3 = 4, g3 = 1 } }
+improving = { games = 48, moves = { Be2 = 10, g3 = 3 } }
+experienced = { games = 130, moves = { Be2 = 28, g3 = 22 } }
+
+[positions."e4 c5 Nf3 Nc6 d3 g6 g3 Bg7"]
+beginner = { games = 0, moves = { Bg2 = 0 } }
+improving = { games = 3, moves = { Bg2 = 2 } }
+experienced = { games = 22, moves = { Bg2 = 19 } }
+
+[positions."e4 c5 Nf3 Nc6 d3 g6 g3 Bg7 Bg2 e6"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 1, moves = { Nc3 = 1, O-O = 0 } }
+experienced = { games = 10, moves = { O-O = 5 } }
 
 [positions."e4 c5 Nf3 Nc6 d4"]
 beginner = { games = 402, moves = { cxd4 = 255 } }
@@ -6874,8 +7269,23 @@ experienced = { games = 1187, moves = { Be3 = 958 } }
 
 [positions."e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6"]
 beginner = { games = 1, moves = { Qd2 = 1, Bc4 = 0 } }
-improving = { games = 42, moves = { Bc4 = 10 } }
-experienced = { games = 490, moves = { f3 = 176, Bc4 = 116 } }
+improving = { games = 42, moves = { Bc4 = 10, Qd2 = 4 } }
+experienced = { games = 490, moves = { f3 = 176, Bc4 = 116, Qd2 = 47 } }
+
+[positions."e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6 Qd2 O-O"]
+beginner = { games = 1, moves = { O-O-O = 1, f3 = 0 } }
+improving = { games = 1, moves = { O-O-O = 1, f3 = 0 } }
+experienced = { games = 23, moves = { f3 = 12 } }
+
+[positions."e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6 Qd2 O-O f3 d5"]
+beginner = { games = 0, moves = { exd5 = 0 } }
+improving = { games = 0, moves = { exd5 = 0 } }
+experienced = { games = 6, moves = { Nxc6 = 5, exd5 = 0 } }
+
+[positions."e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6 Qd2 O-O f3 d5 exd5 Nxd5"]
+beginner = { games = 0, moves = { Nxd5 = 0 } }
+improving = { games = 0, moves = { Nxd5 = 0 } }
+experienced = { games = 0, moves = { Nxd5 = 0 } }
 
 [positions."e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6"]
 beginner = { games = 21, moves = { Nc3 = 7 } }
@@ -6891,6 +7301,26 @@ experienced = { games = 187, moves = { Bd2 = 61, Bc4 = 45 } }
 beginner = { games = 0, moves = { O-O = 0 } }
 improving = { games = 7, moves = { Qf3 = 3, O-O = 2 } }
 experienced = { games = 11, moves = { O-O = 7 } }
+
+[positions."e4 c5 Nf3 Nc6 e5 Qc7"]
+beginner = { games = 0, moves = { d4 = 0 } }
+improving = { games = 6, moves = { d4 = 1 } }
+experienced = { games = 13, moves = { Qe2 = 6, d4 = 1 } }
+
+[positions."e4 c5 Nf3 Nc6 e5 Qc7 d4 cxd4"]
+beginner = { games = 0, moves = { Nxd4 = 0 } }
+improving = { games = 0, moves = { Nxd4 = 0 } }
+experienced = { games = 1, moves = { Bf4 = 1, Nxd4 = 0 } }
+
+[positions."e4 c5 Nf3 Nc6 e5 Qc7 d4 cxd4 Nxd4 Qxe5"]
+beginner = { games = 0, moves = { Be3 = 0 } }
+improving = { games = 0, moves = { Be3 = 0 } }
+experienced = { games = 0, moves = { Be3 = 0 } }
+
+[positions."e4 c5 Nf3 Nc6 e5 Qc7 d4 cxd4 Nxd4 Qxe5 Be3 Nf6"]
+beginner = { games = 0, moves = { Nc3 = 0 } }
+improving = { games = 0, moves = { Nc3 = 0 } }
+experienced = { games = 0, moves = { Nc3 = 0 } }
 
 [positions."e4 c5 Nf3 d6 d4"]
 beginner = { games = 210, moves = { cxd4 = 144 } }
@@ -6966,6 +7396,91 @@ experienced = { games = 150, moves = { Nf6 = 101 } }
 beginner = { games = 0, moves = { O-O = 0 } }
 improving = { games = 0, moves = { O-O = 0 } }
 experienced = { games = 15, moves = { O-O = 10 } }
+
+[positions."e4 c5 Qf3 Nc6"]
+beginner = { games = 113, moves = { Bc4 = 89, c3 = 12 } }
+improving = { games = 324, moves = { Bc4 = 194, c3 = 89 } }
+experienced = { games = 301, moves = { c3 = 134, Bc4 = 123 } }
+
+[positions."e4 c5 Qf3 Nc6 Bc4 e6"]
+beginner = { games = 43, moves = { Nh3 = 10, c3 = 6 } }
+improving = { games = 111, moves = { c3 = 53, Nh3 = 22 } }
+experienced = { games = 67, moves = { c3 = 27, Nh3 = 6 } }
+
+[positions."e4 c5 Qf3 Nc6 Bc4 e6 Nh3 Nf6"]
+beginner = { games = 2, moves = { d3 = 1 } }
+improving = { games = 8, moves = { d3 = 4 } }
+experienced = { games = 2, moves = { d3 = 1 } }
+
+[positions."e4 c5 Qf3 Nc6 Bc4 e6 Nh3 Nf6 d3 Nd4"]
+beginner = { games = 0, moves = { Qd1 = 0 } }
+improving = { games = 0, moves = { Qd1 = 0 } }
+experienced = { games = 0, moves = { Qd1 = 0 } }
+
+[positions."e4 c5 Qf3 Nc6 Bc4 e6 Nh3 Nf6 d3 Nd4 Qd1 d5"]
+beginner = { games = 0, moves = { exd5 = 0 } }
+improving = { games = 0, moves = { exd5 = 0 } }
+experienced = { games = 0, moves = { exd5 = 0 } }
+
+[positions."e4 c5 Qf3 Nc6 Bc4 e6 c3 Nf6"]
+beginner = { games = 1, moves = { Nh3 = 1, d3 = 0 } }
+improving = { games = 19, moves = { d3 = 9 } }
+experienced = { games = 13, moves = { d3 = 6 } }
+
+[positions."e4 c5 Qf3 Nc6 Bc4 e6 c3 Nf6 d3 d5"]
+beginner = { games = 0, moves = { exd5 = 0 } }
+improving = { games = 3, moves = { exd5 = 3 } }
+experienced = { games = 1, moves = { exd5 = 1 } }
+
+[positions."e4 c5 Qf3 Nc6 Bc4 e6 c3 Nf6 d3 d5 exd5 exd5"]
+beginner = { games = 0, moves = { Bb3 = 0 } }
+improving = { games = 3, moves = { Bb3 = 1 } }
+experienced = { games = 1, moves = { Qe2 = 1, Bb3 = 0 } }
+
+[positions."e4 c5 Qf3 Nc6 Bc4 e6 c3 Nf6 d3 d5 exd5 exd5 Bb3 Bg4"]
+beginner = { games = 0, moves = { Qg3 = 0 } }
+improving = { games = 1, moves = { Qe3 = 1, Qg3 = 0 } }
+experienced = { games = 0, moves = { Qg3 = 0 } }
+
+[positions."e4 c5 Qf3 Nc6 c3 Nf6"]
+beginner = { games = 1, moves = { Bb5 = 1, d3 = 0 } }
+improving = { games = 18, moves = { d3 = 7 } }
+experienced = { games = 32, moves = { d3 = 15 } }
+
+[positions."e4 c5 Qf3 Nc6 c3 Nf6 d3 d5"]
+beginner = { games = 0, moves = { exd5 = 0 } }
+improving = { games = 1, moves = { Bg5 = 1, exd5 = 0 } }
+experienced = { games = 5, moves = { exd5 = 3 } }
+
+[positions."e4 c5 Qh5 Nf6"]
+beginner = { games = 96, moves = { Qxc5 = 75, Qf3 = 9 } }
+improving = { games = 89, moves = { Qxc5 = 62, Qf3 = 20 } }
+experienced = { games = 42, moves = { Qxc5 = 33, Qf3 = 5 } }
+
+[positions."e4 c5 Qh5 Nf6 Qf3 Nc6"]
+beginner = { games = 3, moves = { Bc4 = 2 } }
+improving = { games = 9, moves = { c3 = 5, Bc4 = 3 } }
+experienced = { games = 2, moves = { c3 = 1, Bc4 = 0 } }
+
+[positions."e4 c5 Qh5 Nf6 Qf3 Nc6 Bc4 Nd4"]
+beginner = { games = 1, moves = { Qc3 = 1, Qd1 = 0 } }
+improving = { games = 1, moves = { Qd3 = 1, Qd1 = 0 } }
+experienced = { games = 0, moves = { Qd1 = 0 } }
+
+[positions."e4 c5 Qh5 Nf6 Qxc5 Nxe4"]
+beginner = { games = 43, moves = { Qe3 = 15 } }
+improving = { games = 24, moves = { Qe3 = 14 } }
+experienced = { games = 16, moves = { Qe3 = 7 } }
+
+[positions."e4 c5 Qh5 Nf6 Qxc5 Nxe4 Qe3 d5"]
+beginner = { games = 9, moves = { d3 = 4 } }
+improving = { games = 7, moves = { d3 = 5 } }
+experienced = { games = 4, moves = { Nc3 = 2, d3 = 1 } }
+
+[positions."e4 c5 Qh5 Nf6 Qxc5 Nxe4 Qe3 d5 d3 Nf6"]
+beginner = { games = 3, moves = { Nf3 = 1 } }
+improving = { games = 4, moves = { Nf3 = 1 } }
+experienced = { games = 1, moves = { g3 = 1, Nf3 = 0 } }
 
 [positions."e4 c5 c3"]
 beginner = { games = 263, moves = { Nc6 = 107, d6 = 41, e6 = 39, e5 = 24, d5 = 14, g6 = 14, Nf6 = 11, a6 = 5, b6 = 3 } }
@@ -7243,9 +7758,9 @@ improving = { games = 1, moves = { d6 = 1 } }
 experienced = { games = 3, moves = { d6 = 3 } }
 
 [positions."e4 c5 c3 Nf6"]
-beginner = { games = 11, moves = { e5 = 3 } }
-improving = { games = 145, moves = { e5 = 71 } }
-experienced = { games = 939, moves = { e5 = 689 } }
+beginner = { games = 11, moves = { e5 = 3, f3 = 3 } }
+improving = { games = 145, moves = { e5 = 71, f3 = 14 } }
+experienced = { games = 939, moves = { e5 = 689, f3 = 30 } }
 
 [positions."e4 c5 c3 Nf6 e5"]
 beginner = { games = 3, moves = { Nd5 = 3 } }
@@ -7297,15 +7812,45 @@ beginner = { games = 0, moves = { Qxd6 = 0 } }
 improving = { games = 0, moves = { Qxd6 = 0 } }
 experienced = { games = 0, moves = { Qxd6 = 0 } }
 
+[positions."e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6"]
+beginner = { games = 1, moves = { Nf3 = 1 } }
+improving = { games = 7, moves = { Nf3 = 3 } }
+experienced = { games = 158, moves = { Nf3 = 47 } }
+
 [positions."e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Nf3"]
 beginner = { games = 1, moves = { Nc6 = 1 } }
 improving = { games = 3, moves = { Bg4 = 2, Nc6 = 1 } }
 experienced = { games = 47, moves = { Nc6 = 30 } }
 
+[positions."e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Nf3 Nc6"]
+beginner = { games = 1, moves = { Bc4 = 1 } }
+improving = { games = 1, moves = { Nc3 = 1, Bc4 = 0 } }
+experienced = { games = 30, moves = { Bc4 = 8 } }
+
 [positions."e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Nf3 Nc6 Bc4"]
 beginner = { games = 1, moves = { Nb6 = 1 } }
 improving = { games = 0, moves = { Nb6 = 0 } }
 experienced = { games = 7, moves = { Nb6 = 5 } }
+
+[positions."e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Nf3 Nc6 Bc4 Nb6"]
+beginner = { games = 1, moves = { Bb5 = 1, Bb3 = 0 } }
+improving = { games = 0, moves = { Bb3 = 0, Bb5 = 0 } }
+experienced = { games = 5, moves = { Bb3 = 4, Bb5 = 1 } }
+
+[positions."e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Nf3 Nc6 Bc4 Nb6 Bb3 dxe5"]
+beginner = { games = 0, moves = { Nxe5 = 0 } }
+improving = { games = 0, moves = { Nxe5 = 0 } }
+experienced = { games = 4, moves = { d5 = 2, Nxe5 = 0 } }
+
+[positions."e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Nf3 Nc6 Bc4 Nb6 Bb3 dxe5 Nxe5 Nxe5"]
+beginner = { games = 0, moves = { dxe5 = 0 } }
+improving = { games = 0, moves = { dxe5 = 0 } }
+experienced = { games = 0, moves = { dxe5 = 0 } }
+
+[positions."e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Nf3 Nc6 Bc4 Nb6 Bb3 dxe5 Nxe5 Nxe5 dxe5 Qxd1"]
+beginner = { games = 0, moves = { Bxd1 = 0 } }
+improving = { games = 0, moves = { Bxd1 = 0 } }
+experienced = { games = 0, moves = { Bxd1 = 0 } }
 
 [positions."e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Nf3 Nc6 Bc4 Nb6 Bb5"]
 beginner = { games = 1, moves = { e6 = 1, dxe5 = 0 } }
@@ -7336,6 +7881,21 @@ experienced = { games = 1, moves = { Bb7 = 1 } }
 beginner = { games = 0, moves = { Be7 = 0 } }
 improving = { games = 0, moves = { Be7 = 0 } }
 experienced = { games = 0, moves = { Be7 = 0 } }
+
+[positions."e4 c5 c3 Nf6 f3 e5"]
+beginner = { games = 1, moves = { d3 = 1, d4 = 0 } }
+improving = { games = 2, moves = { d4 = 2 } }
+experienced = { games = 9, moves = { d4 = 4 } }
+
+[positions."e4 c5 c3 Nf6 f3 e5 d4 cxd4"]
+beginner = { games = 0, moves = { cxd4 = 0 } }
+improving = { games = 2, moves = { cxd4 = 1 } }
+experienced = { games = 2, moves = { cxd4 = 2 } }
+
+[positions."e4 c5 c3 Nf6 f3 e5 d4 cxd4 cxd4 exd4"]
+beginner = { games = 0, moves = { Qxd4 = 0 } }
+improving = { games = 0, moves = { Qxd4 = 0 } }
+experienced = { games = 1, moves = { Qxd4 = 1 } }
 
 [positions."e4 c5 c3 a6 d4"]
 beginner = { games = 4, moves = { cxd4 = 2 } }
@@ -7882,15 +8442,175 @@ beginner = { games = 0, moves = { Nh6 = 0 } }
 improving = { games = 0, moves = { Nh6 = 0 } }
 experienced = { games = 0, moves = { Nh6 = 0 } }
 
+[positions."e4 c5 c4 Nc6"]
+beginner = { games = 135, moves = { Nf3 = 46, Nc3 = 22 } }
+improving = { games = 441, moves = { Nf3 = 142, Nc3 = 138 } }
+experienced = { games = 904, moves = { Nc3 = 450, Nf3 = 161 } }
+
+[positions."e4 c5 c4 Nc6 Nc3 g6"]
+beginner = { games = 2, moves = { Bd3 = 1, d3 = 0 } }
+improving = { games = 38, moves = { Nf3 = 18, d3 = 7 } }
+experienced = { games = 87, moves = { d3 = 33 } }
+
+[positions."e4 c5 c4 Nc6 Nc3 g6 d3 Bg7"]
+beginner = { games = 0, moves = { f4 = 0 } }
+improving = { games = 7, moves = { Nge2 = 3, f4 = 1 } }
+experienced = { games = 32, moves = { Be3 = 10, f4 = 7 } }
+
+[positions."e4 c5 c4 Nc6 Nc3 g6 d3 Bg7 f4 d6"]
+beginner = { games = 0, moves = { Nf3 = 0 } }
+improving = { games = 0, moves = { Nf3 = 0 } }
+experienced = { games = 6, moves = { Nf3 = 5 } }
+
+[positions."e4 c5 c4 Nc6 Nc3 g6 d3 Bg7 f4 d6 Nf3 e6"]
+beginner = { games = 0, moves = { Be2 = 0 } }
+improving = { games = 0, moves = { Be2 = 0 } }
+experienced = { games = 2, moves = { Be2 = 2 } }
+
+[positions."e4 c5 c4 Nc6 Nf3 e5"]
+beginner = { games = 7, moves = { Nc3 = 2 } }
+improving = { games = 20, moves = { d3 = 9, Nc3 = 6 } }
+experienced = { games = 23, moves = { Nc3 = 9 } }
+
+[positions."e4 c5 c4 Nc6 Nf3 e5 Nc3 g6"]
+beginner = { games = 0, moves = { d3 = 0 } }
+improving = { games = 0, moves = { d3 = 0 } }
+experienced = { games = 0, moves = { d3 = 0 } }
+
+[positions."e4 c5 c4 Nc6 Nf3 e5 Nc3 g6 d3 Bg7"]
+beginner = { games = 0, moves = { Be2 = 0 } }
+improving = { games = 0, moves = { Be2 = 0 } }
+experienced = { games = 0, moves = { Be2 = 0 } }
+
+[positions."e4 c5 c4 Nc6 Nf3 e5 Nc3 g6 d3 Bg7 Be2 Nge7"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 0, moves = { O-O = 0 } }
+experienced = { games = 0, moves = { O-O = 0 } }
+
+[positions."e4 c5 d3 Nc6"]
+beginner = { games = 188, moves = { Nf3 = 53, Nc3 = 35, c4 = 13 } }
+improving = { games = 785, moves = { Nf3 = 227, Nc3 = 89, c4 = 19 } }
+experienced = { games = 1598, moves = { Nf3 = 390, Nc3 = 231, c4 = 72 } }
+
+[positions."e4 c5 d3 Nc6 Nc3 g6"]
+beginner = { games = 9, moves = { Bf4 = 5, Be3 = 0 } }
+improving = { games = 30, moves = { Nf3 = 14, Be3 = 5 } }
+experienced = { games = 74, moves = { Nf3 = 29, Be3 = 21 } }
+
+[positions."e4 c5 d3 Nc6 Nc3 g6 Be3 d6"]
+beginner = { games = 0, moves = { Nf3 = 0 } }
+improving = { games = 2, moves = { Be2 = 1, Nf3 = 0 } }
+experienced = { games = 5, moves = { Nf3 = 2 } }
+
+[positions."e4 c5 d3 Nc6 Nc3 g6 Be3 d6 Nf3 Bg7"]
+beginner = { games = 0, moves = { Qd2 = 0 } }
+improving = { games = 0, moves = { Qd2 = 0 } }
+experienced = { games = 1, moves = { Be2 = 1, Qd2 = 0 } }
+
+[positions."e4 c5 d3 Nc6 Nf3 g6"]
+beginner = { games = 9, moves = { Be2 = 2 } }
+improving = { games = 61, moves = { Be2 = 22 } }
+experienced = { games = 96, moves = { Be2 = 56 } }
+
+[positions."e4 c5 d3 Nc6 Nf3 g6 Be2 Bg7"]
+beginner = { games = 2, moves = { O-O = 1 } }
+improving = { games = 21, moves = { O-O = 11 } }
+experienced = { games = 56, moves = { O-O = 30 } }
+
+[positions."e4 c5 d3 Nc6 Nf3 g6 Be2 Bg7 O-O e6"]
+beginner = { games = 0, moves = { Nc3 = 0 } }
+improving = { games = 4, moves = { Nc3 = 1 } }
+experienced = { games = 12, moves = { Nc3 = 5 } }
+
+[positions."e4 c5 d3 Nc6 c4 e5"]
+beginner = { games = 3, moves = { Nc3 = 1 } }
+improving = { games = 0, moves = { Nc3 = 0 } }
+experienced = { games = 8, moves = { Nc3 = 5 } }
+
+[positions."e4 c5 d3 Nc6 c4 e5 Nc3 g6"]
+beginner = { games = 0, moves = { Nf3 = 0 } }
+improving = { games = 0, moves = { Nf3 = 0 } }
+experienced = { games = 0, moves = { Nf3 = 0 } }
+
+[positions."e4 c5 d3 Nc6 c4 e5 Nc3 g6 Nf3 Bg7"]
+beginner = { games = 0, moves = { Be2 = 0 } }
+improving = { games = 0, moves = { Be2 = 0 } }
+experienced = { games = 0, moves = { Be2 = 0 } }
+
 [positions."e4 c5 d4 cxd4"]
-beginner = { games = 811, moves = { Qxd4 = 644, c3 = 71 } }
-improving = { games = 3813, moves = { Qxd4 = 2438, c3 = 841 } }
-experienced = { games = 9422, moves = { c3 = 5185, Qxd4 = 2620 } }
+beginner = { games = 811, moves = { Qxd4 = 644, c3 = 71, Nf3 = 69 } }
+improving = { games = 3813, moves = { Qxd4 = 2438, c3 = 841, Nf3 = 414 } }
+experienced = { games = 9422, moves = { c3 = 5185, Qxd4 = 2620, Nf3 = 1266 } }
+
+[positions."e4 c5 d4 cxd4 Nf3 Nc6"]
+beginner = { games = 47, moves = { Nxd4 = 21, Bc4 = 7 } }
+improving = { games = 284, moves = { Nxd4 = 109, Bc4 = 64 } }
+experienced = { games = 806, moves = { Nxd4 = 349, Bc4 = 254 } }
+
+[positions."e4 c5 d4 cxd4 Nf3 Nc6 Bc4 Nf6"]
+beginner = { games = 0, moves = { e5 = 0 } }
+improving = { games = 6, moves = { e5 = 2 } }
+experienced = { games = 29, moves = { e5 = 18 } }
+
+[positions."e4 c5 d4 cxd4 Nf3 Nc6 Bc4 Nf6 e5 Nxe5"]
+beginner = { games = 0, moves = { Nxe5 = 0 } }
+improving = { games = 0, moves = { Nxe5 = 0 } }
+experienced = { games = 4, moves = { Nxe5 = 3 } }
+
+[positions."e4 c5 d4 cxd4 Nf3 Nc6 Bc4 Nf6 e5 Nxe5 Nxe5 Qa5"]
+beginner = { games = 0, moves = { c3 = 0 } }
+improving = { games = 0, moves = { c3 = 0 } }
+experienced = { games = 3, moves = { Bd2 = 2, c3 = 0 } }
 
 [positions."e4 c5 d4 cxd4 Qxd4 Nc6"]
-beginner = { games = 572, moves = { Qd1 = 217 } }
-improving = { games = 2236, moves = { Qd1 = 1014 } }
-experienced = { games = 2299, moves = { Qd1 = 988 } }
+beginner = { games = 572, moves = { Qd1 = 217, Qe3 = 81, Qa4 = 66, Qc4 = 57, Qd3 = 45, Qc3 = 39 } }
+improving = { games = 2236, moves = { Qd1 = 1014, Qe3 = 439, Qa4 = 264, Qd3 = 159, Qc3 = 120, Qc4 = 111 } }
+experienced = { games = 2299, moves = { Qd1 = 988, Qe3 = 502, Qa4 = 312, Qd3 = 305, Qc3 = 61, Qc4 = 47 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qa4 g6"]
+beginner = { games = 8, moves = { Bb5 = 3, Nf3 = 0 } }
+improving = { games = 46, moves = { Nf3 = 17 } }
+experienced = { games = 60, moves = { Nc3 = 13, Nf3 = 12 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qa4 g6 Nf3 Bg7"]
+beginner = { games = 0, moves = { Nc3 = 0 } }
+improving = { games = 17, moves = { Nc3 = 4 } }
+experienced = { games = 12, moves = { Nc3 = 5 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qa4 g6 Nf3 Bg7 Nc3 d6"]
+beginner = { games = 0, moves = { Bb5 = 0 } }
+improving = { games = 0, moves = { Bb5 = 0 } }
+experienced = { games = 0, moves = { Bb5 = 0 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qc3 Nf6"]
+beginner = { games = 11, moves = { Bd3 = 4, e5 = 2 } }
+improving = { games = 29, moves = { Bd3 = 7, e5 = 6 } }
+experienced = { games = 13, moves = { f3 = 5, e5 = 3 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qc3 Nf6 e5 e6"]
+beginner = { games = 0, moves = { exf6 = 0 } }
+improving = { games = 0, moves = { exf6 = 0 } }
+experienced = { games = 0, moves = { exf6 = 0 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qc3 Nf6 e5 e6 exf6 Bb4"]
+beginner = { games = 0, moves = { Qxb4 = 0 } }
+improving = { games = 0, moves = { Qxb4 = 0 } }
+experienced = { games = 0, moves = { Qxb4 = 0 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qc4 e6"]
+beginner = { games = 10, moves = { Bf4 = 4, Nf3 = 2 } }
+improving = { games = 33, moves = { Nf3 = 19 } }
+experienced = { games = 13, moves = { Nc3 = 9, Nf3 = 4 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qc4 e6 Nf3 d5"]
+beginner = { games = 1, moves = { exd5 = 1 } }
+improving = { games = 3, moves = { exd5 = 3 } }
+experienced = { games = 2, moves = { exd5 = 2 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qc4 e6 Nf3 d5 exd5 exd5"]
+beginner = { games = 1, moves = { Qc3 = 1, Qa4 = 0 } }
+improving = { games = 3, moves = { Qa4 = 1 } }
+experienced = { games = 2, moves = { Qe2 = 1, Qa4 = 0 } }
 
 [positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qd1 g6"]
 beginner = { games = 34, moves = { Nf3 = 9 } }
@@ -7902,10 +8622,50 @@ beginner = { games = 9, moves = { Nc3 = 2 } }
 improving = { games = 50, moves = { Nc3 = 20 } }
 experienced = { games = 46, moves = { Nc3 = 17 } }
 
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qd3 g6"]
+beginner = { games = 8, moves = { Be2 = 2, Nc3 = 1 } }
+improving = { games = 29, moves = { Nc3 = 13 } }
+experienced = { games = 75, moves = { Nc3 = 45 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qd3 g6 Nc3 Bg7"]
+beginner = { games = 1, moves = { Nb5 = 1, Nf3 = 0 } }
+improving = { games = 12, moves = { Nf3 = 6 } }
+experienced = { games = 45, moves = { Nf3 = 21 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qd3 g6 Nc3 Bg7 Nf3 Nf6"]
+beginner = { games = 0, moves = { Be2 = 0 } }
+improving = { games = 4, moves = { Be3 = 2, Be2 = 0 } }
+experienced = { games = 4, moves = { Be2 = 3 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qe3 g6"]
+beginner = { games = 7, moves = { Nf3 = 3, Nc3 = 0 } }
+improving = { games = 76, moves = { Nc3 = 18 } }
+experienced = { games = 107, moves = { Nc3 = 50 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qe3 g6 Nc3 Bg7"]
+beginner = { games = 0, moves = { Nf3 = 0 } }
+improving = { games = 17, moves = { Bd2 = 8, Nf3 = 3 } }
+experienced = { games = 46, moves = { Bd2 = 34, Nf3 = 3 } }
+
+[positions."e4 c5 d4 cxd4 Qxd4 Nc6 Qe3 g6 Nc3 Bg7 Nf3 Nf6"]
+beginner = { games = 0, moves = { e5 = 0 } }
+improving = { games = 2, moves = { e5 = 1 } }
+experienced = { games = 1, moves = { e5 = 1 } }
+
 [positions."e4 c5 d4 cxd4 c3 Nf6"]
 beginner = { games = 1, moves = { cxd4 = 1, e5 = 0 } }
-improving = { games = 21, moves = { e5 = 9 } }
-experienced = { games = 222, moves = { e5 = 183 } }
+improving = { games = 21, moves = { e5 = 9, cxd4 = 4 } }
+experienced = { games = 222, moves = { e5 = 183, cxd4 = 7 } }
+
+[positions."e4 c5 d4 cxd4 c3 Nf6 cxd4 Nxe4"]
+beginner = { games = 1, moves = { Qf3 = 1, Bd3 = 0 } }
+improving = { games = 4, moves = { Bd3 = 2 } }
+experienced = { games = 7, moves = { Bd3 = 3 } }
+
+[positions."e4 c5 d4 cxd4 c3 Nf6 cxd4 Nxe4 Bd3 d5"]
+beginner = { games = 0, moves = { Nf3 = 0 } }
+improving = { games = 0, moves = { Nf3 = 0 } }
+experienced = { games = 0, moves = { Nf3 = 0 } }
 
 [positions."e4 c5 d4 cxd4 c3 Nf6 e5 Nd5"]
 beginner = { games = 0, moves = { Nf3 = 0 } }
@@ -7916,6 +8676,91 @@ experienced = { games = 177, moves = { cxd4 = 111, Nf3 = 30 } }
 beginner = { games = 0, moves = { cxd4 = 0 } }
 improving = { games = 0, moves = { cxd4 = 0 } }
 experienced = { games = 13, moves = { Bc4 = 8, cxd4 = 3 } }
+
+[positions."e4 c5 e5 Nc6"]
+beginner = { games = 98, moves = { Nf3 = 61, f4 = 27 } }
+improving = { games = 363, moves = { Nf3 = 205, f4 = 104 } }
+experienced = { games = 325, moves = { Nf3 = 172, f4 = 138 } }
+
+[positions."e4 c5 e5 Nc6 Nf3 Qc7"]
+beginner = { games = 1, moves = { d4 = 1, Qe2 = 0 } }
+improving = { games = 19, moves = { d4 = 6, Qe2 = 5 } }
+experienced = { games = 27, moves = { Qe2 = 14 } }
+
+[positions."e4 c5 e5 Nc6 Nf3 Qc7 Qe2 g6"]
+beginner = { games = 0, moves = { Nc3 = 0 } }
+improving = { games = 2, moves = { Nc3 = 1 } }
+experienced = { games = 9, moves = { d3 = 4, Nc3 = 0 } }
+
+[positions."e4 c5 e5 Nc6 f4 d6"]
+beginner = { games = 10, moves = { exd6 = 3, Nf3 = 2 } }
+improving = { games = 29, moves = { Nf3 = 12 } }
+experienced = { games = 47, moves = { Nf3 = 34 } }
+
+[positions."e4 c5 e5 Nc6 f4 d6 Nf3 e6"]
+beginner = { games = 0, moves = { exd6 = 0 } }
+improving = { games = 0, moves = { exd6 = 0 } }
+experienced = { games = 1, moves = { Bb5 = 1, exd6 = 0 } }
+
+[positions."e4 c5 e5 Nc6 f4 d6 Nf3 e6 exd6 Bxd6"]
+beginner = { games = 0, moves = { g3 = 0 } }
+improving = { games = 0, moves = { g3 = 0 } }
+experienced = { games = 0, moves = { g3 = 0 } }
+
+[positions."e4 c5 f3 Nc6"]
+beginner = { games = 25, moves = { d3 = 5, Bc4 = 3 } }
+improving = { games = 44, moves = { Ne2 = 10, Bc4 = 9 } }
+experienced = { games = 84, moves = { d3 = 16, Bc4 = 15 } }
+
+[positions."e4 c5 f3 Nc6 Bc4 e6"]
+beginner = { games = 1, moves = { c3 = 1, Ne2 = 0 } }
+improving = { games = 3, moves = { Ne2 = 1 } }
+experienced = { games = 10, moves = { Ne2 = 4 } }
+
+[positions."e4 c5 f3 Nc6 Bc4 e6 Ne2 d5"]
+beginner = { games = 0, moves = { exd5 = 0 } }
+improving = { games = 0, moves = { exd5 = 0 } }
+experienced = { games = 2, moves = { exd5 = 2 } }
+
+[positions."e4 c5 f3 Nc6 Bc4 e6 Ne2 d5 exd5 exd5"]
+beginner = { games = 0, moves = { Bb5 = 0 } }
+improving = { games = 0, moves = { Bb5 = 0 } }
+experienced = { games = 2, moves = { Bb5 = 2 } }
+
+[positions."e4 c5 f4 Nc6"]
+beginner = { games = 90, moves = { Nf3 = 50 } }
+improving = { games = 856, moves = { Nf3 = 668 } }
+experienced = { games = 3643, moves = { Nf3 = 3159 } }
+
+[positions."e4 c5 f4 Nc6 Nf3 g6"]
+beginner = { games = 7, moves = { Bc4 = 3, c3 = 0 } }
+improving = { games = 151, moves = { Bc4 = 47, c3 = 19 } }
+experienced = { games = 640, moves = { Bc4 = 239, c3 = 117 } }
+
+[positions."e4 c5 f4 Nc6 Nf3 g6 Bc4 Bg7"]
+beginner = { games = 2, moves = { Bxf7 = 1, O-O = 0 } }
+improving = { games = 39, moves = { O-O = 21 } }
+experienced = { games = 189, moves = { O-O = 67 } }
+
+[positions."e4 c5 f4 Nc6 Nf3 g6 Bc4 Bg7 O-O e6"]
+beginner = { games = 0, moves = { c3 = 0 } }
+improving = { games = 11, moves = { f5 = 4, c3 = 1 } }
+experienced = { games = 39, moves = { c3 = 17 } }
+
+[positions."e4 c5 f4 Nc6 Nf3 g6 c3 d5"]
+beginner = { games = 0, moves = { e5 = 0 } }
+improving = { games = 0, moves = { e5 = 0 } }
+experienced = { games = 7, moves = { e5 = 4 } }
+
+[positions."e4 c5 f4 Nc6 Nf3 g6 c3 d5 e5 Nh6"]
+beginner = { games = 0, moves = { d4 = 0 } }
+improving = { games = 0, moves = { d4 = 0 } }
+experienced = { games = 0, moves = { d4 = 0 } }
+
+[positions."e4 c5 f4 Nc6 Nf3 g6 c3 d5 e5 Nh6 d4 cxd4"]
+beginner = { games = 0, moves = { cxd4 = 0 } }
+improving = { games = 0, moves = { cxd4 = 0 } }
+experienced = { games = 0, moves = { cxd4 = 0 } }
 
 [positions."e4 c6"]
 beginner = { games = 10388, moves = { Nf3 = 3138, d4 = 3126, Bc4 = 1411, Nc3 = 963, d3 = 337, Qf3 = 287, e5 = 259, f4 = 137, c4 = 89 } }
@@ -14133,9 +14978,9 @@ improving = { games = 0, moves = { d6 = 0 } }
 experienced = { games = 29, moves = { d6 = 23 } }
 
 [positions."e4 e6"]
-beginner = { games = 12340, moves = { Nf3 = 4538, d4 = 3277, Nc3 = 1006, Bc4 = 968, e5 = 700, d3 = 382 } }
-improving = { games = 40793, moves = { d4 = 14929, Nf3 = 14112, Bc4 = 2754, Nc3 = 2687, e5 = 1782, d3 = 1129 } }
-experienced = { games = 79589, moves = { d4 = 38102, Nf3 = 21629, Nc3 = 4801, Bc4 = 3272, d3 = 1940, e5 = 1402 } }
+beginner = { games = 12340, moves = { Nf3 = 4538, d4 = 3277, Nc3 = 1006, Bc4 = 968, e5 = 700, d3 = 382, Qf3 = 365, Qh5 = 320, f4 = 200, f3 = 93, c4 = 64 } }
+improving = { games = 40793, moves = { d4 = 14929, Nf3 = 14112, Bc4 = 2754, Nc3 = 2687, e5 = 1782, f4 = 1203, d3 = 1129, Qf3 = 707, c4 = 330, Qh5 = 135, f3 = 103 } }
+experienced = { games = 79589, moves = { d4 = 38102, Nf3 = 21629, Nc3 = 4801, f4 = 4419, Bc4 = 3272, d3 = 1940, c4 = 1508, e5 = 1402, Qf3 = 408, f3 = 74, Qh5 = 48 } }
 
 [positions."e4 e6 Bc4 d5"]
 beginner = { games = 435, moves = { exd5 = 355 } }
@@ -14143,24 +14988,79 @@ improving = { games = 1521, moves = { exd5 = 1429 } }
 experienced = { games = 1999, moves = { exd5 = 1959 } }
 
 [positions."e4 e6 Bc4 d5 exd5 exd5"]
-beginner = { games = 345, moves = { Bb3 = 155 } }
-improving = { games = 1424, moves = { Bb3 = 1008 } }
-experienced = { games = 1955, moves = { Bb3 = 1665 } }
+beginner = { games = 345, moves = { Bb3 = 155, Bb5 = 112, Bd3 = 36 } }
+improving = { games = 1424, moves = { Bb3 = 1008, Bb5 = 202, Bd3 = 49 } }
+experienced = { games = 1955, moves = { Bb3 = 1665, Bb5 = 112, Bd3 = 10 } }
 
 [positions."e4 e6 Bc4 d5 exd5 exd5 Bb3 Nf6"]
-beginner = { games = 70, moves = { d4 = 17 } }
-improving = { games = 556, moves = { d4 = 158 } }
-experienced = { games = 910, moves = { d4 = 282 } }
+beginner = { games = 70, moves = { Nf3 = 17, d4 = 17 } }
+improving = { games = 556, moves = { d4 = 158, Nf3 = 145 } }
+experienced = { games = 910, moves = { d4 = 282, Nf3 = 170 } }
+
+[positions."e4 e6 Bc4 d5 exd5 exd5 Bb3 Nf6 Nf3 Bd6"]
+beginner = { games = 2, moves = { O-O = 1 } }
+improving = { games = 31, moves = { O-O = 16 } }
+experienced = { games = 60, moves = { O-O = 34 } }
+
+[positions."e4 e6 Bc4 d5 exd5 exd5 Bb3 Nf6 Nf3 Bd6 O-O O-O"]
+beginner = { games = 1, moves = { d3 = 1, d4 = 0 } }
+improving = { games = 12, moves = { d4 = 5 } }
+experienced = { games = 31, moves = { d4 = 13 } }
 
 [positions."e4 e6 Bc4 d5 exd5 exd5 Bb3 Nf6 d4 Bd6"]
 beginner = { games = 3, moves = { Be3 = 1, Nf3 = 0 } }
 improving = { games = 39, moves = { Bg5 = 14, Nf3 = 13 } }
 experienced = { games = 109, moves = { Nf3 = 36 } }
 
+[positions."e4 e6 Bc4 d5 exd5 exd5 Bb5 c6"]
+beginner = { games = 66, moves = { Bd3 = 26, Ba4 = 25 } }
+improving = { games = 138, moves = { Ba4 = 67 } }
+experienced = { games = 96, moves = { Ba4 = 60 } }
+
+[positions."e4 e6 Bc4 d5 exd5 exd5 Bb5 c6 Ba4 Bd6"]
+beginner = { games = 2, moves = { Nc3 = 1, d4 = 0 } }
+improving = { games = 2, moves = { Nf3 = 1, d4 = 0 } }
+experienced = { games = 6, moves = { d4 = 2 } }
+
+[positions."e4 e6 Bc4 d5 exd5 exd5 Bb5 c6 Ba4 Bd6 d4 Nf6"]
+beginner = { games = 0, moves = { Nf3 = 0 } }
+improving = { games = 0, moves = { Nf3 = 0 } }
+experienced = { games = 0, moves = { Nf3 = 0 } }
+
+[positions."e4 e6 Bc4 d5 exd5 exd5 Bd3 Nf6"]
+beginner = { games = 21, moves = { Nf3 = 8 } }
+improving = { games = 22, moves = { Nf3 = 14 } }
+experienced = { games = 7, moves = { Nf3 = 4 } }
+
+[positions."e4 e6 Bc4 d5 exd5 exd5 Bd3 Nf6 Nf3 Bd6"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 1, moves = { Qe2 = 1, O-O = 0 } }
+experienced = { games = 0, moves = { O-O = 0 } }
+
 [positions."e4 e6 Nc3 d5"]
-beginner = { games = 435, moves = { exd5 = 183 } }
-improving = { games = 1412, moves = { exd5 = 814 } }
-experienced = { games = 2912, moves = { exd5 = 1734 } }
+beginner = { games = 435, moves = { exd5 = 183, e5 = 53 } }
+improving = { games = 1412, moves = { exd5 = 814, e5 = 151 } }
+experienced = { games = 2912, moves = { exd5 = 1734, e5 = 151 } }
+
+[positions."e4 e6 Nc3 d5 e5 c5"]
+beginner = { games = 19, moves = { d4 = 6 } }
+improving = { games = 100, moves = { d4 = 40 } }
+experienced = { games = 120, moves = { d4 = 35 } }
+
+[positions."e4 e6 Nc3 d5 e5 c5 d4 cxd4"]
+beginner = { games = 1, moves = { Qxd4 = 1 } }
+improving = { games = 17, moves = { Qxd4 = 17 } }
+experienced = { games = 8, moves = { Qxd4 = 8 } }
+
+[positions."e4 e6 Nc3 d5 e5 c5 d4 cxd4 Qxd4 Nc6"]
+beginner = { games = 1, moves = { Bb5 = 1 } }
+improving = { games = 16, moves = { Bb5 = 6 } }
+experienced = { games = 7, moves = { Bb5 = 4 } }
+
+[positions."e4 e6 Nc3 d5 e5 c5 d4 cxd4 Qxd4 Nc6 Bb5 Bd7"]
+beginner = { games = 0, moves = { Bxc6 = 0 } }
+improving = { games = 4, moves = { Bxc6 = 4 } }
+experienced = { games = 3, moves = { Bxc6 = 3 } }
 
 [positions."e4 e6 Nc3 d5 exd5 exd5"]
 beginner = { games = 173, moves = { d4 = 72 } }
@@ -14178,19 +15078,309 @@ improving = { games = 33, moves = { Bg5 = 10, Bd3 = 5 } }
 experienced = { games = 149, moves = { Bg5 = 47, Bd3 = 41 } }
 
 [positions."e4 e6 Nf3 d5"]
-beginner = { games = 2213, moves = { exd5 = 853, e5 = 517 } }
-improving = { games = 7874, moves = { exd5 = 4400, e5 = 2141 } }
-experienced = { games = 13914, moves = { exd5 = 9748, e5 = 2660 } }
+beginner = { games = 2213, moves = { exd5 = 853, e5 = 517, Nc3 = 307, d3 = 190, d4 = 105, Ne5 = 78, Bb5 = 57, Bd3 = 48 } }
+improving = { games = 7874, moves = { exd5 = 4400, e5 = 2141, Nc3 = 528, d4 = 223, d3 = 214, Bb5 = 99, Bd3 = 81, Ne5 = 59 } }
+experienced = { games = 13914, moves = { exd5 = 9748, e5 = 2660, Nc3 = 917, d4 = 241, d3 = 190, Bd3 = 42, Bb5 = 38, Ne5 = 11 } }
+
+[positions."e4 e6 Nf3 d5 Bb5 c6"]
+beginner = { games = 25, moves = { Ba4 = 14 } }
+improving = { games = 53, moves = { Ba4 = 36 } }
+experienced = { games = 25, moves = { Ba4 = 14 } }
+
+[positions."e4 e6 Nf3 d5 Bb5 c6 Ba4 dxe4"]
+beginner = { games = 3, moves = { Ne5 = 3 } }
+improving = { games = 9, moves = { Ne5 = 5 } }
+experienced = { games = 6, moves = { Ne5 = 4 } }
+
+[positions."e4 e6 Nf3 d5 Bb5 c6 Ba4 dxe4 Ne5 Qd4"]
+beginner = { games = 0, moves = { Bb3 = 0 } }
+improving = { games = 1, moves = { Bxc6 = 1, Bb3 = 0 } }
+experienced = { games = 1, moves = { O-O = 1, Bb3 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Bd3 dxe4"]
+beginner = { games = 10, moves = { Bxe4 = 10 } }
+improving = { games = 23, moves = { Bxe4 = 23 } }
+experienced = { games = 14, moves = { Bxe4 = 14 } }
+
+[positions."e4 e6 Nf3 d5 Bd3 dxe4 Bxe4 Nf6"]
+beginner = { games = 5, moves = { O-O = 2, Bd3 = 0 } }
+improving = { games = 19, moves = { Bd3 = 12 } }
+experienced = { games = 12, moves = { Bd3 = 7 } }
+
+[positions."e4 e6 Nf3 d5 Bd3 dxe4 Bxe4 Nf6 Bd3 c5"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 0, moves = { O-O = 0 } }
+experienced = { games = 0, moves = { O-O = 0 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6"]
+beginner = { games = 56, moves = { e5 = 16, exd5 = 10, d4 = 9, d3 = 8 } }
+improving = { games = 92, moves = { e5 = 29, exd5 = 27, d4 = 16, d3 = 11 } }
+experienced = { games = 191, moves = { e5 = 106, exd5 = 57, d3 = 14, d4 = 3 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 d3 d4"]
+beginner = { games = 2, moves = { Nb5 = 1, Ne2 = 0 } }
+improving = { games = 1, moves = { Nb5 = 1, Ne2 = 0 } }
+experienced = { games = 0, moves = { Ne2 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 d3 d4 Ne2 c5"]
+beginner = { games = 0, moves = { g3 = 0 } }
+improving = { games = 0, moves = { g3 = 0 } }
+experienced = { games = 0, moves = { g3 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 d3 d4 Ne2 c5 g3 Nc6"]
+beginner = { games = 0, moves = { Bg2 = 0 } }
+improving = { games = 0, moves = { Bg2 = 0 } }
+experienced = { games = 0, moves = { Bg2 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 d3 d4 Ne2 c5 g3 Nc6 Bg2 Be7"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 0, moves = { O-O = 0 } }
+experienced = { games = 0, moves = { O-O = 0 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 d4 dxe4"]
+beginner = { games = 3, moves = { Nxe4 = 2, Ne5 = 0 } }
+improving = { games = 7, moves = { Ne5 = 4 } }
+experienced = { games = 1, moves = { Ng5 = 1, Ne5 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 d4 dxe4 Ne5 Nbd7"]
+beginner = { games = 0, moves = { Bg5 = 0 } }
+improving = { games = 2, moves = { Bg5 = 2 } }
+experienced = { games = 0, moves = { Bg5 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 d4 dxe4 Ne5 Nbd7 Bg5 Be7"]
+beginner = { games = 0, moves = { Nxd7 = 0 } }
+improving = { games = 2, moves = { Bxf6 = 2, Nxd7 = 0 } }
+experienced = { games = 0, moves = { Nxd7 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 e5 Nfd7"]
+beginner = { games = 10, moves = { d4 = 5 } }
+improving = { games = 21, moves = { d4 = 17 } }
+experienced = { games = 96, moves = { d4 = 86 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 e5 Nfd7 d4 c5"]
+beginner = { games = 4, moves = { Bb5 = 2, Be3 = 0 } }
+improving = { games = 13, moves = { Be3 = 5 } }
+experienced = { games = 75, moves = { dxc5 = 19, Be3 = 11 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 e5 Nfd7 d4 c5 Be3 Nc6"]
+beginner = { games = 0, moves = { Bb5 = 0 } }
+improving = { games = 1, moves = { Bb5 = 1 } }
+experienced = { games = 5, moves = { Bb5 = 4 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 e5 Nfd7 d4 c5 Be3 Nc6 Bb5 cxd4"]
+beginner = { games = 0, moves = { Nxd4 = 0 } }
+improving = { games = 0, moves = { Nxd4 = 0 } }
+experienced = { games = 0, moves = { Nxd4 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 exd5 exd5"]
+beginner = { games = 7, moves = { d4 = 5 } }
+improving = { games = 17, moves = { d4 = 9 } }
+experienced = { games = 35, moves = { d4 = 25 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 exd5 exd5 d4 Bd6"]
+beginner = { games = 0, moves = { Bg5 = 0 } }
+improving = { games = 2, moves = { Bg5 = 1 } }
+experienced = { games = 8, moves = { Bg5 = 3 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 exd5 exd5 d4 Bd6 Bg5 c6"]
+beginner = { games = 0, moves = { Bd3 = 0 } }
+improving = { games = 0, moves = { Bd3 = 0 } }
+experienced = { games = 3, moves = { Be2 = 1, Bd3 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Nc3 Nf6 exd5 exd5 d4 Bd6 Bg5 c6 Bd3 O-O"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 0, moves = { O-O = 0 } }
+experienced = { games = 0, moves = { O-O = 0 } }
+
+[positions."e4 e6 Nf3 d5 Ne5 dxe4"]
+beginner = { games = 17, moves = { Qh5 = 7, Bb5 = 3 } }
+improving = { games = 18, moves = { Qh5 = 4, Bb5 = 3 } }
+experienced = { games = 5, moves = { Qh5 = 2, Bb5 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Ne5 dxe4 Bb5 c6"]
+beginner = { games = 3, moves = { Ba4 = 3, Bc4 = 0 } }
+improving = { games = 2, moves = { Ba4 = 1, Bc4 = 0 } }
+experienced = { games = 0, moves = { Bc4 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Ne5 dxe4 Bb5 c6 Bc4 Qd4"]
+beginner = { games = 0, moves = { Bb3 = 0 } }
+improving = { games = 0, moves = { Bb3 = 0 } }
+experienced = { games = 0, moves = { Bb3 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Ne5 dxe4 Qh5 g6"]
+beginner = { games = 5, moves = { Nxg6 = 1 } }
+improving = { games = 3, moves = { Qg4 = 2, Nxg6 = 1 } }
+experienced = { games = 2, moves = { Bb5 = 1, Nxg6 = 0 } }
+
+[positions."e4 e6 Nf3 d5 Ne5 dxe4 Qh5 g6 Nxg6 fxg6"]
+beginner = { games = 1, moves = { Qe5 = 1 } }
+improving = { games = 1, moves = { Qe5 = 1 } }
+experienced = { games = 0, moves = { Qe5 = 0 } }
+
+[positions."e4 e6 Nf3 d5 d3 Nf6"]
+beginner = { games = 34, moves = { Nc3 = 8, Bg5 = 7, exd5 = 7, e5 = 3 } }
+improving = { games = 33, moves = { e5 = 11, Bg5 = 6, exd5 = 2 } }
+experienced = { games = 35, moves = { e5 = 11, Bg5 = 4, exd5 = 4 } }
+
+[positions."e4 e6 Nf3 d5 d3 Nf6 Bg5 dxe4"]
+beginner = { games = 1, moves = { dxe4 = 1 } }
+improving = { games = 0, moves = { dxe4 = 0 } }
+experienced = { games = 0, moves = { dxe4 = 0 } }
+
+[positions."e4 e6 Nf3 d5 d3 Nf6 Bg5 dxe4 dxe4 Qxd1"]
+beginner = { games = 1, moves = { Kxd1 = 1 } }
+improving = { games = 0, moves = { Kxd1 = 0 } }
+experienced = { games = 0, moves = { Kxd1 = 0 } }
+
+[positions."e4 e6 Nf3 d5 d3 Nf6 e5 Nfd7"]
+beginner = { games = 1, moves = { Nc3 = 1, d4 = 0 } }
+improving = { games = 10, moves = { d4 = 6 } }
+experienced = { games = 11, moves = { d4 = 8 } }
+
+[positions."e4 e6 Nf3 d5 d3 Nf6 e5 Nfd7 d4 c5"]
+beginner = { games = 0, moves = { c3 = 0 } }
+improving = { games = 5, moves = { c3 = 2 } }
+experienced = { games = 7, moves = { c3 = 5 } }
+
+[positions."e4 e6 Nf3 d5 d3 Nf6 e5 Nfd7 d4 c5 c3 Nc6"]
+beginner = { games = 0, moves = { Bb5 = 0 } }
+improving = { games = 2, moves = { Bb5 = 1 } }
+experienced = { games = 5, moves = { Bb5 = 3 } }
+
+[positions."e4 e6 Nf3 d5 d3 Nf6 e5 Nfd7 d4 c5 c3 Nc6 Bb5 Qb6"]
+beginner = { games = 0, moves = { Bxc6 = 0 } }
+improving = { games = 0, moves = { Bxc6 = 0 } }
+experienced = { games = 1, moves = { a4 = 1, Bxc6 = 0 } }
+
+[positions."e4 e6 Nf3 d5 d3 Nf6 exd5 exd5"]
+beginner = { games = 6, moves = { Ne5 = 2, Be2 = 1 } }
+improving = { games = 2, moves = { Nc3 = 1, Be2 = 0 } }
+experienced = { games = 3, moves = { Be2 = 3 } }
+
+[positions."e4 e6 Nf3 d5 d3 Nf6 exd5 exd5 Be2 Bd6"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 0, moves = { O-O = 0 } }
+experienced = { games = 2, moves = { O-O = 1 } }
+
+[positions."e4 e6 Nf3 d5 d3 Nf6 exd5 exd5 Be2 Bd6 O-O O-O"]
+beginner = { games = 0, moves = { Bg5 = 0 } }
+improving = { games = 0, moves = { Bg5 = 0 } }
+experienced = { games = 1, moves = { h3 = 1, Bg5 = 0 } }
+
+[positions."e4 e6 Nf3 d5 d4 dxe4"]
+beginner = { games = 48, moves = { Ne5 = 23, Ng5 = 17 } }
+improving = { games = 91, moves = { Ne5 = 47, Ng5 = 34 } }
+experienced = { games = 152, moves = { Ng5 = 70, Ne5 = 61 } }
+
+[positions."e4 e6 Nf3 d5 d4 dxe4 Ne5 Nf6"]
+beginner = { games = 3, moves = { Bg5 = 2 } }
+improving = { games = 20, moves = { Bg5 = 9 } }
+experienced = { games = 30, moves = { Bg5 = 10 } }
+
+[positions."e4 e6 Nf3 d5 d4 dxe4 Ne5 Nf6 Bg5 Be7"]
+beginner = { games = 1, moves = { Bc4 = 1, Nc3 = 0 } }
+improving = { games = 5, moves = { Nc3 = 1 } }
+experienced = { games = 7, moves = { Bb5 = 4, Nc3 = 1 } }
+
+[positions."e4 e6 Nf3 d5 d4 dxe4 Ng5 Nf6"]
+beginner = { games = 4, moves = { Bc4 = 3, Nc3 = 1 } }
+improving = { games = 16, moves = { Nc3 = 9 } }
+experienced = { games = 43, moves = { Nc3 = 31 } }
+
+[positions."e4 e6 Nf3 d5 d4 dxe4 Ng5 Nf6 Nc3 Bb4"]
+beginner = { games = 1, moves = { Bd2 = 1 } }
+improving = { games = 4, moves = { Bd2 = 3 } }
+experienced = { games = 14, moves = { Bd2 = 5 } }
 
 [positions."e4 e6 Nf3 d5 e5 c5"]
-beginner = { games = 266, moves = { d4 = 133 } }
-improving = { games = 1526, moves = { d4 = 786 } }
-experienced = { games = 2233, moves = { d4 = 787 } }
+beginner = { games = 266, moves = { d4 = 133, Bb5 = 40, c3 = 37, Nc3 = 27 } }
+improving = { games = 1526, moves = { d4 = 786, c3 = 416, Bb5 = 152, Nc3 = 49 } }
+experienced = { games = 2233, moves = { d4 = 787, c3 = 758, Bb5 = 263, Nc3 = 29 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 Bb5 Bd7"]
+beginner = { games = 24, moves = { Bxd7 = 17 } }
+improving = { games = 83, moves = { Bxd7 = 64 } }
+experienced = { games = 114, moves = { Bxd7 = 78 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 Bb5 Bd7 Bxd7 Qxd7"]
+beginner = { games = 3, moves = { O-O = 2 } }
+improving = { games = 20, moves = { O-O = 12 } }
+experienced = { games = 21, moves = { O-O = 16 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 Bb5 Bd7 Bxd7 Qxd7 O-O Nc6"]
+beginner = { games = 1, moves = { d3 = 1, c3 = 0 } }
+improving = { games = 8, moves = { d4 = 4, c3 = 1 } }
+experienced = { games = 13, moves = { c3 = 6 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 Bb5 Bd7 Bxd7 Qxd7 O-O Nc6 c3 Nge7"]
+beginner = { games = 0, moves = { d4 = 0 } }
+improving = { games = 1, moves = { d4 = 1 } }
+experienced = { games = 2, moves = { d4 = 2 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 Bb5 Bd7 Bxd7 Qxd7 O-O Nc6 c3 Nge7 d4 cxd4"]
+beginner = { games = 0, moves = { cxd4 = 0 } }
+improving = { games = 0, moves = { cxd4 = 0 } }
+experienced = { games = 1, moves = { cxd4 = 1 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 Nc3 Nc6"]
+beginner = { games = 18, moves = { Bb5 = 8 } }
+improving = { games = 33, moves = { Bb5 = 18 } }
+experienced = { games = 20, moves = { Bb5 = 15 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 Nc3 Nc6 Bb5 Ne7"]
+beginner = { games = 1, moves = { O-O = 1, Bxc6 = 0 } }
+improving = { games = 1, moves = { d3 = 1, Bxc6 = 0 } }
+experienced = { games = 1, moves = { O-O = 1, Bxc6 = 0 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 Nc3 Nc6 Bb5 Ne7 Bxc6 Nxc6"]
+beginner = { games = 0, moves = { d4 = 0 } }
+improving = { games = 0, moves = { d4 = 0 } }
+experienced = { games = 0, moves = { d4 = 0 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 Nc3 Nc6 Bb5 Ne7 Bxc6 Nxc6 d4 cxd4"]
+beginner = { games = 0, moves = { Nxd4 = 0 } }
+improving = { games = 0, moves = { Nxd4 = 0 } }
+experienced = { games = 0, moves = { Nxd4 = 0 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 c3 Nc6"]
+beginner = { games = 25, moves = { d4 = 20, Bb5 = 5 } }
+improving = { games = 290, moves = { d4 = 226, Bb5 = 49 } }
+experienced = { games = 591, moves = { d4 = 395, Bb5 = 152 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 c3 Nc6 Bb5 Bd7"]
+beginner = { games = 2, moves = { Bd3 = 1, O-O = 0 } }
+improving = { games = 27, moves = { d4 = 12, O-O = 4 } }
+experienced = { games = 84, moves = { Bxc6 = 42, O-O = 16 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 c3 Nc6 Bb5 Bd7 O-O Nxe5"]
+beginner = { games = 0, moves = { Bxd7 = 0 } }
+improving = { games = 1, moves = { Bxd7 = 1 } }
+experienced = { games = 7, moves = { Nxe5 = 4, Bxd7 = 2 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 c3 Nc6 d4 Qb6"]
+beginner = { games = 11, moves = { Be3 = 4, Bd3 = 3 } }
+improving = { games = 102, moves = { Be2 = 24, Bd3 = 8 } }
+experienced = { games = 176, moves = { Be2 = 53, Bd3 = 21 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 c3 Nc6 d4 Qb6 Bd3 cxd4"]
+beginner = { games = 0, moves = { cxd4 = 0 } }
+improving = { games = 3, moves = { cxd4 = 3 } }
+experienced = { games = 10, moves = { cxd4 = 9 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 c3 Nc6 d4 Qb6 Bd3 cxd4 cxd4 Bd7"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 2, moves = { O-O = 2 } }
+experienced = { games = 6, moves = { Bc2 = 2, O-O = 1 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 c3 Nc6 d4 Qb6 Bd3 cxd4 cxd4 Bd7 O-O Nxd4"]
+beginner = { games = 0, moves = { Nxd4 = 0 } }
+improving = { games = 1, moves = { Nxd4 = 1 } }
+experienced = { games = 1, moves = { Nxd4 = 1 } }
 
 [positions."e4 e6 Nf3 d5 e5 c5 d4 Nc6"]
 beginner = { games = 74, moves = { dxc5 = 24, c3 = 13 } }
-improving = { games = 408, moves = { c3 = 150 } }
-experienced = { games = 447, moves = { c3 = 174 } }
+improving = { games = 408, moves = { c3 = 150, dxc5 = 71 } }
+experienced = { games = 447, moves = { c3 = 174, dxc5 = 39 } }
 
 [positions."e4 e6 Nf3 d5 e5 c5 d4 Nc6 c3 Qb6"]
 beginner = { games = 4, moves = { Be3 = 2, Be2 = 0 } }
@@ -14202,25 +15392,190 @@ beginner = { games = 0, moves = { cxd4 = 0 } }
 improving = { games = 1, moves = { Nxd4 = 1, cxd4 = 0 } }
 experienced = { games = 8, moves = { cxd4 = 8 } }
 
+[positions."e4 e6 Nf3 d5 e5 c5 d4 Nc6 dxc5 Bxc5"]
+beginner = { games = 22, moves = { Bb5 = 9 } }
+improving = { games = 71, moves = { Bb5 = 21 } }
+experienced = { games = 39, moves = { Bb5 = 20 } }
+
+[positions."e4 e6 Nf3 d5 e5 c5 d4 Nc6 dxc5 Bxc5 Bb5 Ne7"]
+beginner = { games = 3, moves = { Bxc6 = 1, O-O = 0 } }
+improving = { games = 0, moves = { O-O = 0 } }
+experienced = { games = 3, moves = { Bxc6 = 2, O-O = 1 } }
+
 [positions."e4 e6 Nf3 d5 exd5 exd5"]
-beginner = { games = 725, moves = { d4 = 276 } }
-improving = { games = 3913, moves = { d4 = 2413 } }
-experienced = { games = 9335, moves = { d4 = 7522 } }
+beginner = { games = 725, moves = { d4 = 276, Nc3 = 161, Qe2 = 87, Bb5 = 57 } }
+improving = { games = 3913, moves = { d4 = 2413, Nc3 = 465, Qe2 = 233, Bb5 = 228 } }
+experienced = { games = 9335, moves = { d4 = 7522, Nc3 = 375, Bb5 = 254, Qe2 = 141 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 Bb5 c6"]
+beginner = { games = 35, moves = { Ba4 = 16 } }
+improving = { games = 155, moves = { Ba4 = 94 } }
+experienced = { games = 207, moves = { Ba4 = 118 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 Bb5 c6 Ba4 Bd6"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 8, moves = { c3 = 3, O-O = 2 } }
+experienced = { games = 13, moves = { O-O = 7 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 Bb5 c6 Ba4 Bd6 O-O Ne7"]
+beginner = { games = 0, moves = { d4 = 0 } }
+improving = { games = 2, moves = { Re1 = 1, d4 = 0 } }
+experienced = { games = 5, moves = { d4 = 1 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 Nc3 Nf6"]
+beginner = { games = 79, moves = { d4 = 38, Bb5 = 17 } }
+improving = { games = 274, moves = { d4 = 173, Bb5 = 43 } }
+experienced = { games = 214, moves = { d4 = 133, Bb5 = 26 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 Nc3 Nf6 Bb5 c6"]
+beginner = { games = 10, moves = { Ba4 = 5 } }
+improving = { games = 29, moves = { Ba4 = 20 } }
+experienced = { games = 20, moves = { Ba4 = 13 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 Nc3 Nf6 Bb5 c6 Ba4 Bd6"]
+beginner = { games = 1, moves = { O-O = 1 } }
+improving = { games = 3, moves = { O-O = 2 } }
+experienced = { games = 5, moves = { O-O = 2 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 Nc3 Nf6 Bb5 c6 Ba4 Bd6 O-O O-O"]
+beginner = { games = 0, moves = { d4 = 0 } }
+improving = { games = 2, moves = { d4 = 2 } }
+experienced = { games = 1, moves = { d3 = 1, d4 = 0 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 Qe2 Be7"]
+beginner = { games = 51, moves = { d4 = 13 } }
+improving = { games = 130, moves = { d4 = 49 } }
+experienced = { games = 84, moves = { d4 = 29 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 Qe2 Be7 d4 Nf6"]
+beginner = { games = 12, moves = { Bg5 = 4 } }
+improving = { games = 40, moves = { Bg5 = 20 } }
+experienced = { games = 23, moves = { Bg5 = 14 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 Qe2 Be7 d4 Nf6 Bg5 O-O"]
+beginner = { games = 2, moves = { Nc3 = 2 } }
+improving = { games = 17, moves = { Bxf6 = 7, Nc3 = 5 } }
+experienced = { games = 12, moves = { Nc3 = 4 } }
 
 [positions."e4 e6 Nf3 d5 exd5 exd5 d4 Nf6"]
-beginner = { games = 97, moves = { Nc3 = 44, Bd3 = 9 } }
-improving = { games = 1210, moves = { Nc3 = 478, Bd3 = 170 } }
-experienced = { games = 3900, moves = { Bd3 = 1044 } }
+beginner = { games = 97, moves = { Nc3 = 44, Bg5 = 14, Bd3 = 9 } }
+improving = { games = 1210, moves = { Nc3 = 478, Bg5 = 174, Bd3 = 170 } }
+experienced = { games = 3900, moves = { Bd3 = 1044, Bg5 = 402 } }
 
 [positions."e4 e6 Nf3 d5 exd5 exd5 d4 Nf6 Bd3 Bd6"]
 beginner = { games = 0, moves = { O-O = 0 } }
 improving = { games = 50, moves = { O-O = 30 } }
 experienced = { games = 510, moves = { O-O = 311 } }
 
+[positions."e4 e6 Nf3 d5 exd5 exd5 d4 Nf6 Bg5 Be7"]
+beginner = { games = 5, moves = { Nc3 = 3 } }
+improving = { games = 92, moves = { Nc3 = 30 } }
+experienced = { games = 186, moves = { Nc3 = 55 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 d4 Nf6 Bg5 Be7 Nc3 O-O"]
+beginner = { games = 1, moves = { Bd3 = 1 } }
+improving = { games = 10, moves = { Bd3 = 6 } }
+experienced = { games = 20, moves = { Bd3 = 10 } }
+
+[positions."e4 e6 Nf3 d5 exd5 exd5 d4 Nf6 Bg5 Be7 Nc3 O-O Bd3 h6"]
+beginner = { games = 0, moves = { Bh4 = 0 } }
+improving = { games = 2, moves = { Bh4 = 2 } }
+experienced = { games = 3, moves = { Bh4 = 3 } }
+
+[positions."e4 e6 Qf3 d5"]
+beginner = { games = 122, moves = { exd5 = 63, e5 = 22 } }
+improving = { games = 314, moves = { exd5 = 207, e5 = 45 } }
+experienced = { games = 233, moves = { exd5 = 155, e5 = 34 } }
+
+[positions."e4 e6 Qf3 d5 e5 c5"]
+beginner = { games = 6, moves = { b3 = 2, c3 = 1 } }
+improving = { games = 29, moves = { c3 = 12 } }
+experienced = { games = 28, moves = { c3 = 17 } }
+
+[positions."e4 e6 Qf3 d5 e5 c5 c3 Nc6"]
+beginner = { games = 1, moves = { d4 = 1 } }
+improving = { games = 8, moves = { d4 = 3 } }
+experienced = { games = 11, moves = { Qg3 = 5, d4 = 0 } }
+
+[positions."e4 e6 Qf3 d5 e5 c5 c3 Nc6 d4 cxd4"]
+beginner = { games = 1, moves = { cxd4 = 1 } }
+improving = { games = 2, moves = { cxd4 = 1 } }
+experienced = { games = 0, moves = { cxd4 = 0 } }
+
+[positions."e4 e6 Qf3 d5 exd5 exd5"]
+beginner = { games = 56, moves = { c4 = 17, Nc3 = 13 } }
+improving = { games = 178, moves = { Nc3 = 47, c4 = 47 } }
+experienced = { games = 133, moves = { Nc3 = 43, c4 = 17 } }
+
+[positions."e4 e6 Qf3 d5 exd5 exd5 Nc3 Nf6"]
+beginner = { games = 9, moves = { d3 = 3, d4 = 1 } }
+improving = { games = 34, moves = { d4 = 9 } }
+experienced = { games = 30, moves = { d4 = 12 } }
+
+[positions."e4 e6 Qf3 d5 exd5 exd5 Nc3 Nf6 d4 Nc6"]
+beginner = { games = 0, moves = { Bb5 = 0 } }
+improving = { games = 1, moves = { Be3 = 1, Bb5 = 0 } }
+experienced = { games = 0, moves = { Bb5 = 0 } }
+
+[positions."e4 e6 Qf3 d5 exd5 exd5 c4 d4"]
+beginner = { games = 2, moves = { c5 = 1 } }
+improving = { games = 8, moves = { c5 = 7 } }
+experienced = { games = 3, moves = { c5 = 3 } }
+
+[positions."e4 e6 Qf3 d5 exd5 exd5 c4 d4 c5 Bxc5"]
+beginner = { games = 1, moves = { Bc4 = 1 } }
+improving = { games = 2, moves = { Bc4 = 2 } }
+experienced = { games = 1, moves = { Bc4 = 1 } }
+
+[positions."e4 e6 Qf3 d5 exd5 exd5 c4 d4 c5 Bxc5 Bc4 Qe7"]
+beginner = { games = 0, moves = { Ne2 = 0 } }
+improving = { games = 0, moves = { Ne2 = 0 } }
+experienced = { games = 0, moves = { Ne2 = 0 } }
+
+[positions."e4 e6 Qh5 d5"]
+beginner = { games = 53, moves = { exd5 = 20 } }
+improving = { games = 23, moves = { exd5 = 13 } }
+experienced = { games = 15, moves = { exd5 = 9 } }
+
+[positions."e4 e6 Qh5 d5 exd5 Nf6"]
+beginner = { games = 4, moves = { Qf3 = 1, Qe5 = 0 } }
+improving = { games = 1, moves = { Qf3 = 1, Qe5 = 0 } }
+experienced = { games = 1, moves = { Qg5 = 1, Qe5 = 0 } }
+
+[positions."e4 e6 Qh5 d5 exd5 Nf6 Qe5 Bd6"]
+beginner = { games = 0, moves = { Qe2 = 0 } }
+improving = { games = 0, moves = { Qe2 = 0 } }
+experienced = { games = 0, moves = { Qe2 = 0 } }
+
+[positions."e4 e6 c4 d5"]
+beginner = { games = 21, moves = { cxd5 = 11 } }
+improving = { games = 163, moves = { cxd5 = 128 } }
+experienced = { games = 835, moves = { cxd5 = 611 } }
+
+[positions."e4 e6 c4 d5 cxd5 exd5"]
+beginner = { games = 11, moves = { exd5 = 6 } }
+improving = { games = 126, moves = { exd5 = 69 } }
+experienced = { games = 609, moves = { exd5 = 402 } }
+
+[positions."e4 e6 c4 d5 cxd5 exd5 exd5 Nf6"]
+beginner = { games = 1, moves = { Nc3 = 1 } }
+improving = { games = 5, moves = { Nc3 = 3 } }
+experienced = { games = 94, moves = { Nc3 = 66 } }
+
+[positions."e4 e6 c4 d5 cxd5 exd5 exd5 Nf6 Nc3 Nxd5"]
+beginner = { games = 0, moves = { Bc4 = 0 } }
+improving = { games = 3, moves = { Nxd5 = 2, Bc4 = 0 } }
+experienced = { games = 42, moves = { Bc4 = 15 } }
+
+[positions."e4 e6 c4 d5 cxd5 exd5 exd5 Nf6 Nc3 Nxd5 Bc4 Nb6"]
+beginner = { games = 0, moves = { Bb3 = 0 } }
+improving = { games = 0, moves = { Bb3 = 0 } }
+experienced = { games = 2, moves = { Bb3 = 2 } }
+
 [positions."e4 e6 d3 d5"]
 beginner = { games = 174, moves = { exd5 = 38, Nd2 = 2 } }
 improving = { games = 621, moves = { exd5 = 258, Nd2 = 35 } }
-experienced = { games = 1282, moves = { Nd2 = 391 } }
+experienced = { games = 1282, moves = { Nd2 = 391, exd5 = 390 } }
 
 [positions."e4 e6 d3 d5 Nd2 Nf6"]
 beginner = { games = 0, moves = { Ngf3 = 0 } }
@@ -14237,15 +15592,30 @@ beginner = { games = 0, moves = { Bg2 = 0 } }
 improving = { games = 0, moves = { Bg2 = 0 } }
 experienced = { games = 16, moves = { Bg2 = 16 } }
 
+[positions."e4 e6 d3 d5 exd5 exd5"]
+beginner = { games = 34, moves = { Nf3 = 9 } }
+improving = { games = 225, moves = { Nf3 = 85 } }
+experienced = { games = 369, moves = { Nf3 = 144 } }
+
+[positions."e4 e6 d3 d5 exd5 exd5 Nf3 Nf6"]
+beginner = { games = 2, moves = { Nd4 = 1, Be2 = 0 } }
+improving = { games = 51, moves = { Be2 = 33 } }
+experienced = { games = 81, moves = { Be2 = 55 } }
+
+[positions."e4 e6 d3 d5 exd5 exd5 Nf3 Nf6 Be2 Bd6"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 10, moves = { O-O = 5 } }
+experienced = { games = 17, moves = { O-O = 14 } }
+
 [positions."e4 e6 d4"]
 beginner = { games = 3264, moves = { d5 = 1821 } }
 improving = { games = 14913, moves = { d5 = 9252 } }
 experienced = { games = 38078, moves = { d5 = 27231 } }
 
 [positions."e4 e6 d4 d5"]
-beginner = { games = 1819, moves = { e5 = 902, exd5 = 427, Nc3 = 308, Nd2 = 25 } }
-improving = { games = 9244, moves = { e5 = 4894, exd5 = 2505, Nc3 = 1258, Nd2 = 183 } }
-experienced = { games = 27225, moves = { e5 = 9783, exd5 = 9404, Nc3 = 4938, Nd2 = 1955 } }
+beginner = { games = 1819, moves = { e5 = 902, exd5 = 427, Nc3 = 308, f3 = 37, Nd2 = 25 } }
+improving = { games = 9244, moves = { e5 = 4894, exd5 = 2505, Nc3 = 1258, Nd2 = 183, f3 = 63 } }
+experienced = { games = 27225, moves = { e5 = 9783, exd5 = 9404, Nc3 = 4938, Nd2 = 1955, f3 = 108 } }
 
 [positions."e4 e6 d4 d5 Nc3 Nf6"]
 beginner = { games = 59, moves = { e5 = 25, Bg5 = 8 } }
@@ -14275,7 +15645,22 @@ experienced = { games = 11, moves = { Nf3 = 10 } }
 [positions."e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7"]
 beginner = { games = 12, moves = { Nf3 = 6, f4 = 2 } }
 improving = { games = 101, moves = { Nf3 = 70, f4 = 10 } }
-experienced = { games = 891, moves = { f4 = 433 } }
+experienced = { games = 891, moves = { f4 = 433, Nf3 = 247 } }
+
+[positions."e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 Nf3 c5"]
+beginner = { games = 4, moves = { Bg5 = 2, Bb5 = 1 } }
+improving = { games = 57, moves = { Be3 = 25, Bb5 = 10 } }
+experienced = { games = 209, moves = { Be3 = 73, Bb5 = 37 } }
+
+[positions."e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 Nf3 c5 Bb5 Nc6"]
+beginner = { games = 1, moves = { O-O = 1 } }
+improving = { games = 1, moves = { dxc5 = 1, O-O = 0 } }
+experienced = { games = 13, moves = { Bxc6 = 6, O-O = 3 } }
+
+[positions."e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 Nf3 c5 Bb5 Nc6 O-O a6"]
+beginner = { games = 0, moves = { Bxc6 = 0 } }
+improving = { games = 0, moves = { Bxc6 = 0 } }
+experienced = { games = 1, moves = { Bxc6 = 1 } }
 
 [positions."e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 f4 c5"]
 beginner = { games = 1, moves = { Nf3 = 1 } }
@@ -14298,29 +15683,94 @@ improving = { games = 3, moves = { c3 = 3 } }
 experienced = { games = 200, moves = { c3 = 196 } }
 
 [positions."e4 e6 d4 d5 e5 c5"]
-beginner = { games = 561, moves = { Nf3 = 216, c3 = 207, dxc5 = 58 } }
-improving = { games = 3896, moves = { c3 = 1905, Nf3 = 1261, dxc5 = 183 } }
-experienced = { games = 8746, moves = { c3 = 6259, Nf3 = 1394, dxc5 = 164 } }
+beginner = { games = 561, moves = { Nf3 = 216, c3 = 207, dxc5 = 58, Bb5 = 29, Be3 = 24 } }
+improving = { games = 3896, moves = { c3 = 1905, Nf3 = 1261, dxc5 = 183, Bb5 = 170, Be3 = 164 } }
+experienced = { games = 8746, moves = { c3 = 6259, Nf3 = 1394, Bb5 = 288, Be3 = 168, dxc5 = 164 } }
+
+[positions."e4 e6 d4 d5 e5 c5 Bb5 Bd7"]
+beginner = { games = 19, moves = { Bxd7 = 9 } }
+improving = { games = 96, moves = { Bxd7 = 62 } }
+experienced = { games = 128, moves = { Bxd7 = 100 } }
+
+[positions."e4 e6 d4 d5 e5 c5 Bb5 Bd7 Bxd7 Qxd7"]
+beginner = { games = 2, moves = { Nf3 = 1 } }
+improving = { games = 19, moves = { Nf3 = 7 } }
+experienced = { games = 34, moves = { c3 = 16, Nf3 = 9 } }
+
+[positions."e4 e6 d4 d5 e5 c5 Bb5 Bd7 Bxd7 Qxd7 Nf3 Nc6"]
+beginner = { games = 1, moves = { O-O = 1, dxc5 = 0 } }
+improving = { games = 4, moves = { Be3 = 2, dxc5 = 1 } }
+experienced = { games = 6, moves = { c3 = 3, dxc5 = 1 } }
+
+[positions."e4 e6 d4 d5 e5 c5 Bb5 Bd7 Bxd7 Qxd7 Nf3 Nc6 dxc5 Bxc5"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 1, moves = { O-O = 1 } }
+experienced = { games = 1, moves = { O-O = 1 } }
+
+[positions."e4 e6 d4 d5 e5 c5 Be3 cxd4"]
+beginner = { games = 6, moves = { Bxd4 = 5 } }
+improving = { games = 46, moves = { Bxd4 = 41 } }
+experienced = { games = 58, moves = { Bxd4 = 52 } }
+
+[positions."e4 e6 d4 d5 e5 c5 Be3 cxd4 Bxd4 Nc6"]
+beginner = { games = 2, moves = { Nf3 = 1 } }
+improving = { games = 34, moves = { c3 = 11, Nf3 = 9 } }
+experienced = { games = 48, moves = { Bb5 = 19, Nf3 = 12 } }
 
 [positions."e4 e6 d4 d5 e5 c5 Nf3 Nc6"]
-beginner = { games = 116, moves = { Bb5 = 42 } }
-improving = { games = 700, moves = { Bb5 = 299 } }
-experienced = { games = 827, moves = { Bb5 = 344 } }
+beginner = { games = 116, moves = { Bb5 = 42, Nc3 = 15 } }
+improving = { games = 700, moves = { Bb5 = 299, Nc3 = 45 } }
+experienced = { games = 827, moves = { Bb5 = 344, Nc3 = 24 } }
 
 [positions."e4 e6 d4 d5 e5 c5 Nf3 Nc6 Bb5 Bd7"]
 beginner = { games = 17, moves = { Bxc6 = 5, O-O = 3 } }
 improving = { games = 127, moves = { Bxc6 = 47, O-O = 22 } }
 experienced = { games = 161, moves = { Bxc6 = 76, O-O = 37 } }
 
+[positions."e4 e6 d4 d5 e5 c5 Nf3 Nc6 Bb5 Bd7 Bxc6 Bxc6"]
+beginner = { games = 4, moves = { O-O = 2 } }
+improving = { games = 43, moves = { O-O = 17 } }
+experienced = { games = 53, moves = { O-O = 32 } }
+
+[positions."e4 e6 d4 d5 e5 c5 Nf3 Nc6 Bb5 Bd7 Bxc6 Bxc6 O-O Ne7"]
+beginner = { games = 0, moves = { c3 = 0 } }
+improving = { games = 4, moves = { c3 = 1 } }
+experienced = { games = 8, moves = { c3 = 2 } }
+
 [positions."e4 e6 d4 d5 e5 c5 Nf3 Nc6 Bb5 Bd7 O-O Nxe5"]
 beginner = { games = 0, moves = { Bxd7 = 0 } }
 improving = { games = 7, moves = { Bxd7 = 4 } }
 experienced = { games = 14, moves = { Bxd7 = 7 } }
 
+[positions."e4 e6 d4 d5 e5 c5 Nf3 Nc6 Nc3 cxd4"]
+beginner = { games = 1, moves = { Bb5 = 1, Nxd4 = 0 } }
+improving = { games = 10, moves = { Nxd4 = 10 } }
+experienced = { games = 9, moves = { Nxd4 = 9 } }
+
 [positions."e4 e6 d4 d5 e5 c5 c3 Nc6"]
-beginner = { games = 120, moves = { Nf3 = 75 } }
-improving = { games = 1136, moves = { Nf3 = 742 } }
-experienced = { games = 4422, moves = { Nf3 = 3021 } }
+beginner = { games = 120, moves = { Nf3 = 75, Bb5 = 24 } }
+improving = { games = 1136, moves = { Nf3 = 742, Bb5 = 189 } }
+experienced = { games = 4422, moves = { Nf3 = 3021, Bb5 = 667 } }
+
+[positions."e4 e6 d4 d5 e5 c5 c3 Nc6 Bb5 Bd7"]
+beginner = { games = 12, moves = { Nf3 = 6, Bxc6 = 4 } }
+improving = { games = 92, moves = { Bxc6 = 40, Nf3 = 33 } }
+experienced = { games = 308, moves = { Bxc6 = 201, Nf3 = 64 } }
+
+[positions."e4 e6 d4 d5 e5 c5 c3 Nc6 Bb5 Bd7 Bxc6 Bxc6"]
+beginner = { games = 4, moves = { Nf3 = 3 } }
+improving = { games = 30, moves = { Nf3 = 20 } }
+experienced = { games = 138, moves = { Nf3 = 83 } }
+
+[positions."e4 e6 d4 d5 e5 c5 c3 Nc6 Bb5 Bd7 Bxc6 Bxc6 Nf3 Ne7"]
+beginner = { games = 1, moves = { O-O = 1 } }
+improving = { games = 1, moves = { Bg5 = 1, O-O = 0 } }
+experienced = { games = 26, moves = { O-O = 12 } }
+
+[positions."e4 e6 d4 d5 e5 c5 c3 Nc6 Bb5 Bd7 Nf3 Nxe5"]
+beginner = { games = 0, moves = { Nxe5 = 0 } }
+improving = { games = 9, moves = { Nxe5 = 5 } }
+experienced = { games = 26, moves = { Nxe5 = 11 } }
 
 [positions."e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6"]
 beginner = { games = 45, moves = { Be2 = 8 } }
@@ -14363,9 +15813,9 @@ improving = { games = 3, moves = { Bb4 = 2, Be7 = 0 } }
 experienced = { games = 5, moves = { Be7 = 2 } }
 
 [positions."e4 e6 d4 d5 exd5 exd5"]
-beginner = { games = 356, moves = { Nc3 = 124, Nf3 = 99 } }
-improving = { games = 2190, moves = { Nf3 = 761, Nc3 = 752 } }
-experienced = { games = 8913, moves = { Nf3 = 3476, Nc3 = 1683 } }
+beginner = { games = 356, moves = { Nc3 = 124, Nf3 = 99, Qe2 = 50 } }
+improving = { games = 2190, moves = { Nf3 = 761, Nc3 = 752, Qe2 = 161 } }
+experienced = { games = 8913, moves = { Nf3 = 3476, Nc3 = 1683, Qe2 = 127 } }
 
 [positions."e4 e6 d4 d5 exd5 exd5 Nc3 Nf6"]
 beginner = { games = 64, moves = { Nf3 = 30 } }
@@ -14422,10 +15872,35 @@ beginner = { games = 2, moves = { O-O = 1 } }
 improving = { games = 33, moves = { O-O = 19 } }
 experienced = { games = 351, moves = { O-O = 248 } }
 
+[positions."e4 e6 d4 d5 exd5 exd5 Qe2 Be7"]
+beginner = { games = 29, moves = { Bg5 = 9 } }
+improving = { games = 89, moves = { Nc3 = 27, Bg5 = 21 } }
+experienced = { games = 62, moves = { Nc3 = 18, Bg5 = 16 } }
+
+[positions."e4 e6 d4 d5 exd5 exd5 Qe2 Be7 Bg5 Nc6"]
+beginner = { games = 2, moves = { Bxe7 = 1 } }
+improving = { games = 4, moves = { Bxe7 = 3 } }
+experienced = { games = 1, moves = { c3 = 1, Bxe7 = 0 } }
+
+[positions."e4 e6 d4 d5 f3 dxe4"]
+beginner = { games = 5, moves = { fxe4 = 5 } }
+improving = { games = 23, moves = { fxe4 = 21 } }
+experienced = { games = 40, moves = { fxe4 = 33 } }
+
+[positions."e4 e6 d4 d5 f3 dxe4 fxe4 Qh4"]
+beginner = { games = 1, moves = { g3 = 1 } }
+improving = { games = 6, moves = { g3 = 3 } }
+experienced = { games = 8, moves = { Kd2 = 4, g3 = 0 } }
+
+[positions."e4 e6 d4 d5 f3 dxe4 fxe4 Qh4 g3 Qxe4"]
+beginner = { games = 1, moves = { Be2 = 1, Qe2 = 0 } }
+improving = { games = 3, moves = { Qe2 = 1 } }
+experienced = { games = 0, moves = { Qe2 = 0 } }
+
 [positions."e4 e6 e5 d5"]
-beginner = { games = 278, moves = { d4 = 161 } }
-improving = { games = 894, moves = { d4 = 530 } }
-experienced = { games = 846, moves = { d4 = 392 } }
+beginner = { games = 278, moves = { d4 = 161, exd6 = 67 } }
+improving = { games = 894, moves = { d4 = 530, exd6 = 267 } }
+experienced = { games = 846, moves = { d4 = 392, exd6 = 339 } }
 
 [positions."e4 e6 e5 d5 d4 c5"]
 beginner = { games = 103, moves = { Nf3 = 35, c3 = 28 } }
@@ -14446,6 +15921,71 @@ experienced = { games = 33, moves = { Be2 = 9 } }
 beginner = { games = 0, moves = { cxd4 = 0 } }
 improving = { games = 2, moves = { cxd4 = 1 } }
 experienced = { games = 2, moves = { cxd4 = 2 } }
+
+[positions."e4 e6 e5 d5 exd6 Bxd6"]
+beginner = { games = 23, moves = { Nf3 = 8, d4 = 4 } }
+improving = { games = 129, moves = { Nf3 = 46, d4 = 38 } }
+experienced = { games = 165, moves = { d4 = 67 } }
+
+[positions."e4 e6 e5 d5 exd6 Bxd6 d4 Nf6"]
+beginner = { games = 2, moves = { Nf3 = 1 } }
+improving = { games = 25, moves = { Bg5 = 11, Nf3 = 5 } }
+experienced = { games = 49, moves = { Nf3 = 23 } }
+
+[positions."e4 e6 e5 d5 exd6 Bxd6 d4 Nf6 Nf3 O-O"]
+beginner = { games = 1, moves = { Bg5 = 1, Bd3 = 0 } }
+improving = { games = 2, moves = { Bd3 = 1 } }
+experienced = { games = 18, moves = { Bd3 = 9 } }
+
+[positions."e4 e6 f3 d5"]
+beginner = { games = 38, moves = { d3 = 14, exd5 = 3 } }
+improving = { games = 51, moves = { exd5 = 15 } }
+experienced = { games = 51, moves = { d3 = 16, exd5 = 11 } }
+
+[positions."e4 e6 f3 d5 exd5 exd5"]
+beginner = { games = 2, moves = { Be2 = 1, d4 = 0 } }
+improving = { games = 14, moves = { d3 = 5, d4 = 4 } }
+experienced = { games = 10, moves = { d4 = 4 } }
+
+[positions."e4 e6 f3 d5 exd5 exd5 d4 Nf6"]
+beginner = { games = 0, moves = { Bd3 = 0 } }
+improving = { games = 1, moves = { c3 = 1, Bd3 = 0 } }
+experienced = { games = 1, moves = { Nc3 = 1, Bd3 = 0 } }
+
+[positions."e4 e6 f4 d5"]
+beginner = { games = 86, moves = { e5 = 42, exd5 = 10 } }
+improving = { games = 644, moves = { e5 = 299, exd5 = 211 } }
+experienced = { games = 2854, moves = { e5 = 1620, exd5 = 909 } }
+
+[positions."e4 e6 f4 d5 e5 c5"]
+beginner = { games = 12, moves = { Nf3 = 6 } }
+improving = { games = 183, moves = { Nf3 = 117 } }
+experienced = { games = 1258, moves = { Nf3 = 892 } }
+
+[positions."e4 e6 f4 d5 e5 c5 Nf3 Nc6"]
+beginner = { games = 4, moves = { c3 = 1, Bb5 = 0 } }
+improving = { games = 82, moves = { Bb5 = 28 } }
+experienced = { games = 697, moves = { Bb5 = 263 } }
+
+[positions."e4 e6 f4 d5 e5 c5 Nf3 Nc6 Bb5 Bd7"]
+beginner = { games = 0, moves = { O-O = 0 } }
+improving = { games = 17, moves = { O-O = 6 } }
+experienced = { games = 128, moves = { Bxc6 = 65, O-O = 33 } }
+
+[positions."e4 e6 f4 d5 e5 c5 Nf3 Nc6 Bb5 Bd7 O-O Nxe5"]
+beginner = { games = 0, moves = { Bxd7 = 0 } }
+improving = { games = 2, moves = { Be2 = 1, Bxd7 = 0 } }
+experienced = { games = 11, moves = { Bxd7 = 5 } }
+
+[positions."e4 e6 f4 d5 exd5 exd5"]
+beginner = { games = 8, moves = { Nf3 = 2 } }
+improving = { games = 184, moves = { Nf3 = 114 } }
+experienced = { games = 844, moves = { Nf3 = 530 } }
+
+[positions."e4 e6 f4 d5 exd5 exd5 Nf3 Bd6"]
+beginner = { games = 1, moves = { Bb5 = 1, d4 = 0 } }
+improving = { games = 16, moves = { d4 = 14 } }
+experienced = { games = 76, moves = { d4 = 60 } }
 
 [positions."e4 g6"]
 beginner = { games = 3336, moves = { Nf3 = 1029, d4 = 944, Bc4 = 400, Nc3 = 280, Qf3 = 151, e5 = 118, f4 = 73 } }
