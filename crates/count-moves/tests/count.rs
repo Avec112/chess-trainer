@@ -115,6 +115,22 @@ experienced = { games = 0, moves = { Nf3 = 0 } }"#
     );
 }
 
+#[test]
+fn positions_where_the_player_chooses_between_our_lines_are_counted() {
+    let openings = [white(&["e4 e5 Nf3 Nc6 Bb5"]), white(&["e4 e5 Nf3 Nc6 Bc4"])];
+    let pgn = games(2, "1. e4 e5 2. Nf3 Nc6 3. Bb5 1-0")
+        + &games(1, "1. e4 e5 2. Nf3 Nc6 3. Bc4 1-0")
+        + &games(1, "1. e4 e5 2. Nf3 Nc6 3. d4 1-0");
+    let counts = count(pgn.as_bytes(), &openings).unwrap();
+    let positions = positions(&counts);
+    assert!(positions.contains(
+        "[positions.\"e4 e5 Nf3 Nc6\"]\nbeginner = { games = 4, moves = { Bb5 = 2, Bc4 = 1 } }"
+    ));
+    // The player has only one move here.
+    assert!(!positions.contains("[positions.\"\"]"));
+    assert!(!positions.contains("[positions.\"e4 e5\"]"));
+}
+
 /// The part of the file about beginners after 1. e4.
 fn beginners(counts: &Counts) -> String {
     let positions = positions(counts);

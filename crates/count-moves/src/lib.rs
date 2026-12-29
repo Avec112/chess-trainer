@@ -2,7 +2,7 @@
 //! in games from Lichess.
 
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, HashMap, HashSet},
     io::{self, BufRead},
 };
 
@@ -11,8 +11,8 @@ use trainer::{Level, Opening, moves_key};
 /// The most gaps to list for one Opening.
 const MOST_GAPS: usize = 15;
 
-/// How often each move was played in the positions where the opponent is to
-/// move, at each Level.
+/// How often each move was played, at each Level, in the positions where the
+/// opponent is to move or the player chooses between our Lines.
 pub struct Counts {
     /// Every position in the Openings. The first is the starting position.
     positions: Vec<Position>,
@@ -23,7 +23,7 @@ pub struct Counts {
 struct Position {
     /// The moves in our Lines and the positions they lead to.
     next: BTreeMap<String, usize>,
-    /// The moves played at each Level. `None` when only the player moves here.
+    /// The moves played at each Level. `None` when the player has only one move here.
     played: Option<[HashMap<String, u32>; Level::ALL.len()]>,
 }
 
@@ -130,17 +130,29 @@ impl Counts {
             positions: vec![Position::default()],
             games: Default::default(),
         };
+        // The positions the player's own moves lead to, from each position.
+        let mut choices: HashMap<usize, HashSet<usize>> = HashMap::new();
         for opening in openings {
             for line in &opening.lines {
                 let mut position = 0;
                 for (step, &node) in line.path[1..].iter().enumerate() {
-                    if !opening.side.plays_after(step) {
+                    let next = counts.follow(position, &moves_key(&[opening.san(node)]));
+                    if opening.side.plays_after(step) {
+                        choices.entry(position).or_default().insert(next);
+                    } else {
                         counts.positions[position]
                             .played
                             .get_or_insert_with(Default::default);
                     }
-                    position = counts.follow(position, &moves_key(&[opening.san(node)]));
+                    position = next;
                 }
+            }
+        }
+        for (position, moves) in choices {
+            if moves.len() > 1 {
+                counts.positions[position]
+                    .played
+                    .get_or_insert_with(Default::default);
             }
         }
         counts
