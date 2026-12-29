@@ -265,7 +265,10 @@
             {/each}
             <AgainstE4Help />
           {:else}
-            {#each members as opening (opening.id)}{@render card("course", opening)}{/each}
+            {#each members as opening (opening.id)}
+              {@render card("course", opening)}
+              {#if text.courseNotes[opening.id]}<p class="note">{text.courseNotes[opening.id]}</p>{/if}
+            {/each}
           {/if}
         </li>
       {/each}
@@ -363,6 +366,10 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+
+  .note {
+    font-size: 14px;
   }
 
   .hint {

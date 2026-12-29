@@ -100,6 +100,10 @@ export const text = {
     "black-vs-d4": "Against 1. d4",
     "black-vs-other": "Against other moves",
   } satisfies Record<RegisterGroup, string>,
+  /** Under the card in the Course, for an Opening whose name does not tell what it is for. */
+  courseNotes: {
+    "queens-pawn-game": "Your answer to the London, the Queen's Gambit and more.",
+  } as Record<string, string>,
   courseStep: (number: number, situation: string) => `${number}. ${situation}`,
   answers: (moves: string) => `Answers ${moves}`,
   moreForLevel: "More openings for your level",

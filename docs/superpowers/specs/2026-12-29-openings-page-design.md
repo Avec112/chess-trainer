@@ -86,6 +86,7 @@ A group with nothing to show has no heading. The folded part has the same groups
 
 - **Both Openings against 1. e4 stand in step 2**, with a radio button each, instead of **Change**. The chosen one has a frame, the other is toned down. A click on it chooses it, and the next click opens it. Search opens it without choosing it. Neither is repeated in its group. "Which one should I choose?" opens the explanation.
 - **Each card shows the lowest Level the Opening suits**, with one to three steps, the name and a color. The steps and the name tell the same without the color. An answer to particular moves shows what it answers instead, since its Level would say Experienced even in the Course for beginners.
+- **A note under step 3** says "Your answer to the London, the Queen's Gambit and more", since the name of the Opening does not. Those two are White's most common second moves at every Level, and among the Lines suggested at each. The Opening's description begins with the same.
 - **"What do the levels mean?"** defines the three Levels, for the player and for an Opening. It opens from the **?** beside the selector and from Settings. The steps, name and color are one component, `LevelName`, also on the Opening's own page and in the table of ratings.
 - **All cards have the same size**, since they now have the same lines.
 - **The cards no longer show the learning curve.** It said nearly the same as the Level, and "due" took its place in the Openings the player had started. It is on the Opening's own page.
