@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { search, type OpeningSummary, type RegisterGroup, type SearchResult } from "./trainer";
+  import { opening as wholeOpening, search, type Opening, type OpeningSummary, type RegisterGroup, type SearchResult } from "./trainer";
 
   // Kept when the player leaves the page, so they come back to the same place.
   let query = $state("");
@@ -11,8 +11,9 @@
 </script>
 
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import { takeLostFocus } from "./focus";
+  import OpeningPreview from "./OpeningPreview.svelte";
   import { text } from "./text";
 
   interface Props {
@@ -25,7 +26,13 @@
 
   let { openings, onselect, onyourgames, onfail }: Props = $props();
 
+  /** So that nothing flickers while the pointer only passes by. */
+  const PREVIEW_AFTER_MS = 250;
+
   let page: HTMLElement;
+  /** The Opening whose board is shown beside its card. */
+  let preview = $state.raw<{ opening: Opening; line?: number; card: DOMRect } | null>(null);
+  let previewTimer: ReturnType<typeof setTimeout> | undefined;
 
   const course = $derived(
     openings.filter(({ courseNumber }) => courseNumber !== null).sort((a, b) => a.courseNumber! - b.courseNumber!),
@@ -47,7 +54,32 @@
     page.scrollTop = scrollTop;
   });
 
+  function hidePreview() {
+    clearTimeout(previewTimer);
+    previewTimer = undefined;
+    preview = null;
+  }
+
+  function showPreview(card: HTMLElement, id: string, line?: number) {
+    hidePreview();
+    const timer = setTimeout(async () => {
+      try {
+        const opening = await wholeOpening(id);
+        // The player may have left the card in the meantime.
+        if (opening && previewTimer === timer) preview = { opening, line, card: card.getBoundingClientRect() };
+      } catch (error) {
+        // The card works without it.
+        console.error(error);
+      }
+    }, PREVIEW_AFTER_MS);
+    previewTimer = timer;
+  }
+
+  onDestroy(hidePreview);
+
   async function find() {
+    // Its card may go away without the pointer leaving it.
+    hidePreview();
     const asked = query;
     try {
       const answer = asked.trim() ? await search(asked) : null;
@@ -86,6 +118,10 @@
     class="card"
     {@attach left === cardOf(list, id) && takeLostFocus}
     onclick={() => open(list, id, line)}
+    onmouseenter={({ currentTarget }) => showPreview(currentTarget, id, line)}
+    onmouseleave={hidePreview}
+    onfocus={({ currentTarget }) => currentTarget.matches(":focus-visible") && showPreview(currentTarget, id, line)}
+    onblur={hidePreview}
   >
     <span class="name">{number ? `${number}. ${name}` : name}</span>
     <span class="bar"><span style:width="{(100 * learnedLines) / lines}%"></span></span>
@@ -103,7 +139,11 @@
   </button>
 {/snippet}
 
-<section class="openings scrolls" bind:this={page} onscroll={() => (scrollTop = page.scrollTop)}>
+<section class="openings scrolls" bind:this={page} onscroll={() => {
+    scrollTop = page.scrollTop;
+    hidePreview();
+  }}
+>
   <header>
     <h1>{text.openings}</h1>
     <input
@@ -149,6 +189,11 @@
     {/each}
   {/if}
 </section>
+{#if preview}
+  <!-- A new one for each card, so that pieces do not slide from one Opening to the next. -->
+  {#key preview}<OpeningPreview {...preview} />{/key}
+{/if}
+<svelte:window onkeydown={({ key }) => key === "Escape" && hidePreview()} />
 
 <style>
   .openings {
