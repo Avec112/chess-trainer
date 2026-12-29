@@ -566,6 +566,7 @@ export const text = {
   sound: "Play sounds for moves and training sessions",
   theme: "Theme",
   themeHint: "The colors of the app. The board and the pieces are chosen below.",
+  themeWhen: { dark: "When dark", light: "When light" },
   mode: "Light or dark",
   modes: { system: "Follow system", dark: "Dark", light: "Light" },
   followsSystem: (mode: "dark" | "light") => `Your system is set to ${mode} now.`,

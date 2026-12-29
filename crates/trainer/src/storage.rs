@@ -247,6 +247,10 @@ const MIGRATIONS: &[&str] = &[
     "ALTER TABLE settings ADD COLUMN engine_cores INTEGER",
     "ALTER TABLE settings ADD COLUMN theme TEXT NOT NULL DEFAULT '';
      ALTER TABLE settings ADD COLUMN mode TEXT NOT NULL DEFAULT ''",
+    // The one theme the player had chosen stays for both dark and light.
+    "ALTER TABLE settings RENAME COLUMN theme TO dark_theme;
+     ALTER TABLE settings ADD COLUMN light_theme TEXT NOT NULL DEFAULT '';
+     UPDATE settings SET light_theme = dark_theme",
 ];
 
 pub(crate) struct Storage {
@@ -569,14 +573,15 @@ impl Storage {
 
     pub(crate) fn look(&self) -> Result<Look, TrainerError> {
         let look = self.connection.query_row(
-            "SELECT pieces, board, theme, mode FROM settings",
+            "SELECT pieces, board, dark_theme, light_theme, mode FROM settings",
             (),
             |row| {
                 Ok(Look {
                     pieces: row.get(0)?,
                     board: row.get(1)?,
-                    theme: row.get(2)?,
-                    mode: row.get(3)?,
+                    dark_theme: row.get(2)?,
+                    light_theme: row.get(3)?,
+                    mode: row.get(4)?,
                 })
             },
         )?;
@@ -585,8 +590,14 @@ impl Storage {
 
     pub(crate) fn set_look(&self, look: &Look) -> Result<(), TrainerError> {
         self.connection.execute(
-            "UPDATE settings SET pieces = ?1, board = ?2, theme = ?3, mode = ?4",
-            (&look.pieces, &look.board, &look.theme, &look.mode),
+            "UPDATE settings SET pieces = ?1, board = ?2, dark_theme = ?3, light_theme = ?4, mode = ?5",
+            (
+                &look.pieces,
+                &look.board,
+                &look.dark_theme,
+                &look.light_theme,
+                &look.mode,
+            ),
         )?;
         Ok(())
     }

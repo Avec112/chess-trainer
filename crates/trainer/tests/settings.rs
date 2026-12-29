@@ -242,7 +242,8 @@ fn the_look_is_not_chosen_until_the_player_does_it() {
     let chosen = Look {
         pieces: "arv".into(),
         board: "brown".into(),
-        theme: "forest".into(),
+        dark_theme: "forest".into(),
+        light_theme: "slate".into(),
         mode: "system".into(),
     };
     first.set_look(&chosen).unwrap();
@@ -250,4 +251,29 @@ fn the_look_is_not_chosen_until_the_player_does_it() {
     assert_eq!(first.look().unwrap(), chosen, "kept by the reset");
     drop(first);
     assert_eq!(open().look().unwrap(), chosen, "remembered");
+}
+
+#[test]
+fn a_theme_from_before_dark_and_light_had_their_own_is_kept_for_both() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    drop(Trainer::open(environment(&database)).unwrap());
+    rusqlite::Connection::open(&database)
+        .unwrap()
+        .execute_batch(
+            "ALTER TABLE settings DROP COLUMN light_theme;
+             ALTER TABLE settings RENAME COLUMN dark_theme TO theme;
+             UPDATE settings SET theme = 'forest';
+             PRAGMA user_version = 24;",
+        )
+        .unwrap();
+
+    let look = Trainer::open(environment(&database))
+        .unwrap()
+        .look()
+        .unwrap();
+    assert_eq!(
+        (look.dark_theme.as_str(), look.light_theme.as_str()),
+        ("forest", "forest")
+    );
 }

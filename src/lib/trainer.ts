@@ -626,11 +626,12 @@ export interface GoneThrough {
   limits: { account: Account; month: string }[];
 }
 
-/** The names of the piece set, the board, the theme and its mode. Empty until the player chooses. */
+/** The names of the piece set, the board, the themes for dark and for light, and the mode. Empty until the player chooses. */
 export interface Look {
   pieces: string;
   board: string;
-  theme: string;
+  darkTheme: string;
+  lightTheme: string;
   mode: string;
 }
 

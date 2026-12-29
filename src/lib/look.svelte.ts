@@ -65,22 +65,33 @@ export type Theme = keyof typeof THEMES;
 export type Mode = keyof typeof text.modes;
 
 /** What the app and every board show. The defaults stay until the player chooses something else. */
-export const look = $state<{ pieces: PieceSet; board: BoardColors; theme: Theme; mode: Mode }>({
+export const look = $state<{
+  pieces: PieceSet;
+  board: BoardColors;
+  darkTheme: Theme;
+  lightTheme: Theme;
+  mode: Mode;
+}>({
   pieces: "arv",
   board: "green",
-  theme: "slate",
+  darkTheme: "slate",
+  lightTheme: "slate",
   mode: "dark",
 });
 
 /** Leaves out names this version does not know, such as the empty ones before the player has chosen. */
-export function useLook({ pieces, board, theme, mode }: Look) {
+export function useLook({ pieces, board, darkTheme, lightTheme, mode }: Look) {
   if (Object.hasOwn(PIECE_SETS, pieces)) look.pieces = pieces as PieceSet;
   if (Object.hasOwn(BOARDS, board)) look.board = board as BoardColors;
-  if (Object.hasOwn(THEMES, theme)) look.theme = theme as Theme;
+  if (Object.hasOwn(THEMES, darkTheme)) look.darkTheme = darkTheme as Theme;
+  if (Object.hasOwn(THEMES, lightTheme)) look.lightTheme = lightTheme as Theme;
   if (Object.hasOwn(text.modes, mode)) look.mode = mode as Mode;
 }
 
 const systemIsDark = new MediaQuery("(prefers-color-scheme: dark)");
 
-/** Whether the theme is dark or light now. */
+/** Whether the app is dark or light now. */
 export const shownMode = () => (look.mode === "system" ? (systemIsDark.current ? "dark" : "light") : look.mode);
+
+/** The theme shown now, as app.css names it. Dark and light each have their own. */
+export const shownTheme = () => `${look[`${shownMode()}Theme`]}-${shownMode()}`;

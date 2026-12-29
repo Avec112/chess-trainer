@@ -94,6 +94,31 @@
   </label>
 {/snippet}
 
+<!-- Dark and light each have a theme of their own. -->
+{#snippet themes(mode: "dark" | "light")}
+  <h3 id="{mode}-theme">{text.themeWhen[mode]}</h3>
+  <div class="choices" role="radiogroup" aria-labelledby="{mode}-theme">
+    {#each Object.entries(THEMES) as [theme, name] (theme)}
+      <label class="choice">
+        <input
+          class="visually-hidden"
+          type="radio"
+          name="{mode}-theme"
+          value={theme}
+          checked={look[`${mode}Theme`] === theme}
+          onchange={() => onlookchange({ ...look, [`${mode}Theme`]: theme })}
+        />
+        <!-- Shows the theme's own colors, whichever theme the page has. -->
+        <span class="swatch" data-theme="{theme}-{mode}">
+          <b aria-hidden="true">Aa</b>
+          <span><i></i><i></i><i></i></span>
+        </span>
+        {name}
+      </label>
+    {/each}
+  </div>
+{/snippet}
+
 <section class="page">
   <h1>{text.settings}</h1>
 
@@ -159,26 +184,8 @@
         {/each}
       </div>
       <p class="system" aria-live="polite">{look.mode === "system" ? text.followsSystem(shownMode()) : ""}</p>
-      <div class="choices" role="radiogroup" aria-labelledby="theme">
-        {#each Object.entries(THEMES) as [theme, name] (theme)}
-          <label class="choice">
-            <input
-              class="visually-hidden"
-              type="radio"
-              name="theme"
-              value={theme}
-              checked={look.theme === theme}
-              onchange={() => onlookchange({ ...look, theme })}
-            />
-            <!-- Shows the theme's own colors, whichever theme the page has. -->
-            <span class="swatch" data-theme="{theme}-{shownMode()}">
-              <b aria-hidden="true">Aa</b>
-              <span><i></i><i></i><i></i></span>
-            </span>
-            {name}
-          </label>
-        {/each}
-      </div>
+      {@render themes("dark")}
+      {@render themes("light")}
 
       <h2 id="board">{text.boardColors}</h2>
       <div class="choices" role="radiogroup" aria-labelledby="board">
@@ -246,6 +253,11 @@
   section h2 {
     margin: 32px 0 4px;
     font-size: 20px;
+  }
+
+  section h3 {
+    margin: 12px 0 0;
+    font-size: 16px;
   }
 
   section p {
@@ -328,6 +340,9 @@
     flex-direction: column;
     gap: 4px;
     font-size: 14px;
+    /* The page's colors, also around a swatch that shows another theme. */
+    --chosen: var(--accent);
+    --focused: var(--text);
   }
 
   .squares {
@@ -349,12 +364,12 @@
   }
 
   .choice :checked + span {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--chosen);
     outline-offset: 2px;
   }
 
   .choice :focus-visible + span {
-    outline: 3px solid var(--text);
+    outline: 3px solid var(--focused);
     outline-offset: 2px;
   }
 
