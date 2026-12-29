@@ -2151,20 +2151,48 @@ fn the_vienna_game_has_its_lines() {
                 "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nc6 Bb5 Nxc3 dxc3 Qh4+ g3 Qe4+ Qxe4 dxe4 Ne2",
             ),
             (
-                "Quiet Vienna, with Nf6 and Bc5",
-                "e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bc5 Nf3 d6 Na4 Bb6 Nxb6 axb6 O-O",
+                "Vienna Gambit, with Nc6 first and Bg4",
+                "e4 e5 Nc3 Nc6 f4 exf4 Nf3 d6 d4 Bg4 Bxf4 Nf6 Bb5 Be7 h3 Bxf3 Qxf3",
             ),
             (
-                "Quiet Vienna, with Nf6 and Bb4",
-                "e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bb4 Ne2 d6 O-O O-O f4 exf4 Bxf4",
+                "Vienna Gambit, with Nc6 first and Bxf3",
+                "e4 e5 Nc3 Nc6 f4 exf4 Nf3 d6 d4 Bg4 Bxf4 Bxf3 gxf3 Nf6 Qd2",
             ),
             (
-                "Quiet Vienna, with Bc5 and Qf6",
-                "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 Qf6 Nd5 Qxf2+ Kd1 d6 Qxg7",
+                "Vienna Gambit, with Nc6 first and g5",
+                "e4 e5 Nc3 Nc6 f4 exf4 Nf3 g5 g3 fxg3 hxg3 Bg7 d4 h6 Be3",
             ),
             (
-                "Quiet Vienna, with Bc5 and g6",
-                "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 g6 Qf3 Nf6 Nge2 d6 d3 Bg4 Qg3",
+                "Vienna Gambit, with Nc6 first, Nf6 and Bb4",
+                "e4 e5 Nc3 Nc6 f4 exf4 Nf3 Nf6 d4 Bb4 Bd3 O-O O-O Bxc3 bxc3 d6 Bxf4",
+            ),
+            (
+                "Vienna Gambit, with Nc6 first, Nf6 and d5",
+                "e4 e5 Nc3 Nc6 f4 exf4 Nf3 Nf6 d4 d5 exd5 Nxd5 Nxd5 Qxd5 Bxf4",
+            ),
+            (
+                "Vienna Gambit, with Nc6 first, exf4 and Bc5",
+                "e4 e5 Nc3 Nc6 f4 exf4 Nf3 Bc5 d4 Bb6 Bxf4 d6 Bb5 Bd7 Qd2",
+            ),
+            (
+                "Vienna Gambit, with Nc6 first, Bc5 and Bb4",
+                "e4 e5 Nc3 Nc6 f4 exf4 Nf3 Bc5 d4 Bb4 Bd3 Bxc3+ bxc3 d6 Bxf4",
+            ),
+            (
+                "Vienna Gambit, with Nc6 first and d6",
+                "e4 e5 Nc3 Nc6 f4 d6 Nf3 Bg4 Bb5 a6 Bxc6+ bxc6 fxe5 dxe5 h3 Bxf3 Qxf3",
+            ),
+            (
+                "Vienna Gambit, with Nc6 first and Bc5",
+                "e4 e5 Nc3 Nc6 f4 Bc5 Nf3 d6 Na4 Bb6 Nxb6 axb6 Bb5 Bd7 d3",
+            ),
+            (
+                "Vienna Gambit, with both knights and Ng6",
+                "e4 e5 Nc3 Nc6 f4 Nf6 fxe5 Nxe5 d4 Ng6 e5 Ng8 Nf3 d6 Bc4 dxe5 Qe2",
+            ),
+            (
+                "Vienna Gambit, with Nc6 first and Bb4",
+                "e4 e5 Nc3 Nc6 f4 Bb4 Nf3 d6 Bb5 Bd7 d3 Nf6 O-O",
             ),
             (
                 "Bc5, with Nc6",
@@ -3451,10 +3479,6 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("vienna-game", "vienna-gambit-d6-nc6", "a6", "mistake"),
         ("vienna-game", "vienna-gambit-d5-nxc3", "Nc6", "mistake"),
         ("vienna-game", "vienna-gambit-d5-nxc3", "O-O", "mistake"),
-        ("vienna-game", "vienna-qg4-qf6", "Qf6", "mistake"),
-        ("vienna-game", "vienna-qg4-qf6", "d6", "mistake"),
-        ("vienna-game", "vienna-bc5-nc6", "Bxd4", "mistake"),
-        ("vienna-game", "vienna-bc5-nf6", "Nf6", "mistake"),
         ("bishops-opening", "bishops-nc6-ng5", "d6", "mistake"),
         ("bishops-opening", "bishops-bc5-nf6-oo", "Nf6", "mistake"),
         ("bishops-opening", "bishops-bc5-nf6-nxe4", "Nxe4", "mistake"),
@@ -3938,6 +3962,19 @@ fn lines_that_rely_on_an_opponents_error_say_so() {
         ("dutch-defense", "dutch-e4-qh5-qe5", "Qf4", "mistake"),
         ("dutch-defense", "dutch-e4-qh5-qd5", "Qd5", "mistake"),
         ("dutch-defense", "dutch-e4-qh5-qd5", "Qf4", "mistake"),
+        ("vienna-game", "vienna-f4-nc6-bg4", "d6", "mistake"),
+        ("vienna-game", "vienna-f4-nc6-bg4", "Bg4", "mistake"),
+        ("vienna-game", "vienna-f4-nc6-bxf3", "Bxf3", "mistake"),
+        ("vienna-game", "vienna-f4-nc6-bxf3", "Nf6", "mistake"),
+        ("vienna-game", "vienna-f4-nc6-nf6-bb4", "O-O", "mistake"),
+        ("vienna-game", "vienna-f4-nc6-nf6-bb4", "Bxc3", "mistake"),
+        ("vienna-game", "vienna-f4-nc6-nf6-bb4", "d6", "mistake"),
+        ("vienna-game", "vienna-f4-nc6-exf4-bc5", "Bc5", "mistake"),
+        ("vienna-game", "vienna-f4-nc6-exf4-bc5", "Bb6", "mistake"),
+        ("vienna-game", "vienna-f4-nc6-exf4-bb4", "Bb4", "mistake"),
+        ("vienna-game", "vienna-f4-nc6-nf6-ng6", "Nf6", "mistake"),
+        ("vienna-game", "vienna-bc5-nc6", "Bxd4", "mistake"),
+        ("vienna-game", "vienna-bc5-nf6", "Nf6", "mistake"),
     ] {
         let opening = opening(id);
         let line = opening.lines.iter().find(|l| l.id == line_id).unwrap();
