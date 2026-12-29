@@ -384,6 +384,8 @@
 
   .tree {
     overflow: auto;
+    /* As for .scrolls in app.css. */
+    background: var(--background) local;
     /* A scrollbar that comes does not make the moves too wide for the room. */
     scrollbar-gutter: stable;
     scroll-behavior: smooth;

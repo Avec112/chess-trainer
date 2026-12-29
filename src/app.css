@@ -185,6 +185,8 @@ button.link:hover {
 .scrolls,
 .page {
   overflow-y: auto;
+  /* WebKitGTK sometimes shows old content through a part that scrolls. `local` paints behind the content itself, and covers it. */
+  background: var(--background) local;
   margin-right: -14px;
   padding-right: 14px;
 }
