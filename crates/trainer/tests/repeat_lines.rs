@@ -340,28 +340,35 @@ fn the_start_screen_counts_due_lines_or_tells_when_the_next_one_is() {
 
 #[test]
 fn nothing_is_suggested_when_every_line_is_learned() {
-    for amount in [Amount::Everything, Amount::ALittle] {
-        let (_, mut trainer) = start();
-        trainer.set_amount(amount).unwrap();
-        // More rounds than there are Lines, so a Line that comes back is noticed.
-        for _ in 0..1000 {
-            let Some(suggestion) = trainer.start_screen().unwrap().line_to_learn else {
-                break;
-            };
-            learn(&mut trainer, &suggestion.line);
-        }
-        assert_eq!(trainer.start_screen().unwrap().line_to_learn, None);
-        for opening in trainer.openings().unwrap() {
-            // The app suggests only some of the Lines when asked for a little.
-            let suggested = match (amount, opening.id.as_str()) {
-                // Five in all, since they share a place in the course.
-                (Amount::ALittle, "italian-game") => 4,
-                (Amount::ALittle, "e4-other-replies") => 1,
-                (Amount::ALittle, _) => opening.lines.min(5),
-                _ => opening.lines,
-            };
-            assert_eq!(opening.learned_lines, suggested, "{}", opening.id);
-        }
+    learn_all_suggested(Amount::Everything);
+}
+
+#[test]
+fn nothing_is_suggested_when_the_lines_of_a_small_amount_are_learned() {
+    learn_all_suggested(Amount::ALittle);
+}
+
+fn learn_all_suggested(amount: Amount) {
+    let (_, mut trainer) = start();
+    trainer.set_amount(amount).unwrap();
+    // More rounds than there are Lines, so a Line that comes back is noticed.
+    for _ in 0..2000 {
+        let Some(suggestion) = trainer.start_screen().unwrap().line_to_learn else {
+            break;
+        };
+        learn(&mut trainer, &suggestion.line);
+    }
+    assert_eq!(trainer.start_screen().unwrap().line_to_learn, None);
+    for opening in trainer.openings().unwrap() {
+        // The app suggests only some of the Lines when asked for a little.
+        let suggested = match (amount, opening.id.as_str()) {
+            // Five in all, since they share a place in the course.
+            (Amount::ALittle, "italian-game") => 4,
+            (Amount::ALittle, "e4-other-replies") => 1,
+            (Amount::ALittle, _) => opening.lines.min(5),
+            _ => opening.lines,
+        };
+        assert_eq!(opening.learned_lines, suggested, "{}", opening.id);
     }
 }
 

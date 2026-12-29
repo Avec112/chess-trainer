@@ -81,7 +81,28 @@ fn a_game_belongs_to_the_opening_it_reaches_last() {
         (black("Nf3 d5 g3 Nf6"), Some("nf3-replies")),
         (black("Nf3 d5 d4 Nf6 c4 e6"), Some("nf3-replies")),
         (black("e3 e5 d4 exd4"), Some("e3-replies")),
-        (black("f4 d5 Nf3 g6"), None),
+        (black("f4 d5 Nf3 g6"), Some("f4-replies")),
+        (black("h4 d5 h5 Nf6"), None),
+    ] {
+        assert_eq!(id(&trainer, game).as_deref(), opening, "{}", game.moves);
+    }
+}
+
+/// The typical position is only in the Lines where the opponent answers as usual.
+#[test]
+fn a_game_in_the_lines_belongs_to_the_opening_without_its_typical_position() {
+    let trainer = trainer_with_whole_lines();
+    for (game, opening) in [
+        (white("d4 e6 Bf4 c5 e3 Nf6"), Some("london-system")),
+        (white("d4 b6 Bf4 Bb7 e3 g6"), Some("london-system")),
+        (white("d4 Nf6 Bf4 d6"), Some("london-system")),
+        (white("d4 e6 c4 b6"), Some("d4-other-replies")),
+        (white("d4 e6 e4 d5"), Some("e4-other-replies")),
+        (white("e4 e5 Nf3 d5 exd5 e4"), Some("italian-game")),
+        (white("e4 e5 Nf3 d6 d4 exd4"), Some("philidor-defense")),
+        // The player leaves before anything belongs to one Opening.
+        (white("e4 e5 Nf3 Nc6 h3 Nf6"), None),
+        (white("d4 e6 h3 d5"), None),
     ] {
         assert_eq!(id(&trainer, game).as_deref(), opening, "{}", game.moves);
     }
@@ -158,7 +179,7 @@ fn openings_the_app_lacks_go_by_their_main_name() {
     let trainer = trainer();
     let alekhine = |name| game(Side::Black, "e4 Nf6 e5 Nd5", name);
     let gambit = |name| game(Side::White, "e4 e5 d4 exd4", name);
-    let bird = game(Side::Black, "f4 d5 Nf3 g6", "Bird Opening");
+    let kadas = game(Side::Black, "h4 d5 h5 Nf6", "Kádas Opening");
     let report = report(
         &trainer,
         &[
@@ -166,7 +187,7 @@ fn openings_the_app_lacks_go_by_their_main_name() {
             (1, alekhine("Alekhine Defense")),
             (1, gambit("Danish Gambit Accepted: Copenhagen Defense")),
             (1, gambit("Danish Gambit Declined")),
-            (1, bird),
+            (1, kadas),
         ],
     );
     let openings: Vec<_> = report
@@ -179,7 +200,7 @@ fn openings_the_app_lacks_go_by_their_main_name() {
         [
             ("Alekhine Defense", Side::Black, RegisterGroup::BlackVsE4, 3),
             ("Danish Gambit", Side::White, RegisterGroup::White, 2),
-            ("Bird Opening", Side::Black, RegisterGroup::BlackVsOther, 1),
+            ("Kádas Opening", Side::Black, RegisterGroup::BlackVsOther, 1),
         ]
     );
 }
@@ -192,20 +213,24 @@ fn an_opening_the_app_has_for_the_other_side_is_not_called_missing() {
         let opening = only(&trainer, game);
         (opening.id, opening.taught_for)
     };
-    let french = "French Defense: Normal Variation";
+    let pirc = "Pirc Defense";
     assert_eq!(
-        taught_for(game(Side::White, "d4 e6 e4 d5", french)),
+        taught_for(game(Side::White, "d4 d6 f3 Nf6 e4", pirc)),
         (None, Some(Side::Black))
     );
     let gambit = "Queen's Gambit Declined";
     assert_eq!(
-        taught_for(game(Side::Black, "d4 e6 c4 d5", gambit)),
+        taught_for(game(Side::Black, "d4 e6 c4 b6", gambit)),
         (None, Some(Side::White))
     );
     let alekhine = game(Side::Black, "e4 Nf6 e5 Nd5", "Alekhine Defense");
     assert_eq!(taught_for(alekhine), (None, None));
 
-    let focus = report(&trainer, &[(20, game(Side::White, "d4 e6 e4 d5", french))]).focus;
+    let focus = report(
+        &trainer,
+        &[(20, game(Side::White, "d4 d6 f3 Nf6 e4", pirc))],
+    )
+    .focus;
     assert!(matches!(
         focus[..],
         [Focus::Missing {

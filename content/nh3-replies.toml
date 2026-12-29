@@ -1,0 +1,64 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "nh3-replies"
+name = "Replies to 1. Nh3"
+eco = "A00"
+article = "https://en.wikipedia.org/wiki/Amar_Opening"
+side = "black"
+group = "black-vs-other"
+shows = 1
+answers = "1. Nh3"
+description = "What to play when White puts a knight on the edge. You take the center, and learn a quick checkmate that punishes White's careless pawn moves."
+
+[[lines]]
+id = "nh3-g3"
+name = "With g3"
+moves = [
+  ["Nh3", "White puts the knight on the edge. This is a mistake, because it does little there."],
+  ["d5", "Take the center. Your bishop on c8 also looks at the knight."],
+  ["g3", "White prepares to put a bishop on g2."],
+  ["e5", "Take the whole center."],
+  ["Bg2", "White develops the bishop and looks at d5."],
+  ["Nc6", "Develop and support your center."],
+  ["O-O", "White castles, but this is a mistake. The king walks into an attack."],
+  ["h5", "Start the attack. White's knight cannot stop the pawn."],
+  ["d3", "White opens the way for the other bishop."],
+  ["h4", "Go on. The h-file will open in front of White's king."],
+]
+
+[[lines]]
+id = "nh3-f4"
+name = "With f4, and a Quick Checkmate"
+moves = [
+  "Nh3", "d5",
+  ["f4", "White opens the king's position, but this is a big mistake."],
+  ["Bxh3", "Take the knight."],
+  ["gxh3", "White takes back, and has no pawn left to block with on g3."],
+  ["e5", "Offer a pawn to open the way for your queen."],
+  ["fxe5", "White takes it, but this is a losing mistake."],
+  ["Qh4#", "Checkmate. The king has nowhere to go, and nothing can block."],
+]
+
+[[lines]]
+id = "nh3-d4"
+name = "With d4"
+moves = [
+  "Nh3", "d5",
+  ["d4", "White takes a share of the center."],
+  ["Nf6", "Develop a knight and guard e4."],
+  ["Nf4", "White brings the knight back into the game."],
+  ["c5", "Attack d4 from the side."],
+  ["e3", "White supports it."],
+  ["Nc6", "Develop and attack d4 again. You have an easy game."],
+]
+
+[[lines]]
+id = "nh3-e3"
+name = "With e3"
+moves = [
+  "Nh3", "d5",
+  ["e3", "White opens the way for the bishop on f1."],
+  ["e5", "Take the whole center."],
+  ["d4", "White attacks e5."],
+  ["Nc6", "Defend it and develop. You are ahead in development."],
+]

@@ -1,0 +1,100 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "d3-replies"
+name = "Replies to 1. d3"
+eco = "A00"
+article = "https://en.wikipedia.org/wiki/Mieses_Opening"
+side = "black"
+group = "black-vs-other"
+shows = 1
+answers = "1. d3"
+description = "What to play when White starts with a small pawn move. You take the center with d5 and e5, and develop your pieces behind it."
+
+[[lines]]
+id = "d3-nf3-g3"
+name = "With Nf3 and g3"
+moves = [
+  ["d3", "White makes a small move and waits."],
+  ["d5", "Take space in the center."],
+  ["Nf3", "White develops and stops e5 for now."],
+  ["Nf6", "Develop a knight and guard e4."],
+  ["g3", "White prepares to put a bishop on g2."],
+  ["Nc6", "Develop your other knight and support e5."],
+  ["Bg2", "White develops the bishop."],
+  ["e5", "Take the whole center."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your bishop and castle next. You have more space."],
+]
+
+[[lines]]
+id = "d3-e4"
+name = "With e4"
+moves = [
+  "d3", "d5",
+  ["e4", "White attacks d5."],
+  ["dxe4", "Take the pawn."],
+  ["dxe4", "White takes back."],
+  ["Qxd1+", "Trade queens. Only the king can take back."],
+  ["Kxd1", "White can no longer castle."],
+  ["Nf6", "Develop and attack e4."],
+  ["f3", "White defends it."],
+  ["e5", "Take your share of the center."],
+  ["Be3", "White develops a bishop."],
+  ["Be6", "Develop yours. You can castle long with check, since White's king stands on the open file."],
+]
+
+[[lines]]
+id = "d3-e3"
+name = "With e3"
+moves = [
+  "d3", "d5",
+  ["e3", "White makes another small move."],
+  ["e5", "Take the whole center."],
+  ["Be2", "White develops the bishop."],
+  ["Nf6", "Develop a knight."],
+  ["Nf3", "White attacks e5."],
+  ["Bd6", "Defend it and develop."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too. You have more space and easy development."],
+]
+
+[[lines]]
+id = "d3-g3"
+name = "With g3"
+moves = [
+  "d3", "d5",
+  ["g3", "White prepares to put a bishop on g2."],
+  ["e5", "Take the whole center."],
+  ["Bg2", "White develops the bishop and looks at d5."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["Nf3", "White attacks e5."],
+  ["Nc6", "Defend it and develop."],
+  ["O-O", "White castles."],
+  ["Be7", "Develop your bishop and castle next. You have more space."],
+]
+
+[[lines]]
+id = "d3-nc3"
+name = "With Nc3"
+moves = [
+  "d3", "d5",
+  ["Nc3", "White develops a knight and looks at d5."],
+  ["e5", "Take the whole center."],
+  ["e4", "White attacks d5."],
+  ["d4", "Go past and chase the knight."],
+  ["Nce2", "White moves it and blocks the bishop on f1."],
+  ["c5", "Support d4. You have much more space."],
+]
+
+[[lines]]
+id = "d3-c3"
+name = "With c3"
+moves = [
+  "d3", "d5",
+  ["c3", "White makes another small move."],
+  ["e5", "Take the whole center."],
+  ["Nd2", "White develops a knight."],
+  ["Nf6", "Develop a knight too."],
+  ["Ngf3", "White attacks e5."],
+  ["Nc6", "Defend it and develop. You have more space."],
+]

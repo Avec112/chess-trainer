@@ -13,3 +13,7 @@ codegen-units = 1
 lto = true
 opt-level = "s"
 strip = true
+
+# Some tests go through every Line, which takes minutes without this.
+[profile.dev.package.trainer]
+opt-level = 1

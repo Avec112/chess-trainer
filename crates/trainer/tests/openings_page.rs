@@ -10,12 +10,13 @@ const FOR_BEGINNERS: [&str; 5] = [
     "caro-kann-defense",
     "queens-pawn-game",
 ];
-const FOR_IMPROVING: [&str; 6] = [
+const FOR_IMPROVING: [&str; 7] = [
     "scotch-game",
     "vienna-game",
     "queens-gambit",
     "english-opening",
     "french-defense",
+    "jobava-london",
     "kings-pawn-game",
 ];
 
@@ -57,7 +58,7 @@ fn each_level_shows_the_openings_that_suit_it() {
         sorted(&[&FOR_BEGINNERS, &FOR_IMPROVING, &others])
     );
     trainer.set_level(Level::Experienced).unwrap();
-    assert_eq!(shown(&trainer).len(), 29, "nothing is folded");
+    assert_eq!(shown(&trainer).len(), 42, "nothing is folded");
 }
 
 #[test]
@@ -159,7 +160,8 @@ fn the_most_played_at_the_level_come_first() {
             "sicilian-defense",
             "caro-kann-defense",
             "pirc-defense",
-            "modern-defense"
+            "modern-defense",
+            "hippopotamus-defense"
         ]
     );
     trainer.set_level(Level::Experienced).unwrap();
@@ -172,7 +174,8 @@ fn the_most_played_at_the_level_come_first() {
             "scandinavian-defense",
             "caro-kann-defense",
             "pirc-defense",
-            "modern-defense"
+            "modern-defense",
+            "hippopotamus-defense"
         ]
     );
 }
@@ -188,6 +191,7 @@ fn answers_to_particular_moves_come_last_and_tell_what_they_answer() {
         [
             ("italian-game", None),
             ("bishops-opening", None),
+            ("four-knights-game", None),
             ("london-system", None),
             ("vienna-game", None),
             ("queens-gambit", None),
@@ -195,10 +199,13 @@ fn answers_to_particular_moves_come_last_and_tell_what_they_answer() {
             ("ruy-lopez", None),
             ("english-opening", None),
             ("kings-gambit", None),
+            ("jobava-london", None),
+            ("stonewall-attack", None),
             ("e4-other-replies", Some("anything but 1...e5")),
             ("petrovs-defense", Some("1. e4 e5 2. Nf3 Nf6")),
             ("philidor-defense", Some("1. e4 e5 2. Nf3 d6")),
             ("englund-gambit", Some("1. d4 e5")),
+            ("d4-other-replies", Some("anything but 1...d5")),
             ("alapin-variation", Some("1. e4 c5")),
         ]
     );
@@ -206,7 +213,13 @@ fn answers_to_particular_moves_come_last_and_tell_what_they_answer() {
         .iter()
         .filter(|o| o.group == RegisterGroup::BlackVsOther);
     let others: Vec<_> = others.map(|o| o.answers.as_deref().unwrap()).collect();
-    assert_eq!(others, ["1. Nf3", "1. e3", "1. c4"]);
+    assert_eq!(
+        others,
+        [
+            "1. Nf3", "1. e3", "1. c4", "1. g3", "1. d3", "1. f4", "1. Nc3", "1. b3", "1. g4",
+            "1. b4", "1. Nh3"
+        ]
+    );
 }
 
 #[test]

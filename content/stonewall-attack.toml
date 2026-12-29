@@ -1,0 +1,483 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "stonewall-attack"
+name = "Stonewall Attack"
+eco = "D00"
+article = "https://en.wikipedia.org/wiki/Stonewall_Attack"
+side = "white"
+group = "white"
+shows = 7
+description = "Build a wall of pawns on c3, d4, e3 and f4, put a knight on e5 and attack the king. The plan is always the same, but your bishop on c1 has to wait."
+
+[[lines]]
+id = "stonewall-main"
+name = "Main Line, with Bd6"
+moves = [
+  ["d4", "Take space in the center."],
+  ["d5", "Black claims an equal share of the center."],
+  ["e3", "Support d4 and open the way for your bishop on f1."],
+  ["Nf6", "Black develops a knight and guards e4."],
+  ["Bd3", "Develop your bishop. It takes control of e4 and points at h7."],
+  ["e6", "Black supports d5, but shuts in the bishop on c8."],
+  ["f4", "Build the Stonewall. With pawns on d4, e3 and f4 you own the square e5."],
+  ["c5", "Black attacks d4 from the side."],
+  ["c3", "Complete the wall. If Black takes on d4, you take back with a pawn."],
+  ["Nc6", "Black develops and attacks d4 again."],
+  ["Nf3", "Develop your knight and look at e5."],
+  ["Bd6", "Black develops the bishop and guards e5."],
+  ["O-O", "Castle. Your rook will soon join the attack."],
+  ["O-O", "Black castles too."],
+  ["Ne5", "Put your knight in the hole. No pawn can chase it easily."],
+  ["Qc7", "Black attacks e5 once more."],
+  ["Nd2", "Develop your other knight. It guards e4 and can go to f3."],
+  ["b6", "Black prepares to bring out the last bishop."],
+  ["Rf3", "Lift the rook. It is on its way to h3."],
+  ["Bb7", "Black develops the bishop, but it looks into its own pawn on d5."],
+  ["Rh3", "Point the rook at h7, together with your bishop. The queen can come to f3 or h5 next."],
+]
+
+[[lines]]
+id = "stonewall-fork"
+name = "Main Line, with Nxe5"
+moves = [
+  "d4", "d5", "e3", "Nf6", "Bd3", "e6", "f4", "c5", "c3", "Nc6", "Nf3", "Bd6", "O-O", "O-O", "Ne5",
+  ["Nxe5", "Black takes your knight, but this is a mistake."],
+  ["fxe5", "Take back and attack bishop and knight at the same time."],
+  ["Bxe5", "Black gets one pawn for the piece."],
+  ["dxe5", "Take the bishop and attack the knight again. You are far ahead."],
+]
+
+[[lines]]
+id = "stonewall-be7"
+name = "With Be7"
+moves = [
+  "d4", "d5", "e3", "Nf6", "Bd3", "e6", "f4",
+  ["Be7", "Black develops the bishop to a safer square, where no pawn can attack it with a fork."],
+  ["Nf3", "Develop your knight and look at e5."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle too."],
+  ["c5", "Black attacks d4 from the side."],
+  ["c3", "Complete the wall."],
+  ["Nc6", "Black develops and attacks d4 again."],
+  ["Ne5", "Put your knight in the hole."],
+  ["Nxe5", "Black trades knights."],
+  ["fxe5", "Take back. Your rook gets an open file, and the pawn chases the knight that defends h7."],
+  ["Nd7", "Black saves the knight, but h7 has lost its defender."],
+  ["Qh5", "Threaten checkmate on h7."],
+  ["g6", "Black must weaken the kingside."],
+  ["Qh3", "Keep your queen near the king. The weak dark squares around it are your target."],
+]
+
+[[lines]]
+id = "stonewall-c5-bg4"
+name = "With c5 and Bg4"
+moves = [
+  "d4", "d5", "e3", "Nf6", "Bd3",
+  ["c5", "Black attacks d4 before playing e6."],
+  ["c3", "Support d4."],
+  ["Nc6", "Black develops and attacks d4 again."],
+  ["f4", "Build the Stonewall and stop e5."],
+  ["Bg4", "Black gets the bishop out in front of the pawns. This is Black's best plan."],
+  ["Nf3", "Block the attack on your queen and develop."],
+  ["e6", "Black supports the center."],
+  ["h3", "Ask the bishop what it wants."],
+  ["Bxf3", "Black trades it. This is a small mistake, because you wanted the queen on f3 anyway."],
+  ["Qxf3", "Take back. You have two bishops, and the wall still stands."],
+]
+
+[[lines]]
+id = "stonewall-nc6-bg4"
+name = "With Nc6 and Bg4"
+moves = [
+  "d4", "d5", "e3", "Nf6", "Bd3",
+  ["Nc6", "Black develops and prepares e5."],
+  ["f4", "Stop e5 and build the Stonewall."],
+  ["Bg4", "Black gets the bishop out before playing e6."],
+  ["Nf3", "Block the attack on your queen and develop."],
+  ["e6", "Black supports d5."],
+  ["O-O", "Castle."],
+  ["Bd6", "Black develops the bishop and guards e5."],
+  ["c4", "Attack d5. Black's knight blocks the c-pawn, so there is no c5 to fear."],
+  ["O-O", "Black castles."],
+  ["Nc3", "Develop and attack d5 once more. Here you play in the center instead of on the kingside."],
+]
+
+[[lines]]
+id = "stonewall-nc6-nb4"
+name = "With Nb4"
+moves = [
+  "d4", "d5", "e3", "Nf6", "Bd3", "Nc6", "f4",
+  ["Nb4", "Black goes after your good bishop."],
+  ["Nf3", "Let it happen and develop. Black spends three moves on this trade."],
+  ["Nxd3+", "Black takes the bishop."],
+  ["cxd3", "Take back with the pawn. It guards e4 and opens the c-file."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["O-O", "Castle. Your center is solid, and you can play Nc3 and Bd2 next."],
+]
+
+[[lines]]
+id = "stonewall-nc6-e6"
+name = "With Nc6 and e6"
+moves = [
+  "d4", "d5", "e3", "Nf6", "Bd3", "Nc6", "f4",
+  ["e6", "Black supports d5, but shuts in the bishop on c8."],
+  ["Nf3", "Develop your knight and look at e5."],
+  ["Bd6", "Black develops the bishop and guards e5."],
+  ["O-O", "Castle."],
+  ["O-O", "Black castles too."],
+  ["c3", "Support d4 and take b4 away from the knight."],
+  ["Bd7", "Black develops the bishop, but it has nothing to do there."],
+  ["Ne5", "Put your knight in the hole. Your attack can begin."],
+]
+
+[[lines]]
+id = "stonewall-bg4"
+name = "With an Early Bg4"
+moves = [
+  "d4", "d5", "e3", "Nf6", "Bd3",
+  ["Bg4", "Black attacks your queen at once."],
+  ["f3", "Chase the bishop. The Stonewall can wait."],
+  ["Bh5", "Black keeps the bishop on the same diagonal."],
+  ["Ne2", "Develop, on the way to f4."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["Nf4", "Attack the bishop."],
+  ["Bg6", "Black lets you trade."],
+  ["Nxg6", "Take it. Now only you have two bishops."],
+  ["hxg6", "Black takes back."],
+  ["c3", "Support d4. Next comes Nd2, and then e4."],
+]
+
+[[lines]]
+id = "stonewall-g6"
+name = "With g6"
+moves = [
+  "d4", "d5", "e3", "Nf6", "Bd3",
+  ["g6", "Black blocks your bishop's way to h7."],
+  ["f4", "Build the Stonewall. It also shuts out the bishop that is coming to g7."],
+  ["Bg7", "Black develops the bishop, but it looks at your wall."],
+  ["Nf3", "Develop your knight and look at e5."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle too."],
+  ["c5", "Black attacks d4 from the side."],
+  ["c3", "Complete the wall."],
+  ["Nc6", "Black develops and attacks d4 again."],
+  ["Ne5", "Put your knight in the hole and keep the long diagonal closed."],
+]
+
+[[lines]]
+id = "stonewall-bf5-nc6"
+name = "With Bf5, e6 and Nc6"
+moves = [
+  "d4", "d5", "e3",
+  ["Bf5", "Black brings the bishop out before e6. It would stop your attack on h7."],
+  ["Bd3", "Offer to trade it at once."],
+  ["Bxd3", "Black trades bishops."],
+  ["Qxd3", "Take back with the queen. It is ready to go to b5."],
+  ["e6", "Black opens the way for the other bishop, but has lost the defender of b7."],
+  ["Qb5+", "Give check and attack b7 at the same time."],
+  ["Nc6", "Black blocks, but this is a mistake."],
+  ["Qxb7", "Take the pawn and attack the knight."],
+  ["Nb4", "Black saves the knight and threatens Nxc2+."],
+  ["Qb5+", "Give check and attack the knight."],
+  ["c6", "Black attacks your queen, but this is a mistake. The knight is still in danger."],
+  ["Qa4", "Keep attacking the knight and defend c2. You are a pawn ahead, and Black is in trouble."],
+]
+
+[[lines]]
+id = "stonewall-bf5-bg6"
+name = "With Bf5 and Bg6"
+moves = [
+  "d4", "d5", "e3", "Bf5", "Bd3",
+  ["Bg6", "Black lets you decide about the trade."],
+  ["Nf3", "Develop first."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["O-O", "Castle."],
+  ["Nf6", "Black develops and guards e4."],
+  ["Ne5", "Put your knight on its best square, where it also attacks the bishop."],
+  ["Nbd7", "Black wants to trade your knight."],
+  ["f4", "Support it. You have your Stonewall after all, and can take on g6 when it suits you."],
+]
+
+[[lines]]
+id = "stonewall-e6-bd6"
+name = "With e6 and an Early Bd6"
+moves = [
+  "d4", "d5", "e3",
+  ["e6", "Black supports d5, but shuts in the bishop on c8."],
+  ["Bd3", "Develop your bishop and point it at h7."],
+  ["Bd6", "Black develops the bishop and guards e5."],
+  ["f4", "Build the Stonewall and shut the bishop out."],
+  ["Nf6", "Black develops a knight and guards e4."],
+  ["Nf3", "Develop your knight and look at e5."],
+  ["c5", "Black attacks d4 from the side."],
+  ["c3", "Complete the wall. Castle next, and then play Ne5."],
+]
+
+[[lines]]
+id = "stonewall-nf6-g6"
+name = "Without d5, with g6"
+moves = [
+  "d4",
+  ["Nf6", "Black develops a knight and keeps the pawns secret."],
+  ["e3", "Support d4 and open the way for your bishop."],
+  ["g6", "Black prepares to put the bishop on g7."],
+  ["Bd3", "Develop your bishop and prepare e4."],
+  ["Bg7", "Black develops the bishop."],
+  ["Nf3", "Develop your knight. Wait with f4 until you see a pawn on d5."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle too."],
+  ["d6", "Black does not fight for e4."],
+  ["e4", "Then take the whole center. The Stonewall is only for when Black has a pawn on d5."],
+  ["Nbd7", "Black prepares e5."],
+  ["c3", "Support d4. You have a strong center and a safe king."],
+]
+
+[[lines]]
+id = "stonewall-nf6-b6"
+name = "Without d5, with b6"
+moves = [
+  "d4", "Nf6", "e3",
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Bd3", "Develop your bishop and take control of e4."],
+  ["b6", "Black wants to put a bishop on b7, but gives you the center."],
+  ["e4", "Take it."],
+  ["Bb7", "Black attacks e4."],
+  ["Qe2", "Defend e4. You have the whole center, and your pieces come out easily."],
+]
+
+[[lines]]
+id = "stonewall-nf6-c5"
+name = "Without d5, with c5"
+moves = [
+  "d4", "Nf6", "e3",
+  ["c5", "Black attacks d4 at once."],
+  ["c3", "Support d4 with a pawn."],
+  ["cxd4", "Black trades pawns."],
+  ["exd4", "Take back. This opens the way for your bishop on c1."],
+  ["e6", "Black opens the way for the bishop on f8."],
+  ["Bd3", "Develop your bishop and point it at h7."],
+  ["d5", "Black takes a share of the center."],
+  ["Nf3", "Develop your knight. With your bishop on c1 free, you do not need f4 here."],
+]
+
+[[lines]]
+id = "stonewall-nf6-e6-c5"
+name = "With e6, c5 and a Late d5"
+moves = [
+  "d4", "Nf6", "e3", "e6", "Bd3",
+  ["c5", "Black attacks d4 from the side."],
+  ["c3", "Support d4."],
+  ["d5", "Black puts a pawn on d5 after all."],
+  ["f4", "That is the signal for the Stonewall. Next come Nf3, castling and Ne5."],
+]
+
+[[lines]]
+id = "stonewall-early-nc6-bf5"
+name = "With an Early Nc6 and Bf5"
+moves = [
+  "d4", "d5", "e3",
+  ["Nc6", "Black develops and prepares e5."],
+  ["f4", "Stop e5 at once."],
+  ["Bf5", "Black takes the diagonal your bishop wanted."],
+  ["Nf3", "Develop your knight and look at e5."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["Bb5", "Use another square. Your bishop pins the knight to the king."],
+  ["Nf6", "Black develops the other knight."],
+  ["O-O", "Castle."],
+  ["Be7", "Black gets ready to castle."],
+  ["Ne5", "Attack the pinned knight once more. Your wall holds the knight on e5 firmly in place."],
+]
+
+[[lines]]
+id = "stonewall-early-nc6-bg4"
+name = "With an Early Nc6 and Ne4"
+moves = [
+  "d4", "d5", "e3", "Nc6", "f4",
+  ["Nf6", "Black develops and guards e4."],
+  ["Bd3", "Develop your bishop and take control of e4."],
+  ["Bg4", "Black gets the bishop out before playing e6."],
+  ["Nf3", "Block the attack on your queen and develop."],
+  ["Ne4", "Black jumps in too early. This is a small mistake."],
+  ["c4", "Attack d5, the pawn that supports the knight."],
+]
+
+[[lines]]
+id = "stonewall-bf5-nd7"
+name = "With Bf5, e6 and Nd7"
+moves = [
+  "d4", "d5", "e3", "Bf5", "Bd3", "Bxd3", "Qxd3", "e6", "Qb5+",
+  ["Nd7", "Black blocks the check and gives up the pawn."],
+  ["Qxb7", "Take it."],
+  ["c5", "Black attacks your center and hopes to trap the queen."],
+  ["Nf3", "Develop your knight."],
+  ["Ngf6", "Black develops."],
+  ["Qa6", "Bring your queen out before it gets trapped. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "stonewall-bf5-nf6"
+name = "With Bf5 and Nf6"
+moves = [
+  "d4", "d5", "e3", "Bf5", "Bd3", "Bxd3", "Qxd3",
+  ["Nf6", "Black develops and guards e4, but forgets b7."],
+  ["Qb5+", "Give check and attack b7 at the same time."],
+  ["Nbd7", "Black blocks the check."],
+  ["Qxb7", "Take the pawn."],
+  ["c5", "Black attacks your center and hopes to trap the queen."],
+  ["Nf3", "Develop your knight."],
+  ["e6", "Black opens the way for the other bishop."],
+  ["Qa6", "Bring your queen out before it gets trapped. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "stonewall-bf5-early-nc6"
+name = "With Bf5 and Nc6"
+moves = [
+  "d4", "d5", "e3", "Bf5", "Bd3", "Bxd3", "Qxd3",
+  ["Nc6", "Black develops and blocks your queen's check on b5."],
+  ["Nf3", "Develop your knight and look at e5."],
+  ["e6", "Black supports d5."],
+  ["O-O", "Castle."],
+  ["Nf6", "Black develops the other knight."],
+  ["c4", "Attack d5. Without bishops on the light squares, the center is a better target than the king."],
+]
+
+[[lines]]
+id = "stonewall-bf5-e6"
+name = "With Bf5, and a Trade on f5"
+moves = [
+  "d4", "d5", "e3", "Bf5", "Bd3",
+  ["e6", "Black defends the bishop and lets you trade."],
+  ["Bxf5", "Take it, so Black gets two pawns on the f-file."],
+  ["exf5", "Black takes back."],
+  ["Qd3", "Attack the pawn on f5."],
+  ["Qd7", "Black defends it and stops Qb5+."],
+  ["Ne2", "Develop your knight. It can go to f4 or g3 and put pressure on d5 or f5."],
+  ["Nf6", "Black develops and guards e4."],
+  ["O-O", "Castle. Black's pawns on the f-file are a lasting weakness."],
+]
+
+[[lines]]
+id = "stonewall-early-c5"
+name = "With an Early c5"
+moves = [
+  "d4", "d5", "e3",
+  ["c5", "Black attacks d4 on move two."],
+  ["c3", "Support d4 with a pawn."],
+  ["Nf6", "Black develops and guards e4."],
+  ["Bd3", "Develop your bishop and point it at h7."],
+  ["e6", "Black supports d5, but shuts in the bishop on c8."],
+  ["f4", "That is the signal for the Stonewall. Next come Nf3, castling and Ne5."],
+  ["Nc6", "Black develops and attacks d4 again."],
+  ["Nf3", "Develop your knight and look at e5."],
+  ["Be7", "Black develops the bishop and gets ready to castle."],
+  ["O-O", "Castle."],
+  ["O-O", "Black castles too."],
+  ["Ne5", "Put your knight in the hole."],
+]
+
+[[lines]]
+id = "stonewall-nf6-d6"
+name = "Without d5, with d6"
+moves = [
+  "d4", "Nf6", "e3",
+  ["d6", "Black guards e5 and does not fight for e4."],
+  ["Bd3", "Develop your bishop and prepare e4."],
+  ["g6", "Black prepares to put the bishop on g7."],
+  ["e4", "Take the whole center. The Stonewall is only for when Black has a pawn on d5."],
+  ["Bg7", "Black develops the bishop."],
+  ["Nf3", "Develop your knight and support d4."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle too. You have a strong center and a safe king."],
+]
+
+[[lines]]
+id = "stonewall-e6-first"
+name = "With e6 First"
+moves = [
+  "d4",
+  ["e6", "Black opens the way for the bishop on f8 and waits."],
+  ["e3", "Support d4 and open the way for your bishop."],
+  ["d5", "Black puts a pawn on d5. That makes the Stonewall a good choice."],
+  ["Bd3", "Develop your bishop and point it at h7."],
+  ["Nf6", "Black develops and guards e4."],
+  ["f4", "Build the Stonewall. With pawns on d4, e3 and f4 you own the square e5."],
+  ["c5", "Black attacks d4 from the side."],
+  ["c3", "Complete the wall. If Black takes on d4, you take back with a pawn."],
+  ["Nc6", "Black develops and attacks d4 again."],
+  ["Nf3", "Develop your knight and look at e5."],
+  ["Bd6", "Black develops the bishop and guards e5."],
+  ["O-O", "Castle. Your rook will soon join the attack."],
+  ["O-O", "Black castles too."],
+  ["Ne5", "Put your knight in the hole. No pawn can chase it easily."],
+]
+
+[[lines]]
+id = "stonewall-c6-first"
+name = "With c6 First"
+moves = [
+  "d4",
+  ["c6", "Black prepares d5."],
+  ["e3", "Support d4 and open the way for your bishop."],
+  ["d5", "Black puts a pawn on d5. That makes the Stonewall a good choice."],
+  ["Bd3", "Develop your bishop and point it at h7."],
+  ["Nf6", "Black develops and guards e4."],
+  ["f4", "Build the Stonewall."],
+  ["Bg4", "Black gets the bishop out before playing e6."],
+  ["Nf3", "Block the attack on your queen and develop."],
+  ["e6", "Black supports the center."],
+  ["O-O", "Castle. Next come c3, Nd2 and Ne5."],
+]
+
+[[lines]]
+id = "stonewall-d6-first"
+name = "Without d5, with d6 First"
+moves = [
+  "d4",
+  ["d6", "Black guards e5 and does not fight for e4."],
+  ["e3", "Support d4 and open the way for your bishop."],
+  ["Nf6", "Black develops and stops e4 for now."],
+  ["Bd3", "Develop your bishop and prepare e4."],
+  ["g6", "Black prepares to put the bishop on g7."],
+  ["e4", "Take the whole center. The Stonewall is only for when Black has a pawn on d5."],
+  ["Bg7", "Black develops the bishop."],
+  ["Nf3", "Develop your knight and support d4."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle too. You have a strong center and a safe king."],
+]
+
+[[lines]]
+id = "stonewall-g6-first"
+name = "Without d5, with g6 First"
+moves = [
+  "d4",
+  ["g6", "Black prepares to put the bishop on g7."],
+  ["e3", "Support d4 and open the way for your bishop."],
+  ["Bg7", "Black develops the bishop."],
+  ["Bd3", "Develop your bishop and prepare e4."],
+  ["Nf6", "Black develops and guards e4."],
+  ["Nf3", "Develop your knight. Wait with f4 until you see a pawn on d5."],
+  ["O-O", "Black castles."],
+  ["O-O", "Castle too."],
+  ["d6", "Black does not fight for e4."],
+  ["e4", "Then take the whole center. The Stonewall is only for when Black has a pawn on d5."],
+]
+
+[[lines]]
+id = "stonewall-nc6-first"
+name = "With Nc6 First"
+moves = [
+  "d4",
+  ["Nc6", "Black develops the knight first and prepares e5."],
+  ["e3", "Support d4 and open the way for your bishop."],
+  ["d5", "Black puts a pawn on d5. That makes the Stonewall a good choice."],
+  ["f4", "Stop e5 at once."],
+  ["Nf6", "Black develops and guards e4."],
+  ["Bd3", "Develop your bishop and take control of e4."],
+  ["Bg4", "Black gets the bishop out before playing e6."],
+  ["Nf3", "Block the attack on your queen and develop."],
+  ["e6", "Black supports d5."],
+  ["O-O", "Castle."],
+  ["Bd6", "Black develops the bishop and guards e5."],
+  ["c4", "Attack d5. Black's knight blocks the c-pawn, so there is no c5 to fear."],
+]

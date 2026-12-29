@@ -1,0 +1,107 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "g4-replies"
+name = "Replies to 1. g4"
+eco = "A00"
+article = "https://en.wikipedia.org/wiki/Grob%27s_Attack"
+side = "black"
+group = "black-vs-other"
+shows = 1
+answers = "1. g4"
+description = "What to play when White starts with 1. g4. You attack the pawn at once, and get a better game against every reply."
+
+[[lines]]
+id = "g4-c4-cxd5"
+name = "With c4 and Qxb7"
+moves = [
+  ["g4", "White starts with a mistake. The pawn is weak, and so is the kingside."],
+  ["d5", "Take the center and attack the pawn on g4 with your bishop."],
+  ["Bg2", "White gives up the pawn and looks at d5."],
+  ["Bxg4", "Take it."],
+  ["c4", "White attacks d5, to open the way for the bishop on g2."],
+  ["c6", "Defend it."],
+  ["cxd5", "White trades pawns."],
+  ["cxd5", "Take back."],
+  ["Qb3", "White attacks b7 and d5."],
+  ["Nf6", "Develop and defend d5. That pawn is worth more than b7."],
+  ["Qxb7", "White takes a pawn, but the queen is far from home."],
+  ["Nbd7", "Develop and defend your rook with the queen. You are far ahead in development."],
+]
+
+[[lines]]
+id = "g4-c4-qb3"
+name = "With c4 and Qb3"
+moves = [
+  "g4", "d5", "Bg2", "Bxg4", "c4", "c6",
+  ["Qb3", "White attacks b7 at once."],
+  ["e6", "Defend d5 and open the way for your bishop."],
+  ["Qxb7", "White wins the pawn back."],
+  ["Nd7", "Develop. If White takes on c6 too, Rc8 chases the queen and you win still more time."],
+]
+
+[[lines]]
+id = "g4-e3"
+name = "With e3"
+moves = [
+  "g4", "d5",
+  ["e3", "White defends the pawn with the queen."],
+  ["e5", "Take the whole center."],
+  ["Bg2", "White develops the bishop."],
+  ["Nc6", "Develop and support your center."],
+  ["h3", "White defends g4."],
+  ["Be6", "Develop your bishop and defend d5."],
+  ["d3", "White opens the way for the other bishop."],
+  ["Qd7", "Prepare to castle long. White's king will not find a safe home on the kingside."],
+]
+
+[[lines]]
+id = "g4-g5"
+name = "With g5"
+moves = [
+  "g4", "d5",
+  ["g5", "White moves the same pawn again."],
+  ["e5", "Take the whole center."],
+  ["d4", "White attacks it."],
+  ["exd4", "Trade pawns, so the queen must come out."],
+  ["Qxd4", "White takes back."],
+  ["Nc6", "Develop and attack the queen."],
+  ["Qa4", "White moves it again."],
+  ["Bd6", "Develop your bishop. You are far ahead in development."],
+]
+
+[[lines]]
+id = "g4-h3"
+name = "With h3"
+moves = [
+  "g4", "d5",
+  ["h3", "White defends the pawn."],
+  ["e5", "Take the whole center."],
+  ["Bg2", "White attacks d5."],
+  ["Nc6", "Develop. Your queen defends d5."],
+  ["d4", "White attacks e5."],
+  ["exd4", "Take the pawn. White's king has few safe squares, so open lines are good for you."],
+]
+
+[[lines]]
+id = "g4-c3"
+name = "With c3"
+moves = [
+  "g4", "d5", "Bg2", "Bxg4",
+  ["c3", "White prepares Qb3, but this is a mistake. It is too slow."],
+  ["e5", "Take the whole center."],
+  ["d4", "White attacks it."],
+  ["exd4", "Trade pawns."],
+  ["cxd4", "White takes back."],
+  ["Nc6", "Develop and attack d4. You are a pawn ahead."],
+]
+
+[[lines]]
+id = "g4-c4-bxd5"
+name = "With c4 and Bxd5"
+moves = [
+  "g4", "d5", "Bg2", "Bxg4", "c4", "c6", "cxd5", "cxd5", "Qb3", "Nf6",
+  ["Bxd5", "White takes a pawn, but this is a big mistake."],
+  ["Qxd5", "Take the bishop. White's queen can take yours, but your knight takes back."],
+  ["Qxd5", "White trades queens."],
+  ["Nxd5", "Take back. You are a whole bishop ahead."],
+]

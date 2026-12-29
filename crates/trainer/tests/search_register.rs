@@ -35,10 +35,18 @@ fn an_opening_is_found_by_any_part_of_its_name() {
         );
     }
     assert_eq!(ids(&trainer, "caro kann")[0], "caro-kann-defense");
-    assert_eq!(ids(&trainer, "english"), ["english-opening", "c4-replies"]);
+    assert_eq!(
+        ids(&trainer, "english"),
+        ["english-opening", "d4-other-replies", "c4-replies"]
+    );
     assert_eq!(
         ids(&trainer, "queens gambit"),
-        ["queens-gambit", "queens-pawn-game", "nf3-replies"]
+        [
+            "queens-gambit",
+            "d4-other-replies",
+            "queens-pawn-game",
+            "nf3-replies"
+        ]
     );
     assert_eq!(
         ids(&trainer, "queen’s gambit"),

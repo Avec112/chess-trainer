@@ -232,7 +232,13 @@ fn every_opening_the_move_belongs_to_is_named() {
 
     assert_eq!(
         play_wrong_move(&mut trainer, "d2", "d4"),
-        ["Queen's Gambit", "London System"]
+        [
+            "Queen's Gambit",
+            "London System",
+            "Jobava London System",
+            "Stonewall Attack",
+            "Other Replies to 1. d4"
+        ]
     );
 }
 

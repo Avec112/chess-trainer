@@ -1,0 +1,113 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "b4-replies"
+name = "Replies to 1. b4"
+eco = "A00"
+article = "https://en.wikipedia.org/wiki/Sokolsky_Opening"
+side = "black"
+group = "black-vs-other"
+shows = 1
+answers = "1. b4"
+description = "What to play when White starts with 1. b4. You trade your pawn on e5 for the one on b4, and get a strong center and quick development."
+
+[[lines]]
+id = "b4-nf3"
+name = "With Nf3 and e3"
+moves = [
+  ["b4", "White takes space on the side. It is a small mistake, because the pawn has no support."],
+  ["e5", "Take the center and attack the pawn on b4 with your bishop."],
+  ["Bb2", "White attacks e5 instead of defending b4."],
+  ["Bxb4", "Trade your e-pawn for the b-pawn."],
+  ["Bxe5", "White takes back."],
+  ["Nf6", "Develop a knight and defend g7."],
+  ["Nf3", "White develops a knight."],
+  ["O-O", "Castle."],
+  ["e3", "White opens the way for the other bishop."],
+  ["d5", "Take the center. You are ahead in development."],
+  ["Be2", "White gets ready to castle."],
+  ["c5", "Take more space. Your bishop on b4 can always go back to a5."],
+  ["O-O", "White castles."],
+  ["Nc6", "Develop and attack the bishop on e5."],
+]
+
+[[lines]]
+id = "b4-e3-c4"
+name = "With e3 and c4"
+moves = [
+  "b4", "e5", "Bb2", "Bxb4", "Bxe5", "Nf6",
+  ["e3", "White opens the way for the other bishop."],
+  ["O-O", "Castle."],
+  ["Nf3", "White develops a knight."],
+  ["d5", "Take the center. You are ahead in development."],
+  ["c4", "White attacks d5."],
+  ["Nc6", "Develop and attack the bishop on e5."],
+]
+
+[[lines]]
+id = "b4-a3"
+name = "With a3"
+moves = [
+  "b4", "e5", "Bb2", "Bxb4", "Bxe5", "Nf6",
+  ["a3", "White chases your bishop."],
+  ["Be7", "Move it back to a safe square. It still protects your king."],
+  ["e3", "White opens the way for the other bishop."],
+  ["O-O", "Castle."],
+  ["Nf3", "White develops a knight."],
+  ["d5", "Take the center. You are ahead in development."],
+]
+
+[[lines]]
+id = "b4-c3"
+name = "With c3"
+moves = [
+  "b4", "e5", "Bb2", "Bxb4", "Bxe5", "Nf6",
+  ["c3", "White chases your bishop and blocks the other one."],
+  ["Be7", "Move it back to a safe square."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["O-O", "Castle."],
+  ["Nf3", "White develops a knight."],
+  ["d5", "Take the center. You are ahead in development."],
+]
+
+[[lines]]
+id = "b4-c4"
+name = "With an Early c4"
+moves = [
+  "b4", "e5", "Bb2", "Bxb4", "Bxe5", "Nf6",
+  ["c4", "White takes control of d5."],
+  ["O-O", "Castle."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Nc6", "Develop and attack the bishop on e5."],
+  ["Bb2", "White has to move it again."],
+  ["d5", "Open the center while White's king is still there."],
+]
+
+[[lines]]
+id = "b4-b5"
+name = "With b5"
+moves = [
+  "b4", "e5",
+  ["b5", "White saves the pawn, but uses another move on it."],
+  ["d5", "Take the whole center."],
+  ["Bb2", "White attacks e5."],
+  ["Bd6", "Defend it and develop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Nf6", "Develop a knight."],
+  ["Nf3", "White attacks e5 again."],
+  ["Qe7", "Defend it once more and prepare to castle. You have the whole center."],
+]
+
+[[lines]]
+id = "b4-b4-a3"
+name = "With an Early a3"
+moves = [
+  "b4", "e5",
+  ["a3", "White defends b4."],
+  ["d5", "Take the whole center."],
+  ["Bb2", "White attacks e5."],
+  ["Bd6", "Defend it and develop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Nf6", "Develop a knight."],
+  ["Nf3", "White attacks e5 again."],
+  ["Qe7", "Defend it once more and prepare to castle. You have the whole center."],
+]

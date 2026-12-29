@@ -1,0 +1,80 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "f4-replies"
+name = "Replies to 1. f4"
+eco = "A02"
+article = "https://en.wikipedia.org/wiki/Bird%27s_Opening"
+side = "black"
+group = "black-vs-other"
+shows = 1
+answers = "1. f4"
+description = "What to play against 1. f4, Bird's Opening. You take the center with d5, and put your bishop on g7, where it looks past White's pawns."
+
+[[lines]]
+id = "f4-d4"
+name = "With d4 and Bd3"
+moves = [
+  ["f4", "White takes control of e5 from the side. This is Bird's Opening."],
+  ["d5", "Take space in the center."],
+  ["Nf3", "White develops and guards e5 again."],
+  ["g6", "Prepare to put your bishop on g7, where White's pawn on f4 does not block it."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["Bg7", "Develop the bishop. It controls e5."],
+  ["d4", "White builds a wall of pawns."],
+  ["Nf6", "Develop a knight and look at e4."],
+  ["Bd3", "White develops the bishop and guards e4."],
+  ["O-O", "Castle."],
+  ["O-O", "White castles too."],
+  ["c5", "Attack d4 from the side."],
+  ["c3", "White supports it."],
+  ["b6", "Prepare Ba6, which trades White's good bishop."],
+]
+
+[[lines]]
+id = "f4-be2"
+name = "With Be2 and d3"
+moves = [
+  "f4", "d5", "Nf3", "g6", "e3", "Bg7",
+  ["Be2", "White gets ready to castle."],
+  ["Nf6", "Develop a knight and look at e4."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too."],
+  ["d3", "White prepares e4."],
+  ["c5", "Take more space in the center."],
+  ["Qe1", "White wants to bring the queen to the kingside."],
+  ["Nc6", "Develop your other knight. You are ready to answer e4, and d4 can become strong."],
+]
+
+[[lines]]
+id = "f4-g3"
+name = "With g3"
+moves = [
+  "f4", "d5", "Nf3", "g6",
+  ["g3", "White prepares to put a bishop on g2."],
+  ["Bg7", "Develop your bishop. It controls e5."],
+  ["Bg2", "White develops the bishop."],
+  ["Nf6", "Develop a knight and defend d5."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle too."],
+  ["d3", "White prepares e4."],
+  ["c5", "Take more space in the center."],
+  ["c3", "White wants to stop your bishop."],
+  ["Nc6", "Develop your other knight. You control more of the center."],
+]
+
+[[lines]]
+id = "f4-d4-c4"
+name = "With an Early d4 and c4"
+moves = [
+  "f4", "d5",
+  ["d4", "White builds a wall of pawns, but leaves e4 to you."],
+  ["g6", "Prepare to put your bishop on g7."],
+  ["e3", "White opens the way for the bishop on f1."],
+  ["Bg7", "Develop your bishop."],
+  ["Nf3", "White develops a knight."],
+  ["Nf6", "Develop a knight and look at e4."],
+  ["c4", "White attacks d5."],
+  ["c5", "Attack d4 in return."],
+  ["cxd5", "White takes a pawn."],
+  ["O-O", "Castle first. You win the pawn back soon, and White's pawns have left holes."],
+]

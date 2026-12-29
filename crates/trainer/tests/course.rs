@@ -20,7 +20,7 @@ fn the_course_has_its_openings_in_order() {
             (3, "queens-pawn-game")
         ]
     );
-    assert_eq!(openings.len(), 29, "the others are still in the register");
+    assert_eq!(openings.len(), 42, "the others are still in the register");
 }
 
 fn suggestion(trainer: &Trainer) -> Option<LineToLearn> {

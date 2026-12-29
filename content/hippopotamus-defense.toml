@@ -1,0 +1,299 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "hippopotamus-defense"
+name = "Hippopotamus Defense"
+eco = "B06"
+article = "https://en.wikipedia.org/wiki/Hippopotamus_Defence"
+side = "black"
+group = "black-vs-e4"
+shows = 8
+description = "Put your pawns on the third row from your side and your pieces behind them, and wait. You can play the same setup against almost everything, but White gets more space."
+
+[[lines]]
+id = "hippo-bc4"
+name = "With Bc4 and Qd2"
+moves = [
+  ["e4", "White takes space in the center."],
+  ["g6", "Prepare to put your bishop on g7."],
+  ["d4", "White takes the whole center."],
+  ["Bg7", "Develop the bishop. It looks at d4."],
+  ["Nf3", "White develops a knight."],
+  ["d6", "Stop White from pushing to e5 so easily."],
+  ["Bc4", "White looks at f7."],
+  ["e6", "Shut that bishop out. This is the start of the Hippopotamus."],
+  ["O-O", "White castles."],
+  ["Ne7", "Develop the knight here, so your bishop keeps its diagonal."],
+  ["Nc3", "White develops the other knight."],
+  ["h6", "Keep White's pieces away from g5."],
+  ["Be3", "White develops the last bishop."],
+  ["b6", "Prepare to put your other bishop on b7."],
+  ["Qd2", "White looks at h6, so do not castle yet."],
+  ["Bb7", "Develop the bishop and look at e4."],
+  ["d5", "White goes forward."],
+  ["e5", "Close the center. White's bishop on c4 now looks at its own pawn, and you can play f5 later."],
+]
+
+[[lines]]
+id = "hippo-nc3-be3"
+name = "With Nc3, Be3 and Qd2"
+moves = [
+  "e4", "g6", "d4", "Bg7", "Nf3", "d6",
+  ["Nc3", "White develops the other knight."],
+  ["e6", "Build the wall."],
+  ["Be3", "White prepares Qd2."],
+  ["Ne7", "Develop without blocking your bishop."],
+  ["Qd2", "White wants to trade bishops with Bh6."],
+  ["h6", "Stop it."],
+  ["Be2", "White gets ready to castle."],
+  ["b6", "Prepare to put your other bishop on b7."],
+  ["O-O", "White castles."],
+  ["Bb7", "Develop the bishop and look at e4."],
+  ["Rfe1", "White supports e4."],
+  ["Nd7", "The Hippopotamus is ready. Wait for White to choose a plan, and then strike with c5, e5 or d5."],
+]
+
+[[lines]]
+id = "hippo-bc4-c3"
+name = "With Bc4 and c3"
+moves = [
+  "e4", "g6", "d4", "Bg7", "Nf3", "d6", "Bc4", "e6", "O-O", "Ne7",
+  ["c3", "White supports d4."],
+  ["h6", "Keep White's pieces away from g5."],
+  ["Re1", "White supports e4."],
+  ["b6", "Prepare to put your other bishop on b7."],
+  ["Nbd2", "White develops the last knight."],
+  ["Bb7", "Develop the bishop and look at e4."],
+  ["Bb3", "White moves the bishop to safety in advance."],
+  ["Nd7", "Your setup is complete. Strike with c5 or e5 when you are ready."],
+]
+
+[[lines]]
+id = "hippo-c3-bd3"
+name = "With c3 and Bd3"
+moves = [
+  "e4", "g6", "d4", "Bg7", "Nf3", "d6",
+  ["c3", "White supports d4."],
+  ["e6", "Build the wall."],
+  ["Bd3", "White develops the bishop and guards e4."],
+  ["Ne7", "Develop without blocking your bishop."],
+  ["O-O", "White castles."],
+  ["h6", "Keep White's pieces away from g5."],
+  ["Nbd2", "White develops the other knight."],
+  ["b6", "Prepare to put your other bishop on b7."],
+  ["Re1", "White supports e4."],
+  ["Bb7", "Develop the bishop and look at e4."],
+  ["Nf1", "White brings the knight to the kingside."],
+  ["Nd7", "Your setup is complete. The break c5 attacks White's center."],
+]
+
+[[lines]]
+id = "hippo-c4"
+name = "With c4"
+moves = [
+  "e4", "g6", "d4", "Bg7",
+  ["c4", "White takes even more space."],
+  ["d6", "Stop White from pushing to e5 so easily."],
+  ["Nc3", "White develops a knight."],
+  ["e6", "Build the wall."],
+  ["Nf3", "White develops the other knight."],
+  ["Ne7", "Develop without blocking your bishop."],
+  ["Be2", "White gets ready to castle."],
+  ["h6", "Keep White's pieces away from g5."],
+  ["O-O", "White castles."],
+  ["b6", "Prepare to put your other bishop on b7."],
+  ["Be3", "White develops the last bishop."],
+  ["Bb7", "Develop the bishop and look at e4."],
+  ["Qd2", "White looks at h6."],
+  ["Nd7", "Your setup is complete. White has much space, so be patient and look for e5 or f5."],
+]
+
+[[lines]]
+id = "hippo-e5-nf3"
+name = "With e5 and Nf3"
+moves = [
+  "e4", "g6", "d4", "Bg7",
+  ["e5", "White goes too early. This is a small mistake, because you can attack the pawn."],
+  ["d6", "Attack it at once. Here you do not build the wall."],
+  ["Nf3", "White defends it."],
+  ["dxe5", "Trade pawns."],
+  ["dxe5", "White takes back with the pawn, which is a small mistake."],
+  ["Qxd1+", "Trade queens. Only the king can take back."],
+  ["Kxd1", "White can no longer castle."],
+  ["Bg4", "Pin the knight that defends e5."],
+  ["Be2", "White breaks the pin, but overlooks e5."],
+  ["Nd7", "Attack e5 once more. White will have a hard time keeping the pawn."],
+]
+
+[[lines]]
+id = "hippo-e5-f4"
+name = "With e5 and f4"
+moves = [
+  "e4", "g6", "d4", "Bg7", "e5", "d6",
+  ["f4", "White supports e5 with another pawn."],
+  ["dxe5", "Trade pawns."],
+  ["fxe5", "White takes back."],
+  ["c5", "Attack d4, the base of the center."],
+  ["Nf3", "White defends d4."],
+  ["cxd4", "Take it."],
+  ["Nxd4", "White takes back, but this is a mistake. It leaves e5."],
+  ["Bxe5", "Take the pawn. You are ahead, and White's king is open."],
+]
+
+[[lines]]
+id = "hippo-e5-exd6"
+name = "With e5 and exd6"
+moves = [
+  "e4", "g6", "d4", "Bg7", "e5", "d6",
+  ["exd6", "White trades pawns."],
+  ["cxd6", "Take back towards the center."],
+  ["Nf3", "White develops."],
+  ["Nf6", "Develop your knight to its best square. White's e-pawn is gone."],
+  ["Be2", "White gets ready to castle."],
+  ["O-O", "Castle."],
+  ["O-O", "White castles too."],
+  ["Nc6", "Develop and put pressure on d4. You have an even game."],
+]
+
+[[lines]]
+id = "hippo-bc4-qf3"
+name = "With Bc4 and Qf3"
+moves = [
+  "e4", "g6",
+  ["Bc4", "White looks at f7."],
+  ["Bg7", "Develop your bishop."],
+  ["Qf3", "White threatens checkmate on f7. The queen comes out too early."],
+  ["e6", "Stop it, and shut out the bishop."],
+  ["Nc3", "White develops a knight."],
+  ["Ne7", "Develop without blocking your bishop."],
+  ["d3", "White opens the way for the other bishop."],
+  ["d6", "Guard e5 and open the way for your bishop on c8."],
+  ["Bg5", "White pins your knight."],
+  ["h6", "Ask the bishop what it wants."],
+  ["Be3", "White moves back, but this is a mistake."],
+  ["Nbc6", "Develop and threaten Ne5, which attacks queen and bishop."],
+]
+
+[[lines]]
+id = "hippo-bc4-ng5"
+name = "With Bc4 and Ng5"
+moves = [
+  "e4", "g6",
+  ["Nf3", "White develops a knight."],
+  ["Bg7", "Develop your bishop."],
+  ["Bc4", "White looks at f7."],
+  ["d6", "Guard e5."],
+  ["Ng5", "White attacks f7 twice."],
+  ["e6", "Shut out the bishop. The attack is over."],
+  ["d3", "White supports e4 and opens the way for the other bishop."],
+  ["h6", "Chase the knight."],
+  ["Nf3", "White moves back and has lost time."],
+  ["Ne7", "Develop without blocking your bishop."],
+  ["O-O", "White castles."],
+  ["b6", "Prepare to put your other bishop on b7, and continue with the usual setup."],
+]
+
+[[lines]]
+id = "hippo-nc3-bc4-d3"
+name = "With Nc3, Bc4 and d3"
+moves = [
+  "e4", "g6",
+  ["Nc3", "White develops a knight."],
+  ["Bg7", "Develop your bishop."],
+  ["Bc4", "White looks at f7, but this is a small mistake. The bishop can become a target there."],
+  ["d6", "Guard e5."],
+  ["Nf3", "White develops the other knight."],
+  ["e6", "Shut out the bishop."],
+  ["d3", "White plays quietly."],
+  ["Ne7", "Develop without blocking your bishop."],
+  ["O-O", "White castles."],
+  ["h6", "Keep White's pieces away from g5."],
+  ["Be3", "White develops the last bishop, but this is a mistake."],
+  ["d5", "Attack the other bishop. This time, do not wait."],
+  ["exd5", "White trades pawns."],
+  ["exd5", "Take back and attack the bishop again."],
+  ["Bb3", "White saves it."],
+  ["d4", "Attack bishop and knight at the same time. You win a piece."],
+]
+
+[[lines]]
+id = "hippo-be3-castles-long"
+name = "With Be3 and Long Castling"
+moves = [
+  "e4", "g6", "d4", "Bg7",
+  ["Be3", "White prepares Qd2."],
+  ["d6", "Stop White from pushing to e5 so easily."],
+  ["Nc3", "White develops a knight."],
+  ["e6", "Build the wall."],
+  ["Qd2", "White wants to trade bishops with Bh6."],
+  ["Ne7", "Develop without blocking your bishop."],
+  ["O-O-O", "White castles long and wants to attack on the kingside."],
+  ["h5", "Slow the attack down. Keep your king in the center for now."],
+  ["h4", "White stops your h-pawn."],
+  ["a6", "Prepare to attack White's king."],
+  ["f3", "White supports e4."],
+  ["b5", "Take space and get ready to chase the knight with b4."],
+  ["Nh3", "White brings the knight towards g5."],
+  ["Nd7", "Develop your knight. It supports c5, which opens lines against White's king."],
+]
+
+[[lines]]
+id = "hippo-nc3-h4"
+name = "With Nc3 and h4"
+moves = [
+  "e4", "g6", "d4", "Bg7", "Nf3", "d6", "Nc3", "e6",
+  ["h4", "White wants to open the h-file."],
+  ["h6", "Answer h5 with g5, so the file stays closed."],
+  ["Be3", "White develops the bishop."],
+  ["a6", "Take b5 away from White's pieces and prepare b5."],
+  ["Qd2", "White prepares to castle long."],
+  ["Nd7", "Develop your knight and support c5."],
+  ["O-O-O", "White castles."],
+  ["b5", "Start your own attack. Keep your king in the center for now."],
+]
+
+[[lines]]
+id = "hippo-f4"
+name = "With f4"
+moves = [
+  "e4", "g6", "d4", "Bg7",
+  ["f4", "White puts three pawns in a row."],
+  ["d6", "Stop White from pushing to e5 so easily."],
+  ["Nf3", "White develops a knight."],
+  ["e6", "Build the wall."],
+  ["Bd3", "White develops the bishop and guards e4."],
+  ["Ne7", "Develop without blocking your bishop."],
+  ["O-O", "White castles."],
+  ["O-O", "Castle. Here White has no quick attack on h6."],
+  ["Nc3", "White develops the other knight."],
+  ["b6", "Support c5 and make room for your other bishop."],
+  ["Be3", "White supports d4."],
+  ["c5", "Attack the center before White gets to push f5."],
+]
+
+[[lines]]
+id = "hippo-e5-f4-c3"
+name = "With e5, f4 and c3"
+moves = [
+  "e4", "g6", "d4", "Bg7", "e5", "d6", "f4", "dxe5", "fxe5", "c5",
+  ["c3", "White defends d4 with another pawn."],
+  ["Nc6", "Develop and attack d4 again."],
+  ["Nf3", "White defends it once more."],
+  ["Bg4", "Pin the knight that defends both d4 and e5. White's center is under great pressure."],
+]
+
+[[lines]]
+id = "hippo-bc4-d3"
+name = "With Bc4 and d3"
+moves = [
+  "e4", "g6", "Nf3", "Bg7", "Bc4", "d6",
+  ["O-O", "White castles."],
+  ["e6", "Shut out the bishop."],
+  ["d3", "White plays quietly."],
+  ["Ne7", "Develop without blocking your bishop."],
+  ["c3", "White takes d4 away from your pieces."],
+  ["h6", "Keep White's pieces away from g5."],
+  ["Re1", "White supports e4."],
+  ["b6", "Prepare to put your other bishop on b7."],
+  ["h3", "White keeps your bishop away from g4."],
+  ["Bb7", "Develop the bishop and look at e4. Next comes Nd7, and d5 is a good plan against a quiet White."],
+]

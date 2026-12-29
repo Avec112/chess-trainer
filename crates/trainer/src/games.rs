@@ -292,6 +292,9 @@ struct Book<'a> {
     goes_on: HashMap<u64, bool>,
     /// The Opening's typical position.
     typical: u64,
+    /// The positions after the player's moves that do not lead to the typical one,
+    /// such as when the opponent answers another way.
+    aside: HashSet<u64>,
     /// The length of the longest Line, in moves by White and Black.
     longest: usize,
 }
@@ -300,6 +303,8 @@ impl<'a> Book<'a> {
     fn new(opening: &'a Opening) -> Self {
         let mut goes_on = HashMap::new();
         let mut typical = 0;
+        let mut aside = HashSet::new();
+        let to_typical = &opening.lines[0].path[..=opening.shows];
         for (index, line) in opening.lines.iter().enumerate() {
             let mut board = Board::default();
             for (step, &node) in line.path.iter().enumerate() {
@@ -310,6 +315,9 @@ impl<'a> Book<'a> {
                 }
                 let key = position_key(&board);
                 *goes_on.entry(key).or_insert(false) |= step < line.end();
+                if step > 0 && opening.side.plays_after(step - 1) && !to_typical.contains(&node) {
+                    aside.insert(key);
+                }
                 if index == 0 && step == opening.shows {
                     typical = key;
                 }
@@ -319,6 +327,7 @@ impl<'a> Book<'a> {
             opening,
             goes_on,
             typical,
+            aside,
             longest: opening
                 .lines
                 .iter()
@@ -328,12 +337,16 @@ impl<'a> Book<'a> {
         }
     }
 
-    /// When the game reaches the Opening, and which move leaves its Lines.
+    /// How surely the game is in the Opening, and which move leaves its Lines.
     /// `None` if the game is not in the Opening. `positions` are those after
     /// each move, with the starting position first.
-    fn follow(&self, positions: &[u64]) -> Option<(usize, Option<usize>)> {
+    fn follow(&self, positions: &[u64]) -> Option<(Reached, Option<usize>)> {
         let positions = &positions[..positions.len().min(self.longest + 1)];
-        let reached = positions.iter().position(|&key| key == self.typical)?;
+        let typical = positions.iter().position(|&key| key == self.typical);
+        let aside = || positions.iter().rposition(|key| self.aside.contains(key));
+        let reached = typical
+            .map(Reached::Typical)
+            .or_else(|| aside().map(Reached::Aside))?;
         let last = positions
             .iter()
             .rposition(|key| self.goes_on.contains_key(key))?;
@@ -346,6 +359,15 @@ impl<'a> Book<'a> {
         let left_at = (has_next && self.goes_on[&positions[last]]).then_some(last + 1);
         Some((reached, left_at))
     }
+}
+
+/// Where a game reaches an Opening. A greater one says more about the game.
+#[derive(PartialEq, PartialOrd)]
+enum Reached {
+    /// The last move by the player in Lines without the typical position.
+    Aside(usize),
+    /// The move that leads to the typical position.
+    Typical(usize),
 }
 
 /// Also the positions of the game, as far as an opening can go. `None` if the
@@ -363,7 +385,7 @@ fn topic(books: &[Book], game: &Game) -> Option<(Topic, Vec<Board>)> {
     if positions.len() < 3 {
         return None;
     }
-    let mut found: Option<(usize, Topic)> = None;
+    let mut found: Option<(Reached, Topic)> = None;
     for book in books.iter().filter(|book| book.opening.side == game.side) {
         if let Some((reached, left_at)) = book.follow(&positions)
             && found.as_ref().is_none_or(|(latest, _)| reached > *latest)

@@ -1,0 +1,134 @@
+# See italian-game.toml for how moves are written.
+# Progress is stored under each line's id. Never change an id after a release.
+id = "nc3-replies"
+name = "Replies to 1. Nc3"
+eco = "A00"
+article = "https://en.wikipedia.org/wiki/Dunst_Opening"
+side = "black"
+group = "black-vs-other"
+shows = 1
+answers = "1. Nc3"
+description = "What to play when White starts with the other knight. You take the center with d5, and push the knight around when White lets you."
+
+[[lines]]
+id = "nc3-e4-nce2"
+name = "With e4 and Nce2"
+moves = [
+  ["Nc3", "White develops a knight and looks at e4 and d5."],
+  ["d5", "Take space in the center."],
+  ["e4", "White attacks d5."],
+  ["d4", "Go past and attack the knight."],
+  ["Nce2", "White moves the knight and blocks the bishop on f1."],
+  ["e5", "Support d4. You have more space."],
+  ["Ng3", "White makes room for the bishop."],
+  ["Be6", "Develop your bishop and take c4 away from White's."],
+  ["Nf3", "White attacks e5."],
+  ["f6", "Defend it with a pawn."],
+  ["Bb5+", "White gives check."],
+  ["c6", "Block and attack the bishop."],
+  ["Ba4", "White keeps it on the diagonal."],
+  ["Na6", "Develop your knight. It is on its way to c5, where it attacks the bishop."],
+]
+
+[[lines]]
+id = "nc3-d4-bg5"
+name = "With d4 and Bg5"
+moves = [
+  "Nc3", "d5",
+  ["d4", "White takes a share of the center."],
+  ["Nf6", "Develop a knight and guard e4."],
+  ["Bg5", "White attacks your knight."],
+  ["e6", "Support d5 and open the way for your bishop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Be7", "Break the pin and get ready to castle."],
+  ["Nf3", "White develops the other knight."],
+  ["O-O", "Castle."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["c5", "Attack d4. White's own knight stops the c-pawn from helping."],
+]
+
+[[lines]]
+id = "nc3-e3-d4"
+name = "With e3 and d4"
+moves = [
+  "Nc3", "d5",
+  ["e3", "White opens the way for the bishop on f1."],
+  ["e5", "Take the whole center."],
+  ["d4", "White attacks e5."],
+  ["e4", "Go past and take space."],
+  ["f3", "White attacks the front of your pawns."],
+  ["Nf6", "Develop and defend e4."],
+  ["fxe4", "White trades pawns."],
+  ["dxe4", "Take back. Your pawn on e4 cramps White, and e3 is weak."],
+]
+
+[[lines]]
+id = "nc3-e4-nb5"
+name = "With e4 and Nb5"
+moves = [
+  "Nc3", "d5", "e4", "d4",
+  ["Nb5", "White jumps forward, but the knight can be chased."],
+  ["e5", "Support d4 and take the center."],
+  ["Nf3", "White attacks e5."],
+  ["c6", "Chase the knight."],
+  ["Na3", "White moves to the edge."],
+  ["Bxa3", "Take it and damage White's pawns."],
+  ["bxa3", "White takes back."],
+  ["Nf6", "Develop and attack e4. White's pawns on the a-file are weak."],
+]
+
+[[lines]]
+id = "nc3-e3-qh5"
+name = "With e3 and Qh5"
+moves = [
+  "Nc3", "d5", "e3", "e5",
+  ["Qh5", "White attacks e5 with the queen."],
+  ["Nc6", "Defend it and develop."],
+  ["Bb5", "White pins your knight, so e5 is in danger."],
+  ["Qd6", "Defend both the knight and the pawn. You can chase the queen with Nf6 next."],
+]
+
+[[lines]]
+id = "nc3-d4-bf4"
+name = "With d4 and Bf4"
+moves = [
+  "Nc3", "d5", "d4", "Nf6",
+  ["Bf4", "White plays the Jobava London and looks at c7."],
+  ["e6", "Support d5 and open the way for your bishop."],
+  ["e3", "White opens the way for the other bishop."],
+  ["Bb4", "Pin the knight."],
+  ["Bd3", "White develops the bishop."],
+  ["c5", "Attack d4 from the side."],
+  ["Nf3", "White develops, but this is a mistake."],
+  ["c4", "Go forward and chase the bishop."],
+  ["Be2", "White moves it back."],
+  ["Ne4", "Attack the pinned knight once more. White will lose something on c3."],
+]
+
+[[lines]]
+id = "nc3-d4-nf3"
+name = "With d4, Nf3 and Bg5"
+moves = [
+  "Nc3", "d5", "d4", "Nf6",
+  ["Nf3", "White develops the other knight."],
+  ["e6", "Support d5 and open the way for your bishop."],
+  ["Bg5", "White pins your knight."],
+  ["Be7", "Break the pin and get ready to castle."],
+  ["e3", "White opens the way for the other bishop."],
+  ["O-O", "Castle."],
+  ["Bd3", "White develops the bishop and points it at h7."],
+  ["c5", "Attack d4. White's own knight stops the c-pawn from helping."],
+]
+
+[[lines]]
+id = "nc3-e4-nd5"
+name = "With e4 and Nd5"
+moves = [
+  "Nc3", "d5", "e4", "d4",
+  ["Nd5", "White jumps forward, but the knight can be chased."],
+  ["c6", "Attack it."],
+  ["Nf4", "White moves it away."],
+  ["e5", "Attack it again and take the center."],
+  ["Nd3", "White attacks e5, but blocks the d-pawn and the bishop."],
+  ["Bd6", "Defend e5. White has moved the same knight four times, and you have the center."],
+]
