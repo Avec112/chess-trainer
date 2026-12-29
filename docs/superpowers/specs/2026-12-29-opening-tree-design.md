@@ -1,6 +1,6 @@
 # All Openings as one tree of moves
 
-**Status: proposed, not approved and not built.** Issue #42. The owner tried a clickable prototype on 2026-12-29 and said that it is what they had in mind. Terms follow `GLOSSARY.md`.
+**Status: approved by the owner on 2026-12-29, not built.** Issue #42. The owner tried a clickable prototype and said that it is what they had in mind. The next step is a plan for building it. Terms follow `GLOSSARY.md`.
 
 ## Why
 
@@ -34,6 +34,7 @@ It is not a form of training, and we do not claim that it makes anyone better. L
 6. **Beside the board** are the explanation, how often the move is played at all three Levels, how many of 100 games get there, and the Openings it leads to.
 7. **Go to the Opening.** Once only one Opening is left, a button opens its page at this position.
 8. Pieces can be moved on the board, and the arrow keys step: up and down along the tree, left and right between the moves beside each other. Moves are heard as on other boards.
+9. **The scroll wheel** moves the tree sideways when it can only scroll sideways: up goes left and down goes right. When it can also scroll up and down, the wheel does that, and the player scrolls sideways by hand.
 
 ## Goals, and what it must not do
 
@@ -57,6 +58,7 @@ It is not a form of training, and we do not claim that it makes anyone better. L
 - "How many of 100 games" multiplies the shares of the opponent's moves, not the player's own.
 - `Board.svelte` has the arrow (`arrow`), and `geometry.ts` tells which pieces moved.
 - The nodes slide when the tree changes, so only a pointer that really moves may count as pointing. Otherwise the board jumps to whatever slides under it.
+- The wheel is turned sideways only when the tree's area has nothing to scroll up or down (`scrollHeight <= clientHeight`). A wheel or touchpad that scrolls sideways by itself keeps doing so. Not in the prototype.
 - A word for the tree goes into `GLOSSARY.md` when it is built.
 - The Level chosen here is only for this page. It starts at the player's own, and does not change the one in Settings.
 
