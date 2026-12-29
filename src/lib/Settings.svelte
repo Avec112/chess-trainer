@@ -9,7 +9,7 @@
   import { BOARDS, look, PIECE_SETS, shownMode, THEMES } from "./look.svelte";
   import PageLink from "./PageLink.svelte";
   import { text } from "./text";
-  import type { Amount, Level, Look, Piece, Position } from "./trainer";
+  import type { AgainstE4, Amount, Level, Look, Piece, Position } from "./trainer";
 
   interface Props {
     soundOn: boolean;
@@ -19,6 +19,8 @@
     onlevelchange: (level: Level) => void;
     amount: Amount;
     onamountchange: (amount: Amount) => void;
+    againstE4: AgainstE4;
+    onagainste4change: (opening: AgainstE4) => void;
     updateChecksOn: boolean;
     onupdatecheckschange: (on: boolean) => void;
     /** Whether the player came to add an Account. */
@@ -36,6 +38,8 @@
     onlevelchange,
     amount,
     onamountchange,
+    againstE4,
+    onagainste4change,
     updateChecksOn,
     onupdatecheckschange,
     showAccounts,
@@ -160,6 +164,14 @@
   <p id="amount-hint">{text.amountHint}</p>
   <select aria-labelledby="amount" aria-describedby="amount-hint" bind:value={() => amount, onamountchange}>
     {#each Object.entries(text.amounts) as [value, name] (value)}
+      <option {value}>{name}</option>
+    {/each}
+  </select>
+
+  <h2 id="against-e4">{text.againstE4}</h2>
+  <p id="against-e4-hint">{text.againstE4Hint}</p>
+  <select aria-labelledby="against-e4" aria-describedby="against-e4-hint" bind:value={() => againstE4, onagainste4change}>
+    {#each Object.entries(text.againstE4Openings) as [value, name] (value)}
       <option {value}>{name}</option>
     {/each}
   </select>

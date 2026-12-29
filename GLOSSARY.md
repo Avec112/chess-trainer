@@ -23,7 +23,7 @@ The browsable collection of all **Openings**, grouped as White, Black vs 1. e4, 
 _Avoid_: Library, catalogue, repertoire
 
 **Course**:
-The **Openings** the app recommends learning first, in a fixed order. **Openings** that are learned side by side share a place. They are also in the **Register** like any other.
+The **Openings** the app recommends learning first, in a fixed order. **Openings** that are learned side by side share a place. Against 1. e4, the player chooses between two. They are also in the **Register** like any other.
 _Avoid_: Curriculum, path, programme
 
 **Learning Curve**:

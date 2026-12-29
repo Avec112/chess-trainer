@@ -12,6 +12,9 @@ export type Level = "beginner" | "improving" | "experienced";
 /** How much the player wants to learn. */
 export type Amount = "follow-level" | "a-little" | "more" | "everything";
 
+/** The id of the Opening the player learns against 1. e4 in the course. */
+export type AgainstE4 = "scandinavian-defense" | "caro-kann-defense";
+
 /** How hard an Opening is to learn, in the words of the one who assessed it. */
 export type LearningCurve = "easy" | "easy-to-medium" | "moderate" | "moderate-to-high" | "high" | "easy-to-start";
 
@@ -664,6 +667,8 @@ export const level = () => invoke<Level>("level");
 export const setLevel = (level: Level) => invoke<void>("set_level", { level });
 export const amount = () => invoke<Amount>("amount");
 export const setAmount = (amount: Amount) => invoke<void>("set_amount", { amount });
+export const againstE4 = () => invoke<AgainstE4>("against_e4");
+export const setAgainstE4 = (opening: AgainstE4) => invoke<void>("set_against_e4", { opening });
 export const accounts = () => invoke<Account[]>("accounts");
 /** Returns whether the sites allow such a username. If not, nothing is added. */
 export const addAccount = ({ site, username }: Account) => invoke<boolean>("add_account", { site, username });

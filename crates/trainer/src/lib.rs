@@ -35,6 +35,7 @@ use serde::{Deserialize, Serialize};
 
 pub use account::{Account, Rating, Site, Speed, Suggestion};
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
+pub use course::AgainstE4;
 use course::Course;
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
@@ -410,6 +411,7 @@ impl Trainer {
 
     pub fn openings(&self) -> Result<Vec<OpeningSummary>, TrainerError> {
         let plan = self.plan()?;
+        let course = self.course()?;
         let due = self.due_lines()?;
         let summary = |opening: &Opening| {
             let lines = opening.lines.iter();
@@ -421,7 +423,7 @@ impl Trainer {
                 eco: opening.eco.clone(),
                 group: opening.group,
                 learning_curve: opening.assessment.as_ref().map(|it| it.learning_curve),
-                course_number: self.course.number(&opening.id),
+                course_number: course.number(&opening.id),
                 lines: opening.lines.len(),
                 learned_lines: learned.count(),
                 due_lines: due.count(),
@@ -576,6 +578,16 @@ impl Trainer {
 
     pub fn set_amount(&mut self, amount: Amount) -> Result<(), TrainerError> {
         self.storage.set_amount(amount)
+    }
+
+    /// Which Opening the course has against 1. e4.
+    pub fn against_e4(&self) -> Result<AgainstE4, TrainerError> {
+        self.storage.against_e4()
+    }
+
+    /// Nothing the player has learned in the other one is lost.
+    pub fn set_against_e4(&mut self, opening: AgainstE4) -> Result<(), TrainerError> {
+        self.storage.set_against_e4(opening)
     }
 
     /// Which games the player learns from.
@@ -960,10 +972,15 @@ impl Trainer {
         self.start(session)
     }
 
+    /// The course as the player has chosen it.
+    fn course(&self) -> Result<Course, TrainerError> {
+        Ok(self.course.against_e4(self.against_e4()?))
+    }
+
     fn plan(&self) -> Result<Plan<'_>, TrainerError> {
         Ok(Plan::new(
             &self.openings,
-            &self.course,
+            self.course()?,
             self.amount()?,
             self.level()?,
             &self.frequencies,

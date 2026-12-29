@@ -25,6 +25,7 @@
   let soundOn = $state(true);
   let level = $state<trainer.Level>("beginner");
   let amount = $state<trainer.Amount>("follow-level");
+  let againstE4 = $state<trainer.AgainstE4>("scandinavian-defense");
   let updateChecksOn = $state(true);
   /** A newer version to tell the player about, when there is no session to interrupt. */
   let newVersion = $state.raw<NewVersion | null>(null);
@@ -153,6 +154,16 @@
     await refreshProgress();
   }
 
+  async function changeAgainstE4(chosen: trainer.AgainstE4) {
+    try {
+      await trainer.setAgainstE4(chosen);
+      againstE4 = chosen;
+    } catch (error) {
+      fail(error);
+    }
+    await refreshProgress();
+  }
+
   async function changeUpdateChecks(on: boolean) {
     try {
       await trainer.setUpdateChecksOn(on);
@@ -212,6 +223,7 @@
   });
   trainer.level().then((current) => (level = current), fail);
   trainer.amount().then((current) => (amount = current), fail);
+  trainer.againstE4().then((current) => (againstE4 = current), fail);
   trainer.newsRead().then((read) => (unreadNews = read === news[0].version ? null : news[0].version), fail);
   trainer.updateChecksOn().then((on) => (updateChecksOn = on), fail);
 
@@ -318,6 +330,8 @@
         onlevelchange={changeLevel}
         {amount}
         onamountchange={changeAmount}
+        {againstE4}
+        onagainste4change={changeAgainstE4}
         {updateChecksOn}
         onupdatecheckschange={changeUpdateChecks}
         showAccounts={place === "accounts"}

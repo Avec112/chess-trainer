@@ -1,7 +1,7 @@
 mod common;
 
 use common::{environment, learn, opening, trainer, trainer_with, trainer_with_frequencies};
-use trainer::{Amount, Content, LineToLearn, Trainer};
+use trainer::{AgainstE4, Amount, Content, LineToLearn, Trainer};
 
 #[test]
 fn the_course_has_its_openings_in_order() {
@@ -64,6 +64,36 @@ fn a_beginner_takes_turns_between_the_course_openings() {
             "queens-pawn-london-bxd6",
         ]
     );
+}
+
+#[test]
+fn the_player_can_learn_the_caro_kann_against_e4_instead() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let open = || Trainer::open(environment(&database)).unwrap();
+    let mut trainer = open();
+    assert_eq!(
+        trainer.against_e4().unwrap(),
+        AgainstE4::ScandinavianDefense
+    );
+    learn(&mut trainer, "scandinavian-main-line");
+    trainer.set_against_e4(AgainstE4::CaroKannDefense).unwrap();
+    trainer.reset_progress().unwrap();
+    learn(&mut trainer, "scandinavian-main-line");
+    drop(trainer);
+
+    let mut trainer = open();
+    let number = |id: &str| {
+        let openings = trainer.openings().unwrap();
+        openings.iter().find(|o| o.id == id).unwrap().course_number
+    };
+    assert_eq!(number("caro-kann-defense"), Some(2));
+    assert_eq!(number("scandinavian-defense"), None);
+    assert_eq!(trainer.learned_lines().unwrap(), ["scandinavian-main-line"]);
+    let course = learn_suggestions(&mut trainer, COURSE_LINES);
+    let of = |start: &str| course.iter().filter(|line| line.starts_with(start)).count();
+    assert_eq!((of("caro-kann"), of("scandinavian")), (5, 0));
+    assert_eq!(course[1], "caro-kann-nf3-exchange", "the most common one");
 }
 
 #[test]

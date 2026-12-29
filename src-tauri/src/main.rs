@@ -22,9 +22,9 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
-    Amount, Environment, Example, ExerciseResult, ExerciseView, ExercisesScreen, FromGames, Guide,
-    Level, Look, Motif, MoveResult, Opening, OpeningSummary, Period, SearchResult, SessionView,
-    StartScreen, Trainer, TrainerError,
+    AgainstE4, Amount, Environment, Example, ExerciseResult, ExerciseView, ExercisesScreen,
+    FromGames, Guide, Level, Look, Motif, MoveResult, Opening, OpeningSummary, Period,
+    SearchResult, SessionView, StartScreen, Trainer, TrainerError,
 };
 
 /// The Trainer, or the reason it could not be opened.
@@ -210,6 +210,16 @@ fn amount(trainer: SharedTrainer) -> Result<Amount, Failure> {
 #[tauri::command]
 fn set_amount(trainer: SharedTrainer, amount: Amount) -> Result<(), Failure> {
     with_trainer(&trainer, |trainer| trainer.set_amount(amount))
+}
+
+#[tauri::command]
+fn against_e4(trainer: SharedTrainer) -> Result<AgainstE4, Failure> {
+    with_trainer(&trainer, |trainer| trainer.against_e4())
+}
+
+#[tauri::command]
+fn set_against_e4(trainer: SharedTrainer, opening: AgainstE4) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_against_e4(opening))
 }
 
 #[tauri::command]
@@ -405,6 +415,8 @@ fn main() {
             set_level,
             amount,
             set_amount,
+            against_e4,
+            set_against_e4,
             set_games_period,
             accounts::accounts,
             accounts::add_account,

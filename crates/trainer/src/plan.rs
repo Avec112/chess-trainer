@@ -76,7 +76,7 @@ pub struct LineToLearn {
 /// present settings.
 pub(crate) struct Plan<'a> {
     register: &'a [Opening],
-    course: &'a Course,
+    course: Course,
     level: Level,
     most_lines: usize,
     frequencies: &'a Frequencies,
@@ -95,7 +95,7 @@ pub(crate) struct LineIn<'a> {
 impl<'a> Plan<'a> {
     pub(crate) fn new(
         register: &'a [Opening],
-        course: &'a Course,
+        course: Course,
         amount: Amount,
         level: Level,
         frequencies: &'a Frequencies,

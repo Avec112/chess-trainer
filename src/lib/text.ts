@@ -1,6 +1,6 @@
 import { numbered, numberedLine, stepOf } from "./notation";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Period, Piece, PlayedInGame, RegisterGroup, Score, Side, Site, Speed, Tactic, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, AgainstE4, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Period, Piece, PlayedInGame, RegisterGroup, Score, Side, Site, Speed, Tactic, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -639,6 +639,12 @@ export const text = {
     more: "More (up to 10 lines)",
     everything: "Everything (all lines)",
   } satisfies Record<Amount, string>,
+  againstE4: "Black vs 1. e4 in the starter course",
+  againstE4Hint: "Choose the opening the course teaches you as Black. Nothing you have learned is lost.",
+  againstE4Openings: {
+    "scandinavian-defense": "Scandinavian Defense",
+    "caro-kann-defense": "Caro-Kann Defense",
+  } satisfies Record<AgainstE4, string>,
   updates: "Updates",
   updateChecksHint: "The app asks GitHub when it starts and every day at 20:00. You decide whether to update.",
   currentVersion: (version: string) => `You have version ${version}.`,

@@ -10,8 +10,8 @@ use jiff::{Timestamp, civil::Date};
 use rusqlite::{Connection, OptionalExtension, Row, TransactionBehavior, types::Type};
 
 use crate::{
-    Account, Amount, ExerciseKind, FetchedGame, Gain, GameCounts, GameResult, Level, Look, Motif,
-    Period, Score, Selection, Side, Site, Speed, TrainerError, TurningPoint,
+    Account, AgainstE4, Amount, ExerciseKind, FetchedGame, Gain, GameCounts, GameResult, Level,
+    Look, Motif, Period, Score, Selection, Side, Site, Speed, TrainerError, TurningPoint,
     exercise::{Exercise, Standing},
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
@@ -251,6 +251,7 @@ const MIGRATIONS: &[&str] = &[
     "ALTER TABLE settings RENAME COLUMN theme TO dark_theme;
      ALTER TABLE settings ADD COLUMN light_theme TEXT NOT NULL DEFAULT '';
      UPDATE settings SET light_theme = dark_theme",
+    "ALTER TABLE settings ADD COLUMN against_e4 TEXT NOT NULL DEFAULT 'scandinavian-defense'",
 ];
 
 pub(crate) struct Storage {
@@ -660,6 +661,16 @@ impl Storage {
     pub(crate) fn set_amount(&self, amount: Amount) -> Result<(), TrainerError> {
         self.connection
             .execute("UPDATE settings SET amount = ?1", [amount.name()])?;
+        Ok(())
+    }
+
+    pub(crate) fn against_e4(&self) -> Result<AgainstE4, TrainerError> {
+        self.named_setting("against_e4", AgainstE4::from_name)
+    }
+
+    pub(crate) fn set_against_e4(&self, opening: AgainstE4) -> Result<(), TrainerError> {
+        self.connection
+            .execute("UPDATE settings SET against_e4 = ?1", [opening.name()])?;
         Ok(())
     }
 
