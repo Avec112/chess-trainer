@@ -38,6 +38,8 @@
 
   const OPPONENT_DELAY_MS = 1100;
   const TAKE_BACK_DELAY_MS = 600;
+  /** Room for the sound that starts the session before the opponent's move is heard. */
+  const AFTER_START_MS = 450;
   /** Long enough to see why it is mate. */
   const MATE_DELAY_MS = 3000;
 
@@ -112,7 +114,10 @@
   function show(next: trainer.ExerciseView | null) {
     if (!next) return onleave();
     const present = (board: Exploring | null) => {
+      // An Exercise with a move before it starts as the opponent makes it: then it is the player's turn.
+      const made = next.position.lastMove ? moveSound(next.position, "opponent") : null;
       if (shown === 0) onsound("gameStart");
+      if (made) setTimeout(() => left || onsound(made), shown === 0 ? AFTER_START_MS : 0);
       exercise = next;
       // A new one for each Exercise, with the box unticked: the player tries first.
       exploring = board;
