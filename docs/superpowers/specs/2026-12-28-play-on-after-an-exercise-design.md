@@ -52,7 +52,7 @@ Neither is about chess. That playing on after your own mistake makes you a bette
 
 - The arrow keys for Back and The engine's move, which the page has, in the Exercise.
 
-Sound when moves are tried was left out at first, on the page too. The owner missed it twice, so the board of a Turning Point now plays the sound of a move made by hand and of the engine's move, in both places, when the Trainer answers. Back and the three views are silent.
+Sound when moves are tried was left out at first, on the page too. The owner missed it twice and said that there must always be sound, so every board is heard when its pieces move by a move: the board of a Turning Point in both places (a move by hand, the engine's move, Back and the three views, when the Trainer answers), the moves of an Opening the player steps through, and the solved examples. Stepping is heard as the move it comes to, back as well as forward (`stepSound`). Still silent: a Wrong Move being taken back, and going to another position that no move leads to.
 
 ## The bar from the start, and the engine when the player asks (built)
 

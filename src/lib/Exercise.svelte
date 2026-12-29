@@ -18,7 +18,7 @@
   import ExploreBoard from "./ExploreBoard.svelte";
   import ExploreTools from "./ExploreTools.svelte";
   import { Exploring } from "./exploring.svelte";
-  import { afterLastMove, moveSound, type Sound } from "./sound";
+  import { afterLastMove, moveSound, stepSound, type Sound } from "./sound";
   import { text } from "./text";
   import * as trainer from "./trainer";
   import type { Motif } from "./trainer";
@@ -98,14 +98,14 @@
       use(point ? new Exploring(point, onfail, onsound) : null);
     });
 
-  /** Takes the board of the Turning Point to where the Exercise is: its start, or the move that solved it. */
+  /** Takes the board of the Turning Point to where the Exercise is: its start, or the move that solved it. The Exercise has its own sounds for both. */
   function follow(board: Exploring, { inGame, position, turn }: trainer.ExerciseView) {
     if (!inGame) return;
-    if (turn !== "complete" || !position.lastMove) return void board.explore(inGame.before);
+    if (turn !== "complete" || !position.lastMove) return void board.explore(inGame.before, null, false);
     const { from, to, san } = position.lastMove;
     // The Trainer makes a pawn a queen unless the move says otherwise.
     const piece = san.match(/=([RBN])/)?.[1].toLowerCase() ?? "";
-    board.explore([...inGame.before, from + to + piece], position);
+    board.explore([...inGame.before, from + to + piece], position, false);
   }
 
   /** Shows an Exercise from the start. There is none if nothing is to be asked today. */
@@ -140,6 +140,11 @@
   }
 
   const start = () => ask(request.onlyDue ? trainer.startDueExercises() : trainer.startExercises(request.motif), show);
+
+  function showNextStep() {
+    stepIndex += 1;
+    if (step && example) onsound(stepSound(step.position, example.side));
+  }
 
   function showNextExample() {
     exampleIndex += 1;
@@ -326,7 +331,7 @@
       <button class="primary" onclick={() => (introduced = true)}>{text.seeExamples}</button>
       {#if request.canTrain}<button onclick={start}>{text.startExercises}</button>{/if}
     {:else if example && stepIndex + 1 < example.steps.length}
-      <button class="primary" onclick={() => (stepIndex += 1)}>{text.nextMove}</button>
+      <button class="primary" onclick={showNextStep}>{text.nextMove}</button>
     {:else if example && exampleIndex + 1 < examples.length}
       <button class="primary" onclick={showNextExample}>{text.nextExample}</button>
     {:else if example && request.canTrain}

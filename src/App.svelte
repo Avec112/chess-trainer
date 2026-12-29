@@ -272,7 +272,14 @@
       />
     {:else if opening && guide}
       {#key opening}
-        <Browse {opening} {guide} bind:lineIndex onstart={startSession} onall={() => open("openings")} />
+        <Browse
+          {opening}
+          {guide}
+          bind:lineIndex
+          onstart={startSession}
+          onall={() => open("openings")}
+          onsound={play}
+        />
       {/key}
     {:else if place === "openings"}
       <Openings {openings} onselect={openOpening} onyourgames={() => open("yourGames")} onfail={fail} />

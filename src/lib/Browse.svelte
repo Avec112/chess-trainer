@@ -5,6 +5,7 @@
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
   import type { SessionRequest } from "./Session.svelte";
+  import { stepSound, type Sound } from "./sound";
   import { text } from "./text";
   import { fromGames, openPage, type FromGames, type Guide, type LeftPosition, type Opening } from "./trainer";
 
@@ -15,9 +16,10 @@
     onstart: (request: SessionRequest) => void;
     /** Called when the player goes back to the page with all Openings. */
     onall: () => void;
+    onsound: (sound: Sound) => void;
   }
 
-  let { opening, guide, lineIndex = $bindable(), onstart, onall }: Props = $props();
+  let { opening, guide, lineIndex = $bindable(), onstart, onall, onsound }: Props = $props();
 
   // Starts at the Opening's typical position, also when the player comes back from a session.
   let step = $state(untrack(() => Math.min(opening.shows, opening.lines[lineIndex].path.length - 1)));
@@ -44,6 +46,13 @@
   const node = $derived(line.path[step]);
   const position = $derived(opening.tree[node].position);
   const lastStep = $derived(line.path.length - 1);
+
+  // Going through the moves sounds like playing them, however the player gets to a position. Not the one the page opens with.
+  let heard: typeof position | undefined;
+  $effect(() => {
+    if (heard && heard !== position) onsound(stepSound(position, opening.side));
+    heard = position;
+  });
 
   function goToStep(target: number) {
     step = Math.min(Math.max(target, 0), lastStep);

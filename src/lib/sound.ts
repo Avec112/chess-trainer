@@ -1,4 +1,4 @@
-import type { Position } from "./trainer";
+import type { Position, Side } from "./trainer";
 
 /**
  * Plays the app's sounds. Uses Web Audio, because WebKitGTK cannot play an
@@ -26,6 +26,15 @@ export function moveSound({ lastMove }: Position, mover: "self" | "opponent"): S
   if (san.startsWith("O-O")) return "castle";
   if (san.includes("x")) return "capture";
   return mover === "self" ? "moveSelf" : "moveOpponent";
+}
+
+/**
+ * The cue for a position the player steps to, on a board seen from `side`: the move that led to it,
+ * so that going through moves sounds like playing them, back as well as forward.
+ */
+export function stepSound(position: Position, side: Side): Sound {
+  const mover = position.pieces.find(({ square }) => square === position.lastMove?.to)?.piece[0];
+  return moveSound(position, mover === side[0] ? "self" : "opponent");
 }
 
 /** Leave room for the last move and cancel if the player has already left. */
