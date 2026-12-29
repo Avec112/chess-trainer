@@ -8,6 +8,7 @@ article = "https://en.wikipedia.org/wiki/Sicilian_Defence,_Alapin_Variation"
 side = "white"
 group = "white"
 shows = 3
+answers = "1. e4 c5"
 description = "Answer the Sicilian, 1. e4 c5, with 2. c3 and build a center with d4. You avoid the lines that Black knows best, and get the same plan against most replies."
 
 [[lines]]

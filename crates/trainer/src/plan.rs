@@ -1,10 +1,13 @@
 //! How many Lines of each Opening the player learns, and what comes next.
 
-use std::collections::HashMap;
+use std::{cmp::Reverse, collections::HashMap};
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Level, Line, Opening, course::Course, frequencies::Frequencies, order::Branches};
+use crate::{
+    Level, Line, Opening, course::Course, frequencies::Frequencies, guidance::suits,
+    order::Branches,
+};
 
 /// How much the player wants to learn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -117,6 +120,38 @@ impl<'a> Plan<'a> {
         lines.any(|line| self.learned_to(line).is_some())
     }
 
+    /// All Openings by group, the most played at the Level first. Answers to
+    /// particular moves come after the others in their group.
+    pub(crate) fn page_order(&self) -> Vec<&'a Opening> {
+        let mut openings: Vec<_> = self.register.iter().collect();
+        openings.sort_by_cached_key(|opening| {
+            let games = self.frequencies.games_reaching(self.level, opening);
+            (opening.group, opening.answers.is_some(), Reverse(games))
+        });
+        openings
+    }
+
+    /// Whether an Opening is left for later: it is for a higher Level, and the
+    /// player has neither started it nor has it in the course.
+    pub(crate) fn is_folded(&self, opening: &Opening) -> bool {
+        suits(opening) > self.level
+            && self.course.number(&opening.id).is_none()
+            && !self.is_started(opening)
+    }
+
+    /// How many Lines the app suggests in an Opening, and how many of those are
+    /// learned. Others the player has learned do not count.
+    pub(crate) fn suggested(&self, opening: &'a Opening) -> (usize, usize) {
+        let lines = self.in_learning_order(&self.place_of(opening)).into_iter();
+        let suggested = lines
+            .take(self.most_lines)
+            .filter(|l| l.opening.id == opening.id);
+        suggested.fold((0, 0), |(all, learned), l| {
+            let is_learned = self.learned_to(l.line).is_some();
+            (all + 1, learned + usize::from(is_learned))
+        })
+    }
+
     /// How far a Learned Line is learned, and so how far it is practised.
     pub(crate) fn learned_to(&self, line: &Line) -> Option<usize> {
         let step = *self.learned.get(&line.id)?;
@@ -205,7 +240,8 @@ impl<'a> Plan<'a> {
 
     /// What the player should learn next. The places in the course take turns:
     /// the one with the fewest finished Lines comes first. After the course, an
-    /// Opening the player has started on is preferred.
+    /// Opening the player has started on is preferred, and then those that suit
+    /// the Level.
     pub(crate) fn line_to_learn(&self) -> Option<LineToLearn> {
         let in_place = |place: Vec<&'a Opening>| {
             let lines = self.suggested_lines(&place);
@@ -219,12 +255,9 @@ impl<'a> Plan<'a> {
             .min_by_key(|&(finished, _)| finished)
             .map(|(_, line)| line)
             .or_else(|| {
-                let mut started = self.register.iter().filter(|o| self.is_started(o));
-                started.find_map(|opening| self.next_line(opening))
-            })
-            .or_else(|| {
-                let mut register = self.register.iter();
-                register.find_map(|opening| self.next_line(opening))
+                let mut openings = self.page_order();
+                openings.sort_by_key(|o| (!self.is_started(o), suits(o) > self.level));
+                openings.into_iter().find_map(|o| self.next_line(o))
             })
     }
 }

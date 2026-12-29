@@ -8,6 +8,7 @@ article = "https://en.wikipedia.org/wiki/English_Opening"
 side = "black"
 group = "black-vs-other"
 shows = 1
+answers = "1. c4"
 description = "What to play against 1. c4, the English Opening. You take the center with e5, develop your knights and push d5 when you can."
 
 [[lines]]

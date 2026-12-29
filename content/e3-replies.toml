@@ -8,6 +8,7 @@ article = "https://en.wikipedia.org/wiki/Van_%27t_Kruijs_Opening"
 side = "black"
 group = "black-vs-other"
 shows = 1
+answers = "1. e3"
 description = "What to play when White starts with a small pawn move. You take the center with e5 and d5, and win time when White's pieces come out too early."
 
 [[lines]]

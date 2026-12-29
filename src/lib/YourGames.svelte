@@ -290,15 +290,6 @@
     margin: 20px 0 8px;
   }
 
-  select {
-    padding: 8px 12px;
-    font: inherit;
-    color: inherit;
-    background: var(--surface);
-    border: 1px solid var(--muted);
-    border-radius: 8px;
-  }
-
   .few {
     margin-top: 24px;
   }

@@ -1,7 +1,6 @@
 # The starter course: the openings to learn first, in the order the app teaches them.
 # Each entry holds the ids of one or more openings that are learned side by side as one.
 # The player can choose the Caro-Kann instead of the Scandinavian.
-# Every opening stays in its normal group in the register too.
 openings = [
   ["italian-game", "e4-other-replies"],
   ["scandinavian-defense"],

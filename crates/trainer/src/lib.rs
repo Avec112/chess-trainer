@@ -342,8 +342,16 @@ pub struct OpeningSummary {
     /// share a place.
     pub course_number: Option<usize>,
     pub lines: usize,
+    /// How many Lines the app suggests at the player's Level and Amount.
+    pub suggested_lines: usize,
+    /// How many of the suggested Lines are learned.
+    pub learned_suggested: usize,
     pub learned_lines: usize,
     pub due_lines: usize,
+    /// Whether the page folds the Opening away, since it is for a higher Level.
+    pub is_folded: bool,
+    /// The moves it answers. `None` for an Opening to choose first.
+    pub answers: Option<String>,
 }
 
 impl Trainer {
@@ -409,11 +417,13 @@ impl Trainer {
         Ok(trainer)
     }
 
+    /// Every Opening, in the order the page shows them.
     pub fn openings(&self) -> Result<Vec<OpeningSummary>, TrainerError> {
         let plan = self.plan()?;
         let course = self.course()?;
         let due = self.due_lines()?;
-        let summary = |opening: &Opening| {
+        let summary = |opening| {
+            let (suggested_lines, learned_suggested) = plan.suggested(opening);
             let lines = opening.lines.iter();
             let learned = lines.filter(|line| plan.learned_to(line).is_some());
             let due = opening.lines.iter().filter(|line| due.contains(&line.id));
@@ -425,11 +435,15 @@ impl Trainer {
                 learning_curve: opening.assessment.as_ref().map(|it| it.learning_curve),
                 course_number: course.number(&opening.id),
                 lines: opening.lines.len(),
+                suggested_lines,
+                learned_suggested,
                 learned_lines: learned.count(),
                 due_lines: due.count(),
+                is_folded: plan.is_folded(opening),
+                answers: opening.answers.clone(),
             }
         };
-        Ok(self.openings.iter().map(summary).collect())
+        Ok(plan.page_order().into_iter().map(summary).collect())
     }
 
     /// Finds Openings by name, ECO code, the name of a Line or the first moves.

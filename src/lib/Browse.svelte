@@ -199,7 +199,7 @@
       <button onclick={() => onstart({ kind: "snapshots", openingId: opening.id })}>{text.snapshots}</button>
     {/if}
   </div>
-  <p class="muted keys">{text.keysHint}</p>
+  <p class="muted keys">{text.lineCount(opening.lines.length, guide.suggestedLines)} {text.keysHint}</p>
   <div class="tree scrolls" role="group" aria-label={text.moves}>
     <MoveTree {opening} {guide} {line} current={node} onselect={goToNode} />
   </div>

@@ -105,7 +105,8 @@ impl Side {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// In the order the page shows them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum RegisterGroup {
     White,
@@ -135,6 +136,7 @@ struct OpeningFile {
     side: Side,
     group: RegisterGroup,
     shows: usize,
+    answers: Option<String>,
     description: String,
     assessment: Option<Assessment>,
     /// The addresses of the recommendations.
@@ -174,6 +176,10 @@ pub struct Opening {
     pub group: RegisterGroup,
     /// Where in the path of the first Line the Opening's typical position is.
     pub shows: usize,
+    /// The moves it answers, if it is an answer to particular moves and not an
+    /// Opening to choose first.
+    #[serde(skip)]
+    pub answers: Option<String>,
     /// What the Opening is about.
     pub description: String,
     pub assessment: Option<Assessment>,
@@ -402,6 +408,7 @@ impl Opening {
             side: file.side,
             group: file.group,
             shows: file.shows,
+            answers: file.answers,
             description: file.description,
             assessment,
             recommendations,

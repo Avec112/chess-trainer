@@ -7,6 +7,7 @@ article = "https://en.wikipedia.org/wiki/Englund_Gambit"
 side = "white"
 group = "white"
 shows = 2
+answers = "1. d4 e5"
 description = "What to play when Black answers 1. d4 with a pawn offer. Take it, avoid a few well-known traps, and you are simply better."
 
 [[lines]]

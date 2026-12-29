@@ -294,7 +294,16 @@
         />
       {/key}
     {:else if place === "openings"}
-      <Openings {openings} onselect={openOpening} onyourgames={() => open("yourGames")} onfail={fail} />
+      <Openings
+        {openings}
+        {level}
+        onlevelchange={changeLevel}
+        {againstE4}
+        onagainste4change={changeAgainstE4}
+        onselect={openOpening}
+        onyourgames={() => open("yourGames")}
+        onfail={fail}
+      />
     {:else if place === "exercises"}
       <Exercises
         bind:motif
@@ -330,8 +339,6 @@
         onlevelchange={changeLevel}
         {amount}
         onamountchange={changeAmount}
-        {againstE4}
-        onagainste4change={changeAgainstE4}
         {updateChecksOn}
         onupdatecheckschange={changeUpdateChecks}
         showAccounts={place === "accounts"}

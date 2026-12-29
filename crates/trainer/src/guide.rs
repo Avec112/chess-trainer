@@ -21,6 +21,8 @@ pub struct Guide {
     pub lines: Vec<LineGuide>,
     /// The ids of all Lines, in the order to learn them.
     pub learning_order: Vec<String>,
+    /// How many of them the app suggests. Those come first in the order.
+    pub suggested_lines: usize,
 }
 
 /// What the player has done with a Line.
@@ -75,6 +77,7 @@ impl Guide {
                 .into_iter()
                 .map(Into::into)
                 .collect(),
+            suggested_lines: plan.suggested(opening).0,
         };
         // Positions left to visit, the next one last, with the moves before them.
         let mut waiting = vec![(0, vec![])];

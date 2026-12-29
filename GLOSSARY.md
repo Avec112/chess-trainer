@@ -19,11 +19,11 @@ The colour the player trains as: White or Black.
 _Avoid_: Player colour, team
 
 **Register**:
-The browsable collection of all **Openings**, grouped as White, Black vs 1. e4, Black vs 1. d4 and Black vs other moves.
+The browsable collection of all **Openings**, grouped as White, Black vs 1. e4, Black vs 1. d4 and Black vs other moves. In each group, the most played at the player's **Level** come first, and answers to particular moves last. **Openings** for a higher **Level** are folded together, one click away, unless the player has started them.
 _Avoid_: Library, catalogue, repertoire
 
 **Course**:
-The **Openings** the app recommends learning first, in a fixed order. **Openings** that are learned side by side share a place. Against 1. e4, the player chooses between two. They are also in the **Register** like any other.
+The **Openings** the app recommends learning first, in a fixed order. **Openings** that are learned side by side share a place. Against 1. e4, the player chooses between two. The page shows them first, and not again in their group.
 _Avoid_: Curriculum, path, programme
 
 **Learning Curve**:
@@ -113,9 +113,9 @@ The report on which openings the player plays and meets, made from counts of the
 _Avoid_: Statistics, analysis, game review
 
 **Amount**:
-How much the player wants to learn: how many **Lines** the app suggests in each **Opening**. Every **Line** is taught to its end. **Openings** that share a place in the **Course** share that number too. It follows the **Level** unless the player chooses otherwise.
+How much the player wants to learn: how many **Lines** the app suggests in each **Opening**. Every **Line** is taught to its end. **Openings** that share a place in the **Course** share that number too. The page counts what is learned against it. It follows the **Level** unless the player chooses otherwise.
 _Avoid_: Depth, limit
 
 **Frequency**:
-How often opponents at a **Level** play a move in a position.
+How often opponents at a **Level** play a move in a position. For an **Opening**, how many of the counted games at the **Level** reach its typical position.
 _Avoid_: Popularity

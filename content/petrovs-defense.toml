@@ -7,6 +7,7 @@ article = "https://en.wikipedia.org/wiki/Petrov%27s_Defence"
 side = "white"
 group = "white"
 shows = 4
+answers = "1. e4 e5 2. Nf3 Nf6"
 description = "What to play when Black attacks your pawn on e4 instead of defending e5. You take the pawn, and learn which natural replies are mistakes."
 
 [[lines]]

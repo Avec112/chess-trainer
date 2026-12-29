@@ -82,7 +82,32 @@ export const text = {
     "black-vs-d4": "Black vs 1. d4",
     "black-vs-other": "Black vs other moves",
   } satisfies Record<RegisterGroup, string>,
+  /** Why the group is there. */
+  groupHints: {
+    white: "You choose how the game starts. One opening is enough to begin with.",
+    "black-vs-e4": "White starts with the king's pawn. You only need one of these.",
+    "black-vs-d4": "White starts with the queen's pawn. You only need one of these.",
+    "black-vs-other": "White starts with something else. Each of these answers one first move.",
+  } satisfies Record<RegisterGroup, string>,
   course: "Starter course",
+  courseHint:
+    "One opening for each situation. Start here: the app teaches them in turns. The cards count the lines it suggests for you.",
+  courseMoreHint: "Each opening has more, if you want them.",
+  /** What a step in the course is for. */
+  situations: {
+    white: "As White",
+    "black-vs-e4": "Against 1. e4",
+    "black-vs-d4": "Against 1. d4",
+    "black-vs-other": "Against other moves",
+  } satisfies Record<RegisterGroup, string>,
+  courseStep: (number: number, situation: string) => `${number}. ${situation}`,
+  answers: (moves: string) => `Answers ${moves}`,
+  moreForLevel: "More openings for your level",
+  orderHint: "In each group, the most played at your level come first.",
+  selectionHint:
+    "We chose these from what published sources recommend for beginners and how hard they say each opening is to learn.",
+  foldedOpenings: (count: number) =>
+    `${count} more ${count === 1 ? "opening" : "openings"}, for later or if you are curious`,
   moves: "Moves",
   mostCommon: "Most common",
   frequency: (percent: number) => (percent === 0 ? "<1%" : `${percent}%`),
@@ -126,7 +151,11 @@ export const text = {
   learned: "Learned",
   due: "Due",
   dueShort: (lines: number) => `${lines} due`,
-  learnedCount: (learned: number, lines: number) => `${learned} of ${lines} learned`,
+  /** `more` are Lines learned beyond those the app suggests. */
+  learnedCount: (learned: number, suggested: number, more: number) =>
+    `${learned} of ${suggested} learned${more > 0 ? `, ${more} more` : ""}`,
+  lineCount: (lines: number, suggested: number) =>
+    `${lines} lines.${suggested < lines ? ` The app suggests ${suggested} of them for you.` : ""}`,
   learn: "Learn this line",
   learnAgain: "Learn this line again",
   learnRest: "Learn the rest of this line",
@@ -576,7 +605,7 @@ export const text = {
   pieceSet: "Pieces",
   level: "Level",
   levelHint:
-    "Shows how opponents at this level usually reply, and teaches and practices the most common replies first.",
+    "Shows how opponents at this level usually reply, and teaches and practices the most common replies first. Also decides which openings are shown first.",
   findLevel: "Which level am I?",
   ratingHint: "Or find it from a rating you know. Lichess is a free chess site. New to chess? Choose Beginner.",
   accountsHint: "Add your accounts on Lichess and Chess.com, and the app finds your level from your ratings.",
@@ -639,11 +668,10 @@ export const text = {
     more: "More (up to 10 lines)",
     everything: "Everything (all lines)",
   } satisfies Record<Amount, string>,
-  againstE4: "Black vs 1. e4 in the starter course",
-  againstE4Hint: "Your opening in step 2 of the course. Nothing you have learned is lost.",
-  againstE4Help: "Which one should I choose?",
+  againstE4: "Your opening against 1. e4",
+  changeAgainstE4: "Change your opening against 1. e4",
   againstE4Why:
-    "1. e4 is the most common first move, and you only need one good reply to it. Both of these are recommended for beginners, and about equally hard to learn, so pick the one you like.",
+    "1. e4 is the most common first move, and you only need one good reply to it. Both of these are recommended for beginners, and about equally hard to learn, so pick the one you like. You can change it at any time, and nothing you have learned is lost.",
   againstE4Differences: {
     "scandinavian-defense":
       "You play d5 and attack White's pawn at once. Your queen comes out early, so White can chase it, but your setup is much the same in most games.",

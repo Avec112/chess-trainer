@@ -222,6 +222,15 @@ button.link:hover {
   color: var(--muted);
 }
 
+select {
+  padding: 8px 12px;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -293,6 +302,8 @@ dialog p {
 }
 
 .bar {
+  /* Level with those of the cards beside it. */
+  margin-top: auto;
   height: 3px;
   border-radius: 2px;
   background: color-mix(in srgb, var(--surface), var(--text) 15%);

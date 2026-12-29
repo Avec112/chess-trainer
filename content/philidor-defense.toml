@@ -8,6 +8,7 @@ article = "https://en.wikipedia.org/wiki/Philidor_Defence"
 side = "white"
 group = "white"
 shows = 4
+answers = "1. e4 e5 2. Nf3 d6"
 description = "What to play when Black defends e5 with a pawn. You strike in the center with d4 and get more space, and many natural replies lose something."
 
 [[lines]]

@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::ContentError;
+use crate::{ContentError, Level, Opening};
 
 /// Where every assessment is published. The app opens links in the player's
 /// browser, so they only lead to sites on a fixed list.
@@ -27,6 +27,31 @@ pub enum LearningCurve {
     High,
     /// Easy to start, but hard to master.
     EasyToStart,
+}
+
+impl LearningCurve {
+    fn is_at_most_moderate(self) -> bool {
+        match self {
+            Self::Easy | Self::EasyToMedium | Self::Moderate | Self::EasyToStart => true,
+            Self::ModerateToHigh | Self::High => false,
+        }
+    }
+}
+
+/// The lowest Level an Opening suits. The rule is ours, but it builds only on
+/// what the sources say.
+pub(crate) fn suits(opening: &Opening) -> Level {
+    let curve = opening.assessment.as_ref().map(|it| it.learning_curve);
+    let recommendations = opening.recommendations.len();
+    if !curve.is_none_or(LearningCurve::is_at_most_moderate) {
+        Level::Experienced
+    } else if recommendations >= 2 {
+        Level::Beginner
+    } else if curve.is_some() || recommendations == 1 {
+        Level::Improving
+    } else {
+        Level::Experienced
+    }
 }
 
 /// What a named author at Take Take Take says about an Opening.

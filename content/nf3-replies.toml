@@ -8,6 +8,7 @@ article = "https://en.wikipedia.org/wiki/Zukertort_Opening"
 side = "black"
 group = "black-vs-other"
 shows = 1
+answers = "1. Nf3"
 description = "What to play when White starts with a knight and keeps the pawns secret. You take the center with d5 and use the same solid setup against almost everything."
 
 [[lines]]

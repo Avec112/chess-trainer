@@ -114,7 +114,7 @@ fn after_the_course_other_openings_are_suggested() {
     let course = learn_suggestions(&mut trainer, COURSE_LINES);
     assert!(!course.iter().any(|line| line.starts_with("caro-kann")));
 
-    // First the Opening the player has started, then the register's order.
+    // First the Opening the player has started, then those that suit the Level.
     assert_eq!(
         learn_suggestions(&mut trainer, 6),
         [
@@ -123,7 +123,7 @@ fn after_the_course_other_openings_are_suggested() {
             "caro-kann-bc4-bb3",
             "caro-kann-nc3-exchange",
             "caro-kann-classical",
-            "ruy-lopez-berlin"
+            "london-nc6-bg4"
         ]
     );
 }

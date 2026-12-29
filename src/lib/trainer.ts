@@ -172,8 +172,16 @@ export interface OpeningSummary extends OpeningInfo {
   /** The Opening's place in the starter course, counted from 1. Openings may share a place. */
   courseNumber: number | null;
   lines: number;
+  /** How many Lines the app suggests at the player's Level and Amount. */
+  suggestedLines: number;
+  /** How many of the suggested Lines are learned. */
+  learnedSuggested: number;
   learnedLines: number;
   dueLines: number;
+  /** Whether the page folds the Opening away, since it is for a higher Level. */
+  isFolded: boolean;
+  /** The moves it answers. `null` for an Opening to choose first. */
+  answers: string | null;
 }
 
 /** An Opening that matches a search. */
@@ -279,6 +287,8 @@ export interface Guide {
   lines: LineGuide[];
   /** The ids of all Lines, in the order to learn them. */
   learningOrder: string[];
+  /** How many of them the app suggests. Those come first in the order. */
+  suggestedLines: number;
 }
 
 /** What the player has done with a Line. */

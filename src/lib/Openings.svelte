@@ -1,10 +1,21 @@
 <script lang="ts" module>
-  import { opening as wholeOpening, search, type Opening, type OpeningSummary, type RegisterGroup, type SearchResult } from "./trainer";
+  import {
+    opening as wholeOpening,
+    search,
+    type AgainstE4,
+    type Level,
+    type Opening,
+    type OpeningSummary,
+    type RegisterGroup,
+    type SearchResult,
+  } from "./trainer";
 
   // Kept when the player leaves the page, so they come back to the same place.
   let query = $state("");
   /** What the search finds. `null` when the player is not searching. */
   let results = $state.raw<SearchResult[] | null>(null);
+  /** Whether the Openings for later are unfolded. */
+  let showsFolded = $state(false);
   let scrollTop = 0;
   /** The card or button that led away from the page. */
   let left = $state("");
@@ -12,19 +23,34 @@
 
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
+  import AgainstE4Choice from "./AgainstE4.svelte";
   import { takeLostFocus } from "./focus";
   import OpeningPreview from "./OpeningPreview.svelte";
   import { text } from "./text";
 
   interface Props {
+    /** In the order to show them. */
     openings: OpeningSummary[];
+    level: Level;
+    onlevelchange: (level: Level) => void;
+    againstE4: AgainstE4;
+    onagainste4change: (opening: AgainstE4) => void;
     /** The Line is the index of the one the player searched for. */
     onselect: (id: string, line?: number) => void;
     onyourgames: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { openings, onselect, onyourgames, onfail }: Props = $props();
+  let {
+    openings,
+    level,
+    onlevelchange,
+    againstE4,
+    onagainste4change,
+    onselect,
+    onyourgames,
+    onfail,
+  }: Props = $props();
 
   /** So that nothing flickers while the pointer only passes by. */
   const PREVIEW_AFTER_MS = 250;
@@ -34,15 +60,19 @@
   let preview = $state.raw<{ opening: Opening; line?: number; card: DOMRect } | null>(null);
   let previewTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const course = $derived(
-    openings.filter(({ courseNumber }) => courseNumber !== null).sort((a, b) => a.courseNumber! - b.courseNumber!),
-  );
-  const groups = $derived(
-    (Object.keys(text.groups) as RegisterGroup[]).map((group) => ({
-      group,
-      members: openings.filter((opening) => opening.group === group),
-    })),
-  );
+  /** The Openings in each step of the Course. */
+  const course = $derived.by(() => {
+    const steps: OpeningSummary[][] = [];
+    for (const opening of openings) {
+      if (opening.courseNumber !== null) (steps[opening.courseNumber - 1] ??= []).push(opening);
+    }
+    return steps;
+  });
+  /** Whether there are Lines that the app does not suggest. */
+  const hasMore = $derived(course.flat().some(({ suggestedLines, lines }) => suggestedLines < lines));
+  const others = $derived(openings.filter(({ courseNumber }) => courseNumber === null));
+  const shown = $derived(others.filter(({ isFolded }) => !isFolded));
+  const folded = $derived(others.filter(({ isFolded }) => isFolded));
   const found = $derived(
     results?.flatMap(({ opening: id, line }) => {
       const opening = openings.find((opening) => opening.id === id);
@@ -90,7 +120,11 @@
     }
   }
 
-  /** An Opening in the Course has a card in its group too. */
+  const inGroups = (listed: OpeningSummary[]) =>
+    (Object.keys(text.groups) as RegisterGroup[])
+      .map((group) => ({ group, members: listed.filter((opening) => opening.group === group) }))
+      .filter(({ members }) => members.length > 0);
+
   const cardOf = (list: string, id: string) => `${list} ${id}`;
 
   function open(list: string, id: string, line?: number) {
@@ -110,8 +144,7 @@
 
 {#snippet card(
   list: string,
-  { id, name, learnedLines, lines, dueLines, learningCurve }: OpeningSummary,
-  number?: number | null,
+  { id, name, answers, learnedLines, learnedSuggested, suggestedLines, dueLines, learningCurve }: OpeningSummary,
   line?: number,
 )}
   <button
@@ -123,10 +156,11 @@
     onfocus={({ currentTarget }) => currentTarget.matches(":focus-visible") && showPreview(currentTarget, id, line)}
     onblur={hidePreview}
   >
-    <span class="name">{number ? `${number}. ${name}` : name}</span>
-    <span class="bar"><span style:width="{(100 * learnedLines) / lines}%"></span></span>
+    <span class="name">{name}</span>
+    {#if answers}<span class="hint">{text.answers(answers)}</span>{/if}
+    <span class="bar"><span style:width="{suggestedLines && (100 * learnedSuggested) / suggestedLines}%"></span></span>
     <span class="row">
-      <span>{text.learnedCount(learnedLines, lines)}</span>
+      <span>{text.learnedCount(learnedSuggested, suggestedLines, learnedLines - learnedSuggested)}</span>
       {#if dueLines > 0}
         <span class="due">{text.dueShort(dueLines)}</span>
       {:else if learningCurve}
@@ -137,6 +171,16 @@
       {/if}
     </span>
   </button>
+{/snippet}
+
+{#snippet grouped(listed: OpeningSummary[])}
+  {#each inGroups(listed) as { group, members } (group)}
+    <h3>{text.groups[group]}</h3>
+    <p>{text.groupHints[group]}</p>
+    <div class="cards">
+      {#each members as opening (opening.id)}{@render card("group", opening)}{/each}
+    </div>
+  {/each}
 {/snippet}
 
 <section class="openings scrolls" bind:this={page} onscroll={() => {
@@ -166,27 +210,49 @@
     >
       {text.yourGames}
     </button>
+    <label>
+      {text.level}
+      <select bind:value={() => level, onlevelchange}>
+        {#each Object.entries(text.levelNames) as [value, name] (value)}
+          <option {value}>{name}</option>
+        {/each}
+      </select>
+    </label>
   </header>
   <p class="visually-hidden" role="status">{found?.length ? text.searchCount(found.length) : ""}</p>
   {#if found}
     <div class="cards">
       {#each found as { opening, line } (opening.id)}
-        {@render card("found", opening, null, line)}
+        {@render card("found", opening, line)}
       {:else}
         <p role="status">{text.nothingFound}</p>
       {/each}
     </div>
   {:else}
     <h2>{text.course}</h2>
-    <div class="cards">
-      {#each course as opening (opening.id)}{@render card("course", opening, opening.courseNumber)}{/each}
-    </div>
-    {#each groups as { group, members } (group)}
-      <h2>{text.groups[group]}</h2>
-      <div class="cards">
-        {#each members as opening (opening.id)}{@render card("group", opening)}{/each}
-      </div>
-    {/each}
+    <p>{text.courseHint} {hasMore ? text.courseMoreHint : ""}</p>
+    <ol class="cards">
+      {#each course as members, index (index)}
+        <li>
+          <h3>{text.courseStep(index + 1, text.situations[members[0].group])}</h3>
+          {#each members as opening (opening.id)}{@render card("course", opening)}{/each}
+          {#if members.some(({ id }) => id in text.againstE4Openings)}
+            <AgainstE4Choice {againstE4} onchange={onagainste4change} />
+          {/if}
+        </li>
+      {/each}
+    </ol>
+    {#if shown.length > 0}
+      <h2>{text.moreForLevel}</h2>
+      <p>{text.orderHint} {folded.length > 0 ? text.selectionHint : ""}</p>
+      {@render grouped(shown)}
+    {/if}
+    {#if folded.length > 0}
+      <details bind:open={showsFolded}>
+        <summary>{text.foldedOpenings(folded.length)}</summary>
+        {@render grouped(folded)}
+      </details>
+    {/if}
   {/if}
 </section>
 {#if preview}
@@ -204,18 +270,26 @@
 
   /* The search and the button are in the middle, whatever the width of the heading. */
   header {
-    /* Nine cards must still fit in the smallest window. */
+    /* The course must still fit in the smallest window. */
     --air: min(10vh - 8px, 80px);
     display: grid;
-    grid-template-columns: 1fr auto auto 1fr;
+    grid-template-columns: 1fr minmax(0, 220px) auto 1fr;
     align-items: start;
     gap: 12px;
     margin-bottom: var(--air);
   }
 
   /* Lower than the heading, with room above and below. */
-  header :not(h1) {
+  header > :not(h1) {
     margin-top: var(--air);
+  }
+
+  header button {
+    white-space: nowrap;
+  }
+
+  header select {
+    height: 44px;
   }
 
   h1 {
@@ -225,13 +299,57 @@
   }
 
   h2 {
-    margin: 20px 0 8px;
+    margin: 28px 0 4px;
+    font-size: 20px;
+  }
+
+  h3 {
+    margin: 16px 0 0;
     font-size: 16px;
+  }
+
+  h3 + p {
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  header label {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hint {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  details {
+    margin: 24px 0 8px;
+  }
+
+  summary {
+    padding: 8px 0;
+    font-weight: 600;
+    cursor: pointer;
   }
 
   input {
     box-sizing: border-box;
-    width: 220px;
+    width: 100%;
     height: 44px;
     padding: 9px 12px;
     font: inherit;

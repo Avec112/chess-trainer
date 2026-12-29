@@ -96,6 +96,21 @@ impl Frequencies {
             .product()
     }
 
+    /// How many of the counted games reach the Opening's typical position. 0 if
+    /// it is not known.
+    pub(crate) fn games_reaching(&self, level: Level, opening: &Opening) -> u32 {
+        let path = &opening.lines[0].path[1..=opening.shows];
+        let moves: Vec<_> = path.iter().map(|&node| opening.san(node)).collect();
+        let count = |moves: &[&str]| self.positions.get(&moves_key(moves))?.get(&level);
+        // Only positions where the opponent is to move are counted.
+        if !opening.side.plays_after(moves.len()) {
+            return count(&moves).map_or(0, |count| count.games);
+        }
+        let (last, before) = moves.split_last().expect("shows is at least 1");
+        let times = count(before).and_then(|count| count.moves.get(plain(last)));
+        times.copied().unwrap_or(0)
+    }
+
     fn count(&self, level: Level, moves_before: &str) -> Option<&Count> {
         let count = self.positions.get(moves_before)?.get(&level)?;
         (count.games >= FEWEST_GAMES).then_some(count)

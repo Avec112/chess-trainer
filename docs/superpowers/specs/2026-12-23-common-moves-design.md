@@ -78,7 +78,7 @@ Four parts, each planned and released on its own, in this order.
 
 - A maintainer's tool reads a Lichess dump and counts, for every position in our Opening trees, how often each next move is played, in three bands of Lichess rating: 600-1099, 1100-1499 and 1500-1999. Both players must be in the band. Bullet is left out.
 - Moves that are common but missing from our trees are counted too. The tool lists them by how often a player would meet them. That list drives parts B and D.
-- An Opening's file says where the Opening begins, as a number of half-moves shared by its Lines (London: 1. d4; Italian Game: 1. e4 e5). How common an **Opening** is means how often the opponent allows that position when the player aims for it. This favours Openings that work against most replies, and is what parts C and D sort and choose by.
+- An Opening's file says where the Opening begins, as a number of half-moves shared by its Lines (London: 1. d4; Italian Game: 1. e4 e5). How common an **Opening** is means how often the opponent allows that position when the player aims for it. This favours Openings that work against most replies, and is what part D chooses by. Part C sorts by something else since 2026-12-29.
 - The result is a small readable file in `content`, built into the app. It records its source and the number of games. Positions with fewer than 100 games in a band have no number there.
 - The register's move tree lists the **opponent's** replies in order of frequency. At Beginner, the first one is marked "Most common" and there are no numbers. At the other levels, each reply has its percentage. Learn and Practice show neither.
 - A **Level** setting chooses the band, named Beginner, Improving and Experienced with the Lichess ratings shown. Beginner until changed. The app never asks for it at the start.
@@ -88,7 +88,7 @@ Four parts, each planned and released on its own, in this order.
 ### B. Starter course
 
 - An ordered list of Openings in `content`: Italian Game, Scandinavian Defense, Queen's Pawn Game (1...d5). The owner questioned the London as a first opening, and the numbers above agree. The London stays in the register as the simple alternative for players who want one setup against everything.
-- **Changed on 2026-12-29 (decided):** The player can choose the Caro-Kann instead of the Scandinavian in the course, under Settings. The Scandinavian stays the default, because its first five Lines cover a little more: 28% of games at Beginner after White's next three moves, against 17%. With all Lines they are about equal (51% and 52%). Measured on 2.3 million games (November 2026, no bullet), against the average for the same rating and rating gap, 1...c6 scores +1.8 points per 100 games at 1100-1499 and 1...d5 +0.2. Above 1500 they are about equal. This shows who wins, not why, so the app shows no win rates.
+- **Changed on 2026-12-29 (decided):** The player can choose the Caro-Kann instead of the Scandinavian in the course, with **Change** at step 2 on the Openings page (first under Settings). The Scandinavian stays the default, because its first five Lines cover a little more: 28% of games at Beginner after White's next three moves, against 17%. With all Lines they are about equal (51% and 52%). Measured on 2.3 million games (November 2026, no bullet), against the average for the same rating and rating gap, 1...c6 scores +1.8 points per 100 games at 1100-1499 and 1...d5 +0.2. Above 1500 they are about equal. This shows who wins, not why, so the app shows no win rates.
 - 1. e4 also meets 1...d5, 1...c5, 1...e6 and 1...c6, which the Italian Game does not cover. A companion Opening, "1. e4 against other replies", holds the most common Lines against them. In the course, the two count as one, and share its number of Lines.
 - Lines within an Opening are ordered by how common they are at the player's Level. The start screen suggests one Line at a time and takes turns: the most common unlearned Line for White, then in the Scandinavian, then in 1...d5, and round again. After three Lines, the player has an answer in every situation.
 - **Changed on 2026-12-24 (decided):** Lines are no longer cut. The owner tried the app, and Lines that stopped after four moves never reached the point of the opening. Every Line is now taught until its idea is complete, at every Level. Level only decides how many Lines the app suggests, so the "Longest Line" column below and what follows about cutting no longer apply.
@@ -104,7 +104,7 @@ Four parts, each planned and released on its own, in this order.
 - A longer Line is cut at the player's last move within the limit. Lines that become equal when cut count as one, the most common of them.
 - When the limit is raised, Learned Lines stay learned with their schedule. The start screen offers the rest of a longer Line as something to learn, and Practice includes it only after that. When the limit is lowered, nothing learned is lost.
 - The limits apply to what the app suggests and to how long Lines are. The player can still open and learn any Line in the register.
-- The course stands at the top of the register, numbered. Its Openings stay in their normal groups too.
+- The course stands at the top of the register, numbered. **Changed on 2026-12-29 (decided):** its Openings are not repeated in their groups. See `2026-12-29-openings-page-design.md`.
 - Each course Opening grows to about ten Lines, chosen by how many games they cover. Coverage is counted over the opponent's next two moves after the Opening begins (1. e4, 1. e4 d5 and 1. d4 d5). Five Lines cover 34-63% of them at Beginner, and ten cover 51-75%. Covering 80% as Black would take 30-40 Lines each, too much for a beginner.
 - Each course Opening also gets a short plan, "Your setup": the moves to aim for, in order, when the opponent plays something the Lines do not cover. It is text with a position, shown when browsing the Opening.
 - Every new Line follows the setup where the position allows it. A move that depends on the reply gets an explanation that says why.
@@ -112,7 +112,7 @@ Four parts, each planned and released on its own, in this order.
 ### C. Finding openings
 
 - A search field above the register matches name, ECO code, Line name and moves (`fried`, `C50`, `e4 c5`). It ignores case, move numbers and check signs. Results replace the groups while there is text in the field.
-- Sorting: by how common at the chosen Level (default), or by name.
+- Sorting: by how common at the chosen Level (default), or by name. **Changed on 2026-12-29 (decided):** by how many games at the Level reach the Opening's typical position, since the definition in part A gives most Openings in a group the same number. Sorting by name is left out.
 - A fourth register group, "Black vs other", for first moves other than 1. e4 and 1. d4. It holds one Opening that plays the 1...d5 setup against all of them, so the rule that all Lines in an Opening start with the same move is relaxed for this group.
 
 ### D. More openings
