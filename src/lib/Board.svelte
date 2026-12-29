@@ -259,8 +259,8 @@
     display: grid;
     grid-template: repeat(8, 1fr) / repeat(8, 1fr);
     aspect-ratio: 1;
-    /* Squares that are not whole pixels wide may get gaps between them. One of the two beside a gap is dark. */
-    background: var(--dark);
+    /* A layer of its own. WebKitGTK places the squares up to two pixels wrong when they are drawn far to the right in a wide window. */
+    will-change: transform;
     border-radius: 6px;
     overflow: hidden;
     box-shadow: 0 10px 30px #0007;
