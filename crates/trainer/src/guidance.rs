@@ -39,19 +39,23 @@ impl LearningCurve {
 }
 
 /// The lowest Level an Opening suits. The rule is ours, but it builds only on
-/// what the sources say.
-pub(crate) fn suits(opening: &Opening) -> Level {
+/// what the sources say. `None` if they say nothing.
+pub(crate) fn suits(opening: &Opening) -> Option<Level> {
     let curve = opening.assessment.as_ref().map(|it| it.learning_curve);
-    let recommendations = opening.recommendations.len();
-    if !curve.is_none_or(LearningCurve::is_at_most_moderate) {
-        Level::Experienced
-    } else if recommendations >= 2 {
-        Level::Beginner
-    } else if curve.is_some() || recommendations == 1 {
-        Level::Improving
-    } else {
-        Level::Experienced
+    let is_hard = curve.is_some_and(|curve| !curve.is_at_most_moderate());
+    match (is_hard, opening.recommendations.len()) {
+        (true, 0) => Some(Level::Experienced),
+        (true, _) => Some(Level::Improving),
+        (false, 0) => curve.map(|_| Level::Improving),
+        (false, 1) => Some(Level::Improving),
+        (false, _) => Some(Level::Beginner),
     }
+}
+
+/// Whether an Opening is for a higher Level than this. One that the sources say
+/// nothing about waits until the highest.
+pub(crate) fn is_for_later(opening: &Opening, level: Level) -> bool {
+    suits(opening).unwrap_or(Level::Experienced) > level
 }
 
 /// What a named author at Take Take Take says about an Opening.

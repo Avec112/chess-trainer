@@ -5691,7 +5691,7 @@ fn every_opening_names_who_recommends_it() {
             &[CHESS_COM_BLACK],
             Some("Accelerated Dragon"),
         ),
-        ("french-defense", &[CHESSREPS], None),
+        ("french-defense", &[CHESS_COM, CHESSREPS], None),
         ("c4-replies", &[], None),
         ("nf3-replies", &[], None),
         ("e3-replies", &[], None),

@@ -178,7 +178,7 @@ export interface OpeningSummary extends OpeningInfo {
   dueLines: number;
   /** Whether the page folds the Opening away, since it is for a higher Level. */
   isFolded: boolean;
-  /** The lowest Level it suits. `null` for an answer to particular moves. */
+  /** The lowest Level it suits. `null` for an answer to particular moves, or if the sources say nothing about it. */
   suits: Level | null;
   /** The moves it answers. `null` for an Opening to choose first. */
   answers: string | null;

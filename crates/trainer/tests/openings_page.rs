@@ -3,19 +3,23 @@ mod common;
 use common::{learn, trainer};
 use trainer::{AgainstE4, Amount, Level, OpeningSummary, RegisterGroup, Trainer};
 
-const FOR_BEGINNERS: [&str; 5] = [
+const FOR_BEGINNERS: [&str; 6] = [
     "italian-game",
     "london-system",
     "scandinavian-defense",
     "caro-kann-defense",
     "queens-pawn-game",
+    "french-defense",
 ];
-const FOR_IMPROVING: [&str; 7] = [
+const FOR_IMPROVING: [&str; 10] = [
     "scotch-game",
     "vienna-game",
     "queens-gambit",
     "english-opening",
-    "french-defense",
+    "ruy-lopez",
+    "sicilian-defense",
+    "slav-defense",
+    "dutch-defense",
     "jobava-london",
     "kings-pawn-game",
 ];
@@ -134,8 +138,13 @@ fn an_opening_tells_the_lowest_level_it_suits_unless_it_is_an_answer() {
         trainer.set_level(level).unwrap();
         let suits = |id: &str| summary(&trainer, id).suits;
         assert_eq!(suits("italian-game"), Some(Level::Beginner));
-        assert_eq!(suits("french-defense"), Some(Level::Improving));
-        assert_eq!(suits("ruy-lopez"), Some(Level::Experienced));
+        assert_eq!(suits("french-defense"), Some(Level::Beginner));
+        assert_eq!(suits("english-opening"), Some(Level::Improving));
+        // Hard to learn, but one source recommends it for beginners.
+        assert_eq!(suits("ruy-lopez"), Some(Level::Improving));
+        assert_eq!(suits("pirc-defense"), Some(Level::Experienced));
+        // The sources say nothing about it.
+        assert_eq!(suits("bishops-opening"), None);
         // It is in the course for beginners.
         assert_eq!(suits("e4-other-replies"), None);
     }
@@ -238,12 +247,17 @@ fn what_suits_the_level_is_suggested_first_after_the_course() {
         if !openings.contains(&next.opening) {
             openings.push(next.opening);
         }
-        if openings.len() > 6 {
+        if openings.len() > 7 {
             break;
         }
     }
     assert_eq!(
         openings[4..],
-        ["london-system", "caro-kann-defense", "bishops-opening"]
+        [
+            "london-system",
+            "french-defense",
+            "caro-kann-defense",
+            "bishops-opening"
+        ]
     );
 }

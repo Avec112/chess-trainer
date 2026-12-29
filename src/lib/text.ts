@@ -658,11 +658,11 @@ export const text = {
   /** The rule is `suits` in the Trainer. */
   levelOpenings: {
     beginner: "At least two of our sources recommend it for beginners, and none says it is harder than moderate to learn.",
-    improving: "Our sources do not say it is harder than moderate to learn, but fewer than two recommend it for beginners.",
-    experienced: "It is harder than moderate to learn, or our sources say nothing about it.",
+    improving: "At least one of our sources recommends it for beginners, but it is harder than moderate to learn. Or it is not harder, but fewer than two recommend it.",
+    experienced: "It is harder than moderate to learn, and none of our sources recommends it for beginners.",
   } satisfies Record<Level, string>,
   levelsNote:
-    "New to chess? Choose Beginner. The rule for openings is our own. The sources are on the page of each opening. You can choose another number of lines under Settings.",
+    "New to chess? Choose Beginner. The rule for openings is our own. The sources are on the page of each opening. An opening they say nothing about has no level, and is shown with those for later. You can choose another number of lines under Settings.",
   foundRating: (speed: "blitz" | "rapid", rating: number, level: string, isUncertain: boolean) =>
     `${speed === "blitz" ? "Blitz" : "Rapid"} ${rating}: ${level}${isUncertain ? " (uncertain)" : ""}`,
   lookupFailures: {

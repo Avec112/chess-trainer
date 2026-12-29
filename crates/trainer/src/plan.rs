@@ -5,7 +5,7 @@ use std::{cmp::Reverse, collections::HashMap};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    Level, Line, Opening, course::Course, frequencies::Frequencies, guidance::suits,
+    Level, Line, Opening, course::Course, frequencies::Frequencies, guidance::is_for_later,
     order::Branches,
 };
 
@@ -134,7 +134,7 @@ impl<'a> Plan<'a> {
     /// Whether an Opening is left for later: it is for a higher Level, and the
     /// player has neither started it nor has it in the course.
     pub(crate) fn is_folded(&self, opening: &Opening) -> bool {
-        suits(opening) > self.level
+        is_for_later(opening, self.level)
             && self.course.number(&opening.id).is_none()
             && !self.is_started(opening)
     }
@@ -256,7 +256,7 @@ impl<'a> Plan<'a> {
             .map(|(_, line)| line)
             .or_else(|| {
                 let mut openings = self.page_order();
-                openings.sort_by_key(|o| (!self.is_started(o), suits(o) > self.level));
+                openings.sort_by_key(|o| (!self.is_started(o), is_for_later(o, self.level)));
                 openings.into_iter().find_map(|o| self.next_line(o))
             })
     }

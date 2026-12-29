@@ -89,7 +89,7 @@ Said of a **Learned Line** whose next scheduled **Practice** date has arrived, o
 _Avoid_: Overdue, pending
 
 **Level**:
-The strength of the opponents the player expects, as a range of Lichess ratings: Beginner (below 1100), Improving (1100 to 1499) or Experienced (1500 and up). An **Opening** has the lowest **Level** it suits, by our own rule: what published sources recommend for beginners, and the **Learning Curve**. A **Level** looks the same everywhere: one, two or three filled steps, its name and its color. The app explains all three under "What do the levels mean?".
+The strength of the opponents the player expects, as a range of Lichess ratings: Beginner (below 1100), Improving (1100 to 1499) or Experienced (1500 and up). An **Opening** has the lowest **Level** it suits, by our own rule: what published sources recommend for beginners, and the **Learning Curve**. It has none if they say nothing about it. A **Level** looks the same everywhere: one, two or three filled steps, its name and its color. The app explains all three under "What do the levels mean?".
 _Avoid_: Rating, difficulty
 
 **Account**:
