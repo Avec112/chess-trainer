@@ -11,6 +11,7 @@ mod games;
 mod guidance;
 mod guide;
 mod names;
+mod opening_tree;
 mod order;
 mod pack;
 mod plan;
@@ -53,6 +54,7 @@ use games::{FEWEST_FOR_ADVICE, Training};
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 pub use names::opening_name;
+pub use opening_tree::MoveNode;
 use pack::{FEW_UNSOLVED, Fetched, LastFetch};
 pub use pack::{NextPack, Pack};
 use plan::Plan;
@@ -453,6 +455,11 @@ impl Trainer {
 
     pub fn opening(&self, id: &str) -> Option<&Opening> {
         self.openings.iter().find(|opening| opening.id == id)
+    }
+
+    /// All Openings for a Side as one tree of moves.
+    pub fn opening_tree(&self, side: Side) -> Vec<MoveNode> {
+        opening_tree::opening_tree(&self.openings, &self.frequencies, side)
     }
 
     /// How to show the moves of an Opening to the player.

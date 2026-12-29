@@ -23,8 +23,8 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
     AgainstE4, Amount, Environment, Example, ExerciseResult, ExerciseView, ExercisesScreen,
-    FromGames, Guide, Level, Look, Motif, MoveResult, Opening, OpeningSummary, Period,
-    SearchResult, SessionView, StartScreen, Trainer, TrainerError,
+    FromGames, Guide, Level, Look, Motif, MoveNode, MoveResult, Opening, OpeningSummary, Period,
+    SearchResult, SessionView, Side, StartScreen, Trainer, TrainerError,
 };
 
 /// The Trainer, or the reason it could not be opened.
@@ -113,6 +113,11 @@ fn opening(trainer: SharedTrainer, id: &str) -> Result<Option<Opening>, Failure>
 #[tauri::command]
 fn guide(trainer: SharedTrainer, opening_id: &str) -> Result<Guide, Failure> {
     with_trainer(&trainer, |trainer| trainer.guide(opening_id))
+}
+
+#[tauri::command]
+fn opening_tree(trainer: SharedTrainer, side: Side) -> Result<Vec<MoveNode>, Failure> {
+    with_trainer(&trainer, |trainer| Ok(trainer.opening_tree(side)))
 }
 
 /// Opens a page about an Opening in the player's browser. The UI cannot open
@@ -400,6 +405,7 @@ fn main() {
             search,
             opening,
             guide,
+            opening_tree,
             open_page,
             open_text_page,
             start_screen,
