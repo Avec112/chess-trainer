@@ -2,11 +2,11 @@
   import About from "./lib/About.svelte";
   import Browse from "./lib/Browse.svelte";
   import Exercise, { type ExerciseRequest } from "./lib/Exercise.svelte";
-  import Exercises from "./lib/Exercises.svelte";
+  import Exercises, { leaveForTurningPoints } from "./lib/Exercises.svelte";
   import { shownTheme, useLook } from "./lib/look.svelte";
   import Menu from "./lib/Menu.svelte";
   import { news } from "./lib/news";
-  import Openings from "./lib/Openings.svelte";
+  import Openings, { leaveFor } from "./lib/Openings.svelte";
   import OpeningTree from "./lib/OpeningTree.svelte";
   import Session, { type SessionRequest } from "./lib/Session.svelte";
   import Settings from "./lib/Settings.svelte";
@@ -33,7 +33,7 @@
   /** The version with news the player has not read, if any. */
   let unreadNews = $state<string | null>(null);
   /** A page without a session. `accounts` is the place in Settings where they are added. */
-  type Page = "start" | "openings" | "openingTree" | "yourGames" | "exercises" | "turningPoints" | "settings" | "accounts" | "about";
+  type Page = "start" | "openings" | "openingTree" | "yourGames" | "exercises" | "mate" | "tactics" | "turningPoints" | "settings" | "accounts" | "about";
   /** The Motif whose page is open under Exercises. */
   let motif = $state<trainer.Motif | null>(null);
   /** What is shown when there is no session. An Opening is being browsed. */
@@ -107,6 +107,7 @@
   }
 
   function open(screen: Page) {
+    if (screen === "yourGames" || screen === "openingTree") leaveFor(screen);
     requestedOpening = null;
     place = screen;
     motif = null;
@@ -116,6 +117,7 @@
 
   function openTurningPoints(from: typeof turningPointsFrom) {
     turningPointsFrom = from;
+    leaveForTurningPoints();
     open("turningPoints");
   }
 
@@ -259,15 +261,9 @@
   <main>
     <Menu
       totalDue={screen.dueLines + screen.dueExercises}
-      selected={typeof place === "object" || place === "yourGames" || place === "openingTree"
-        ? "openings"
-        : place === "turningPoints"
-          ? "exercises"
-          : place === "accounts"
-            ? "settings"
-            : place}
+      selected={typeof place === "object" ? "openings" : place === "accounts" ? "settings" : place}
       {unreadNews}
-      onopen={open}
+      onopen={(page) => (page === "turningPoints" ? openTurningPoints("exercises") : open(page))}
     />
     {#if requestedSession}
       {#key requestedSession}
@@ -325,18 +321,23 @@
       <OpeningTree
         {openings}
         {level}
+        onlevelchange={changeLevel}
         onopen={(id, moves) => openOpening(id, undefined, moves)}
         onall={() => open("openings")}
         onfail={fail}
         onsound={play}
       />
-    {:else if place === "exercises"}
-      <Exercises
-        bind:motif
-        onstart={(request) => (requestedExercises = request)}
-        onturningpoints={() => openTurningPoints("exercises")}
-        onfail={fail}
-      />
+    {:else if place === "exercises" || place === "mate" || place === "tactics"}
+      <!-- A new page for each, so that it starts at the top. -->
+      {#key place}
+        <Exercises
+          group={place === "exercises" ? null : place}
+          bind:motif
+          onstart={(request) => (requestedExercises = request)}
+          onturningpoints={() => openTurningPoints("exercises")}
+          onfail={fail}
+        />
+      {/key}
     {:else if place === "turningPoints"}
       <TurningPoints
         backLabel={turningPointsFrom === "yourGames" ? text.yourGames : text.allExercises}

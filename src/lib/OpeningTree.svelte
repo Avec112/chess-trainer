@@ -8,11 +8,11 @@
 </script>
 
 <script lang="ts">
-  import { onDestroy, tick, untrack } from "svelte";
+  import { onDestroy, tick } from "svelte";
   import { fly } from "svelte/transition";
   import Board from "./Board.svelte";
   import { takeLostFocus } from "./focus";
-  import LevelName from "./LevelName.svelte";
+  import LevelPicker from "./LevelPicker.svelte";
   import { numbered } from "./notation";
   import { stepSound, type Sound } from "./sound";
   import { text } from "./text";
@@ -21,8 +21,8 @@
 
   interface Props {
     openings: OpeningSummary[];
-    /** The player's own. The one chosen here is only for this page. */
     level: Level;
+    onlevelchange: (level: Level) => void;
     /** Opens an Opening at the position these moves lead to. */
     onopen: (id: string, moves: string[]) => void;
     /** Called when the player goes back to the page with all Openings. */
@@ -31,7 +31,7 @@
     onsound: (sound: Sound) => void;
   }
 
-  let { openings, level: ownLevel, onopen, onall, onfail, onsound }: Props = $props();
+  let { openings, level, onlevelchange, onopen, onall, onfail, onsound }: Props = $props();
 
   /** To the left of the moves, for the number and whose turn it is. */
   const GUTTER = 62;
@@ -43,7 +43,6 @@
   const LEVELS = Object.keys(text.levelNames) as Level[];
   const MOST_NAMES = 4;
 
-  let level = $state(untrack(() => ownLevel));
   let tree = $state.raw<MoveNode[] | null>(null);
   let current = $state(0);
   /** The move the player points at, or has reached with the Tab key. */
@@ -223,11 +222,7 @@
         <button aria-pressed={side === name} onclick={() => show(name)}>{text.sides[name]}</button>
       {/each}
     </div>
-    <div role="group" aria-label={text.level}>
-      {#each LEVELS as name (name)}
-        <button aria-pressed={level === name} onclick={() => (level = name)}><LevelName level={name} /></button>
-      {/each}
-    </div>
+    <LevelPicker {level} {onlevelchange} />
   </header>
   <div
     class="tree"
@@ -373,12 +368,12 @@
     gap: 8px 24px;
   }
 
-  header div {
+  header > div {
     display: flex;
     gap: 4px;
   }
 
-  header div button {
+  header > div button {
     padding: 8px 12px;
     font-size: 14px;
   }

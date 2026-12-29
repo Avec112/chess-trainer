@@ -8,6 +8,7 @@
   import { takeLostFocus } from "./focus";
   import LevelHelp from "./LevelHelp.svelte";
   import LevelName from "./LevelName.svelte";
+  import LevelPicker from "./LevelPicker.svelte";
   import { BOARDS, look, PIECE_SETS, shownMode, THEMES } from "./look.svelte";
   import PageLink from "./PageLink.svelte";
   import { text } from "./text";
@@ -129,13 +130,10 @@
     {text.sound}
   </label>
 
-  <h2 id="level">{text.level}</h2>
+  <h2>{text.level}</h2>
   <p id="level-hint">{text.levelHint}</p>
-  <select aria-labelledby="level" aria-describedby="level-hint" bind:value={() => level, onlevelchange}>
-    {#each (Object.keys(text.levelNames) as Level[]) as value (value)}
-      <option {value}>{text.levelOption(text.levelNames[value], text.levelRatings[value])}</option>
-    {/each}
-  </select>
+  <LevelPicker {level} {onlevelchange} describedBy="level-hint" />
+  <p class="levels">{text.levelOption(text.levelNames[level], text.levelRatings[level])}</p>
   <p class="levels"><LevelHelp /></p>
 
   <details class="help" open={showAccounts}>

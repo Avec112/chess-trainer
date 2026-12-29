@@ -60,7 +60,7 @@ It is not a form of training, and we do not claim that it makes anyone better. L
 - The nodes slide when the tree changes, so only a pointer that really moves may count as pointing. Otherwise the board jumps to whatever slides under it.
 - The wheel is turned sideways only when the tree's area has nothing to scroll up or down (`scrollHeight <= clientHeight`). A wheel or touchpad that scrolls sideways by itself keeps doing so. Not in the prototype.
 - A word for the tree goes into `GLOSSARY.md` when it is built.
-- The Level chosen here is only for this page. It starts at the player's own, and does not change the one in Settings.
+- The Level chosen here is the player's own, the same as in Settings (changed in `2026-12-29-menu-and-levels-design.md`).
 
 ## Left out
 

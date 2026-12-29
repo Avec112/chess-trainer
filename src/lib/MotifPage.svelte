@@ -13,12 +13,14 @@
     failure: trainer.PackFailure | null;
     onfetch: () => void;
     onstart: (request: ExerciseRequest) => void;
-    /** Called when the player wants to see every Motif. */
+    /** The page this one was opened from. */
+    backLabel: string;
+    /** Called when the player goes back to it. */
     onall: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { summary, fetchLabel, isClosed, failure, onfetch, onstart, onall, onfail }: Props = $props();
+  let { summary, fetchLabel, isClosed, failure, onfetch, onstart, backLabel, onall, onfail }: Props = $props();
 
   const { motif, solved, total, fetched, due, nextPack, returnsInDays, isStarted } = $derived(summary);
 
@@ -42,7 +44,7 @@
   {#if shown}<Board {...shown} />{/if}
 </div>
 <section class="details scrolls">
-  <button class="link" onclick={onall}><span aria-hidden="true">‹</span> {text.allExercises}</button>
+  <button class="link" onclick={onall}><span aria-hidden="true">‹</span> {backLabel}</button>
   <h1 tabindex="-1" {@attach takeLostFocus}>{text.motifNames[motif]}</h1>
   <p>{text.motifHints[motif]}</p>
   <div class="progress">

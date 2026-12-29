@@ -1,10 +1,8 @@
 <script lang="ts" module>
   import {
-    opening as wholeOpening,
     search,
     type AgainstE4,
     type Level,
-    type Opening,
     type OpeningSummary,
     type RegisterGroup,
     type SearchResult,
@@ -19,15 +17,22 @@
   let scrollTop = 0;
   /** The card or button that led away from the page. */
   let left = $state("");
+
+  /** Called when one of the pages under this one opens, also from the menu. The way back then leads to its button. */
+  export function leaveFor(page: "yourGames" | "openingTree") {
+    left = page;
+  }
 </script>
 
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onMount } from "svelte";
   import AgainstE4Help from "./AgainstE4.svelte";
   import { takeLostFocus } from "./focus";
   import LevelHelp from "./LevelHelp.svelte";
   import LevelName from "./LevelName.svelte";
+  import LevelPicker from "./LevelPicker.svelte";
   import OpeningPreview from "./OpeningPreview.svelte";
+  import { openingPreview } from "./preview.svelte";
   import { text } from "./text";
 
   interface Props {
@@ -56,13 +61,8 @@
     onfail,
   }: Props = $props();
 
-  /** So that nothing flickers while the pointer only passes by. */
-  const PREVIEW_AFTER_MS = 250;
-
   let page: HTMLElement;
-  /** The Opening whose board is shown beside its card. */
-  let preview = $state.raw<{ opening: Opening; line?: number; card: DOMRect } | null>(null);
-  let previewTimer: ReturnType<typeof setTimeout> | undefined;
+  const preview = openingPreview();
 
   /** The Openings the player chooses between in the Course, always in the same order. */
   const choices = $derived(openings.filter(({ id }) => isChoice(id)).sort((a, b) => b.id.localeCompare(a.id)));
@@ -95,32 +95,9 @@
     page.scrollTop = scrollTop;
   });
 
-  function hidePreview() {
-    clearTimeout(previewTimer);
-    previewTimer = undefined;
-    preview = null;
-  }
-
-  function showPreview(card: HTMLElement, id: string, line?: number) {
-    hidePreview();
-    const timer = setTimeout(async () => {
-      try {
-        const opening = await wholeOpening(id);
-        // The player may have left the card in the meantime.
-        if (opening && previewTimer === timer) preview = { opening, line, card: card.getBoundingClientRect() };
-      } catch (error) {
-        // The card works without it.
-        console.error(error);
-      }
-    }, PREVIEW_AFTER_MS);
-    previewTimer = timer;
-  }
-
-  onDestroy(hidePreview);
-
   async function find() {
     // Its card may go away without the pointer leaving it.
-    hidePreview();
+    preview.hide();
     const asked = query;
     try {
       const answer = asked.trim() ? await search(asked) : null;
@@ -163,10 +140,7 @@
     class="card"
     {@attach left === cardOf(list, id) && takeLostFocus}
     onclick={() => (isOff(list, id) ? onagainste4change(id as AgainstE4) : open(list, id, line))}
-    onmouseenter={({ currentTarget }) => showPreview(currentTarget, id, line)}
-    onmouseleave={hidePreview}
-    onfocus={({ currentTarget }) => currentTarget.matches(":focus-visible") && showPreview(currentTarget, id, line)}
-    onblur={hidePreview}
+    {...preview.on(id, line)}
   >
     <span class="name">{name}</span>
     {#if suits}
@@ -196,11 +170,16 @@
 
 <section class="openings scrolls" bind:this={page} onscroll={() => {
     scrollTop = page.scrollTop;
-    hidePreview();
+    preview.hide();
   }}
 >
   <header>
     <h1>{text.openings}</h1>
+    <div class="level">
+      <span aria-hidden="true">{text.level}</span>
+      <LevelPicker {level} {onlevelchange} />
+      <LevelHelp isShort />
+    </div>
     <input
       type="search"
       aria-label={text.search}
@@ -212,35 +191,8 @@
       oninput={find}
       {onkeydown}
     />
-    <button
-      {@attach left === "games" && takeLostFocus}
-      onclick={() => {
-        left = "games";
-        onyourgames();
-      }}
-    >
-      {text.yourGames}
-    </button>
-    <button
-      {@attach left === "tree" && takeLostFocus}
-      onclick={() => {
-        left = "tree";
-        ontree();
-      }}
-    >
-      {text.openingTree}
-    </button>
-    <div class="level">
-      <label>
-        {text.level}
-        <select bind:value={() => level, onlevelchange}>
-          {#each Object.entries(text.levelNames) as [value, name] (value)}
-            <option {value}>{name}</option>
-          {/each}
-        </select>
-      </label>
-      <LevelHelp isShort />
-    </div>
+    <button {@attach left === "yourGames" && takeLostFocus} onclick={onyourgames}>{text.yourGames}</button>
+    <button {@attach left === "openingTree" && takeLostFocus} onclick={ontree}>{text.openingTree}</button>
   </header>
   <p class="visually-hidden" role="status">{found?.length ? text.searchCount(found.length) : ""}</p>
   {#if found}
@@ -293,11 +245,11 @@
     {/if}
   {/if}
 </section>
-{#if preview}
+{#if preview.shown}
   <!-- A new one for each card, so that pieces do not slide from one Opening to the next. -->
-  {#key preview}<OpeningPreview {...preview} />{/key}
+  {#key preview.shown}<OpeningPreview {...preview.shown} />{/key}
 {/if}
-<svelte:window onkeydown={({ key }) => key === "Escape" && hidePreview()} />
+<svelte:window onkeydown={({ key }) => key === "Escape" && preview.hide()} />
 
 <style>
   .openings {
@@ -335,23 +287,20 @@
     grid-column: 4;
   }
 
+  /* Beside the heading. */
   header > .level {
-    grid-column: 5;
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: end;
   }
 
   /* Lower than the heading, with room above and below. */
-  header > :not(h1) {
+  header > :is(input, button) {
     grid-row: 1;
     margin-top: var(--air);
   }
 
   header button {
     white-space: nowrap;
-  }
-
-  header select {
-    height: 44px;
-    padding-block: 0;
   }
 
   h1 {
@@ -388,11 +337,6 @@
   }
 
   .level {
-    justify-self: end;
-  }
-
-  .level,
-  .level label {
     display: flex;
     align-items: center;
     gap: 8px;

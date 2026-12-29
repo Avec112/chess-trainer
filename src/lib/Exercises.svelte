@@ -21,6 +21,11 @@
 
   /** The card that led away from the page. */
   let left = $state<trainer.Motif | null>(null);
+
+  /** Called when the Turning Points open, also from the menu. The way back then leads to their button. */
+  export function leaveForTurningPoints() {
+    left = "your-games";
+  }
 </script>
 
 <script lang="ts">
@@ -32,6 +37,8 @@
   import { text } from "./text";
 
   interface Props {
+    /** The only Motifs to show. Without it, all are shown. */
+    group: "mate" | "tactics" | null;
     /** The Motif whose page is open. Without one, all are shown. */
     motif: trainer.Motif | null;
     onstart: (request: ExerciseRequest) => void;
@@ -41,20 +48,21 @@
 
   const REFRESH_MS = 60_000;
 
-  let { motif: opened = $bindable(), onstart, onturningpoints, onfail }: Props = $props();
+  let { group, motif: opened = $bindable(), onstart, onturningpoints, onfail }: Props = $props();
 
   let screen = $state.raw<trainer.ExercisesScreen | null>(null);
 
   const wait = $derived(screen?.fetchOpensInMinutes ?? null);
   /** The Exercises from the player's own games. They have no Packs and no examples, so no page either. */
   const own = $derived(screen?.motifs.find(({ motif }) => motif === "your-games"));
-  const groups = $derived([
+  const allGroups = $derived([
     {
-      name: text.mate,
+      id: "mate" as const,
       motifs: screen?.motifs.filter(({ motif }) => motif !== "your-games" && !trainer.isTactic(motif)) ?? [],
     },
-    { name: text.tactics, motifs: screen?.motifs.filter(({ motif }) => trainer.isTactic(motif)) ?? [] },
+    { id: "tactics" as const, motifs: screen?.motifs.filter(({ motif }) => trainer.isTactic(motif)) ?? [] },
   ]);
+  const groups = $derived(allGroups.filter(({ id }) => !group || id === group));
   const summary = $derived(screen?.motifs.find(({ motif }) => motif === opened));
   const isClosed = $derived(fetching !== null || wait !== null);
 
@@ -92,13 +100,14 @@
     failure={failed?.motif === opened ? failed.failure : null}
     onfetch={() => fetchPack(summary.motif, onfail)}
     {onstart}
+    backLabel={group ? text[group] : text.allExercises}
     onall={() => (opened = null)}
     {onfail}
   />
 {:else if screen}
   <section class="exercises scrolls">
-    <h1>{text.exercises}</h1>
-    {#if screen.mixedExercises}
+    <h1>{group ? text[group] : text.exercises}</h1>
+    {#if screen.mixedExercises && !group}
       <div class="across">
         <div>
           <h2>{text.mixedExercises}</h2>
@@ -113,7 +122,7 @@
         </button>
       </div>
     {/if}
-    {#if own}
+    {#if own && !group}
       <div class="across">
         <div>
           <h2>{text.motifNames[own.motif]}</h2>
@@ -125,10 +134,7 @@
         </div>
         <button
           {@attach left === own.motif && takeLostFocus}
-          onclick={() => {
-            left = own.motif;
-            onturningpoints();
-          }}
+          onclick={onturningpoints}
         >
           {text.turningPoints}
         </button>
@@ -143,9 +149,9 @@
         {/if}
       </div>
     {/if}
-    {#each groups as { name, motifs } (name)}
-      <h2>{name}</h2>
-      <div class="cards">
+    {#each groups as { id, motifs } (id)}
+      {#if !group}<h2>{text[id]}</h2>{/if}
+      <div class={["cards", { alone: group }]}>
         {#each motifs as summary (summary.motif)}
           {@render card(summary)}
         {/each}
@@ -193,6 +199,10 @@
   h2 {
     margin: 20px 0 8px;
     font-size: 16px;
+  }
+
+  .alone {
+    margin-top: 20px;
   }
 
   /* Something to train that is not one of the cards. */

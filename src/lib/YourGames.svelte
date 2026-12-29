@@ -23,6 +23,8 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { takeLostFocus } from "./focus";
+  import OpeningPreview from "./OpeningPreview.svelte";
+  import { openingPreview } from "./preview.svelte";
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
 
@@ -44,6 +46,7 @@
 
   let yours = $state.raw<trainer.YourGames | null>(null);
   let lookUpButton = $state<HTMLButtonElement>();
+  const preview = openingPreview();
 
   const isSearching = $derived(progress !== null);
   const report = $derived(yours?.report);
@@ -60,7 +63,11 @@
   // Again when a search ends, also one that was started before the player left and returned.
   $effect(() => {
     void isSearching;
-    trainer.yourGames().then((current) => (yours = current), onfail);
+    trainer.yourGames().then((current) => {
+      // Its row may go away without the pointer leaving it.
+      preview.hide();
+      yours = current;
+    }, onfail);
   });
 
   function stateOf({ account, games, countedDaysAgo }: trainer.CountedAccount) {
@@ -100,7 +107,7 @@
   }
 </script>
 
-<section class="page">
+<section class="page" onscroll={preview.hide}>
   <button class="link" onclick={onall}><span aria-hidden="true">‹</span> {text.allOpenings}</button>
   <header>
     <h1 tabindex="-1" {@attach takeLostFocus}>{text.yourGames}</h1>
@@ -210,7 +217,7 @@
               <tr>
                 <th scope="row">
                   {#if id}
-                    <button class="link" onclick={() => onopen(id)}>{name}</button>
+                    <button class="link" onclick={() => onopen(id)} {...preview.on(id)}>{name}</button>
                   {:else}
                     {name}<span class="missing">{text.notInApp(taughtFor)}</span>
                   {/if}
@@ -230,6 +237,11 @@
     <p class="notes">{text.gamesPrivacy}</p>
   {/if}
 </section>
+{#if preview.shown}
+  <!-- A new one for each Opening, so that pieces do not slide from one to the next. -->
+  {#key preview.shown}<OpeningPreview {...preview.shown} />{/key}
+{/if}
+<svelte:window onkeydown={({ key }) => key === "Escape" && preview.hide()} />
 
 <style>
   header {

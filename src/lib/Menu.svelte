@@ -4,14 +4,22 @@
 
   type Page = "start" | "openings" | "exercises" | "settings" | "about";
 
+  /** The pages under a part of the app. They are only shown when the player is in that part. */
+  const UNDER = {
+    openings: ["yourGames", "openingTree"],
+    exercises: ["turningPoints", "mate", "tactics"],
+  } as const;
+  type Part = keyof typeof UNDER;
+  type Subpage = (typeof UNDER)[Part][number];
+
   interface Props {
     /** How many Lines and Exercises are Due today. */
     totalDue: number;
-    /** The part of the app that is shown. */
-    selected: Page;
+    /** The page that is shown, or the one it was opened from. */
+    selected: Page | Subpage;
     /** The version with news the player has not read, if any. */
     unreadNews: string | null;
-    onopen: (page: Page) => void;
+    onopen: (page: Page | Subpage) => void;
   }
 
   let { totalDue, selected, unreadNews, onopen }: Props = $props();
@@ -55,12 +63,23 @@
   </button>
 {/snippet}
 
+{#snippet part(page: Part)}
+  {@render entry(page, text[page])}
+  {#if selected === page || UNDER[page].some((under) => under === selected)}
+    <div class="under" role="group" aria-label={text[page]}>
+      {#each UNDER[page] as under (under)}
+        <button aria-current={selected === under} onclick={() => onopen(under)}>{text[under]}</button>
+      {/each}
+    </div>
+  {/if}
+{/snippet}
+
 <nav aria-label={text.menu}>
   <!-- Said once when a run ends, wherever the player is. The progress of a run is not said. -->
   <span class="visually-hidden" role="status">{news}</span>
   {@render entry("start", text.startScreen)}
-  {@render entry("openings", text.openings)}
-  {@render entry("exercises", text.exercises)}
+  {@render part("openings")}
+  {@render part("exercises")}
   <div class="rest" bind:this={rest}>
     {#if unreadNews}<button class="news" onclick={openNews}>{text.newIn(unreadNews)}</button>{/if}
     {@render entry("settings", text.settings)}
@@ -92,6 +111,19 @@
 
   button[aria-current="true"] {
     box-shadow: inset 3px 0 var(--accent);
+  }
+
+  .under {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 8px 16px;
+  }
+
+  .under button {
+    margin-bottom: 2px;
+    padding: 6px 12px;
+    font-size: 15px;
+    font-weight: 400;
   }
 
   .due {
