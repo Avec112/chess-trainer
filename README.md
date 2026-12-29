@@ -69,9 +69,11 @@ Under **Settings > Level > Which level am I?**, you can add your accounts on Lic
 
 The app contacts the two sites only when you choose **Find my level**. It sends them your usernames, and its own name, version and web address, and they see your IP address. The usernames are stored on your computer, and the ratings are not stored.
 
-### Your games
+### Opening tree
 
 **Openings > Opening tree** shows all openings for White or Black as one tree of moves, to look around in. You see which replies are common at each level, and which opening each choice leads to.
+
+### Your games
 
 **Openings > Your games** shows which openings you play and meet, and where training helps most. The page of an opening shows the positions where you most often leave its lines, and lets you practice those you have learned. It needs an account on Lichess or Chess.com, added as above. You choose whether both use the games of the last 3 months (the default), the last 12 months, or all of them; with too few games in the period, they use the next longer one.
 
