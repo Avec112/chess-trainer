@@ -33,18 +33,16 @@
   const left = $derived(
     card.right + GAP + WIDTH <= window.innerWidth ? card.right + GAP : card.left - GAP - WIDTH,
   );
-  /** It grows towards the middle of the window, where there is room for it. */
-  const vertical = $derived(
-    card.top + card.bottom < window.innerHeight
-      ? `top: ${Math.max(card.top, GAP)}px`
-      : `bottom: ${Math.max(window.innerHeight - card.bottom, GAP)}px`,
-  );
+  let height = $state(0);
+  /** Level with the card, but never outside the window. */
+  const top = $derived(Math.max(Math.min(card.top, window.innerHeight - GAP - height), GAP));
 </script>
 
 <!-- Not read out: it is extra to the card, which leads to the same Opening. -->
-<div class="preview" aria-hidden="true" style="left: {left}px; width: {WIDTH}px; {vertical}">
+<div class="preview" aria-hidden="true" bind:offsetHeight={height} style="left: {left}px; top: {top}px; width: {WIDTH}px">
   <Board position={opening.tree[path[step]].position} side={opening.side} />
   <p>{numberedLine(moves, 1)}</p>
+  <p class="description">{opening.description}</p>
 </div>
 
 <style>
@@ -70,5 +68,9 @@
     margin: 6px 2px 0;
     font-size: 14px;
     line-height: 1.35;
+  }
+
+  .description {
+    color: var(--muted);
   }
 </style>

@@ -159,7 +159,6 @@
   <!-- The first click on the one that is not chosen chooses it. The next one opens it. -->
   <button
     class="card"
-    title={isOff(list, id) ? text.useInCourse(name) : undefined}
     {@attach left === cardOf(list, id) && takeLostFocus}
     onclick={() => (isOff(list, id) ? onagainste4change(id as AgainstE4) : open(list, id, line))}
     onmouseenter={({ currentTarget }) => showPreview(currentTarget, id, line)}
@@ -265,10 +264,7 @@
             {/each}
             <AgainstE4Help />
           {:else}
-            {#each members as opening (opening.id)}
-              {@render card("course", opening)}
-              {#if text.courseNotes[opening.id]}<p class="note">{text.courseNotes[opening.id]}</p>{/if}
-            {/each}
+            {#each members as opening (opening.id)}{@render card("course", opening)}{/each}
           {/if}
         </li>
       {/each}
@@ -366,10 +362,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-
-  .note {
-    font-size: 14px;
   }
 
   .hint {
