@@ -51,28 +51,22 @@ fn the_table_in_the_ui_has_the_same_limits() {
     };
     let improving = lowest(Level::Improving);
     let experienced = lowest(Level::Experienced);
-    let cells = |cell: &dyn Fn(usize) -> String| {
-        (0..columns.len())
-            .map(|column| format!("\"{}\"", cell(column)))
-            .collect::<Vec<_>>()
-            .join(", ")
+    // Lichess has a text of its own, which the table shares with other places.
+    let assert_level = |level: &str, cell: &dyn Fn(usize) -> String| {
+        for text in [
+            format!("{level}: \"{}\",", cell(0)),
+            format!("{level}: [\"{}\", \"{}\",", cell(1), cell(2)),
+        ] {
+            assert!(texts.contains(&text), "{text}");
+        }
     };
-    for row in [
-        format!(
-            "[\"Beginner\", {},",
-            cells(&|column| format!("Below {}", improving[column]))
-        ),
-        format!(
-            "[\"Improving\", {},",
-            cells(&|column| format!("{} to {}", improving[column], experienced[column] - 1))
-        ),
-        format!(
-            "[\"Experienced\", {},",
-            cells(&|column| format!("{} and up", experienced[column]))
-        ),
-    ] {
-        assert!(texts.contains(&row), "{row}");
-    }
+    assert_level("beginner", &|column| format!("Below {}", improving[column]));
+    assert_level("improving", &|column| {
+        format!("{} to {}", improving[column], experienced[column] - 1)
+    });
+    assert_level("experienced", &|column| {
+        format!("{} and up", experienced[column])
+    });
 }
 
 #[test]

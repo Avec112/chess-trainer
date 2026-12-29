@@ -12,7 +12,7 @@ The owner wants each Opening to say what it is about, how hard it is to learn, a
 - **Learning curve** and **suited for** a rating range, shown as the assessment of GM David Howell at Take Take Take, with a link.
 - **Recommended for beginners by**, with the names of the sources and links.
 - Where a source is missing, nothing is shown. No stars and no grades of our own.
-- The register shows the learning curve as one word.
+- The register shows the learning curve as one word. **Changed on 2026-12-29 (decided):** it shows the Level the Opening suits instead. See `2026-12-29-openings-page-design.md`.
 
 All of it lives in the Opening's file in `content`, is checked when loaded, and links open only on a fixed list of sites, as articles do today.
 

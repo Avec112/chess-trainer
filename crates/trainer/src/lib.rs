@@ -336,8 +336,6 @@ pub struct OpeningSummary {
     pub name: String,
     pub eco: String,
     pub group: RegisterGroup,
-    /// `None` when nobody has assessed the Opening.
-    pub learning_curve: Option<LearningCurve>,
     /// The Opening's place in the starter course, counted from 1. Openings may
     /// share a place.
     pub course_number: Option<usize>,
@@ -434,7 +432,6 @@ impl Trainer {
                 name: opening.name.clone(),
                 eco: opening.eco.clone(),
                 group: opening.group,
-                learning_curve: opening.assessment.as_ref().map(|it| it.learning_curve),
                 course_number: course.number(&opening.id),
                 lines: opening.lines.len(),
                 suggested_lines,

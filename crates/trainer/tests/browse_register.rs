@@ -169,18 +169,6 @@ fn an_opening_may_lack_an_assessment_and_recommendations() {
 }
 
 #[test]
-fn the_register_tells_the_learning_curve() {
-    let openings = trainer().openings().unwrap();
-    let curve_of = |id| {
-        let opening = openings.iter().find(|opening| opening.id == id);
-        opening.unwrap().learning_curve
-    };
-
-    assert_eq!(curve_of("italian-game"), Some(LearningCurve::EasyToMedium));
-    assert_eq!(curve_of("kings-pawn-game"), None);
-}
-
-#[test]
 fn an_opening_lists_every_page_it_links_to() {
     let with_all = opening_from(
         "recommended_by = [

@@ -167,8 +167,6 @@ interface OpeningInfo {
 }
 
 export interface OpeningSummary extends OpeningInfo {
-  /** `null` when nobody has assessed the Opening. */
-  learningCurve: LearningCurve | null;
   /** The Opening's place in the starter course, counted from 1. Openings may share a place. */
   courseNumber: number | null;
   lines: number;

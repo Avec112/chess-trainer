@@ -153,7 +153,7 @@
 
 {#snippet card(
   list: string,
-  { id, name, suits, answers, learnedLines, learnedSuggested, suggestedLines, dueLines, learningCurve }: OpeningSummary,
+  { id, name, suits, answers, learnedLines, learnedSuggested, suggestedLines, dueLines }: OpeningSummary,
   line?: number,
 )}
   <!-- The first click on the one that is not chosen chooses it. The next one opens it. -->
@@ -178,11 +178,6 @@
       <span>{text.learnedCount(learnedSuggested, suggestedLines, learnedLines - learnedSuggested)}</span>
       {#if dueLines > 0}
         <span class="due">{text.dueShort(dueLines)}</span>
-      {:else if learningCurve}
-        <span title={text.learningCurve}>
-          <span class="visually-hidden">{text.learningCurve}:</span>
-          {text.learningCurvesShort[learningCurve]}
-        </span>
       {/if}
     </span>
   </button>

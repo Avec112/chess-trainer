@@ -88,7 +88,7 @@ A group with nothing to show has no heading. The folded part has the same groups
 - **Each card shows the lowest Level the Opening suits**, with one to three steps, the name and a color. The steps and the name tell the same without the color. An answer to particular moves shows what it answers instead, since its Level would say Experienced even in the Course for beginners.
 - **"What do the levels mean?"** defines the three Levels, for the player and for an Opening. It opens from the **?** beside the selector and from Settings. The steps, name and color are one component, `LevelName`, also on the Opening's own page and in the table of ratings.
 - **All cards have the same size**, since they now have the same lines.
-- The learning curve stays, in the author's words. It can differ from the Level: the Queen's Gambit is easy to learn, but no source recommends it for beginners.
+- **The cards no longer show the learning curve.** It said nearly the same as the Level, and "due" took its place in the Openings the player had started. It is on the Opening's own page.
 
 ## Which Openings suit which Level
 
