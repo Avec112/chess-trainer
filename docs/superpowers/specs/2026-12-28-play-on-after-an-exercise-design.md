@@ -51,7 +51,8 @@ Neither is about chess. That playing on after your own mistake makes you a bette
 ## Left out
 
 - The arrow keys for Back and The engine's move, which the page has, in the Exercise.
-- Sound when moves are tried, as on the page.
+
+Sound when moves are tried was left out at first, on the page too. The owner missed it twice, so the board of a Turning Point now plays the sound of a move made by hand and of the engine's move, in both places, when the Trainer answers. Back and the three views are silent.
 
 ## The bar from the start, and the engine when the player asks (built)
 

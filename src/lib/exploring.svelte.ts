@@ -3,6 +3,7 @@
  * Nothing of it is stored. One for each Turning Point that is shown.
  */
 import { numbered, stepOf } from "./notation";
+import { moveSound, type Sound } from "./sound";
 import { text } from "./text";
 import * as trainer from "./trainer";
 
@@ -32,6 +33,9 @@ const moved = ({ pieces }: trainer.Position, { from, to }: trainer.SquareMove): 
 export class Exploring {
   readonly point: trainer.TurningPointView;
   readonly #onfail: (error: unknown) => void;
+  readonly #onsound: (sound: Sound) => void;
+  /** Who made the last move on the board, until it is heard: when the Trainer answers, which knows what the move is. */
+  #mover: "self" | "opponent" | null = null;
   /** The moves tried, as the Trainer takes them. */
   tried = $state.raw<string[]>([]);
   /** What the Trainer says about them. About the moves before, while it answers. */
@@ -75,9 +79,10 @@ export class Exploring {
       : "";
   });
 
-  constructor(point: trainer.TurningPointView, onfail: (error: unknown) => void) {
+  constructor(point: trainer.TurningPointView, onfail: (error: unknown) => void, onsound: (sound: Sound) => void) {
     this.point = point;
     this.#onfail = onfail;
+    this.#onsound = onsound;
   }
 
   get position() {
@@ -100,6 +105,9 @@ export class Exploring {
 
   /** `null`: the Trainer knows no such line, so the board stays as it was. */
   #show(answer: trainer.Explored | null) {
+    const made = answer?.steps.at(-1);
+    if (this.#mover && made && answer !== this.explored) this.#onsound(moveSound(made.position, this.#mover));
+    this.#mover = null;
     this.explored = answer;
     // As the Trainer writes the moves, which is how it writes the two that are stored.
     this.tried = (answer?.steps ?? []).map(({ uci }) => uci);
@@ -109,10 +117,14 @@ export class Exploring {
     if (answer && this.tried.length <= 1) this.verdict = answer.verdict;
   }
 
-  /** Goes to a line, and asks the Trainer about it. `position` is what the board shows until it answers. */
-  async explore(moves: string[], position: trainer.Position | null = null) {
+  /**
+   * Goes to a line, and asks the Trainer about it. `position` is what the board shows until it answers.
+   * `mover` is who made its last move on the board, if someone did: going to a line in another way is silent.
+   */
+  async explore(moves: string[], position: trainer.Position | null = null, mover: "self" | "opponent" | null = null) {
     // What is said about one first move is not said about another.
     if (moves[0] !== this.tried[0]) this.verdict = null;
+    this.#mover = mover;
     this.tried = moves;
     this.isJudging = false;
     const known = this.#answers.get(moves.join());
@@ -145,13 +157,13 @@ export class Exploring {
   play = ({ from, to }: trainer.SquareMove) => {
     if (!this.explored?.legalMoves.some((legal) => legal.from === from && legal.to === to)) return;
     // The Trainer makes a pawn that reaches the last rank a queen.
-    this.explore([...this.tried, from + to], moved(this.position, { from, to }));
+    this.explore([...this.tried, from + to], moved(this.position, { from, to }), "self");
   };
 
   /** Says whether there was one to play. */
   playEngineMove = () => {
     if (!this.next) return false;
-    this.explore([...this.tried, this.next.uci], moved(this.position, this.next.move));
+    this.explore([...this.tried, this.next.uci], moved(this.position, this.next.move), "opponent");
     return true;
   };
 

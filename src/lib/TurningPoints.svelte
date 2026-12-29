@@ -10,6 +10,7 @@
   import { takeLostFocus } from "./focus";
   import GameSelection from "./GameSelection.svelte";
   import PageLink from "./PageLink.svelte";
+  import type { Sound } from "./sound";
   import { keepVisible } from "./scroll";
   import { text } from "./text";
   import * as trainer from "./trainer";
@@ -22,9 +23,10 @@
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
     onfail: (error: unknown) => void;
+    onsound: (sound: Sound) => void;
   }
 
-  let { backLabel, onback, onstart, onaccounts, onfail }: Props = $props();
+  let { backLabel, onback, onstart, onaccounts, onfail, onsound }: Props = $props();
 
   let screen = $state.raw<trainer.TurningPointsScreen | null>(null);
   let accounts = $state.raw<trainer.Account[]>([]);
@@ -90,7 +92,7 @@
   $effect(() => {
     if (shownId === undefined) return void (exploring = null);
     untrack(() => {
-      exploring = new Exploring(selected!, onfail);
+      exploring = new Exploring(selected!, onfail, onsound);
       exploring.explore([]);
     });
   });

@@ -290,6 +290,7 @@
         onstart={(request) => (requestedExercises = request)}
         onaccounts={() => open("accounts")}
         onfail={fail}
+        onsound={play}
       />
     {:else if place === "yourGames"}
       <YourGames
