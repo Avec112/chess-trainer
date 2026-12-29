@@ -139,7 +139,7 @@
     {/each}
   </select>
 
-  <details class="rating" open={showAccounts}>
+  <details class="help" open={showAccounts}>
     <summary>{text.findLevel}</summary>
     <Accounts {level} hasFocus={showAccounts} {onlevelchange} {onfail} />
     <p>{text.ratingHint}</p>
@@ -175,6 +175,15 @@
       <option {value}>{name}</option>
     {/each}
   </select>
+
+  <details class="help">
+    <summary>{text.againstE4Help}</summary>
+    <p>{text.againstE4Why}</p>
+    {#each Object.entries(text.againstE4Openings) as [value, name] (value)}
+      <p><strong>{name}:</strong> {text.againstE4Differences[value as AgainstE4]}</p>
+    {/each}
+    <p>{text.againstE4Advice}</p>
+  </details>
 
   <div class="look">
     <div>
@@ -277,13 +286,13 @@
     color: var(--muted);
   }
 
-  .rating {
+  .help {
     margin-top: 8px;
     font-size: 14px;
     color: var(--muted);
   }
 
-  .rating p {
+  .help p {
     margin: 4px 0 0;
   }
 

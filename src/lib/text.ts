@@ -640,7 +640,17 @@ export const text = {
     everything: "Everything (all lines)",
   } satisfies Record<Amount, string>,
   againstE4: "Black vs 1. e4 in the starter course",
-  againstE4Hint: "Choose the opening the course teaches you as Black. Nothing you have learned is lost.",
+  againstE4Hint: "Your opening in step 2 of the course. Nothing you have learned is lost.",
+  againstE4Help: "Which one should I choose?",
+  againstE4Why:
+    "1. e4 is the most common first move, and you only need one good reply to it. Both of these are recommended for beginners, and about equally hard to learn, so pick the one you like.",
+  againstE4Differences: {
+    "scandinavian-defense":
+      "You play d5 and attack White's pawn at once. Your queen comes out early, so White can chase it, but your setup is much the same in most games.",
+    "caro-kann-defense":
+      "You play c6 first and d5 next. Your center is solid and your queen can stay at home, but your plan depends more on what White does.",
+  } satisfies Record<AgainstE4, string>,
+  againstE4Advice: "Not sure? Keep the Scandinavian. Its first five lines prepare you for a little more of what White plays.",
   againstE4Openings: {
     "scandinavian-defense": "Scandinavian Defense",
     "caro-kann-defense": "Caro-Kann Defense",
