@@ -86,6 +86,9 @@
 
   const isChoice = (id: string) => id in text.againstE4Openings;
 
+  /** Whether a card is the one in the Course that is not chosen. */
+  const isOff = (list: string, id: string) => list === "course" && isChoice(id) && id !== againstE4;
+
   onMount(() => {
     page.scrollTop = scrollTop;
   });
@@ -153,10 +156,12 @@
   { id, name, suits, answers, learnedLines, learnedSuggested, suggestedLines, dueLines, learningCurve }: OpeningSummary,
   line?: number,
 )}
+  <!-- The first click on the one that is not chosen chooses it. The next one opens it. -->
   <button
     class="card"
+    title={isOff(list, id) ? text.useInCourse(name) : undefined}
     {@attach left === cardOf(list, id) && takeLostFocus}
-    onclick={() => open(list, id, line)}
+    onclick={() => (isOff(list, id) ? onagainste4change(id as AgainstE4) : open(list, id, line))}
     onmouseenter={({ currentTarget }) => showPreview(currentTarget, id, line)}
     onmouseleave={hidePreview}
     onfocus={({ currentTarget }) => currentTarget.matches(":focus-visible") && showPreview(currentTarget, id, line)}
@@ -249,7 +254,6 @@
         <li>
           <h3>{text.courseStep(index + 1, text.situations[members[0].group])}</h3>
           {#if members.some(({ id }) => isChoice(id))}
-            <!-- The one that is not chosen can still be opened. -->
             {#each choices as opening (opening.id)}
               <div class={["choice", { off: opening.id !== againstE4 }]}>
                 {@render card("course", opening)}
