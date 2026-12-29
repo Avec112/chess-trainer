@@ -364,6 +364,15 @@
     gap: 8px;
   }
 
+  /* The longest name fits on one line, so that all cards have the same height. */
+  .cards {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+
+  .card .name {
+    font-size: 14px;
+  }
+
   .hint {
     font-size: 13px;
     color: var(--muted);
