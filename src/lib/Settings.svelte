@@ -6,6 +6,8 @@
   import EngineCores from "./EngineCores.svelte";
   import EngineDownload from "./EngineDownload.svelte";
   import { takeLostFocus } from "./focus";
+  import LevelHelp from "./LevelHelp.svelte";
+  import LevelName from "./LevelName.svelte";
   import { BOARDS, look, PIECE_SETS, shownMode, THEMES } from "./look.svelte";
   import PageLink from "./PageLink.svelte";
   import { text } from "./text";
@@ -130,10 +132,11 @@
   <h2 id="level">{text.level}</h2>
   <p id="level-hint">{text.levelHint}</p>
   <select aria-labelledby="level" aria-describedby="level-hint" bind:value={() => level, onlevelchange}>
-    {#each Object.entries(text.levels) as [value, name] (value)}
-      <option {value}>{name}</option>
+    {#each (Object.keys(text.levelNames) as Level[]) as value (value)}
+      <option {value}>{text.levelOption(text.levelNames[value], text.levelRatings[value])}</option>
     {/each}
   </select>
+  <p class="levels"><LevelHelp /></p>
 
   <details class="help" open={showAccounts}>
     <summary>{text.findLevel}</summary>
@@ -144,10 +147,10 @@
         <tr>{#each text.ratingTable.columns as column (column)}<th scope="col">{column}</th>{/each}</tr>
       </thead>
       <tbody>
-        {#each text.ratingTable.rows as [name, ...ratings] (name)}
+        {#each (Object.keys(text.levelNames) as Level[]) as row (row)}
           <tr>
-            <th scope="row">{name}</th>
-            {#each ratings as rating, index (index)}<td>{rating}</td>{/each}
+            <th scope="row"><LevelName level={row} /></th>
+            {#each [text.levelRatings[row], ...text.ratingTable.rows[row]] as rating, index (index)}<td>{rating}</td>{/each}
           </tr>
         {/each}
       </tbody>
@@ -263,6 +266,10 @@
   section p {
     margin: 0 0 12px;
     color: var(--muted);
+  }
+
+  section .levels {
+    margin: 8px 0 0;
   }
 
   .help {

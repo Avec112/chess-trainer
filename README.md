@@ -63,6 +63,8 @@ To find new versions, the app contacts GitHub, which sees your IP address as wit
 
 ### Finding your level
 
+The app has three levels, by the Lichess rating of the opponents you meet: **Beginner** (below 1100), **Improving** (1100 to 1499) and **Experienced** (1500 and up). The **?** beside **Level** on the Openings page tells what they decide.
+
 Under **Settings > Level > Which level am I?**, you can add your accounts on Lichess and Chess.com and let the app find your level from your blitz or rapid ratings.
 
 The app contacts the two sites only when you choose **Find my level**. It sends them your usernames, and its own name, version and web address, and they see your IP address. The usernames are stored on your computer, and the ratings are not stored.

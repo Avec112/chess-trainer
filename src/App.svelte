@@ -287,6 +287,7 @@
         <Browse
           {opening}
           {guide}
+          suits={openings.find(({ id }) => id === opening.id)?.suits ?? null}
           bind:lineIndex
           onstart={startSession}
           onall={() => open("openings")}

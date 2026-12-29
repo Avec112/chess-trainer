@@ -86,6 +86,7 @@ A group with nothing to show has no heading. The folded part has the same groups
 
 - **Both Openings against 1. e4 stand in step 2**, with a radio button each, instead of **Change**. The chosen one has a frame, the other is toned down but can still be opened and learned. Neither is repeated in its group. "Which one should I choose?" opens the explanation.
 - **Each card shows the lowest Level the Opening suits**, with one to three steps, the name and a color. The steps and the name tell the same without the color. An answer to particular moves shows what it answers instead, since its Level would say Experienced even in the Course for beginners.
+- **"What do the levels mean?"** defines the three Levels, for the player and for an Opening. It opens from the **?** beside the selector and from Settings. The steps, name and color are one component, `LevelName`, also on the Opening's own page and in the table of ratings.
 - **All cards have the same size**, since they now have the same lines.
 - The learning curve stays, in the author's words. It can differ from the Level: the Queen's Gambit is easy to learn, but no source recommends it for beginners.
 

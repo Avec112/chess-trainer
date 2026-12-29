@@ -2,16 +2,19 @@
   import { tick, untrack } from "svelte";
   import Board from "./Board.svelte";
   import { takeLostFocus } from "./focus";
+  import LevelName from "./LevelName.svelte";
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
   import type { SessionRequest } from "./Session.svelte";
   import { stepSound, type Sound } from "./sound";
   import { text } from "./text";
-  import { fromGames, openPage, type FromGames, type Guide, type LeftPosition, type Opening } from "./trainer";
+  import { fromGames, openPage, type FromGames, type Guide, type LeftPosition, type Level, type Opening } from "./trainer";
 
   interface Props {
     opening: Opening;
     guide: Guide;
+    /** `null` for an answer to particular moves. */
+    suits: Level | null;
     lineIndex: number;
     onstart: (request: SessionRequest) => void;
     /** Called when the player goes back to the page with all Openings. */
@@ -19,7 +22,7 @@
     onsound: (sound: Sound) => void;
   }
 
-  let { opening, guide, lineIndex = $bindable(), onstart, onall, onsound }: Props = $props();
+  let { opening, guide, suits, lineIndex = $bindable(), onstart, onall, onsound }: Props = $props();
 
   // Starts at the Opening's typical position, also when the player comes back from a session.
   let step = $state(untrack(() => Math.min(opening.shows, opening.lines[lineIndex].path.length - 1)));
@@ -124,6 +127,7 @@
 <section class="details browse scrolls">
   <button class="link" onclick={onall}><span aria-hidden="true">‹</span> {text.allOpenings}</button>
   <h1 tabindex="-1" {@attach takeLostFocus}>{opening.name} <span class="eco">{opening.eco}</span></h1>
+  {#if suits}<p class="suits"><LevelName level={suits} /></p>{/if}
   <p class="description">{opening.description}</p>
   {#if games && games.positions.length > 0}
     <details class="games" open={window.innerHeight >= ROOM_FOR_GAMES}>
@@ -228,6 +232,7 @@
     color: var(--muted);
   }
 
+  .suits,
   .description,
   details {
     margin-top: 4px;

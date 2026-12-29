@@ -25,6 +25,8 @@
   import { onDestroy, onMount } from "svelte";
   import AgainstE4Help from "./AgainstE4.svelte";
   import { takeLostFocus } from "./focus";
+  import LevelHelp from "./LevelHelp.svelte";
+  import LevelName from "./LevelName.svelte";
   import OpeningPreview from "./OpeningPreview.svelte";
   import { text } from "./text";
 
@@ -162,10 +164,7 @@
   >
     <span class="name">{name}</span>
     {#if suits}
-      <span class="hint {suits}" title={text.suits}>
-        <span class="steps" aria-hidden="true"><i></i><i></i><i></i></span>
-        {text.levelNames[suits]}
-      </span>
+      <span class="hint"><LevelName level={suits} /></span>
     {:else if answers}
       <span class="hint">{text.answers(answers)}</span>
     {/if}
@@ -221,14 +220,17 @@
     >
       {text.yourGames}
     </button>
-    <label>
-      {text.level}
-      <select bind:value={() => level, onlevelchange}>
-        {#each Object.entries(text.levelNames) as [value, name] (value)}
-          <option {value}>{name}</option>
-        {/each}
-      </select>
-    </label>
+    <div class="level">
+      <label>
+        {text.level}
+        <select bind:value={() => level, onlevelchange}>
+          {#each Object.entries(text.levelNames) as [value, name] (value)}
+            <option {value}>{name}</option>
+          {/each}
+        </select>
+      </label>
+      <LevelHelp isShort />
+    </div>
   </header>
   <p class="visually-hidden" role="status">{found?.length ? text.searchCount(found.length) : ""}</p>
   {#if found}
@@ -353,8 +355,12 @@
     gap: 8px;
   }
 
-  header label {
+  .level {
     justify-self: end;
+  }
+
+  .level,
+  .level label {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -363,48 +369,6 @@
   .hint {
     font-size: 13px;
     color: var(--muted);
-  }
-
-  .beginner {
-    color: var(--success);
-  }
-
-  .improving {
-    color: var(--improving);
-  }
-
-  .experienced {
-    color: var(--experienced);
-  }
-
-  /* One, two or three filled steps, so the Level does not depend on the color. */
-  .steps {
-    display: inline-flex;
-    align-items: flex-end;
-    gap: 2px;
-    margin-right: 4px;
-  }
-
-  .steps i {
-    box-sizing: border-box;
-    width: 5px;
-    height: 5px;
-    border: 1px solid;
-    border-radius: 1px;
-  }
-
-  .steps i:nth-child(2) {
-    height: 8px;
-  }
-
-  .steps i:nth-child(3) {
-    height: 11px;
-  }
-
-  .steps i:first-child,
-  .improving i:nth-child(2),
-  .experienced i {
-    background: currentColor;
   }
 
   .choice {

@@ -106,7 +106,6 @@ export const text = {
   orderHint: "In each group, the most played at your level come first.",
   selectionHint:
     "The level on each card is our choice, based on what published sources recommend for beginners and how hard they say the opening is to learn.",
-  suits: "The level it suits from",
   foldedOpenings: (count: number) =>
     `${count} more ${count === 1 ? "opening" : "openings"}, for later or if you are curious`,
   moves: "Moves",
@@ -624,6 +623,26 @@ export const text = {
     improving: "Improving",
     experienced: "Experienced",
   } satisfies Record<Level, string>,
+  /** On Lichess. The same limits as `Level` in the Trainer. */
+  levelRatings: {
+    beginner: "Below 1100",
+    improving: "1100 to 1499",
+    experienced: "1500 and up",
+  } satisfies Record<Level, string>,
+  levelOption: (name: string, rating: string) => `${name} (${rating.toLowerCase()} on Lichess)`,
+  levelsHelp: "What do the levels mean?",
+  levelsIntro:
+    "Your level is how strong the opponents you meet are. It decides which openings are shown first, how many lines the app suggests, which replies count as common, and which exercises you get. Nothing is locked, and you can change it at any time.",
+  levelsColumns: ["Level", "Lichess rating", "Lines per opening", "An opening has this level when"],
+  levelLines: { beginner: "5", improving: "10", experienced: "All" } satisfies Record<Level, string>,
+  /** The rule is `suits` in the Trainer. */
+  levelOpenings: {
+    beginner: "At least two of our sources recommend it for beginners, and none says it is harder than moderate to learn.",
+    improving: "Our sources do not say it is harder than moderate to learn, but fewer than two recommend it for beginners.",
+    experienced: "It is harder than moderate to learn, or our sources say nothing about it.",
+  } satisfies Record<Level, string>,
+  levelsNote:
+    "New to chess? Choose Beginner. The rule for openings is our own. The sources are on the page of each opening. You can choose another number of lines under Settings.",
   foundRating: (speed: "blitz" | "rapid", rating: number, level: string, isUncertain: boolean) =>
     `${speed === "blitz" ? "Blitz" : "Rapid"} ${rating}: ${level}${isUncertain ? " (uncertain)" : ""}`,
   lookupFailures: {
@@ -647,19 +666,15 @@ export const text = {
    */
   ratingTable: {
     columns: ["Level", "Lichess", "Chess.com blitz", "Chess.com rapid", "FIDE"],
-    rows: [
-      ["Beginner", "Below 1100", "Below 500", "Below 800", "–"],
-      ["Improving", "1100 to 1499", "500 to 1099", "800 to 1349", "–"],
-      ["Experienced", "1500 and up", "1100 and up", "1350 and up", "1650 and up"],
-    ],
+    /** What comes after the rating on Lichess. */
+    rows: {
+      beginner: ["Below 500", "Below 800", "–"],
+      improving: ["500 to 1099", "800 to 1349", "–"],
+      experienced: ["1100 and up", "1350 and up", "1650 and up"],
+    } satisfies Record<Level, string[]>,
   },
   ratingTableHint: "The numbers are approximate. There are none for lower FIDE ratings.",
   ratingLink: { label: "Compare more ratings at ChessGoals", url: "https://chessgoals.com/rating-comparison/" },
-  levels: {
-    beginner: "Beginner (Lichess rating below 1100)",
-    improving: "Improving (1100 to 1499)",
-    experienced: "Experienced (1500 and up)",
-  } satisfies Record<Level, string>,
   amount: "How much to learn",
   amountHint:
     "Decides how many lines the app suggests for each opening or numbered step in the course. Nothing you have learned is lost.",
