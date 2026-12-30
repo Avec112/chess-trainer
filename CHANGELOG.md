@@ -2,6 +2,18 @@
 
 The newest version comes first. The app, its update dialog and the page on GitHub Releases all show these points as plain text, so each one is a single line without formatting.
 
+## 0.6.0
+
+- Turning points: let Stockfish go through your own games from Lichess and Chess.com, and see the moves that cost you and the chances you missed. The app downloads Stockfish when you ask for it
+- From your games: train positions from your own games as exercises, and try other moves on the board while the engine judges them
+- Opening tree: look around in all openings for White or Black as one tree of moves
+- New openings: Alapin, Nimzo-Indian, Dutch, Four Knights, Jobava London, Stonewall Attack and Hippopotamus, replies to rare first moves, and more lines in others
+- Basics: short advice for beginners, with links to where you can train it
+- Choose between the Scandinavian and the Caro-Kann against 1. e4 in the starter course
+- The openings page follows your level, and shows the board and what an opening is about before you open it
+- Choose a theme for dark and one for light, or follow your system
+- The app now notes the day you began and each line you complete, on your computer only, so that a later version can show your progress
+
 ## 0.5.0
 
 - Tactics: find forks, pins, skewers and discovered attacks, each with a short introduction
