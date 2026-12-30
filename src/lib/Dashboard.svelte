@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import CheckControls from "./CheckControls.svelte";
+  import { isRunFetching } from "./engine.svelte";
   import FetchOlder from "./FetchOlder.svelte";
   import { checkOne, games, keyOf } from "./games.svelte";
   import RatingChart from "./RatingChart.svelte";
@@ -12,10 +13,12 @@
     screen: trainer.StartScreen;
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
+    /** Called when the player has chosen whether an Account is kept up to date. */
+    onkept: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { screen, onaccounts, onfail }: Props = $props();
+  let { screen, onaccounts, onkept, onfail }: Props = $props();
 
   let dashboard = $state.raw<trainer.Dashboard | null>(null);
   /** What the player chose to see, until the answer about it is there. */
@@ -25,14 +28,16 @@
   let asked = 0;
 
   const isFetching = $derived(games.progress !== null);
+  const isFetchingForRun = $derived(isRunFetching());
   const shown = $derived(dashboard?.shown ?? null);
   const answer = $derived(shown?.answer);
   const chosen = $derived(choice ?? shown);
   const kept = $derived(
     chosen && dashboard?.accounts.find(({ account }) => keyOf(account) === keyOf(chosen.account)),
   );
-  /** The Speeds on the page are those of the Account before. */
+  /** What the page says is still about the Account before. */
   const isAnotherAccount = $derived(chosen !== null && shown !== null && keyOf(chosen.account) !== keyOf(shown.account));
+  const mayFetchOlder = $derived(!isAnotherAccount && kept?.canFetchOlder);
   const checkNote = $derived.by(() => {
     if (!kept) return "";
     const failure = games.failures[keyOf(kept.account)];
@@ -60,6 +65,7 @@
   $effect(() => {
     void screen;
     void isFetching;
+    void isFetchingForRun;
     load();
   });
 
@@ -76,8 +82,11 @@
   }
 
   async function keepUpToDate(account: trainer.Account, on: boolean) {
+    // An answer on its way is from before this.
+    asked++;
     try {
       await trainer.setKeptUpToDate(account, on);
+      onkept();
     } catch (error) {
       onfail(error);
     }
@@ -105,7 +114,7 @@
         <label>
           {text.speed}
           <select
-            value={isAnotherAccount ? shown.speed : chosen.speed}
+            value={chosen.speed ?? shown.speed}
             disabled={isAnotherAccount}
             onchange={({ currentTarget }) => choose(chosen.account, shown.speeds[currentTarget.selectedIndex])}
           >
@@ -152,9 +161,9 @@
         {:else if answer.kind === "nothingBefore"}
           <p>
             {text.nothingBefore(answer.games, answer.of)}
-            {#if kept?.canFetchOlder}{text.olderMayHelp}{/if}
+            {#if mayFetchOlder}{text.olderMayHelp}{/if}
           </p>
-          {#if kept?.canFetchOlder}<div class="older"><FetchOlder {kept} {onfail} /></div>{/if}
+          {#if kept && mayFetchOlder}<div class="older"><FetchOlder {kept} {onfail} /></div>{/if}
         {/if}
         {#if shown.rating}
           <p class="rating">{text.ratingChange(shown.rating)}</p>

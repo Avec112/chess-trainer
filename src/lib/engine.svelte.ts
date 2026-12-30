@@ -26,6 +26,9 @@ export const run = $state<{
   isSeen: boolean;
 }>({ progress: null, result: null, wasCancelled: false, isSeen: true });
 
+/** A run looks for new games first. */
+export const isRunFetching = () => run.progress === "starting" || run.progress?.games === 0;
+
 export async function refreshEngine(onfail: OnFail) {
   try {
     engine.state = await trainer.engine();

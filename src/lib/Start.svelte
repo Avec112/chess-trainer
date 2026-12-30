@@ -77,7 +77,7 @@
   </div>
   {#if suggestion}<p class="from">{text.suggestedFrom(suggestion.openingName)}</p>{/if}
   {#if onbasics}<button class="link basics" onclick={onbasics}>{text.readBasics}</button>{/if}
-  <Dashboard {screen} {onaccounts} {onfail} />
+  <Dashboard {screen} {onaccounts} onkept={() => (question = null)} {onfail} />
 </section>
 
 <style>
@@ -86,7 +86,7 @@
     padding-left: 4px;
   }
 
-  h1 {
+  .page h1 {
     margin-bottom: 8px;
   }
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import CheckControls from "./CheckControls.svelte";
-  import { run } from "./engine.svelte";
+  import { isRunFetching, run } from "./engine.svelte";
   import { takeLostFocus } from "./focus";
   import FetchOlder from "./FetchOlder.svelte";
   import { check, games, keyOf } from "./games.svelte";
@@ -33,8 +33,7 @@
   const preview = openingPreview();
 
   const isFetching = $derived(games.progress !== null);
-  /** A run in Turning Points looks for new games first. */
-  const isRunFetching = $derived(run.progress === "starting" || run.progress?.games === 0);
+  const isFetchingForRun = $derived(isRunFetching());
   const chosen = $derived(
     yours?.accounts.filter(({ account }) => yours!.selection.accounts.some((other) => keyOf(other) === keyOf(account))) ?? [],
   );
@@ -74,7 +73,7 @@
   // Again when a fetch ends, whoever started it.
   $effect(() => {
     void isFetching;
-    void isRunFetching;
+    void isFetchingForRun;
     load();
   });
 

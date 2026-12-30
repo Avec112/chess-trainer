@@ -96,7 +96,10 @@
   aria-valuetext={text.ratingOnDay(points[index])}
   bind:clientWidth={width}
   onpointermove={point}
-  onpointerleave={() => (pointed = null)}
+  onpointerleave={({ currentTarget }) => {
+    // A day chosen with the keys stays.
+    if (document.activeElement !== currentTarget) pointed = null;
+  }}
   onkeydown={step}
   onblur={() => (pointed = null)}
 >
