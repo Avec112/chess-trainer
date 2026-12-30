@@ -788,7 +788,7 @@ export const setEngineCores = (cores: number) => invoke<void>("set_engine_cores"
 export const turningPoints = () => invoke<TurningPointsScreen>("turning_points");
 /** `false`, and nothing is stored, if the period makes no sense. */
 export const setSelection = (selection: Selection) => invoke<boolean>("set_selection", { selection });
-/** Fetches the newest games of the Selection that are not gone through and lets the Engine judge them. Ends early if it is cancelled. */
+/** Looks for new games, and lets the Engine judge the newest of the Selection that are not gone through. The kept ones are gone through also when a site failed. Ends early if it is cancelled. */
 export const goThroughGames = (onProgress: (progress: GoingThrough) => void) =>
   invoke<GoneThrough>("go_through_games", { onProgress: new Channel(onProgress) });
 export const cancelGoingThrough = () => invoke<void>("cancel_going_through");

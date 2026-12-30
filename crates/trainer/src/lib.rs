@@ -45,7 +45,7 @@ pub use exercise::{
     MotifSummary, PlayedInGame, StepKind,
 };
 pub use fetching::{Answer, Ask, FetchKind, Fetching};
-use fetching::{CHECK_WAIT, KeptMonth, OLDER_WAIT, is_over, opens_in};
+use fetching::{CHECK_WAIT, KeptMonth, OLDER_WAIT, is_over, month_of, opens_in, zone_of};
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
@@ -805,7 +805,34 @@ impl Trainer {
         self.read_game_exercises()
     }
 
-    /// What to ask Lichess for in a run.
+    /// Whether a run must ask the site for games from before the unbroken period:
+    /// too few of those in it are new, and the Selection and the Account go
+    /// further back. Also when there is no such period yet.
+    pub fn reaches_further(
+        &self,
+        account: &Account,
+        selection: &Selection,
+    ) -> Result<bool, TrainerError> {
+        let now = (self.environment.clock)();
+        let Some(known) = self.storage.known(account)? else {
+            return Ok(false);
+        };
+        let Some(kept_from) = known.kept_from(now.timestamp()) else {
+            return Ok(true);
+        };
+        let zone = zone_of(account.site(), now.time_zone());
+        let from = selection.from_month.as_deref();
+        let from = from.and_then(|month| month_start(month, &zone));
+        if from.is_some_and(|from| kept_from <= from) || !known.has_older(account.site(), &now) {
+            return Ok(false);
+        }
+        // Those a run kept further back may have newer ones between them.
+        let mut kept = self.storage.kept_games(account, None)?;
+        kept.retain(|game| kept_from <= game.ended_at);
+        Ok(self.new_games(account, selection, kept)?.len() < GAMES_IN_RUN)
+    }
+
+    /// What to ask Lichess for in a run: games from before those that are kept.
     pub fn lichess_ask(
         &self,
         account: &Account,
@@ -818,30 +845,41 @@ impl Trainer {
             accounts: vec![account.clone()],
             ..selection.clone()
         };
+        let known = self.storage.known(account)?;
+        let kept_from = known.and_then(|known| known.kept_from(now.timestamp()));
         let mut gone_through = self.storage.games_gone_through()?;
-        gone_through
-            .retain(|game| of_account.holds(&game.account, game.speed, game.ended_at, zone));
+        gone_through.retain(|game| {
+            of_account.holds(&game.account, game.speed, game.ended_at, zone)
+                && kept_from.is_none_or(|from| game.ended_at < from)
+        });
         let since = selection.from_month.as_deref();
         let until = selection.to_month.as_deref();
+        let until = until.and_then(|month| month_end(month, zone));
         // shortcut: an answer is at most 4 MB (`games::SIZE_LIMIT`), about 4000 games, so an Account with that many gone through in the period fails every run; page through them by time (`until`) when a player comes close
         Ok(LichessAsk {
             speeds: selection.speeds.clone(),
             since: since.and_then(|month| month_start(month, zone)),
             until: until
-                .and_then(|month| month_end(month, zone))
+                .into_iter()
+                .chain(kept_from)
+                .min()
                 .map(|end| end - SignedDuration::from_millis(1)),
             most_games: GAMES_IN_RUN + gone_through.len(),
         })
     }
 
-    /// The games of `games` that a run goes through: the newest in the
-    /// Selection that are not gone through.
+    /// The games that a run goes through, of those that are kept and `fetched`:
+    /// the newest in the Selection that are not gone through.
     pub fn to_go_through(
         &self,
         account: &Account,
         selection: &Selection,
-        games: Vec<FetchedGame>,
+        fetched: Vec<FetchedGame>,
     ) -> Result<Vec<FetchedGame>, TrainerError> {
+        let mut games = self.storage.kept_games(account, None)?;
+        games.extend(fetched);
+        let mut addresses = HashSet::new();
+        games.retain(|game| addresses.insert(game.address.clone()));
         let mut games = self.new_games(account, selection, games)?;
         games.truncate(GAMES_IN_RUN);
         Ok(games)
@@ -868,7 +906,8 @@ impl Trainer {
 
     /// The month to fetch next from Chess.com, the newest first, or `None` when
     /// the run has what it takes. `months` are all that Chess.com lists, and
-    /// `fetched` those fetched so far in this run.
+    /// `fetched` those fetched so far in this run. Those of the unbroken period
+    /// are not fetched again.
     pub fn next_month(
         &self,
         account: &Account,
@@ -881,9 +920,11 @@ impl Trainer {
             .speeds
             .iter()
             .any(|&speed| speed != Speed::Classical);
-        if !has_speed || !self.storage.accounts()?.contains(account) {
+        let Some(known) = self.storage.known(account)?.filter(|_| has_speed) else {
             return Ok(None);
-        }
+        };
+        let kept_from = known.kept_from((self.environment.clock)().timestamp());
+        let kept_from = kept_from.map(|from| month_of(from, &TimeZone::UTC));
         let mut months: Vec<_> = months
             .iter()
             .filter(|month| selection.has_month(month))
@@ -891,8 +932,10 @@ impl Trainer {
         months.sort_by(|a, b| b.cmp(a));
         let kept = self.kept_months(account)?;
         let is_kept = |month: &String| {
-            kept.iter()
-                .any(|kept| kept.for_good && kept.month == *month)
+            kept_from.as_ref().is_some_and(|from| from <= month)
+                || kept
+                    .iter()
+                    .any(|kept| kept.for_good && kept.month == *month)
         };
         let mut enough = 0;
         for month in months {
@@ -927,8 +970,7 @@ impl Trainer {
         account: &Account,
         selection: &Selection,
     ) -> Result<Vec<FetchedGame>, TrainerError> {
-        let games = self.storage.kept_games(account, None)?;
-        self.to_go_through(account, selection, games)
+        self.to_go_through(account, selection, vec![])
     }
 
     /// The games gone through that are in the Selection, the newest first, and

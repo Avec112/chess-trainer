@@ -5,10 +5,11 @@ mod common;
 use std::path::Path;
 
 use common::{Calendar, back_to_0_6_0, fetched_game as game};
-use jiff::{Timestamp, tz::TimeZone};
+use jiff::{SignedDuration, Timestamp, tz::TimeZone};
 use trainer::{
-    Account, Environment, ExerciseKind, FetchedGame, Gain, LichessAsk, Motif, MotifSummary, Score,
-    Selection, Site, Speed, Trainer, TrainerError, TurningPoint, TurningPointsScreen, lichess_more,
+    Account, Answer, Ask, Environment, ExerciseKind, FetchKind, FetchedGame, Gain, LichessAsk,
+    Motif, MotifSummary, Score, Selection, Site, Speed, Trainer, TrainerError, TurningPoint,
+    TurningPointsScreen, lichess_more,
 };
 
 const OWN: Motif = Motif::YourGames;
@@ -667,4 +668,175 @@ fn a_classical_game_is_read_back_as_classical() {
         "2026-01-10T10:00:00Z",
     );
     assert_eq!(choose(&mut trainer, &chosen).games, 1);
+}
+
+/// Where the unbroken period of `with_games_from_june` starts.
+const JUNE: &str = "2025-06-01T00:00:00Z";
+
+/// An Account with games of June 2025 and later. Its first fetch was broken off
+/// there, and it has played since 2020.
+fn with_games_from_june(account: &Account, games: &[FetchedGame]) -> (Calendar, Trainer) {
+    let (calendar, mut trainer) = with_account(account);
+    let fetching = trainer.start_game_fetch(account, FetchKind::Check);
+    let mut fetching = fetching.unwrap().unwrap();
+    while let Some(ask) = fetching.next().cloned() {
+        let answer = match &ask {
+            Ask::Joined => Answer::Joined(Some(time("2020-01-15T12:00:00Z"))),
+            Ask::Lichess(_) => Answer::Lichess {
+                games: games.to_vec(),
+                lines: 250,
+                oldest_start: Some(time(JUNE)),
+            },
+            Ask::Months => {
+                let months = (2020..2026).flat_map(|year| (1..=12).map(move |month| (year, month)));
+                let months = months.map(|(year, month)| format!("{year}-{month:02}"));
+                Answer::Months(months.filter(|month| &**month <= "2026-01").collect())
+            }
+            Ask::Month { month, .. } => {
+                let mut games = games.to_vec();
+                games.retain(|game| game.ended_at.to_string().starts_with(month));
+                Answer::Month { games, etag: None }
+            }
+        };
+        trainer.take_answer(&mut fetching, answer).unwrap();
+        if matches!(&ask, Ask::Lichess(_))
+            || matches!(&ask, Ask::Month { month, .. } if month == "2025-06")
+        {
+            break;
+        }
+    }
+    (calendar, trainer)
+}
+
+fn from(month: &str, account: &Account) -> Selection {
+    Selection {
+        from_month: Some(month.into()),
+        ..starting(account)
+    }
+}
+
+#[test]
+fn a_run_goes_further_back_only_when_the_selection_does() {
+    for account in [lichess("zoe"), chess_com("adam")] {
+        let few = blitz_games("2025-06", 1..=19);
+        let (_, mut trainer) = with_games_from_june(&account, &few);
+        let reaches = |trainer: &Trainer, chosen: &Selection| {
+            trainer.reaches_further(&account, chosen).unwrap()
+        };
+        assert!(reaches(&trainer, &from("2025-03", &account)));
+        assert!(reaches(&trainer, &starting(&account)), "no limit");
+        assert!(!reaches(&trainer, &from("2025-06", &account)));
+        assert!(!reaches(&trainer, &from("2025-07", &account)));
+
+        // The Account does not go further back itself.
+        trainer.set_first_month(&account, "2025-06").unwrap();
+        assert!(!reaches(&trainer, &starting(&account)));
+
+        let enough = blitz_games("2025-06", 1..=20);
+        let (_, mut trainer) = with_games_from_june(&account, &enough);
+        assert!(!reaches(&trainer, &starting(&account)));
+        let bullet = selection(std::slice::from_ref(&account), &[Speed::Bullet]);
+        assert!(reaches(&trainer, &bullet));
+        gone_through(&mut trainer, &account, Speed::Blitz, "2025-06-20T12:00:00Z");
+        assert!(reaches(&trainer, &starting(&account)));
+        trainer.remove_account(&account).unwrap();
+        assert!(!reaches(&trainer, &starting(&account)));
+    }
+}
+
+#[test]
+fn a_run_reaches_further_when_nothing_is_kept() {
+    // The first fetch failed.
+    let zoe = lichess("zoe");
+    let (_, trainer) = with_account(&zoe);
+    assert!(trainer.reaches_further(&zoe, &starting(&zoe)).unwrap());
+    let last_year = from("2025-03", &zoe);
+    assert!(trainer.reaches_further(&zoe, &last_year).unwrap());
+}
+
+#[test]
+fn games_beyond_a_gap_are_not_enough_for_a_run() {
+    let adam = chess_com("adam");
+    let (_, mut trainer) = with_games_from_june(&adam, &blitz_games("2025-06", 1..=5));
+    let march = blitz_games("2025-03", 1..=20);
+    trainer.keep_month(&adam, "2025-03", &march).unwrap();
+    // April and May have newer games.
+    assert!(trainer.reaches_further(&adam, &starting(&adam)).unwrap());
+}
+
+#[test]
+fn lichess_is_asked_for_what_is_before_the_kept_games() {
+    let zoe = lichess("zoe");
+    let (_, mut trainer) = with_games_from_june(&zoe, &blitz_games("2025-06", 1..=2));
+    gone_through(&mut trainer, &zoe, Speed::Blitz, "2025-06-02T12:00:00Z");
+    gone_through(&mut trainer, &zoe, Speed::Blitz, "2025-05-02T12:00:00Z");
+    let ask = trainer.lichess_ask(&zoe, &from("2025-03", &zoe)).unwrap();
+    let before_june = Some(time(JUNE) - SignedDuration::from_millis(1));
+    assert_eq!(ask.since, Some(time("2025-03-01T00:00:00Z")));
+    assert_eq!((ask.until, ask.most_games), (before_june, 21));
+
+    let to_april = Selection {
+        to_month: Some("2025-04".into()),
+        ..starting(&zoe)
+    };
+    let ask = trainer.lichess_ask(&zoe, &to_april).unwrap();
+    assert_eq!(ask.until, Some(time("2025-04-30T23:59:59.999Z")));
+    assert_eq!(ask.most_games, 20);
+}
+
+#[test]
+fn no_month_of_the_unbroken_period_is_asked_for_in_a_run() {
+    let adam = chess_com("adam");
+    let (_, trainer) = with_games_from_june(&adam, &blitz_games("2025-06", 1..=2));
+    let listed = months(&["2025-04", "2025-05", "2025-06", "2025-12", "2026-01"]);
+    let next = next_month(&trainer, &adam, &starting(&adam), &listed, &[]);
+    assert_eq!(next.as_deref(), Some("2025-05"));
+    let june = from("2025-06", &adam);
+    assert_eq!(next_month(&trainer, &adam, &june, &listed, &[]), None);
+}
+
+#[test]
+fn a_run_takes_the_kept_games_and_the_fetched_ones_together() {
+    let zoe = lichess("zoe");
+    let kept = blitz_games("2025-06", 1..=2);
+    let (_, trainer) = with_games_from_june(&zoe, &kept);
+    let older = blitz_games("2025-05", 1..=1);
+    // A game is the same at the same address, whatever is said of its end.
+    let again = FetchedGame {
+        address: kept[0].address.clone(),
+        ..older[0].clone()
+    };
+    let fetched = vec![again, older[0].clone()];
+    let taken = trainer.to_go_through(&zoe, &starting(&zoe), fetched);
+    let expected = [kept[1].clone(), kept[0].clone(), older[0].clone()];
+    assert_eq!(taken.unwrap(), expected);
+}
+
+#[test]
+fn months_a_run_fetches_do_not_stretch_the_unbroken_period() {
+    let adam = chess_com("adam");
+    let (calendar, mut trainer) = with_games_from_june(&adam, &[]);
+    trainer
+        .keep_month(&adam, "2025-05", &blitz_games("2025-05", 1..=3))
+        .unwrap();
+    // June still has none before it: May is asked about, not taken for kept.
+    assert!(
+        trainer
+            .reaches_further(&adam, &from("2025-05", &adam))
+            .unwrap()
+    );
+    calendar.advance_minutes(10);
+    let older = trainer.start_game_fetch(&adam, FetchKind::Older).unwrap();
+    let mut older = older.unwrap();
+    let listed = months(&["2024-05", "2024-06", "2025-04", "2025-05", "2025-06"]);
+    trainer
+        .take_answer(&mut older, Answer::Months(listed))
+        .unwrap();
+    let mut asked = vec![];
+    while let Some(Ask::Month { month, .. }) = older.next().cloned() {
+        asked.push(month);
+        trainer.take_answer(&mut older, Answer::Unchanged).unwrap();
+    }
+    // The 12 months before June, without May, which is kept for good.
+    assert_eq!(asked, ["2025-04", "2024-06"]);
 }

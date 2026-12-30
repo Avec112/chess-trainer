@@ -1,6 +1,8 @@
 //! Goes through the newest games of the Selection when the player asks for it:
 //! the Engine judges them, and the Trainer keeps the Turning Points it finds. It
-//! also keeps the games of Chess.com. Those of Lichess are thrown away afterwards.
+//! takes the games that are kept, and asks a site for more only when the Selection
+//! reaches further back. Those from Lichess are thrown away afterwards, since they
+//! would leave holes among the kept ones.
 
 use std::{
     io,
@@ -12,20 +14,19 @@ use std::{
     time::{Duration, Instant},
 };
 
-use jiff::{Timestamp, tz::TimeZone};
 use reqwest::Client;
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State, async_runtime::spawn_blocking, ipc::Channel};
 use tokio::{pin, select};
 use trainer::{
-    Account, Care, Explored, FetchedGame, GAMES_IN_RUN, Game, Judge, JudgedLine, Judging,
-    LichessAsk, MOST_MONTHS, Score, Selection, Site, Stopped, Trainer, TurningPoint,
+    Account, Care, Explored, FetchKind, FetchedGame, GAMES_IN_RUN, Game, Judge, JudgedLine,
+    Judging, LichessAsk, MOST_MONTHS, Score, Selection, Site, Stopped, Trainer, TurningPoint,
     TurningPointsScreen, lichess_more,
 };
 
 use crate::{
     Failure, SharedTrainer,
-    accounts::{self, LookupFailure},
+    accounts::LookupFailure,
     chess_com,
     engine::{self, Engine, KeptEngine, Line},
     games::{self, Failed, GameLookup, LichessAnswer},
@@ -110,6 +111,8 @@ struct Found {
     games: Vec<FetchedGame>,
     /// The month of a `Limit`.
     limit: Option<String>,
+    /// Why there may be more. The games are gone through all the same.
+    failure: Option<LookupFailure>,
 }
 
 #[tauri::command]
@@ -123,9 +126,9 @@ pub fn set_selection(trainer: SharedTrainer, selection: Selection) -> Result<boo
     with_trainer(&trainer, |trainer| trainer.set_selection(&selection))
 }
 
-/// Fetches the newest games of the Selection that are not gone through, and
-/// lets the Engine judge them, one at a time. Ends early if the player cancels
-/// or the Engine gives up.
+/// Looks for new games, takes the newest of the Selection that are not gone
+/// through, and lets the Engine judge them, one at a time. Ends early if the
+/// player cancels or the Engine gives up.
 #[tauri::command]
 pub async fn go_through_games(
     app: AppHandle,
@@ -164,8 +167,9 @@ pub async fn go_through_games(
     };
     let fetch = |account: Account| {
         report(&account, 0, Step::default());
-        let (client, trainer, selection) = (&client, &trainer, &selection);
-        async move { find_games(client, trainer, &account, selection).await }
+        let (client, trainer, sites) = (&client, &trainer, &sites);
+        let selection = &selection;
+        async move { find_games(client, trainer, sites, &account, selection).await }
     };
     // The Engine thinks on a thread of its own. The Trainer is only locked there
     // while a game is stored.
@@ -193,7 +197,7 @@ pub async fn go_through_games(
         async { judging.await.map_err(logged_failure)? }
     };
     let cancelled = running.cancel.notified();
-    let run = go_through_accounts(&selection, &sites, cancelled, &stop, fetch, judge).await;
+    let run = go_through_accounts(&selection, cancelled, &stop, fetch, judge).await;
     // Quitting can take a second, which a thread like this one must not wait
     // for. It has quit before `running` lets the Engine be removed.
     let _ = spawn_blocking(move || drop(engine)).await;
@@ -205,14 +209,13 @@ pub async fn go_through_games(
 /// `stop` is set.
 async fn go_through_accounts<F, J>(
     selection: &Selection,
-    sites: &Sites,
     cancelled: impl Future<Output = ()>,
     stop: &AtomicBool,
     fetch: impl Fn(Account) -> F,
     judge: impl Fn(Account, Vec<FetchedGame>) -> J,
 ) -> Result<Run, Failure>
 where
-    F: Future<Output = Result<Found, Failed>>,
+    F: Future<Output = Result<Found, Failure>>,
     J: Future<Output = Result<Judged, Failure>>,
 {
     let mut run = Run::default();
@@ -223,17 +226,13 @@ where
         let found = select! {
             biased;
             () = &mut cancelled => break,
-            found = games::ask_in_turn(sites, account.site(), fetch(account.clone())) => found,
+            found = fetch(account.clone()) => found,
         };
-        let Found { games, limit } = match found {
-            Ok(found) => found,
-            Err(Failed::Trainer(failure)) => return Err(failure),
-            Err(Failed::Site(failure)) => {
-                let failure = Some(failure);
-                run.lookups.push(GameLookup { account, failure });
-                continue;
-            }
-        };
+        let Found {
+            games,
+            limit,
+            failure,
+        } = found?;
         if let Some(month) = limit {
             let account = account.clone();
             run.limits.push(Limit { account, month });
@@ -255,10 +254,7 @@ where
         } = judged?;
         run.games += games;
         run.turning_points += turning_points;
-        run.lookups.push(GameLookup {
-            account,
-            failure: None,
-        });
+        run.lookups.push(GameLookup { account, failure });
         // The Engine gave up, unless it was the player who stopped it.
         let is_cancelled = stop.load(Ordering::Relaxed);
         run.engine_failed = is_stopped && !is_cancelled;
@@ -368,45 +364,77 @@ async fn start_engine(app: &AppHandle, threads: usize) -> Result<Option<Engine>,
         .ok())
 }
 
-/// The games of an Account that a run goes through, as its site gives them.
+/// The games of an Account that a run goes through.
 async fn find_games(
     client: &Client,
     trainer: &Mutex<Result<Trainer, Failure>>,
+    sites: &Sites,
     account: &Account,
     selection: &Selection,
-) -> Result<Found, Failed> {
-    match account.site() {
-        Site::Lichess => {
-            let joined = accounts::lichess_joined(client, account);
-            let get_games =
-                async |ask| games::fetch_from_lichess(client, account, &ask, |_| {}).await;
-            from_lichess(trainer, account, selection, joined, get_games).await
+) -> Result<Found, Failure> {
+    let check = games::fetch_games(client, trainer, account, FetchKind::Check, |_, _| {});
+    let further = async {
+        match account.site() {
+            Site::Lichess => {
+                let get_games =
+                    async |ask| games::fetch_from_lichess(client, account, &ask, |_| {}).await;
+                from_lichess(trainer, account, selection, get_games).await
+            }
+            Site::ChessCom => {
+                let months = chess_com::months(client, account);
+                let get_month =
+                    async |month: String| chess_com::get_month(client, account, &month).await;
+                from_chess_com(trainer, account, selection, months, get_month).await
+            }
         }
-        Site::ChessCom => {
-            let months = chess_com::months(client, account);
-            let get_month =
-                async |month: String| chess_com::get_month(client, account, &month).await;
-            from_chess_com(trainer, account, selection, months, get_month).await
-        }
-    }
+    };
+    find_in_turn(trainer, sites, account, selection, check, further).await
 }
 
-/// `joined` is only asked for when the first month of the Account is not known.
+/// Takes the kept games after the `check`, and asks for those `further` back only
+/// if they are needed. Whichever fails, the kept games are gone through.
+async fn find_in_turn(
+    trainer: &Mutex<Result<Trainer, Failure>>,
+    sites: &Sites,
+    account: &Account,
+    selection: &Selection,
+    check: impl Future<Output = Result<bool, Failed>>,
+    further: impl Future<Output = Result<Found, Failed>>,
+) -> Result<Found, Failure> {
+    let found = async {
+        games::ask_in_turn(sites, account.site(), check).await?;
+        let reaches_further = with_trainer(trainer, |trainer| {
+            trainer.reaches_further(account, selection)
+        })?;
+        if reaches_further {
+            let found = games::ask_in_turn(sites, account.site(), further).await?;
+            return Ok(Some(found));
+        }
+        Ok(None)
+    };
+    let failure = match found.await {
+        Ok(Some(found)) => return Ok(found),
+        Ok(None) => None,
+        Err(Failed::Site(failure)) => Some(failure),
+        Err(Failed::Trainer(failure)) => return Err(failure),
+    };
+    let games = with_trainer(trainer, |trainer| {
+        trainer.kept_to_go_through(account, selection)
+    })?;
+    Ok(Found {
+        games,
+        limit: None,
+        failure,
+    })
+}
+
+/// The kept games together with older ones from Lichess.
 async fn from_lichess<F: Future<Output = Result<LichessAnswer, LookupFailure>>>(
     trainer: &Mutex<Result<Trainer, Failure>>,
     account: &Account,
     selection: &Selection,
-    joined: impl Future<Output = Result<Option<Timestamp>, LookupFailure>>,
     get_games: impl Fn(LichessAsk) -> F,
 ) -> Result<Found, Failed> {
-    if with_trainer(trainer, |trainer| trainer.first_month(account))?.is_none()
-        && let Some(joined) = joined.await?
-    {
-        // The player's month then, as `games::as_game` gives the date.
-        let joined = joined.to_zoned(TimeZone::system());
-        let month = joined.strftime("%Y-%m").to_string();
-        with_trainer(trainer, |trainer| trainer.set_first_month(account, &month))?;
-    }
     let mut ask = with_trainer(trainer, |trainer| trainer.lichess_ask(account, selection))?;
     let mut asked = 1;
     loop {
@@ -416,14 +444,20 @@ async fn from_lichess<F: Future<Output = Result<LichessAnswer, LookupFailure>>>(
         })?;
         match lichess_more(ask.most_games, answer.lines, games.len()) {
             Some(most_games) if asked < MOST_ASKS => ask.most_games = most_games,
-            _ => return Ok(Found { games, limit: None }),
+            _ => {
+                return Ok(Found {
+                    games,
+                    ..Found::default()
+                });
+            }
         }
         asked += 1;
     }
 }
 
-/// Keeps each month before the next is fetched, so that no month that is over
-/// is fetched again, whatever happens then.
+/// The kept games, after months further back are added to them. Keeps each month
+/// before the next is fetched, so that no month that is over is fetched again,
+/// whatever happens then.
 async fn from_chess_com<F: Future<Output = Result<Vec<FetchedGame>, LookupFailure>>>(
     trainer: &Mutex<Result<Trainer, Failure>>,
     account: &Account,
@@ -459,7 +493,11 @@ async fn from_chess_com<F: Future<Output = Result<Vec<FetchedGame>, LookupFailur
         {
             limit = Some(oldest.clone());
         }
-        Ok(Found { games, limit })
+        Ok(Found {
+            games,
+            limit,
+            failure: None,
+        })
     })
     .map_err(Failed::Trainer)
 }
@@ -581,10 +619,11 @@ mod tests {
         time::Duration,
     };
 
+    use jiff::{Timestamp, tz::TimeZone};
     use serde_json::json;
     use tauri::async_runtime::block_on;
     use trainer::{
-        Ending, Environment, ExerciseKind, Gain, GameResult, Side, Speed, Unjudged, Verdict,
+        Answer, Ending, Environment, ExerciseKind, Gain, GameResult, Side, Speed, Unjudged, Verdict,
     };
 
     use super::*;
@@ -627,7 +666,7 @@ mod tests {
 
     /// A run where the Engine finds nothing in any game, and when the games it
     /// was given ended.
-    fn run<F: Future<Output = Result<Found, Failed>>>(
+    fn run<F: Future<Output = Result<Found, Failure>>>(
         selection: &Selection,
         fetch: impl Fn(Account) -> F,
     ) -> (Run, Vec<i64>) {
@@ -640,10 +679,165 @@ mod tests {
             };
             ready(go_through(&games, find, save, |_| {}))
         };
-        let (sites, stop) = (Sites::default(), AtomicBool::new(false));
-        let running = go_through_accounts(selection, &sites, pending(), &stop, fetch, judge);
+        let stop = AtomicBool::new(false);
+        let running = go_through_accounts(selection, pending(), &stop, fetch, judge);
         let run = block_on(running).unwrap();
         (run, judged.into_inner())
+    }
+
+    /// The games of a run whose check has nothing to do, such as after one that
+    /// just failed.
+    async fn find_without_check(
+        trainer: &Mutex<Result<Trainer, Failure>>,
+        account: &Account,
+        selection: &Selection,
+        further: impl Future<Output = Result<Found, Failed>>,
+    ) -> Result<Found, Failure> {
+        let (sites, check) = (Sites::default(), ready(Ok(false)));
+        find_in_turn(trainer, &sites, account, selection, check, further).await
+    }
+
+    /// Checks an Account on Lichess that has so many games, one a day, the last
+    /// one on 15 December. Returns when they ended.
+    fn keep(trainer: &Mutex<Result<Trainer, Failure>>, account: &Account, count: i64) -> Vec<i64> {
+        let last = Timestamp::from_second(middle_of("2026-12")).unwrap();
+        let ends: Vec<_> = (0..count)
+            .map(|day| last.as_second() - day * 24 * 60 * 60)
+            .collect();
+        with_trainer(trainer, |trainer| {
+            let mut fetching = trainer
+                .start_game_fetch(account, FetchKind::Check)?
+                .unwrap();
+            trainer.take_answer(&mut fetching, Answer::Joined(None))?;
+            let games: Vec<_> = ends.iter().copied().map(ended).collect();
+            let page = Answer::Lichess {
+                lines: games.len(),
+                games,
+                oldest_start: None,
+            };
+            trainer.take_answer(&mut fetching, page)
+        })
+        .unwrap();
+        ends
+    }
+
+    async fn never_asked<T>() -> T {
+        panic!("the site is asked")
+    }
+
+    #[test]
+    fn a_run_asks_no_site_when_enough_games_are_kept() {
+        let (trainer, account) = with_account(Site::Lichess);
+        let selection = selection(&trainer);
+        let ends = keep(&trainer, &account, 20);
+        let found = find_without_check(&trainer, &account, &selection, never_asked());
+        let found = block_on(found).unwrap();
+        let taken: Vec<_> = found
+            .games
+            .iter()
+            .map(|it| it.ended_at.as_second())
+            .collect();
+        assert_eq!((taken, found.failure), (ends, None));
+    }
+
+    #[test]
+    fn a_run_adds_older_games_to_the_kept_ones_when_they_are_too_few() {
+        let (trainer, account) = with_account(Site::Lichess);
+        let selection = selection(&trainer);
+        let mut ends = keep(&trainer, &account, 19);
+        let asked = Cell::new(0);
+        let get_games = |_| {
+            asked.set(asked.get() + 1);
+            ready(Ok(LichessAnswer {
+                games: vec![ended(2), ended(1)],
+                lines: 20,
+                oldest_start: None,
+            }))
+        };
+        let further = from_lichess(&trainer, &account, &selection, get_games);
+        let found = block_on(find_without_check(&trainer, &account, &selection, further));
+        ends.push(2);
+        let games = found.unwrap().games;
+        let taken: Vec<_> = games.iter().map(|it| it.ended_at.as_second()).collect();
+        assert_eq!((taken, asked.get()), (ends, 1));
+    }
+
+    #[test]
+    fn a_run_uses_kept_games_when_the_check_fails() {
+        for count in [0, 5] {
+            let (trainer, account) = with_account(Site::Lichess);
+            let selection = selection(&trainer);
+            let ends = if count > 0 {
+                keep(&trainer, &account, count)
+            } else {
+                vec![]
+            };
+            let sites = Sites::default();
+            let (run, judged) = run(&selection, |account| {
+                let (trainer, sites, selection) = (&trainer, &sites, &selection);
+                async move {
+                    let check = ready(Err(Failed::Site(LookupFailure::NoConnection)));
+                    let further = never_asked();
+                    find_in_turn(trainer, sites, &account, selection, check, further).await
+                }
+            });
+            let lookup = GameLookup {
+                account,
+                failure: Some(LookupFailure::NoConnection),
+            };
+            assert_eq!((run.lookups, judged), (vec![lookup], ends));
+        }
+    }
+
+    #[test]
+    fn a_run_within_10_minutes_of_a_check_uses_the_kept_games() {
+        let (trainer, account) = with_account(Site::Lichess);
+        let selection = selection(&trainer);
+        keep(&trainer, &account, 20);
+        // To ask a site through this fails.
+        let nowhere = reqwest::Proxy::all("http://127.0.0.1:1").unwrap();
+        let client = crate::accounts::client_builder("test")
+            .proxy(nowhere)
+            .build();
+        let (client, sites) = (client.unwrap(), Sites::default());
+        let found = find_games(&client, &trainer, &sites, &account, &selection);
+        let found = block_on(found).unwrap();
+        assert_eq!((found.games.len(), found.failure), (20, None));
+    }
+
+    #[test]
+    fn a_run_can_be_cancelled_during_both_asks() {
+        let (trainer, _) = with_account(Site::Lichess);
+        let selection = selection(&trainer);
+        for checks in [false, true] {
+            let (sites, stop) = (Sites::default(), AtomicBool::new(false));
+            let cancel = tokio::sync::Notify::new();
+            let fetch = |account: Account| {
+                let (trainer, sites, selection, cancel) = (&trainer, &sites, &selection, &cancel);
+                async move {
+                    let cancelled = async || {
+                        cancel.notify_one();
+                        pending::<()>().await;
+                    };
+                    let check = async {
+                        if checks {
+                            cancelled().await;
+                        }
+                        Ok(true)
+                    };
+                    let further = async {
+                        cancelled().await;
+                        Ok(Found::default())
+                    };
+                    find_in_turn(trainer, sites, &account, selection, check, further).await
+                }
+            };
+            let judge = |_, _| never_asked();
+            let running = go_through_accounts(&selection, cancel.notified(), &stop, fetch, judge);
+            assert_eq!(block_on(running).unwrap().lookups, []);
+            let next = sites.to(Site::Lichess).ask(Instant::now, ready(Ok(())));
+            assert_eq!(block_on(next), Ok(()), "the turn goes on");
+        }
     }
 
     /// How many games Lichess is asked for each time, and how many are found,
@@ -661,9 +855,8 @@ mod tests {
                 oldest_start: None,
             }))
         };
-        let joined = ready(Ok(Some(Timestamp::UNIX_EPOCH)));
         let selection = selection(&trainer);
-        let found = from_lichess(&trainer, &account, &selection, joined, get_games);
+        let found = from_lichess(&trainer, &account, &selection, get_games);
         let found = block_on(found).unwrap();
         (asked.into_inner(), found.games.len())
     }
@@ -685,53 +878,6 @@ mod tests {
     }
 
     #[test]
-    fn the_first_month_of_a_lichess_account_is_asked_for_once() {
-        let (trainer, account) = with_account(Site::Lichess);
-        let selection = selection(&trainer);
-        let asked = Cell::new(0);
-        for _ in 0..2 {
-            let joined = async {
-                asked.set(asked.get() + 1);
-                Ok(Some(Timestamp::from_second(middle_of("2021-03")).unwrap()))
-            };
-            let get_games = |_| {
-                let games = vec![];
-                ready(Ok(LichessAnswer {
-                    games,
-                    lines: 0,
-                    oldest_start: None,
-                }))
-            };
-            block_on(from_lichess(
-                &trainer, &account, &selection, joined, get_games,
-            ))
-            .unwrap();
-            let first = with_trainer(&trainer, |trainer| trainer.first_month(&account));
-            assert_eq!(first.unwrap().as_deref(), Some("2021-03"));
-        }
-        assert_eq!(asked.get(), 1);
-    }
-
-    #[test]
-    fn a_run_goes_on_when_lichess_does_not_say_when_the_account_was_made() {
-        let (trainer, account) = with_account(Site::Lichess);
-        let selection = selection(&trainer);
-        let get_games = |_| {
-            let games = vec![ended(1)];
-            ready(Ok(LichessAnswer {
-                games,
-                lines: 1,
-                oldest_start: None,
-            }))
-        };
-        let joined = ready(Ok(None));
-        let found = from_lichess(&trainer, &account, &selection, joined, get_games);
-        assert_eq!(block_on(found).unwrap().games, [ended(1)]);
-        let first = with_trainer(&trainer, |trainer| trainer.first_month(&account));
-        assert_eq!(first.unwrap(), None);
-    }
-
-    #[test]
     fn chess_com_months_are_kept_one_at_a_time() {
         let (trainer, account) = with_account(Site::ChessCom);
         let selection = selection(&trainer);
@@ -747,14 +893,16 @@ mod tests {
             let (trainer, selection, listed) = (&trainer, &selection, listed.clone());
             async move {
                 let months = ready(Ok(listed));
-                from_chess_com(trainer, &account, selection, months, get_month).await
+                let further = from_chess_com(trainer, &account, selection, months, get_month);
+                find_without_check(trainer, &account, selection, further).await
             }
         });
         let lookup = GameLookup {
             account: account.clone(),
             failure: Some(LookupFailure::NoConnection),
         };
-        assert_eq!((run.lookups, judged), (vec![lookup], vec![]));
+        let kept = vec![middle_of(&listed[0])];
+        assert_eq!((run.lookups, judged), (vec![lookup], kept));
         with_trainer(&trainer, |trainer| {
             assert_eq!(trainer.first_month(&account)?.as_deref(), Some(&*listed[2]));
             let kept = trainer.kept_to_go_through(&account, &selection)?;
@@ -783,7 +931,10 @@ mod tests {
             let (run, judged) = run(&selection, |account| {
                 let months = ready(Ok(listed.to_vec()));
                 let (trainer, selection) = (&trainer, &selection);
-                async move { from_chess_com(trainer, &account, selection, months, get_month).await }
+                async move {
+                    let further = from_chess_com(trainer, &account, selection, months, get_month);
+                    find_without_check(trainer, &account, selection, further).await
+                }
             });
             assert_eq!((run.lookups[0].failure, judged), (None, vec![]));
             (run.limits, asked.take())
@@ -832,12 +983,17 @@ mod tests {
     #[test]
     fn a_failure_of_the_trainer_is_not_one_of_the_site() {
         let (trainer, _) = with_account(Site::Lichess);
-        let (sites, stop) = (Sites::default(), AtomicBool::new(false));
-        let fetch = |_| ready(Err(Failed::Trainer(Failure::Progress)));
+        let stop = AtomicBool::new(false);
+        let fetch = |_| ready(Err(Failure::Progress));
         let judge = |_, _| ready(Ok(Judged::default()));
         let selection = selection(&trainer);
-        let running = go_through_accounts(&selection, &sites, pending(), &stop, fetch, judge);
+        let running = go_through_accounts(&selection, pending(), &stop, fetch, judge);
         assert!(matches!(block_on(running), Err(Failure::Progress)));
+
+        let (sites, account) = (Sites::default(), &selection.accounts[0]);
+        let check = ready(Err(Failed::Trainer(Failure::Progress)));
+        let found = find_in_turn(&trainer, &sites, account, &selection, check, never_asked());
+        assert!(matches!(block_on(found), Err(Failure::Progress)));
     }
 
     /// A run for two ticked Accounts where `judge` cancels, or gives up, during
@@ -848,7 +1004,7 @@ mod tests {
         let other = Account::new(Site::Lichess, "other").unwrap();
         with_trainer(&trainer, |trainer| trainer.add_account(&other)).unwrap();
         let selection = selection(&trainer);
-        let (sites, stop) = (Sites::default(), AtomicBool::new(false));
+        let stop = AtomicBool::new(false);
         let (cancel, fetches) = (tokio::sync::Notify::new(), Cell::new(0));
         let fetch = |_| {
             fetches.set(fetches.get() + 1);
@@ -876,7 +1032,7 @@ mod tests {
             }
         };
         let cancelled = cancel.notified();
-        let running = go_through_accounts(&selection, &sites, cancelled, &stop, fetch, judge);
+        let running = go_through_accounts(&selection, cancelled, &stop, fetch, judge);
         let run = block_on(running).unwrap();
         (run, stop.load(Ordering::Relaxed), fetches.get())
     }
@@ -904,7 +1060,7 @@ mod tests {
         let other = Account::new(Site::Lichess, "other").unwrap();
         with_trainer(&trainer, |trainer| trainer.add_account(&other)).unwrap();
         let selection = selection(&trainer);
-        let (sites, stop) = (Sites::default(), AtomicBool::new(false));
+        let stop = AtomicBool::new(false);
         let fetch = |_| ready(Ok(Found::default()));
         let found = Cell::new(3);
         let judge = |_, _| {
@@ -915,7 +1071,7 @@ mod tests {
                 is_stopped: false,
             }))
         };
-        let running = go_through_accounts(&selection, &sites, pending(), &stop, fetch, judge);
+        let running = go_through_accounts(&selection, pending(), &stop, fetch, judge);
         let run = block_on(running).unwrap();
         assert_eq!((run.games, run.turning_points), (2, 7));
     }
@@ -981,8 +1137,8 @@ mod tests {
                 }))
             };
             async move {
-                let joined = ready(Ok(Some(Timestamp::UNIX_EPOCH)));
-                from_lichess(trainer, &account, selection, joined, get_games).await
+                let further = from_lichess(trainer, &account, selection, get_games);
+                find_without_check(trainer, &account, selection, further).await
             }
         });
         assert_eq!((run.games, judged), (4, vec![40, 30, 20, 10]));
@@ -1360,29 +1516,9 @@ mod tests {
         let sites = Sites::default();
         for press in 1..=presses {
             println!("press {press}");
-            // As `find_games`, saying what is asked of the site.
             let fetch = |account: Account| {
-                let (client, trainer, chosen) = (&client, &trainer, &chosen);
-                async move {
-                    if account.site() == Site::Lichess {
-                        let joined = async {
-                            println!("Lichess: asks when the Account was made");
-                            accounts::lichess_joined(client, &account).await
-                        };
-                        let get_games = async |ask: LichessAsk| {
-                            println!("Lichess: asks for {} games", ask.most_games);
-                            games::fetch_from_lichess(client, &account, &ask, |_| {}).await
-                        };
-                        from_lichess(trainer, &account, chosen, joined, get_games).await
-                    } else {
-                        let months = chess_com::months(client, &account);
-                        let get_month = async |month: String| {
-                            println!("Chess.com: asks for {month}");
-                            chess_com::get_month(client, &account, &month).await
-                        };
-                        from_chess_com(trainer, &account, chosen, months, get_month).await
-                    }
-                }
+                let (client, trainer, sites, chosen) = (&client, &trainer, &sites, &chosen);
+                async move { find_games(client, trainer, sites, &account, chosen).await }
             };
             let judge = |account: Account, games: Vec<FetchedGame>| {
                 let describe = |game: Option<&FetchedGame>| {
@@ -1407,7 +1543,7 @@ mod tests {
                 ready(go_through(&games, |_, _| Ok(vec![]), save, |_| {}))
             };
             let stop = AtomicBool::new(false);
-            let running = go_through_accounts(&chosen, &sites, pending(), &stop, fetch, judge);
+            let running = go_through_accounts(&chosen, pending(), &stop, fetch, judge);
             let run = block_on(running).unwrap();
             for lookup in &run.lookups {
                 let site = lookup.account.site();

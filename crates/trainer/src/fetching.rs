@@ -134,14 +134,15 @@ pub(crate) fn is_over(month: &str, now: Timestamp) -> bool {
 
 /// Months go by the clock of the site on Chess.com, and by that of the player on
 /// Lichess.
-fn zone_of(site: Site, zone: &TimeZone) -> TimeZone {
+pub(crate) fn zone_of(site: Site, zone: &TimeZone) -> TimeZone {
     match site {
         Site::Lichess => zone.clone(),
         Site::ChessCom => TimeZone::UTC,
     }
 }
 
-fn month_of(at: Timestamp, zone: &TimeZone) -> String {
+/// The month it is in, written `2024-03`.
+pub(crate) fn month_of(at: Timestamp, zone: &TimeZone) -> String {
     at.to_zoned(zone.clone()).strftime("%Y-%m").to_string()
 }
 
