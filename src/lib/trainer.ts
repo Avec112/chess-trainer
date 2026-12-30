@@ -131,6 +131,12 @@ export type OpeningAdvice =
   /** An opening the app lacks for that Side. `ofGames` are all games with it. */
   | { kind: "missing"; name: string; side: Side; games: number; ofGames: number; taughtFor: Side | null };
 
+export interface Results {
+  won: number;
+  drawn: number;
+  lost: number;
+}
+
 export interface OpeningInGames {
   /** `null` if the app lacks the opening for this Side. */
   id: string | null;
@@ -143,9 +149,145 @@ export interface OpeningInGames {
   /** Games where the player left the Lines first. */
   leftByPlayer: number;
   leftByOpponent: number;
-  results: { won: number; drawn: number; lost: number };
+  results: Results;
   /** `null` when there are too few games to tell. */
   scorePercent: number | null;
+}
+
+/** How a game ended, whoever won. `left`: one of the players left. `other`: also every draw. */
+export type Ending = "checkmate" | "resignation" | "time" | "left" | "other";
+
+/** Whether a difference is more than chance. */
+export type Change = "better" | "looksBetter" | "noClearChange" | "looksLower" | "lower";
+
+/** Whether the player has become better since they began to train. A day is written `2026-01-30`. */
+export interface Dashboard {
+  /** The day the player began to train. */
+  beganOn: string;
+  today: string;
+  /** Every Account, as in Your Games. */
+  accounts: KeptAccount[];
+  /** `null` without an Account. */
+  shown: ShownGames | null;
+  /** What was trained most in the last 30 days first. */
+  trained: Trained[];
+  /** Those with training, the oldest first. */
+  trainedDays: TrainedDay[];
+  /** `null` if no games are kept. */
+  played: Played | null;
+  /** `null` if nothing was timed in the last 30 days. */
+  split: Split | null;
+}
+
+/** What was completed on a day, each time it was. */
+export interface TrainedDay {
+  day: string;
+  lines: number;
+  snapshots: number;
+  exercises: number;
+}
+
+/** The days with games of any Account at any Speed. */
+export interface Played {
+  /** The oldest first. */
+  days: PlayedDay[];
+  /** Days outside of `from` to `to` may have games that are not fetched. */
+  from: string;
+  to: string;
+}
+
+export interface PlayedDay {
+  day: string;
+  games: number;
+}
+
+/** How the time of the last 30 days was split, in milliseconds. */
+export interface Split {
+  /** Lines and Snapshots. */
+  openings: number;
+  /** Those of every Motif but From your games. */
+  exercises: number;
+  yourGames: number;
+}
+
+/** How something the player trains goes now, and how it went before, in the games of all Accounts and Speeds. */
+export interface Trained {
+  what: TrainedIn;
+  standing: TrainedStanding;
+}
+
+export type TrainedIn =
+  | { kind: "opening"; id: string; name: string; side: Side }
+  /** Never `your-games`. */
+  | { kind: "motif"; motif: Motif };
+
+export type TrainedStanding =
+  /** Games since the Opening was learned, or different Exercises. */
+  | { kind: "waiting"; have: number; need: number }
+  /** An Opening with too few games from before. */
+  | { kind: "onlyNow"; now: Share }
+  /** `change` is never one of the "Looks" words. */
+  | { kind: "compared"; before: Share; now: Share; change: Change };
+
+/** For an Opening, the games where the player did not leave the Lines first. For a Motif, the Exercises right on the first try. */
+export interface Share {
+  right: number;
+  of: number;
+}
+
+/** The games of one Account at one Speed, since ratings cannot be added together. */
+export interface ShownGames {
+  account: Account;
+  /** `null` if no games are kept. */
+  speed: Speed | null;
+  /** Those with kept games. */
+  speeds: Speed[];
+  /** `null` if no games are kept. */
+  answer: Progressed | null;
+  /** `null` if no game has a rating. */
+  rating: RatingChange | null;
+  /** The last of each day, the oldest first. */
+  ratings: RatingPoint[];
+  /** Where the chart starts until the player asks for all. */
+  ratingsFrom: string;
+  /** Since `beganOn`. `null` with fewer than 20 games. */
+  since: GameCharts | null;
+  all: GameCharts;
+}
+
+export interface GameCharts {
+  /** Those that can be read, as in Your Games. */
+  games: number;
+  /** The five most played, the most frequent first. */
+  openings: OpeningInGames[];
+  /** All the rest, also games without a name for the opening. `null` if there are none. */
+  other: Results | null;
+  /** The most frequent first, without those that never happened. */
+  losses: Loss[];
+}
+
+export interface Loss {
+  ending: Ending;
+  games: number;
+}
+
+/** `nothingBefore`: too few games from before the player began, so waiting does not help. */
+export type Progressed =
+  | { kind: "nothingBefore"; games: number; of: number }
+  | { kind: "tooEarly"; games: number; of: number }
+  | { kind: "compared"; change: Change; before: number; since: number };
+
+export interface RatingChange {
+  /** The last before `beganOn`, or the first since if there is none. */
+  before: number;
+  now: number;
+  /** Since `beganOn`, also those without a rating. */
+  games: number;
+}
+
+export interface RatingPoint {
+  day: string;
+  rating: number;
 }
 
 /** A position where the player's games leave the Lines. */
@@ -729,8 +871,14 @@ export const checkGames = (byItself: boolean, onProgress: (progress: GameProgres
 /** Fetches the games of an Account from before those that are kept. */
 export const fetchOlderGames = (account: Account, onProgress: (progress: GameProgress) => void) =>
   invoke<GameLookup[]>("fetch_older_games", { account, onProgress: new Channel(onProgress) });
-/** Stops `checkGames` or `fetchOlderGames`. What is complete is kept. */
+/** Looks for new games of one Account, ticked or not. One that is checked too soon again is not asked for. */
+export const checkAccount = (account: Account, onProgress: (progress: GameProgress) => void) =>
+  invoke<GameLookup[]>("check_account", { account, onProgress: new Channel(onProgress) });
+/** Stops `checkGames`, `checkAccount` or `fetchOlderGames`. What is complete is kept. */
 export const cancelFetching = () => invoke<void>("cancel_fetching");
+export const dashboard = () => invoke<Dashboard>("dashboard");
+/** Remembers what the player chose to see. Without a Speed, the one with the most games. */
+export const setShown = (account: Account, speed: Speed | null) => invoke<void>("set_shown", { account, speed });
 /** Removes all training progress and ends any session. Settings are kept. */
 export const resetProgress = () => invoke<void>("reset_progress");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });

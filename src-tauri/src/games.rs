@@ -12,8 +12,8 @@ use serde::{Deserialize, Deserializer, Serialize, de::Error};
 use tauri::{AppHandle, State, ipc::Channel};
 use tokio::{pin, select, sync::Notify};
 use trainer::{
-    Account, Answer, Ask, Ending, FetchKind, FetchedGame, GameResult, LichessAsk, Side, Site,
-    Speed, Trainer, YourGames,
+    Account, Answer, Ask, Dashboard, Ending, FetchKind, FetchedGame, GameResult, LichessAsk, Side,
+    Site, Speed, Trainer, YourGames,
 };
 
 use crate::{
@@ -194,18 +194,36 @@ pub async fn fetch_older_games(
     account: Account,
     on_progress: Channel<Progress>,
 ) -> Result<Vec<GameLookup>, Failure> {
+    let kind = FetchKind::Older;
+    fetch_one(&app, &trainer, &sites, &search, account, kind, on_progress).await
+}
+
+/// Looks for new games of one Account, ticked in the Selection or not.
+#[tauri::command]
+pub async fn check_account(
+    app: AppHandle,
+    trainer: SharedTrainer<'_>,
+    sites: State<'_, Sites>,
+    search: State<'_, GameSearch>,
+    account: Account,
+    on_progress: Channel<Progress>,
+) -> Result<Vec<GameLookup>, Failure> {
+    let kind = FetchKind::Check;
+    fetch_one(&app, &trainer, &sites, &search, account, kind, on_progress).await
+}
+
+async fn fetch_one(
+    app: &AppHandle,
+    trainer: &Mutex<Result<Trainer, Failure>>,
+    sites: &Sites,
+    search: &GameSearch,
+    account: Account,
+    kind: FetchKind,
+    on_progress: Channel<Progress>,
+) -> Result<Vec<GameLookup>, Failure> {
     let running = search.start().ok_or_else(is_searching)?;
-    let (accounts, kind) = (vec![account], FetchKind::Older);
-    fetch_accounts(
-        &app,
-        &trainer,
-        &sites,
-        &running,
-        accounts,
-        kind,
-        on_progress,
-    )
-    .await
+    let accounts = vec![account];
+    fetch_accounts(app, trainer, sites, &running, accounts, kind, on_progress).await
 }
 
 /// Stops the search in progress, if there is one. What is complete is kept.
@@ -342,6 +360,22 @@ async fn ask_site(
 #[tauri::command]
 pub fn your_games(trainer: SharedTrainer) -> Result<YourGames, Failure> {
     with_trainer(&trainer, |trainer| trainer.your_games())
+}
+
+/// Off the main thread, since it takes a moment.
+#[tauri::command(async)]
+pub fn dashboard(trainer: SharedTrainer) -> Result<Dashboard, Failure> {
+    with_trainer(&trainer, |trainer| trainer.dashboard())
+}
+
+/// What the player chose to see on the dashboard.
+#[tauri::command]
+pub fn set_shown(
+    trainer: SharedTrainer,
+    account: Account,
+    speed: Option<Speed>,
+) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_shown(&account, speed))
 }
 
 /// The client that games and the Engine are fetched with. It gives up when a
@@ -623,7 +657,7 @@ pub mod tests {
     };
 
     use tauri::async_runtime::block_on;
-    use trainer::Environment;
+    use trainer::{Environment, Progressed};
 
     use super::*;
 
@@ -1129,6 +1163,22 @@ pub mod tests {
             r#"{"account":{"site":"lichess","username":"someone"},"games":7,"mostGames":1000}"#
         );
         assert!(progress(None).ends_with(r#""mostGames":null}"#));
+    }
+
+    #[test]
+    fn the_ui_gets_the_dashboard_as_it_expects() {
+        let (trainer, _) = with_account(Site::Lichess);
+        let mut dashboard: Dashboard =
+            with_trainer(&trainer, |trainer| trainer.dashboard()).unwrap();
+        let shown = dashboard.shown.as_mut().unwrap();
+        shown.answer = Some(Progressed::TooEarly { games: 6, of: 30 });
+        let json = serde_json::to_value(&dashboard).unwrap();
+        assert_eq!(json["beganOn"], "2026-12-28");
+        assert_eq!(json["shown"]["speeds"], serde_json::json!([]));
+        assert_eq!(
+            json["shown"]["answer"],
+            serde_json::json!({"kind": "tooEarly", "games": 6, "of": 30})
+        );
     }
 
     /// Run it by hand: `cargo test -p chess-trainer -- --ignored`. The name

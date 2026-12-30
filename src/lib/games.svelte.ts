@@ -43,6 +43,10 @@ export const checkByItself = () => run((onprogress) => trainer.checkGames(true, 
 export const fetchOlder = (account: trainer.Account, onfail: OnFail) =>
   run((onprogress) => trainer.fetchOlderGames(account, onprogress), onfail);
 
+/** Looks for new games of one Account, ticked or not. */
+export const checkOne = (account: trainer.Account, onfail: OnFail) =>
+  run((onprogress) => trainer.checkAccount(account, onprogress), onfail);
+
 export async function cancel(onfail: OnFail) {
   try {
     await trainer.cancelFetching();
