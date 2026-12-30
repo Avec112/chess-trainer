@@ -4,12 +4,13 @@ mod common;
 
 use std::path::PathBuf;
 
-use common::{Calendar, back_to_0_6_0, check, environment, fetched_game, learn};
+use common::{Calendar, back_to_0_6_0, check, environment, fetched_game, learn, play_from_memory};
 use jiff::{SignedDuration, Timestamp, tz::TimeZone};
 use trainer::{
     Account, Change, Content, Ending, Environment, ExerciseFile, FetchedGame, GameCharts,
-    GameResult, Level, Loss, Motif, Progressed, RatingChange, RatingPoint, Results, Share,
-    ShownGames, Side, Site, Speed, Trained, TrainedIn, TrainedStanding, Trainer,
+    GameResult, Level, Loss, Motif, Played, PlayedDay, Progressed, RatingChange, RatingPoint,
+    Results, Share, ShownGames, Side, Site, Speed, Split, Trained, TrainedDay, TrainedIn,
+    TrainedStanding, Trainer,
 };
 
 fn lichess(username: &str) -> Account {
@@ -35,6 +36,16 @@ impl Setup {
     /// Today is 2026-01-30, and the player begins.
     fn open(&self) -> Trainer {
         self.calendar.open(&self.database)
+    }
+
+    fn open_in_oslo(&self) -> Trainer {
+        let clock = self.calendar.environment(&self.database).clock;
+        let oslo = TimeZone::get("Europe/Oslo").unwrap();
+        Trainer::open(Environment {
+            clock: Box::new(move || clock().with_time_zone(oslo.clone())),
+            ..environment(&self.database)
+        })
+        .unwrap()
     }
 }
 
@@ -256,13 +267,7 @@ fn the_rating_is_from_before_the_player_began_and_now() {
 #[test]
 fn a_day_has_its_last_rating() {
     let setup = Setup::new();
-    let clock = setup.calendar.environment(&setup.database).clock;
-    let oslo = TimeZone::get("Europe/Oslo").unwrap();
-    let mut trainer = Trainer::open(Environment {
-        clock: Box::new(move || clock().with_time_zone(oslo.clone())),
-        ..environment(&setup.database)
-    })
-    .unwrap();
+    let mut trainer = setup.open_in_oslo();
     let zoe = lichess("zoe");
     trainer.add_account(&zoe).unwrap();
     let at_once = |address: &str, rating| FetchedGame {
@@ -904,4 +909,207 @@ fn what_was_trained_most_lately_comes_first() {
     add_try(&setup, "mate-in-two", MATE_IN_TWO, 0, true, minutes(540));
     let expected = ["mate-in-two", caro_kann, italian, "mate-in-one", "fork"];
     assert_eq!(order(&trainer), expected);
+}
+
+fn trained_day(day: &str, lines: u32, snapshots: u32, exercises: u32) -> TrainedDay {
+    TrainedDay {
+        day: day.into(),
+        lines,
+        snapshots,
+        exercises,
+    }
+}
+
+/// The days with games, and how many each has.
+fn played_days(played: &Played) -> Vec<(&str, u32)> {
+    let days = played.days.iter();
+    days.map(|PlayedDay { day, games }| (day.as_str(), *games))
+        .collect()
+}
+
+/// A try at a Snapshot on 2026-01-30.
+fn add_snapshot_try(setup: &Setup, millis: u32) {
+    let connection = rusqlite::Connection::open(&setup.database).unwrap();
+    connection
+        .execute(
+            "INSERT INTO snapshot_try (opening_id, position, tried_on, is_right, millis)
+             VALUES ('italian-game', '', '2026-01-30', 1, ?1)",
+            [millis],
+        )
+        .unwrap();
+}
+
+#[test]
+fn a_trained_day_counts_lines_snapshots_and_exercises() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    assert_eq!(trainer.dashboard().unwrap().trained_days, []);
+    learn(&mut trainer, "italian-giuoco-pianissimo");
+    learn(&mut trainer, "italian-polerio");
+    add_snapshot_try(&setup, 0);
+    add_try(&setup, "fork", FORK, 0, false, 0);
+    add_try(&setup, "your-games", "1", 0, true, 0);
+    add_try(&setup, "your-games", "2", 0, true, 0);
+    add_try(&setup, "fork", FORK, 200, true, 0);
+    setup.calendar.advance(2);
+    let view = trainer.start_practice("italian-polerio").unwrap();
+    play_from_memory(&mut trainer, view);
+    let expected = [
+        trained_day("2025-07-14", 0, 0, 1),
+        trained_day("2026-01-30", 2, 1, 3),
+        trained_day("2026-02-01", 1, 0, 0),
+    ];
+    assert_eq!(trainer.dashboard().unwrap().trained_days, expected);
+}
+
+#[test]
+fn a_line_learned_before_the_log_has_its_day() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    learn(&mut trainer, "italian-giuoco-pianissimo");
+    let connection = rusqlite::Connection::open(&setup.database).unwrap();
+    connection.execute("DELETE FROM line_try", ()).unwrap();
+    setup.calendar.advance(1);
+    learn(&mut trainer, "italian-polerio");
+    let mut expected = vec![
+        trained_day("2026-01-30", 1, 0, 0),
+        trained_day("2026-01-31", 1, 0, 0),
+    ];
+    assert_eq!(trainer.dashboard().unwrap().trained_days, expected);
+
+    // Learned again, it keeps the first day too.
+    setup.calendar.advance(1);
+    learn(&mut trainer, "italian-giuoco-pianissimo");
+    expected.push(trained_day("2026-02-01", 1, 0, 0));
+    assert_eq!(trainer.dashboard().unwrap().trained_days, expected);
+}
+
+#[test]
+fn played_days_are_of_every_account_also_before_the_player_began() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    assert_eq!(trainer.dashboard().unwrap().played, None);
+    let (zoe, adam) = (lichess("zoe"), lichess("adam"));
+    trainer.add_account(&zoe).unwrap();
+    trainer.add_account(&adam).unwrap();
+    check(&mut trainer, &zoe, vec![]);
+    assert_eq!(trainer.dashboard().unwrap().played, None);
+
+    setup.calendar.advance(1);
+    let mut games = hourly(Speed::Rapid, 2, "2026-01-10T10:00:00Z");
+    // Played, also if it cannot be read.
+    games[0].moves = "e4 nonsense".into();
+    games.extend(hourly(Speed::Blitz, 1, "2026-01-31T10:00:00Z"));
+    check(&mut trainer, &zoe, games);
+    let blitz = hourly(Speed::Blitz, 1, "2026-01-10T10:00:00Z");
+    check(&mut trainer, &adam, blitz);
+    let played = trainer.dashboard().unwrap().played.unwrap();
+    let expected = [("2026-01-10", 3), ("2026-01-31", 1)];
+    assert_eq!(played_days(&played), expected);
+}
+
+#[test]
+fn days_before_the_games_were_fetched_are_not_known() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let (zoe, adam, bob) = (lichess("zoe"), lichess("adam"), lichess("bob"));
+    for account in [&zoe, &adam, &bob] {
+        trainer.add_account(account).unwrap();
+    }
+    let game = || hourly(Speed::Rapid, 1, "2026-01-20T10:00:00Z");
+    let known = |trainer: &Trainer| {
+        let played = trainer.dashboard().unwrap().played.unwrap();
+        (played.from, played.to)
+    };
+    let days = |from: &str, to: &str| (from.to_owned(), to.to_owned());
+    // The first check goes a year back.
+    check(&mut trainer, &zoe, game());
+    assert_eq!(known(&trainer), days("2025-01-30", "2026-01-30"));
+    setup.calendar.advance(5);
+    check(&mut trainer, &adam, game());
+    setup.calendar.advance(5);
+    // An Account without games says nothing.
+    check(&mut trainer, &bob, vec![]);
+    assert_eq!(known(&trainer), days("2025-02-04", "2026-02-04"));
+    check(&mut trainer, &zoe, vec![]);
+    assert_eq!(known(&trainer), days("2025-02-04", "2026-02-09"));
+}
+
+#[test]
+fn a_day_ends_at_midnight_where_the_player_is() {
+    let setup = Setup::new();
+    let mut trainer = setup.open_in_oslo();
+    let zoe = lichess("zoe");
+    trainer.add_account(&zoe).unwrap();
+    // 23:30 and 00:30 in Oslo.
+    let games = hourly(Speed::Rapid, 2, "2026-01-09T22:30:00Z");
+    check(&mut trainer, &zoe, games);
+    let played = trainer.dashboard().unwrap().played.unwrap();
+    let expected = [("2026-01-09", 1), ("2026-01-10", 1)];
+    assert_eq!(played_days(&played), expected);
+}
+
+#[test]
+fn the_split_is_of_the_last_30_days() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    // The clock stands still, so the Line took no time.
+    learn(&mut trainer, "italian-polerio");
+    add_try(&setup, "fork", FORK, 30, true, 1000);
+    assert_eq!(trainer.dashboard().unwrap().split, None);
+
+    let connection = rusqlite::Connection::open(&setup.database).unwrap();
+    connection
+        .execute("UPDATE line_try SET millis = 300000", ())
+        .unwrap();
+    add_snapshot_try(&setup, 1);
+    add_try(&setup, "fork", FORK, 29, true, 20);
+    add_try(&setup, "mate-in-one", MATE_IN_ONE, 0, false, 3);
+    add_try(&setup, "your-games", "1", 0, true, 4000);
+    let expected = Split {
+        openings: 300_001,
+        exercises: 23,
+        your_games: 4000,
+    };
+    assert_eq!(trainer.dashboard().unwrap().split, Some(expected));
+}
+
+#[test]
+fn an_exercise_left_open_does_not_become_hours() {
+    let minutes = |count: u32| count * 60_000;
+    for (motif, id, counted) in [
+        ("mate-in-one", MATE_IN_ONE, minutes(2)),
+        ("mate-in-two", MATE_IN_TWO, minutes(4)),
+    ] {
+        let setup = Setup::new();
+        let trainer = setup.open();
+        add_try(&setup, motif, id, 0, true, minutes(540));
+        let split = trainer.dashboard().unwrap().split.unwrap();
+        assert_eq!(split.exercises, u64::from(counted), "{motif}");
+    }
+}
+
+#[test]
+fn reset_progress_starts_the_page_again() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    learn(&mut trainer, "italian-polerio");
+    add_snapshot_try(&setup, 1000);
+    add_try(&setup, "fork", FORK, 0, true, 1000);
+    let zoe = lichess("zoe");
+    trainer.add_account(&zoe).unwrap();
+    let games = hourly(Speed::Rapid, 2, "2026-01-20T10:00:00Z");
+    check(&mut trainer, &zoe, games);
+    setup.calendar.advance(5);
+    let before = trainer.dashboard().unwrap();
+    assert_eq!(before.trained.len(), 2);
+    trainer.reset_progress().unwrap();
+
+    let after = trainer.dashboard().unwrap();
+    assert_eq!(after.began_on, "2026-02-04");
+    assert_eq!(after.trained_days, []);
+    assert_eq!(after.trained, []);
+    assert_eq!(after.split, None);
+    assert!(after.played.is_some());
+    assert_eq!(after.played, before.played);
 }

@@ -43,8 +43,6 @@ pub(crate) struct ExerciseTry {
 pub(crate) struct LineTry {
     pub(crate) line_id: String,
     pub(crate) completed_on: Date,
-    // Remove this when the dashboard counts what was trained each day.
-    #[expect(dead_code)]
     pub(crate) is_learn: bool,
     pub(crate) millis: u32,
 }

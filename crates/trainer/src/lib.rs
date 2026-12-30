@@ -30,7 +30,7 @@ mod tactics;
 mod turning_point;
 
 use std::{
-    collections::{HashSet, VecDeque},
+    collections::{HashMap, HashSet, VecDeque},
     path::PathBuf,
 };
 
@@ -44,8 +44,8 @@ pub use course::AgainstE4;
 use course::Course;
 use dashboard::{AccountGames, Log};
 pub use dashboard::{
-    Dashboard, GameCharts, Loss, Progressed, RatingChange, RatingPoint, Share, ShownGames, Trained,
-    TrainedIn, TrainedStanding,
+    Dashboard, GameCharts, Loss, Played, PlayedDay, Progressed, RatingChange, RatingPoint, Share,
+    ShownGames, Split, Trained, TrainedDay, TrainedIn, TrainedStanding,
 };
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
@@ -1116,11 +1116,21 @@ impl Trainer {
         let games = games.map(|game| Game::new(game, now.time_zone()));
         let sorted = games::sort(&self.openings, games);
         let chosen = self.storage.shown()?;
+        let log = Log {
+            lines: self.storage.line_tries()?,
+            snapshots: self.storage.snapshot_tries()?,
+            exercises: self.storage.exercise_tries()?,
+        };
+        let learned_on = self.storage.learned_on()?;
+        let today = now.date();
         Ok(Dashboard {
             began_on: began_on.to_string(),
-            today: now.date().to_string(),
+            today: today.to_string(),
             shown: ShownGames::new(&self.openings, &kept, &sorted, chosen, began_on, &now),
-            trained: self.trained(&sorted, now.date())?,
+            trained: self.trained(&sorted, &log, &learned_on, today)?,
+            trained_days: dashboard::trained_days(&log, &learned_on),
+            played: Played::new(&kept, &now),
+            split: Split::new(&log, today),
             accounts: kept.into_iter().map(|(account, _)| account).collect(),
         })
     }
@@ -1128,6 +1138,8 @@ impl Trainer {
     fn trained(
         &self,
         sorted: &[Option<Sorted>],
+        log: &Log,
+        learned_on: &HashMap<String, Date>,
         today: Date,
     ) -> Result<Vec<Trained>, TrainerError> {
         let ids = |motif| {
@@ -1135,18 +1147,13 @@ impl Trainer {
             Ok((motif, exercises.map(|it| it.id.as_str()).collect()))
         };
         let motifs = Motif::ALL.into_iter().filter(|&it| it != Motif::YourGames);
-        let log = Log {
-            lines: self.storage.line_tries()?,
-            snapshots: self.storage.snapshot_tries()?,
-            exercises: self.storage.exercise_tries()?,
-        };
         Ok(dashboard::trained(
             &self.openings,
             self.plan()?.page_order(),
             motifs.map(ids).collect::<Result<_, TrainerError>>()?,
-            &self.storage.learned_on()?,
+            learned_on,
             sorted,
-            &log,
+            log,
             today,
         ))
     }

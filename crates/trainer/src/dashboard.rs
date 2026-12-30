@@ -2,7 +2,7 @@
 
 use std::{
     cmp::Reverse,
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     slice,
 };
 
@@ -33,7 +33,8 @@ const FEWEST_IN_OPENING: usize = 10;
 /// latest.
 const EXERCISES: usize = 20;
 
-/// The days, today included, that decide what was trained most.
+/// The days, today included, that decide what was trained most and how the
+/// training was split.
 const LATELY: i32 = 30;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -48,6 +49,50 @@ pub struct Dashboard {
     pub shown: Option<ShownGames>,
     /// What was trained most in the last 30 days first.
     pub trained: Vec<Trained>,
+    /// Those with training, the oldest first.
+    pub trained_days: Vec<TrainedDay>,
+    /// `None` if no games are kept.
+    pub played: Option<Played>,
+    /// `None` if nothing was timed in the last 30 days.
+    pub split: Option<Split>,
+}
+
+/// What was completed on a day, each time it was.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct TrainedDay {
+    pub day: String,
+    pub lines: u32,
+    pub snapshots: u32,
+    pub exercises: u32,
+}
+
+/// The days with games of any Account at any Speed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Played {
+    /// The oldest first.
+    pub days: Vec<PlayedDay>,
+    /// Days outside of this may have games that are not fetched: the latest
+    /// `kept_from` of the Accounts with games kept, and the latest day one of
+    /// them was checked.
+    pub from: String,
+    pub to: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct PlayedDay {
+    pub day: String,
+    pub games: u32,
+}
+
+/// How the time of the last 30 days was split, in milliseconds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Split {
+    /// Lines and Snapshots.
+    pub openings: u64,
+    /// Those of every Motif but From your games.
+    pub exercises: u64,
+    pub your_games: u64,
 }
 
 /// How something the player trains goes now, and how it went before. The games
@@ -375,7 +420,8 @@ struct GameIn<'a> {
 }
 
 /// `openings` are in the order of the Register, and `motifs` in that of
-/// `Motif::ALL`, each with the ids of its Exercises at the player's Level.
+/// `Motif::ALL`, each with the ids of its Exercises at the player's Level. The
+/// time of a Motif includes tries at other Levels, while its share does not.
 pub(crate) fn trained(
     all_openings: &[Opening],
     openings: Vec<&Opening>,
@@ -385,11 +431,6 @@ pub(crate) fn trained(
     log: &Log,
     today: Date,
 ) -> Vec<Trained> {
-    let first_day = today.saturating_sub((LATELY - 1).days());
-    let time = |tries: &mut dyn Iterator<Item = (Date, u32)>| -> u64 {
-        let lately = tries.filter(|&(day, _)| first_day <= day);
-        lately.map(|(_, millis)| u64::from(millis)).sum()
-    };
     let games: Vec<_> = sorted
         .iter()
         .flatten()
@@ -412,10 +453,11 @@ pub(crate) fn trained(
         let lines = lines.filter(|it| opening.lines.iter().any(|line| line.id == it.line_id));
         let snapshots = log.snapshots.iter();
         let snapshots = snapshots.filter(|it| it.opening_id == opening.id);
-        let millis = time(
-            &mut lines
+        let millis = time_lately(
+            lines
                 .map(|it| (it.completed_on, it.millis))
                 .chain(snapshots.map(|it| (it.tried_on, it.millis))),
+            today,
         );
         let what = TrainedIn::Opening {
             id: opening.id.clone(),
@@ -437,13 +479,101 @@ pub(crate) fn trained(
         if first_tries.is_empty() {
             continue;
         }
-        let millis = time(&mut tries.map(|it| (it.tried_on, it.millis)));
+        let millis = time_lately(tries.map(|it| (it.tried_on, it.millis)), today);
         let what = TrainedIn::Motif { motif };
         let standing = TrainedStanding::of_motif(&first_tries);
         trained.push((millis, Trained { what, standing }));
     }
     trained.sort_by_key(|&(millis, _)| Reverse(millis));
     trained.into_iter().map(|(_, trained)| trained).collect()
+}
+
+/// The milliseconds of the tries in the last 30 days.
+fn time_lately(tries: impl Iterator<Item = (Date, u32)>, today: Date) -> u64 {
+    let first_day = today.saturating_sub((LATELY - 1).days());
+    let lately = tries.filter(|&(day, _)| first_day <= day);
+    lately.map(|(_, millis)| u64::from(millis)).sum()
+}
+
+pub(crate) fn trained_days(log: &Log, learned_on: &HashMap<String, Date>) -> Vec<TrainedDay> {
+    let learned_in_log: HashSet<_> = log
+        .lines
+        .iter()
+        .filter(|it| it.is_learn)
+        .map(|it| (it.line_id.as_str(), it.completed_on))
+        .collect();
+    // Lines were learned before there was a log.
+    let before_log = learned_on
+        .iter()
+        .map(|(line_id, &day)| (line_id.as_str(), day))
+        .filter(|learned| !learned_in_log.contains(learned))
+        .map(|(_, day)| day);
+
+    // The Lines, Snapshots and Exercises of each day.
+    let mut days = BTreeMap::<Date, [u32; 3]>::new();
+    for day in log.lines.iter().map(|it| it.completed_on).chain(before_log) {
+        days.entry(day).or_default()[0] += 1;
+    }
+    for it in &log.snapshots {
+        days.entry(it.tried_on).or_default()[1] += 1;
+    }
+    for it in &log.exercises {
+        days.entry(it.tried_on).or_default()[2] += 1;
+    }
+    days.into_iter()
+        .map(|(day, [lines, snapshots, exercises])| TrainedDay {
+            day: day.to_string(),
+            lines,
+            snapshots,
+            exercises,
+        })
+        .collect()
+}
+
+impl Played {
+    pub(crate) fn new(kept: &[AccountGames], now: &Zoned) -> Option<Self> {
+        let with_games = kept.iter().filter(|(_, games)| !games.is_empty());
+        let accounts = with_games.clone().map(|(account, _)| account);
+        let from = accounts
+            .clone()
+            .filter_map(|it| it.kept_from.clone())
+            .max()?;
+        // Without a day, the clock has been set back since the check.
+        let days_ago = accounts.map(|it| it.checked_days_ago.unwrap_or(0)).min()?;
+
+        let mut days = BTreeMap::<Date, u32>::new();
+        for game in with_games.flat_map(|(_, games)| games) {
+            let day = game.ended_at.to_zoned(now.time_zone().clone()).date();
+            *days.entry(day).or_default() += 1;
+        }
+        let played_day = |(day, games): (Date, u32)| PlayedDay {
+            day: day.to_string(),
+            games,
+        };
+        Some(Self {
+            days: days.into_iter().map(played_day).collect(),
+            from,
+            to: now.date().saturating_sub(days_ago.days()).to_string(),
+        })
+    }
+}
+
+impl Split {
+    pub(crate) fn new(log: &Log, today: Date) -> Option<Self> {
+        let lines = log.lines.iter().map(|it| (it.completed_on, it.millis));
+        let snapshots = log.snapshots.iter().map(|it| (it.tried_on, it.millis));
+        let exercises = |is_from_games| {
+            let tries = log.exercises.iter();
+            let tries = tries.filter(|it| (it.motif == Motif::YourGames) == is_from_games);
+            time_lately(tries.map(|it| (it.tried_on, it.millis)), today)
+        };
+        let split = Self {
+            openings: time_lately(lines.chain(snapshots), today),
+            exercises: exercises(false),
+            your_games: exercises(true),
+        };
+        (split.openings + split.exercises + split.your_games > 0).then_some(split)
+    }
 }
 
 impl TrainedStanding {
