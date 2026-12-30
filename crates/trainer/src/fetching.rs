@@ -338,7 +338,9 @@ impl Fetching {
                 },
             ) => self.take_page(ask, games, lines, oldest_start),
             (Some(Ask::Months), Answer::Months(listed)) => {
-                let first_month = listed.iter().min().cloned();
+                // Without any games, there are none before this month.
+                let this_month = || month_of(self.began, &self.zone);
+                let first_month = listed.iter().min().cloned().or_else(|| Some(this_month()));
                 self.ask_for(listed);
                 let taken = if self.asks.is_empty() {
                     self.complete()

@@ -598,6 +598,14 @@ fn a_first_fetch_on_chess_com_without_months_is_complete() {
     let january = Some(time("2025-01-01T00:00:00Z"));
     assert_eq!(adam.stored("kept_from"), january);
     assert_eq!(adam.stored("checked_at"), Some(time(NOW)));
+    assert!(!may_start(&mut adam, FetchKind::Older), "nothing is older");
+
+    // The first games come in the month after.
+    adam.calendar.advance(20);
+    adam.fetch(FetchKind::Check, chess_com_with(&[("2026-02", 3)]));
+    assert_eq!(adam.games(), 3);
+    let first = adam.trainer.first_month(&adam.account).unwrap();
+    assert_eq!(first.as_deref(), Some("2026-02"));
 }
 
 #[test]
