@@ -8,7 +8,7 @@ use std::{
 
 use jiff::{Timestamp, tz::TimeZone};
 use reqwest::{Client, header::ACCEPT};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, de::Error};
 use tauri::{AppHandle, State, ipc::Channel};
 use tokio::{pin, select, sync::Notify};
 use trainer::{
@@ -114,9 +114,9 @@ pub async fn count_games(
     let accounts = with_trainer(&trainer, |trainer| trainer.accounts())?;
     let client = client(&app)?;
     let fetch = |account: Account| fetch(&client, account, &on_progress);
-    let save = |account: &Account, games: &[PlayedGame]| {
+    let save = |account: &Account, games: &[FetchedGame]| {
         with_trainer(&trainer, |trainer| {
-            let counts = trainer.count_games(games.iter().map(PlayedGame::as_game));
+            let counts = trainer.count_games(games.iter().map(as_game));
             trainer.save_game_counts(account, &counts)
         })
     };
@@ -141,13 +141,13 @@ pub fn cancel_counting(search: State<GameSearch>) {
 }
 
 /// Accounts that were not reached before `cancelled` are left out.
-async fn count_all<F: Future<Output = Result<Vec<PlayedGame>, LookupFailure>>>(
+async fn count_all<F: Future<Output = Result<Vec<FetchedGame>, LookupFailure>>>(
     accounts: Vec<Account>,
     sites: &Sites,
     now: impl Fn() -> Instant,
     cancelled: impl Future<Output = ()>,
     fetch: impl Fn(Account) -> F,
-    save: impl Fn(&Account, &[PlayedGame]) -> Result<(), Failure>,
+    save: impl Fn(&Account, &[FetchedGame]) -> Result<(), Failure>,
 ) -> Result<Vec<GameLookup>, Failure> {
     pin!(cancelled);
     let mut lookups = vec![];
@@ -173,7 +173,7 @@ async fn fetch(
     client: &Client,
     account: Account,
     on_progress: &Channel<Progress>,
-) -> Result<Vec<PlayedGame>, LookupFailure> {
+) -> Result<Vec<FetchedGame>, LookupFailure> {
     let most_games = match account.site() {
         Site::Lichess => MOST_GAMES,
         Site::ChessCom => chess_com::MOST_GAMES,
@@ -211,7 +211,7 @@ fn your_games_ask() -> LichessAsk {
 }
 
 /// The games of an answer. That there are none is a failure to the player.
-fn with_games(answer: LichessAnswer) -> Result<Vec<PlayedGame>, LookupFailure> {
+fn with_games(answer: LichessAnswer) -> Result<Vec<FetchedGame>, LookupFailure> {
     if answer.games.is_empty() {
         return Err(LookupFailure::NoGames);
     }
@@ -221,9 +221,11 @@ fn with_games(answer: LichessAnswer) -> Result<Vec<PlayedGame>, LookupFailure> {
 /// What Lichess answered when it was asked for games.
 #[derive(Debug, PartialEq, Eq)]
 pub struct LichessAnswer {
-    pub games: Vec<PlayedGame>,
+    pub games: Vec<FetchedGame>,
     /// Every game Lichess sent, also those left out.
     pub lines: usize,
+    /// When the first of them started.
+    pub oldest_start: Option<Timestamp>,
 }
 
 /// The newest of the player's games that `ask` is about, the last one first.
@@ -271,47 +273,15 @@ fn address(account: &Account, ask: &LichessAsk) -> String {
     )
 }
 
-/// A finished game by the player.
-#[derive(Debug, PartialEq, Eq)]
-pub struct PlayedGame {
-    pub side: Side,
-    pub moves: String,
-    pub opening: Option<String>,
-    pub result: GameResult,
-    pub speed: Speed,
-    /// `None` if the site does not say.
-    pub ended_at: Option<Timestamp>,
-}
-
-impl PlayedGame {
-    /// The game as a run takes it. `None` without the time it ended.
-    pub fn fetched(self) -> Option<FetchedGame> {
-        let ended_at = self.ended_at?;
-        Some(FetchedGame {
-            address: ended_at.to_string(),
-            ended_at,
-            speed: self.speed,
-            side: self.side,
-            result: self.result,
-            ending: Ending::Other,
-            rating: None,
-            opponent_rating: None,
-            opening: self.opening,
-            moves: self.moves,
-        })
-    }
-
-    pub fn as_game(&self) -> Game<'_> {
-        Game {
-            side: self.side,
-            moves: &self.moves,
-            opening: self.opening.as_deref(),
-            result: self.result,
-            // The player's date then, as the app's clock gives today.
-            played_on: self
-                .ended_at
-                .map(|at| at.to_zoned(TimeZone::system()).date()),
-        }
+/// The game as Your Games counts it.
+pub fn as_game(game: &FetchedGame) -> Game<'_> {
+    Game {
+        side: game.side,
+        moves: &game.moves,
+        opening: game.opening.as_deref(),
+        result: game.result,
+        // The player's date then, as the app's clock gives today.
+        played_on: Some(game.ended_at.to_zoned(TimeZone::system()).date()),
     }
 }
 
@@ -324,7 +294,8 @@ struct GameReader {
     /// All lines so far, also those that are left out.
     lines: usize,
     unreadable: usize,
-    games: Vec<PlayedGame>,
+    oldest_start: Option<Timestamp>,
+    games: Vec<FetchedGame>,
 }
 
 impl GameReader {
@@ -335,6 +306,7 @@ impl GameReader {
             size: 0,
             lines: 0,
             unreadable: 0,
+            oldest_start: None,
             games: vec![],
         }
     }
@@ -362,7 +334,13 @@ impl GameReader {
         }
         self.lines += 1;
         match serde_json::from_slice::<LichessGame>(&line) {
-            Ok(game) => self.games.extend(game.played_by(&self.player)),
+            Ok(game) => {
+                let start = game
+                    .created_at
+                    .and_then(|at| Timestamp::from_millisecond(at).ok());
+                self.oldest_start = self.oldest_start.into_iter().chain(start).min();
+                self.games.extend(game.played_by(&self.player));
+            }
             Err(error) => {
                 eprintln!("could not read a game from Lichess: {error}");
                 self.unreadable += 1;
@@ -378,6 +356,7 @@ impl GameReader {
         Ok(LichessAnswer {
             games: self.games,
             lines: self.lines,
+            oldest_start: self.oldest_start,
         })
     }
 }
@@ -385,6 +364,8 @@ impl GameReader {
 /// The parts the app uses of a game on Lichess.
 #[derive(Deserialize)]
 struct LichessGame {
+    #[serde(deserialize_with = "read_id")]
+    id: String,
     variant: String,
     status: String,
     speed: String,
@@ -392,12 +373,23 @@ struct LichessGame {
     /// Missing when nobody won.
     winner: Option<Side>,
     opening: Option<LichessOpening>,
-    /// Milliseconds since 1970.
+    /// Milliseconds since 1970, as is `last_move_at`.
+    #[serde(rename = "createdAt")]
+    created_at: Option<i64>,
     #[serde(rename = "lastMoveAt")]
     last_move_at: Option<i64>,
     /// Missing when nobody moved.
     #[serde(default)]
     moves: String,
+}
+
+/// The id becomes part of an address, so nothing else may get through.
+fn read_id<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+    let id = String::deserialize(deserializer)?;
+    if id.is_empty() || !id.bytes().all(|byte| byte.is_ascii_alphanumeric()) {
+        return Err(D::Error::custom(format!("no game has the id {id:?}")));
+    }
+    Ok(id)
 }
 
 #[derive(Deserialize)]
@@ -410,6 +402,18 @@ struct LichessPlayers {
 #[derive(Deserialize)]
 struct LichessPlayer {
     user: Option<LichessUser>,
+    /// Before the game.
+    rating: Option<i32>,
+    #[serde(rename = "ratingDiff")]
+    rating_diff: Option<i32>,
+}
+
+impl LichessPlayer {
+    /// After the game. `None` if Lichess leaves out how it changed.
+    fn rating_after(&self) -> Option<u32> {
+        let after = self.rating?.checked_add(self.rating_diff?)?;
+        u32::try_from(after).ok()
+    }
 }
 
 #[derive(Deserialize)]
@@ -423,8 +427,9 @@ struct LichessOpening {
 }
 
 impl LichessGame {
-    /// `None` if it says nothing about how the player opens a game of chess.
-    fn played_by(self, player: &str) -> Option<PlayedGame> {
+    /// `None` if it is no finished game of usual chess, or Lichess does not say
+    /// when it ended.
+    fn played_by(self, player: &str) -> Option<FetchedGame> {
         let is_player = |side: &LichessPlayer| side.user.as_ref().is_some_and(|u| u.id == player);
         let side = if is_player(&self.players.white) {
             Side::White
@@ -440,6 +445,7 @@ impl LichessGame {
         if self.variant != "standard" || (self.winner.is_none() && has_no_result) {
             return None;
         }
+        let ended_at = Timestamp::from_millisecond(self.last_move_at?).ok()?;
         let speed = match self.speed.as_str() {
             "ultraBullet" | "bullet" => Speed::Bullet,
             "blitz" => Speed::Blitz,
@@ -448,9 +454,27 @@ impl LichessGame {
             "correspondence" => Speed::Daily,
             _ => return None,
         };
-        Some(PlayedGame {
+        let ending = match self.status.as_str() {
+            _ if self.winner.is_none() => Ending::Other,
+            "mate" => Ending::Checkmate,
+            "resign" => Ending::Resignation,
+            "outoftime" => Ending::Time,
+            // Not the clock: one of them left.
+            "timeout" => Ending::Left,
+            _ => Ending::Other,
+        };
+        let (own, other) = match side {
+            Side::White => (&self.players.white, &self.players.black),
+            Side::Black => (&self.players.black, &self.players.white),
+        };
+        Some(FetchedGame {
+            address: format!("https://lichess.org/{}", self.id),
+            ended_at,
             side,
             speed,
+            ending,
+            rating: own.rating_after(),
+            opponent_rating: other.rating_after(),
             moves: self.moves,
             opening: self.opening.map(|opening| opening.name),
             result: match self.winner {
@@ -458,9 +482,6 @@ impl LichessGame {
                 Some(_) => GameResult::Lost,
                 None => GameResult::Drawn,
             },
-            ended_at: self
-                .last_move_at
-                .and_then(|at| Timestamp::from_millisecond(at).ok()),
         })
     }
 }
@@ -475,17 +496,17 @@ mod tests {
     use super::*;
 
     /// Shortened answers from Lichess, as they were in December 2026.
-    const WON: &str = r#"{"id":"a","rated":true,"variant":"standard","speed":"rapid","status":"resign","players":{"white":{"user":{"name":"Other","id":"other"},"rating":1698},"black":{"user":{"name":"Some_One","id":"some_one"},"rating":1833}},"winner":"black","opening":{"eco":"B30","name":"Sicilian Defense: Old Sicilian","ply":4},"moves":"e4 c5 Nf3 Nc6"}"#;
-    const LOST: &str = r#"{"id":"b","variant":"standard","speed":"blitz","status":"mate","players":{"white":{"user":{"id":"some_one"}},"black":{"user":{"id":"other"}}},"winner":"black","moves":"e4 b6"}"#;
-    const DRAWN: &str = r#"{"id":"c","variant":"standard","speed":"blitz","status":"draw","players":{"white":{"user":{"id":"some_one"}},"black":{}},"opening":{"eco":"C50","name":"Italian Game"},"moves":"e4 e5"}"#;
-    const UNFINISHED: &str = r#"{"id":"d","variant":"standard","speed":"blitz","status":"aborted","players":{"white":{"user":{"id":"some_one"}},"black":{"user":{"id":"other"}}},"moves":"e4 e5"}"#;
-    const VARIANT: &str = r#"{"id":"e","variant":"chess960","speed":"blitz","status":"mate","players":{"white":{"user":{"id":"some_one"}},"black":{"user":{"id":"other"}}},"winner":"white","moves":"e4 e5"}"#;
+    const WON: &str = r#"{"id":"a1B2c3D4","rated":true,"createdAt":1000,"lastMoveAt":5000,"variant":"standard","speed":"rapid","status":"resign","players":{"white":{"user":{"name":"Other","id":"other"},"rating":1698,"ratingDiff":-6},"black":{"user":{"name":"Some_One","id":"some_one"},"rating":1833,"ratingDiff":6}},"winner":"black","opening":{"eco":"B30","name":"Sicilian Defense: Old Sicilian","ply":4},"moves":"e4 c5 Nf3 Nc6"}"#;
+    const LOST: &str = r#"{"id":"b","createdAt":2000,"lastMoveAt":6000,"variant":"standard","speed":"blitz","status":"mate","players":{"white":{"user":{"id":"some_one"}},"black":{"user":{"id":"other"}}},"winner":"black","moves":"e4 b6"}"#;
+    const DRAWN: &str = r#"{"id":"c","createdAt":3000,"lastMoveAt":7000,"variant":"standard","speed":"blitz","status":"draw","players":{"white":{"user":{"id":"some_one"}},"black":{}},"opening":{"eco":"C50","name":"Italian Game"},"moves":"e4 e5"}"#;
+    const UNFINISHED: &str = r#"{"id":"d","createdAt":4000,"variant":"standard","speed":"blitz","status":"aborted","players":{"white":{"user":{"id":"some_one"}},"black":{"user":{"id":"other"}}},"moves":"e4 e5"}"#;
+    const VARIANT: &str = r#"{"id":"e","createdAt":500,"lastMoveAt":900,"variant":"chess960","speed":"blitz","status":"mate","players":{"white":{"user":{"id":"some_one"}},"black":{"user":{"id":"other"}}},"winner":"white","moves":"e4 e5"}"#;
 
     fn account(username: &str) -> Account {
         Account::new(Site::Lichess, username).unwrap()
     }
 
-    fn read(body: &str, chunk_size: usize) -> Result<Vec<PlayedGame>, LookupFailure> {
+    fn read(body: &str, chunk_size: usize) -> Result<Vec<FetchedGame>, LookupFailure> {
         let mut reader = GameReader::new(&account("Some_One"));
         for chunk in body.as_bytes().chunks(chunk_size) {
             reader.push(chunk)?;
@@ -499,55 +520,124 @@ mod tests {
         reader.finish()
     }
 
-    fn game(side: Side, moves: &str, opening: Option<&str>, result: GameResult) -> PlayedGame {
-        PlayedGame {
-            side,
-            moves: moves.into(),
-            opening: opening.map(Into::into),
-            result,
-            speed: Speed::Blitz,
-            ended_at: None,
-        }
+    fn at(milliseconds: i64) -> Timestamp {
+        Timestamp::from_millisecond(milliseconds).unwrap()
     }
 
     #[test]
     fn a_game_ended_with_its_last_move_and_is_from_that_day() {
         // 11 o'clock UTC is the same date almost everywhere.
-        let dated = WON.replacen('{', r#"{"lastMoveAt":1767351600123,"#, 1);
+        let dated = WON.replace("5000", "1767351600123");
         let games = read(&dated, 100).unwrap();
-        let ended_at = games[0].ended_at.unwrap();
-        assert_eq!(ended_at.as_millisecond(), 1_767_351_600_123);
+        assert_eq!(games[0].ended_at, at(1_767_351_600_123));
         let day = Some(jiff::civil::date(2026, 1, 2));
-        assert_eq!(games[0].as_game().played_on, day);
-        let undated = &read(WON, 100).unwrap()[0];
-        assert_eq!(
-            (undated.ended_at, undated.as_game().played_on),
-            (None, None)
-        );
+        assert_eq!(as_game(&games[0]).played_on, day);
+        let undated = WON.replace(r#""lastMoveAt":5000,"#, "");
+        assert_eq!(answer(&undated).unwrap().games, []);
     }
 
     #[test]
     fn games_are_read_however_they_are_split() {
         let body = [WON, LOST, DRAWN].join("\n");
-        let sicilian = Some("Sicilian Defense: Old Sicilian");
-        let games = [
-            PlayedGame {
-                speed: Speed::Rapid,
-                ..game(Side::Black, "e4 c5 Nf3 Nc6", sicilian, GameResult::Won)
-            },
-            game(Side::White, "e4 b6", None, GameResult::Lost),
-            game(
-                Side::White,
-                "e4 e5",
-                Some("Italian Game"),
-                GameResult::Drawn,
-            ),
-        ];
+        let won = FetchedGame {
+            address: "https://lichess.org/a1B2c3D4".into(),
+            ended_at: at(5000),
+            speed: Speed::Rapid,
+            side: Side::Black,
+            result: GameResult::Won,
+            ending: Ending::Resignation,
+            rating: Some(1839),
+            opponent_rating: Some(1692),
+            opening: Some("Sicilian Defense: Old Sicilian".into()),
+            moves: "e4 c5 Nf3 Nc6".into(),
+        };
+        let lost = FetchedGame {
+            address: "https://lichess.org/b".into(),
+            ended_at: at(6000),
+            speed: Speed::Blitz,
+            side: Side::White,
+            result: GameResult::Lost,
+            ending: Ending::Checkmate,
+            rating: None,
+            opponent_rating: None,
+            opening: None,
+            moves: "e4 b6".into(),
+        };
+        let drawn = FetchedGame {
+            address: "https://lichess.org/c".into(),
+            ended_at: at(7000),
+            result: GameResult::Drawn,
+            ending: Ending::Other,
+            opening: Some("Italian Game".into()),
+            moves: "e4 e5".into(),
+            ..lost.clone()
+        };
+        let games = [won, lost, drawn];
         for body in [&body, &format!("{body}\n")] {
             for chunk_size in [1, 100, 10_000] {
                 assert_eq!(read(body, chunk_size).unwrap(), games, "{chunk_size}");
             }
         }
+    }
+
+    #[test]
+    fn a_lichess_game_ends_as_its_status_says() {
+        // The same whoever won.
+        for game in [
+            WON,
+            &WON.replace(r#""winner":"black""#, r#""winner":"white""#),
+        ] {
+            for (status, ending) in [
+                ("mate", Ending::Checkmate),
+                ("resign", Ending::Resignation),
+                ("outoftime", Ending::Time),
+                ("timeout", Ending::Left),
+                ("variantEnd", Ending::Other),
+            ] {
+                let body = game.replace("resign", status);
+                assert_eq!(answer(&body).unwrap().games[0].ending, ending, "{status}");
+            }
+        }
+        // Out of time against an opponent who cannot win.
+        let drawn = DRAWN.replace(r#""status":"draw""#, r#""status":"outoftime""#);
+        let game = &answer(&drawn).unwrap().games[0];
+        assert_eq!(
+            (game.result, game.ending),
+            (GameResult::Drawn, Ending::Other)
+        );
+    }
+
+    #[test]
+    fn a_rating_on_lichess_is_after_the_game() {
+        let own = r#""rating":1833,"ratingDiff":6"#;
+        for (rating, expected) in [
+            (own, Some(1839)),
+            (r#""rating":1833,"ratingDiff":-6"#, Some(1827)),
+            (r#""rating":1833"#, None),
+        ] {
+            let game = answer(&WON.replace(own, rating)).unwrap().games.remove(0);
+            assert_eq!((game.rating, game.opponent_rating), (expected, Some(1692)));
+        }
+    }
+
+    #[test]
+    fn a_game_has_its_address() {
+        assert_eq!(
+            answer(WON).unwrap().games[0].address,
+            "https://lichess.org/a1B2c3D4"
+        );
+        for id in ["", "../login", "a?b", "é"] {
+            let body = WON.replace("a1B2c3D4", id);
+            assert_eq!(answer(&body), Err(LookupFailure::Site), "{id}");
+        }
+    }
+
+    #[test]
+    fn the_oldest_start_counts_games_that_are_left_out() {
+        let start = |body: &str| answer(body).unwrap().oldest_start;
+        assert_eq!(start(&[WON, VARIANT, LOST].join("\n")), Some(at(500)));
+        assert_eq!(start(&[LOST, WON].join("\n")), Some(at(1000)));
+        assert_eq!(start(""), None);
     }
 
     #[test]
@@ -580,11 +670,10 @@ mod tests {
 
     #[test]
     fn the_address_names_the_speeds_and_the_period() {
-        let at = |milliseconds| Timestamp::from_millisecond(milliseconds).ok();
         let ask = LichessAsk {
             speeds: vec![Speed::Bullet, Speed::Daily],
-            since: at(1000),
-            until: at(2000),
+            since: Some(at(1000)),
+            until: Some(at(2000)),
             most_games: 22,
         };
         assert_eq!(
@@ -618,35 +707,11 @@ mod tests {
         }
     }
 
-    #[test]
-    fn a_game_can_be_gone_through_only_with_the_time_it_ended() {
-        let undated = game(Side::White, "e4", None, GameResult::Lost);
-        assert_eq!(undated.fetched(), None);
-        let ended_at = Timestamp::from_second(100).unwrap();
-        let dated = PlayedGame {
-            ended_at: Some(ended_at),
-            ..game(Side::White, "e4", None, GameResult::Lost)
-        };
-        let fetched = FetchedGame {
-            address: ended_at.to_string(),
-            ending: Ending::Other,
-            rating: None,
-            opponent_rating: None,
-            opening: None,
-            ended_at,
-            speed: Speed::Blitz,
-            side: Side::White,
-            result: GameResult::Lost,
-            moves: "e4".into(),
-        };
-        assert_eq!(dated.fetched(), Some(fetched));
-    }
-
     /// Counts with answers from `answer`, and returns the failures with the
     /// names that were asked for and saved.
     fn count(
         sites: &Sites,
-        answer: impl Fn(&str) -> Result<Vec<PlayedGame>, LookupFailure>,
+        answer: impl Fn(&str) -> Result<Vec<FetchedGame>, LookupFailure>,
     ) -> (Vec<Option<LookupFailure>>, Vec<String>, Vec<String>) {
         let asked = RefCell::new(vec![]);
         let saved = RefCell::new(vec![]);
@@ -655,7 +720,7 @@ mod tests {
             asked.borrow_mut().push(account.username().to_owned());
             answer(account.username())
         };
-        let save = |account: &Account, _: &[PlayedGame]| {
+        let save = |account: &Account, _: &[FetchedGame]| {
             saved.borrow_mut().push(account.username().to_owned());
             Ok(())
         };
@@ -824,7 +889,7 @@ mod tests {
             for game in games {
                 assert_eq!(game.speed, Speed::Bullet);
                 // Lichess goes by the start, so a game can end a little after.
-                let ended_at = game.ended_at.unwrap();
+                let ended_at = game.ended_at;
                 let last = at("2024-01-01T01:00:00Z");
                 assert!(since <= ended_at && ended_at < last, "{ended_at}");
             }

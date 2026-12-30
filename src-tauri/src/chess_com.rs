@@ -2,14 +2,14 @@
 //! oldest first.
 
 use jiff::Timestamp;
-use reqwest::Client;
-use serde::Deserialize;
-use trainer::{Account, GameResult, Side, Speed, opening_name};
-
-use crate::{
-    accounts::LookupFailure,
-    games::{PlayedGame, no_connection},
+use reqwest::{
+    Client, Response, StatusCode,
+    header::{ETAG, IF_NONE_MATCH},
 };
+use serde::{Deserialize, Deserializer, de::Error};
+use trainer::{Account, Ending, FetchedGame, GameResult, Side, Speed, opening_name};
+
+use crate::{accounts::LookupFailure, games::no_connection};
 
 /// The most games to count.
 pub const MOST_GAMES: usize = 1000;
@@ -36,11 +36,11 @@ const START: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 pub async fn fetch(
     client: &Client,
     account: &Account,
-    is_enough: impl Fn(usize, &[PlayedGame]) -> bool,
+    is_enough: impl Fn(usize, &[FetchedGame]) -> bool,
     report: impl Fn(usize),
-) -> Result<Vec<PlayedGame>, LookupFailure> {
+) -> Result<Vec<FetchedGame>, LookupFailure> {
     let months = months(client, account).await?;
-    let get_month = async |listed: String| month(client, account, &listed).await;
+    let get_month = async |listed: String| get_month(client, account, &listed).await;
     collect(months, get_month, is_enough, report).await
 }
 
@@ -50,14 +50,59 @@ pub async fn months(client: &Client, account: &Account) -> Result<Vec<String>, L
     listed_months(&get(client, &format!("{}/archives", address(account))).await?)
 }
 
-/// The rated games of usual chess in a month, at every Speed, the newest first.
+/// What Chess.com says about a month.
+#[derive(Debug, PartialEq, Eq)]
+pub enum MonthAnswer {
+    /// It is as it was when it had the `ETag` it was asked for with.
+    Unchanged,
+    /// The rated games of usual chess, at every Speed, the newest first.
+    Games {
+        games: Vec<FetchedGame>,
+        etag: Option<String>,
+    },
+}
+
+/// The games of a month, unless it still has the `ETag`.
 pub async fn month(
     client: &Client,
     account: &Account,
     month: &str,
-) -> Result<Vec<PlayedGame>, LookupFailure> {
+    etag: Option<&str>,
+) -> Result<MonthAnswer, LookupFailure> {
     let address = format!("{}/{}", address(account), month.replace('-', "/"));
-    read_month(&get(client, &address).await?, account.username())
+    let mut request = client.get(address);
+    if let Some(etag) = etag {
+        request = request.header(IF_NONE_MATCH, etag);
+    }
+    let response = request.send().await.map_err(no_connection)?;
+    if is_unchanged(response.status())? {
+        return Ok(MonthAnswer::Unchanged);
+    }
+    let etag = response.headers().get(ETAG);
+    let etag = etag.and_then(|etag| Some(etag.to_str().ok()?.to_owned()));
+    let games = read_month(&read_body(response).await?, account.username())?;
+    Ok(MonthAnswer::Games { games, etag })
+}
+
+/// The games of a month, whatever is known of it.
+pub async fn get_month(
+    client: &Client,
+    account: &Account,
+    listed: &str,
+) -> Result<Vec<FetchedGame>, LookupFailure> {
+    match month(client, account, listed, None).await? {
+        MonthAnswer::Games { games, .. } => Ok(games),
+        MonthAnswer::Unchanged => Err(unreadable("nothing to compare with")),
+    }
+}
+
+/// Only for a request with an `ETag`. To all others, "not modified" is a failure.
+fn is_unchanged(status: StatusCode) -> Result<bool, LookupFailure> {
+    if status == StatusCode::NOT_MODIFIED {
+        return Ok(true);
+    }
+    LookupFailure::check(status)?;
+    Ok(false)
 }
 
 /// Where the player's games are. Chess.com redirects names with upper case
@@ -68,17 +113,17 @@ fn address(account: &Account) -> String {
 }
 
 /// Enough to count: `MOST_GAMES`, or `ENOUGH_GAMES` after `USUAL_MONTHS`.
-pub fn is_enough(months: usize, games: &[PlayedGame]) -> bool {
+pub fn is_enough(months: usize, games: &[FetchedGame]) -> bool {
     games.len() >= MOST_GAMES || (months >= USUAL_MONTHS && games.len() >= ENOUGH_GAMES)
 }
 
 /// What Your Games counts: the blitz and rapid games of the months.
-async fn collect<F: Future<Output = Result<Vec<PlayedGame>, LookupFailure>>>(
+async fn collect<F: Future<Output = Result<Vec<FetchedGame>, LookupFailure>>>(
     months: Vec<String>,
     get_month: impl Fn(String) -> F,
-    is_enough: impl Fn(usize, &[PlayedGame]) -> bool,
+    is_enough: impl Fn(usize, &[FetchedGame]) -> bool,
     report: impl Fn(usize),
-) -> Result<Vec<PlayedGame>, LookupFailure> {
+) -> Result<Vec<FetchedGame>, LookupFailure> {
     let mut games = vec![];
     for (index, month) in months.into_iter().take(MOST_MONTHS).enumerate() {
         let played = get_month(month).await?.into_iter();
@@ -96,8 +141,12 @@ async fn collect<F: Future<Output = Result<Vec<PlayedGame>, LookupFailure>>>(
 }
 
 async fn get(client: &Client, address: &str) -> Result<Vec<u8>, LookupFailure> {
-    let mut response = client.get(address).send().await.map_err(no_connection)?;
+    let response = client.get(address).send().await.map_err(no_connection)?;
     LookupFailure::check(response.status())?;
+    read_body(response).await
+}
+
+async fn read_body(mut response: Response) -> Result<Vec<u8>, LookupFailure> {
     let mut body = vec![];
     while let Some(chunk) = response.chunk().await.map_err(no_connection)? {
         body.extend_from_slice(&chunk);
@@ -146,6 +195,8 @@ struct Month {
 /// The parts the app uses of a game.
 #[derive(Deserialize)]
 struct ChessComGame {
+    #[serde(deserialize_with = "read_address")]
+    url: String,
     rated: bool,
     time_class: String,
     /// `chess`, or the name of a variant.
@@ -161,16 +212,27 @@ struct ChessComGame {
     pgn: String,
 }
 
+/// The player can open it, so it must not lead elsewhere.
+fn read_address<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+    let address = String::deserialize(deserializer)?;
+    if !address.starts_with("https://www.chess.com/") {
+        return Err(D::Error::custom(format!("not on Chess.com: {address}")));
+    }
+    Ok(address)
+}
+
 #[derive(Deserialize)]
 struct ChessComPlayer {
     username: String,
     /// `win`, or how the player lost or drew.
     result: String,
+    /// After the game.
+    rating: Option<u32>,
 }
 
 /// The player's rated games of usual chess in a month, the last one first. A
 /// game that cannot be read is left out.
-fn read_month(body: &[u8], player: &str) -> Result<Vec<PlayedGame>, LookupFailure> {
+fn read_month(body: &[u8], player: &str) -> Result<Vec<FetchedGame>, LookupFailure> {
     let Month { games } = serde_json::from_slice(body).map_err(unreadable)?;
     let count = games.len();
     let read: Vec<ChessComGame> = games
@@ -188,9 +250,9 @@ fn read_month(body: &[u8], player: &str) -> Result<Vec<PlayedGame>, LookupFailur
 }
 
 impl ChessComGame {
-    /// `None` if it says nothing about how the player opens a serious game of
-    /// chess.
-    fn played_by(self, player: &str) -> Option<PlayedGame> {
+    /// `None` if it is no rated game of usual chess, or Chess.com does not say
+    /// when it ended.
+    fn played_by(self, player: &str) -> Option<FetchedGame> {
         let is_usual_start = match self.initial_setup.as_deref() {
             None | Some("") => true,
             Some(setup) => setup == START,
@@ -206,20 +268,33 @@ impl ChessComGame {
         } else {
             return None;
         };
+        let ended_at = Timestamp::from_second(self.end_time?).ok()?;
+        let ending = |loser: &ChessComPlayer| match loser.result.as_str() {
+            "checkmated" => Ending::Checkmate,
+            "resigned" => Ending::Resignation,
+            "timeout" => Ending::Time,
+            "abandoned" => Ending::Left,
+            _ => Ending::Other,
+        };
+        let (result, ending) = if own.result == "win" {
+            (GameResult::Won, ending(&other))
+        } else if other.result == "win" {
+            (GameResult::Lost, ending(&own))
+        } else {
+            (GameResult::Drawn, Ending::Other)
+        };
         let moves = moves(&self.pgn);
-        Some(PlayedGame {
+        Some(FetchedGame {
+            address: self.url,
+            ended_at,
+            ending,
+            rating: own.rating,
+            opponent_rating: other.rating,
             side,
             speed,
             opening: opening_name(&moves).map(str::to_owned),
             moves,
-            result: if own.result == "win" {
-                GameResult::Won
-            } else if other.result == "win" {
-                GameResult::Lost
-            } else {
-                GameResult::Drawn
-            },
-            ended_at: self.end_time.and_then(|at| Timestamp::from_second(at).ok()),
+            result,
         })
     }
 }
@@ -248,6 +323,7 @@ mod tests {
     fn game(change: impl Fn(&mut serde_json::Value)) -> serde_json::Value {
         let mut game = serde_json::json!({
             "url": "https://www.chess.com/game/live/1",
+            "end_time": 100,
             "pgn": "[Event \"Live Chess\"]\n[White \"Some-One\"]\n[Result \"1-0\"]\n\n1. e4 {[%clk 0:02:59.9]} 1... Nf6 {[%clk 0:03:00]} 2. e5 {[%clk 0:02:58]} 1-0\n",
             "time_control": "180",
             "rated": true,
@@ -261,7 +337,7 @@ mod tests {
         game
     }
 
-    fn read(games: Vec<serde_json::Value>) -> Result<Vec<PlayedGame>, LookupFailure> {
+    fn read(games: Vec<serde_json::Value>) -> Result<Vec<FetchedGame>, LookupFailure> {
         let body = serde_json::json!({ "games": games }).to_string();
         read_month(body.as_bytes(), "some-one")
     }
@@ -269,35 +345,107 @@ mod tests {
     #[test]
     fn a_game_has_moves_and_a_name_without_clocks_and_numbers() {
         let games = read(vec![game(|_| {})]).unwrap();
-        let expected = PlayedGame {
-            side: Side::White,
-            moves: "e4 Nf6 e5".into(),
-            opening: Some("Alekhine Defense".into()),
-            result: GameResult::Won,
+        let expected = FetchedGame {
+            address: "https://www.chess.com/game/live/1".into(),
+            ended_at: Timestamp::from_second(100).unwrap(),
             speed: Speed::Blitz,
-            ended_at: None,
+            side: Side::White,
+            result: GameResult::Won,
+            ending: Ending::Resignation,
+            rating: Some(1500),
+            opponent_rating: Some(1490),
+            opening: Some("Alekhine Defense".into()),
+            moves: "e4 Nf6 e5".into(),
         };
         assert_eq!(games, [expected]);
         assert_eq!(moves("1. d4 d5 2. c4 *"), "d4 d5 c4");
     }
 
-    fn ended(seconds: i64) -> serde_json::Value {
-        game(|game| game["end_time"] = seconds.into())
-    }
-
     #[test]
     fn a_game_has_the_time_it_ended_and_is_from_that_day() {
         // 11 o'clock UTC is the same date almost everywhere.
-        let games = read(vec![ended(1_767_351_600)]).unwrap();
-        assert_eq!(games[0].ended_at.unwrap().as_second(), 1_767_351_600);
+        let games = read(vec![game(|game| game["end_time"] = 1_767_351_600.into())]).unwrap();
+        assert_eq!(games[0].ended_at.as_second(), 1_767_351_600);
         let day = Some(jiff::civil::date(2026, 1, 2));
-        assert_eq!(games[0].as_game().played_on, day);
+        assert_eq!(crate::games::as_game(&games[0]).played_on, day);
+        let undated = game(|game| game["end_time"] = serde_json::Value::Null);
+        assert_eq!(read(vec![undated]), Ok(vec![]));
+    }
+
+    #[test]
+    fn a_chess_com_game_ends_as_the_loser_did() {
+        for (result, ending) in [
+            ("checkmated", Ending::Checkmate),
+            ("resigned", Ending::Resignation),
+            ("timeout", Ending::Time),
+            ("abandoned", Ending::Left),
+            ("lose", Ending::Other),
+        ] {
+            let won = game(|game| game["black"]["result"] = result.into());
+            let lost = game(|game| {
+                game["white"]["result"] = result.into();
+                game["black"]["result"] = "win".into();
+            });
+            let games = read(vec![won, lost]).unwrap();
+            let ends: Vec<_> = games.iter().map(|it| (it.result, it.ending)).collect();
+            let expected = [(GameResult::Lost, ending), (GameResult::Won, ending)];
+            assert_eq!(ends, expected, "{result}");
+        }
+        let drawn = game(|game| {
+            game["white"]["result"] = "timevsinsufficient".into();
+            game["black"]["result"] = "timevsinsufficient".into();
+        });
+        let drawn = &read(vec![drawn]).unwrap()[0];
+        assert_eq!(
+            (drawn.result, drawn.ending),
+            (GameResult::Drawn, Ending::Other)
+        );
+    }
+
+    #[test]
+    fn a_rating_on_chess_com_is_as_it_stands() {
+        let ratings = |game| {
+            let game = read(vec![game]).unwrap().remove(0);
+            (game.rating, game.opponent_rating)
+        };
+        assert_eq!(ratings(game(|_| {})), (Some(1500), Some(1490)));
+        let without = game(|game| {
+            game["white"].as_object_mut().unwrap().remove("rating");
+        });
+        assert_eq!(ratings(without), (None, Some(1490)));
+    }
+
+    #[test]
+    fn a_game_has_its_address() {
+        for address in [
+            "https://www.chess.com.elsewhere.test/game/live/1",
+            "http://www.chess.com/game/live/1",
+            "",
+        ] {
+            let elsewhere = game(|game| game["url"] = address.into());
+            assert_eq!(read(vec![elsewhere]), Err(LookupFailure::Site), "{address}");
+        }
+    }
+
+    #[test]
+    fn a_month_that_is_not_changed_has_no_games_to_read() {
+        assert_eq!(is_unchanged(StatusCode::NOT_MODIFIED), Ok(true));
+        assert_eq!(is_unchanged(StatusCode::OK), Ok(false));
+        assert_eq!(
+            is_unchanged(StatusCode::TOO_MANY_REQUESTS),
+            Err(LookupFailure::TooManyRequests)
+        );
+        // Nothing else is asked for in a way that allows it.
+        assert_eq!(
+            LookupFailure::check(StatusCode::NOT_MODIFIED),
+            Err(LookupFailure::Site)
+        );
     }
 
     /// The games and months asked for, when the months have `in_months`.
     fn collected(
         in_months: &[Vec<serde_json::Value>],
-        is_enough: impl Fn(usize, &[PlayedGame]) -> bool,
+        is_enough: impl Fn(usize, &[FetchedGame]) -> bool,
     ) -> (usize, usize) {
         let asked = std::cell::Cell::new(0);
         let get_month = async |month: String| {
@@ -434,6 +582,13 @@ mod tests {
             assert_eq!(games.len(), MOST_GAMES);
             let named = games.iter().filter(|game| game.opening.is_some()).count();
             assert!(named > 950, "{named}");
+            let newest = &months(&client, &hikaru).await.unwrap()[0];
+            let first = month(&client, &hikaru, newest, None).await.unwrap();
+            let MonthAnswer::Games { etag, .. } = first else {
+                panic!("asked for without an ETag");
+            };
+            let again = month(&client, &hikaru, newest, etag.as_deref()).await;
+            assert_eq!(again, Ok(MonthAnswer::Unchanged), "{etag:?}");
             let unknown = fetch(&client, &account("zzqqxxnotauser99"), is_enough, |_| {}).await;
             assert_eq!(unknown, Err(LookupFailure::UnknownAccount));
         });
@@ -451,10 +606,15 @@ mod tests {
                 listed.is_sorted_by(|newer, older| newer > older),
                 "{listed:?}"
             );
-            let games = month(&client, &hikaru, "2025-06").await.unwrap();
+            let first = month(&client, &hikaru, "2025-06", None).await.unwrap();
+            let MonthAnswer::Games { games, etag } = first else {
+                panic!("asked for without an ETag");
+            };
             let has = |speed| games.iter().any(|game| game.speed == speed);
             assert!(has(Speed::Bullet) && has(Speed::Blitz), "{}", games.len());
-            assert!(games.iter().all(|game| game.ended_at.is_some()));
+            assert!(games.iter().all(|game| game.rating.is_some()));
+            let again = month(&client, &hikaru, "2025-06", etag.as_deref()).await;
+            assert_eq!(again, Ok(MonthAnswer::Unchanged), "{etag:?}");
         });
     }
 }

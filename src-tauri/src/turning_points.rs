@@ -28,7 +28,7 @@ use crate::{
     accounts::{self, LookupFailure},
     chess_com,
     engine::{self, Engine, KeptEngine, Line},
-    games::{self, GameLookup, LichessAnswer, PlayedGame},
+    games::{self, GameLookup, LichessAnswer},
     logged_failure,
     sites::Sites,
     stockfish::{self, EngineUse},
@@ -413,7 +413,8 @@ async fn find_games(
         }
         Site::ChessCom => {
             let months = chess_com::months(client, account);
-            let get_month = async |month: String| chess_com::month(client, account, &month).await;
+            let get_month =
+                async |month: String| chess_com::get_month(client, account, &month).await;
             from_chess_com(trainer, account, selection, months, get_month).await
         }
     }
@@ -430,7 +431,7 @@ async fn from_lichess<F: Future<Output = Result<LichessAnswer, LookupFailure>>>(
     if with_trainer(trainer, |trainer| trainer.first_month(account))?.is_none()
         && let Some(joined) = joined.await?
     {
-        // The player's month then, as `PlayedGame::as_game` gives the date.
+        // The player's month then, as `games::as_game` gives the date.
         let joined = joined.to_zoned(TimeZone::system());
         let month = joined.strftime("%Y-%m").to_string();
         with_trainer(trainer, |trainer| trainer.set_first_month(account, &month))?;
@@ -440,7 +441,7 @@ async fn from_lichess<F: Future<Output = Result<LichessAnswer, LookupFailure>>>(
     loop {
         let answer = get_games(ask.clone()).await?;
         let games = with_trainer(trainer, |trainer| {
-            trainer.to_go_through(account, selection, with_end(answer.games))
+            trainer.to_go_through(account, selection, answer.games)
         })?;
         match lichess_more(ask.most_games, answer.lines, games.len()) {
             Some(most_games) if asked < MOST_ASKS => ask.most_games = most_games,
@@ -452,7 +453,7 @@ async fn from_lichess<F: Future<Output = Result<LichessAnswer, LookupFailure>>>(
 
 /// Keeps each month before the next is fetched, so that no month that is over
 /// is fetched again, whatever happens then.
-async fn from_chess_com<F: Future<Output = Result<Vec<PlayedGame>, LookupFailure>>>(
+async fn from_chess_com<F: Future<Output = Result<Vec<FetchedGame>, LookupFailure>>>(
     trainer: &Mutex<Result<Trainer, Failure>>,
     account: &Account,
     selection: &Selection,
@@ -467,7 +468,7 @@ async fn from_chess_com<F: Future<Output = Result<Vec<PlayedGame>, LookupFailure
     while let Some(month) = with_trainer(trainer, |trainer| {
         trainer.next_month(account, selection, &months, &fetched)
     })? {
-        let games = with_end(get_month(month.clone()).await?);
+        let games = get_month(month.clone()).await?;
         with_trainer(trainer, |trainer| {
             trainer.keep_month(account, &month, &games)
         })?;
@@ -490,11 +491,6 @@ async fn from_chess_com<F: Future<Output = Result<Vec<PlayedGame>, LookupFailure
         Ok(Found { games, limit })
     })
     .map_err(Failed::Trainer)
-}
-
-/// Those that the site says when ended. The others cannot be gone through.
-fn with_end(games: Vec<PlayedGame>) -> Vec<FetchedGame> {
-    games.into_iter().filter_map(PlayedGame::fetched).collect()
 }
 
 /// Finds the Turning Points in one game at a time and stores them before the
@@ -616,27 +612,29 @@ mod tests {
 
     use serde_json::json;
     use tauri::async_runtime::block_on;
-    use trainer::{Environment, ExerciseKind, Gain, GameResult, Side, Speed, Unjudged, Verdict};
+    use trainer::{
+        Ending, Environment, ExerciseKind, Gain, GameResult, Side, Speed, Unjudged, Verdict,
+    };
 
     use super::*;
 
-    fn game(side: Side, moves: &str, ended_at: Option<i64>) -> PlayedGame {
-        PlayedGame {
-            side,
-            moves: moves.into(),
-            opening: None,
-            result: GameResult::Lost,
+    fn game(side: Side, moves: &str, ended_at: i64) -> FetchedGame {
+        FetchedGame {
+            address: format!("https://example.test/{ended_at}"),
+            ended_at: Timestamp::from_second(ended_at).unwrap(),
             speed: Speed::Blitz,
-            ended_at: ended_at.map(|at| Timestamp::from_second(at).unwrap()),
+            side,
+            result: GameResult::Lost,
+            ending: Ending::Other,
+            rating: None,
+            opponent_rating: None,
+            opening: None,
+            moves: moves.into(),
         }
     }
 
-    fn ended(at: Option<i64>) -> PlayedGame {
+    fn ended(at: i64) -> FetchedGame {
         game(Side::White, "e4 e5", at)
-    }
-
-    fn fetched(ended_at: i64) -> FetchedGame {
-        ended(Some(ended_at)).fetched().unwrap()
     }
 
     /// The middle of a month written `2024-03`, in every time zone.
@@ -698,8 +696,12 @@ mod tests {
         let get_games = |ask: LichessAsk| {
             let (lines, games) = answers[asked.borrow().len()];
             asked.borrow_mut().push(ask.most_games);
-            let games = (1..=games).map(|at| ended(Some(at))).collect();
-            ready(Ok(LichessAnswer { games, lines }))
+            let games = (1..=games).map(ended).collect();
+            ready(Ok(LichessAnswer {
+                games,
+                lines,
+                oldest_start: None,
+            }))
         };
         let joined = ready(Ok(Some(Timestamp::UNIX_EPOCH)));
         let selection = selection(&trainer);
@@ -736,7 +738,11 @@ mod tests {
             };
             let get_games = |_| {
                 let games = vec![];
-                ready(Ok(LichessAnswer { games, lines: 0 }))
+                ready(Ok(LichessAnswer {
+                    games,
+                    lines: 0,
+                    oldest_start: None,
+                }))
             };
             block_on(from_lichess(
                 &trainer, &account, &selection, joined, get_games,
@@ -753,12 +759,16 @@ mod tests {
         let (trainer, account) = with_account(Site::Lichess);
         let selection = selection(&trainer);
         let get_games = |_| {
-            let games = vec![ended(Some(1))];
-            ready(Ok(LichessAnswer { games, lines: 1 }))
+            let games = vec![ended(1)];
+            ready(Ok(LichessAnswer {
+                games,
+                lines: 1,
+                oldest_start: None,
+            }))
         };
         let joined = ready(Ok(None));
         let found = from_lichess(&trainer, &account, &selection, joined, get_games);
-        assert_eq!(block_on(found).unwrap().games, [fetched(1)]);
+        assert_eq!(block_on(found).unwrap().games, [ended(1)]);
         let first = with_trainer(&trainer, |trainer| trainer.first_month(&account));
         assert_eq!(first.unwrap(), None);
     }
@@ -770,7 +780,7 @@ mod tests {
         let listed = months_before_2026(3);
         let get_month = |month: String| {
             ready(if month == listed[0] {
-                Ok(vec![ended(None), ended(Some(middle_of(&month)))])
+                Ok(vec![ended(middle_of(&month))])
             } else {
                 Err(LookupFailure::NoConnection)
             })
@@ -790,7 +800,7 @@ mod tests {
         with_trainer(&trainer, |trainer| {
             assert_eq!(trainer.first_month(&account)?.as_deref(), Some(&*listed[2]));
             let kept = trainer.kept_to_go_through(&account, &selection)?;
-            assert_eq!(kept, [fetched(middle_of(&listed[0]))]);
+            assert_eq!(kept, [ended(middle_of(&listed[0]))]);
             let next = trainer.next_month(&account, &selection, &listed, &[])?;
             assert_eq!(next.as_ref(), Some(&listed[1]));
             Ok(())
@@ -804,9 +814,9 @@ mod tests {
         let selection = selection(&trainer);
         let asked = RefCell::new(vec![]);
         let get_month = |month: String| {
-            let bullet = PlayedGame {
+            let bullet = FetchedGame {
                 speed: Speed::Bullet,
-                ..ended(Some(middle_of(&month)))
+                ..ended(middle_of(&month))
             };
             asked.borrow_mut().push(month);
             ready(Ok(vec![bullet]))
@@ -964,7 +974,7 @@ mod tests {
     /// What a run tells while the Engine goes through three games of an
     /// Account and is told twice how far each has come.
     fn steps_of_three_games() -> Vec<Step> {
-        let games: Vec<_> = (1..=3).map(fetched).collect();
+        let games: Vec<_> = (1..=3).map(ended).collect();
         let told = RefCell::new(vec![]);
         let find = |_: &FetchedGame, reached: &mut dyn FnMut(usize, usize)| {
             reached(1, 4);
@@ -1004,9 +1014,13 @@ mod tests {
         let (run, judged) = run(&selection, |account| {
             let (trainer, selection) = (&trainer, &selection);
             let get_games = |_| {
-                let games = [Some(20), None, Some(40), Some(10), Some(30)];
+                let games = [20, 40, 10, 30];
                 let games = games.into_iter().map(ended).collect();
-                ready(Ok(LichessAnswer { games, lines: 5 }))
+                ready(Ok(LichessAnswer {
+                    games,
+                    lines: 4,
+                    oldest_start: None,
+                }))
             };
             async move {
                 let joined = ready(Ok(Some(Timestamp::UNIX_EPOCH)));
@@ -1018,7 +1032,7 @@ mod tests {
 
     #[test]
     fn a_game_that_is_stopped_is_not_stored_but_those_before_it_are() {
-        let games: Vec<_> = (1..=3).map(fetched).collect();
+        let games: Vec<_> = (1..=3).map(ended).collect();
         let go_through = |stops_at: usize| {
             let (stored, reported) = (RefCell::new(vec![]), RefCell::new(vec![]));
             let mut asked = 0;
@@ -1291,10 +1305,7 @@ mod tests {
         let program = std::env::var("STOCKFISH").expect("STOCKFISH names the program");
         let mut engine = Engine::start(Path::new(&program), 1).unwrap();
         let stop = AtomicBool::new(false);
-        let mated = |side| {
-            let game = game(side, "e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#", Some(0));
-            game.fetched().unwrap()
-        };
+        let mated = |side| game(side, "e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#", 0);
 
         // With another number of threads than it was started with.
         let mut told = vec![];
@@ -1409,7 +1420,7 @@ mod tests {
                         let months = chess_com::months(client, &account);
                         let get_month = async |month: String| {
                             println!("Chess.com: asks for {month}");
-                            chess_com::month(client, &account, &month).await
+                            chess_com::get_month(client, &account, &month).await
                         };
                         from_chess_com(trainer, &account, chosen, months, get_month).await
                     }
