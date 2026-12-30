@@ -2,12 +2,16 @@
 
 mod common;
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
-use common::{Calendar, learn, opening};
-use jiff::civil::{Date, date};
+use common::{Calendar, check, fetched_game, learn, opening};
+use jiff::{
+    civil::{Date, date},
+    tz::{TimeZone, offset},
+};
 use trainer::{
-    Account, Content, Game, GameResult, LeftPosition, Period, Side, Site, Trainer, Turn,
+    Account, Content, Environment, FetchedGame, LeftPosition, Selection, Side, Site, Speed,
+    Trainer, Turn,
 };
 
 const LINE: &str = "e4 e5 Nf3 Nc6 Bc4 Bc5 c3";
@@ -47,8 +51,6 @@ impl Setup {
         let mut trainer =
             Trainer::with_content(self.calendar.environment(&self.database), content).unwrap();
         trainer.add_account(&account("zoe")).unwrap();
-        // Most games here have no month.
-        trainer.set_games_period(Period::All).unwrap();
         trainer
     }
 
@@ -61,19 +63,21 @@ fn account(name: &str) -> Account {
     Account::new(Site::Lichess, name).unwrap()
 }
 
-fn save(trainer: &mut Trainer, name: &str, games: &[(usize, &str, Option<Date>)]) {
+/// Fetches these games of an Account, in place of those kept before.
+fn save(trainer: &mut Trainer, name: &str, games: &[(usize, &str, Date)]) {
     let games = games.iter().flat_map(|&(times, moves, played_on)| {
-        let game = Game {
+        let game = move |index| FetchedGame {
+            address: format!("https://example.test/{played_on}/{moves}/{index}"),
             side: Side::White,
-            moves,
-            opening: None,
-            result: GameResult::Won,
-            played_on,
+            moves: moves.to_owned(),
+            ..fetched_game(Speed::Blitz, &format!("{played_on}T12:00:00Z"))
         };
-        std::iter::repeat_n(game, times)
+        (0..times).map(game)
     });
-    let counts = trainer.count_games(games);
-    trainer.save_game_counts(&account(name), &counts).unwrap();
+    let account = account(name);
+    trainer.remove_account(&account).unwrap();
+    trainer.add_account(&account).unwrap();
+    check(trainer, &account, games.collect());
 }
 
 fn rows(trainer: &Trainer) -> Vec<LeftPosition> {
@@ -103,18 +107,6 @@ fn row(number: usize, played: &[(&str, u32)], line_move: &str, learned: bool) ->
     (number, played.collect(), line_move.into(), learned)
 }
 
-fn query(database: &Path, sql: &str) -> Vec<(String, u32, u32, u32)> {
-    let database = rusqlite::Connection::open(database).unwrap();
-    let mut query = database.prepare(sql).unwrap();
-    query
-        .query_map((), |row| {
-            Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
-        })
-        .unwrap()
-        .map(Result::unwrap)
-        .collect()
-}
-
 #[test]
 fn the_position_and_the_move_played_instead_are_counted() {
     let setup = Setup::new();
@@ -123,10 +115,10 @@ fn the_position_and_the_move_played_instead_are_counted() {
         &mut trainer,
         "zoe",
         &[
-            (3, AT_3, None),
-            (1, "e4 e5 Nf3 Nc6 d3 a6", None),
-            (2, AT_2, None),
-            (5, "e4 e5 Nf3 Nc6 Bc4 Bc5", None),
+            (3, AT_3, BEFORE),
+            (1, "e4 e5 Nf3 Nc6 d3 a6", BEFORE),
+            (2, AT_2, BEFORE),
+            (5, "e4 e5 Nf3 Nc6 Bc4 Bc5", BEFORE),
         ],
     );
     assert_eq!(
@@ -142,23 +134,13 @@ fn the_position_and_the_move_played_instead_are_counted() {
         trainer.from_games(LINE).unwrap().looked_up_days_ago,
         Some(0)
     );
-
-    let sql = "SELECT move, games, after_learning, reached FROM game_departure ORDER BY move";
-    assert_eq!(
-        query(&setup.database, sql),
-        [
-            ("Bb5".into(), 3, 0, 9),
-            ("Bc4".into(), 2, 0, 11),
-            ("d3".into(), 1, 0, 9),
-        ]
-    );
 }
 
 #[test]
 fn a_game_the_opponent_leaves_gives_no_row() {
     let setup = Setup::new();
     let mut trainer = setup.open();
-    save(&mut trainer, "zoe", &[(5, "e4 e5 Nf3 d6 d4", None)]);
+    save(&mut trainer, "zoe", &[(5, "e4 e5 Nf3 d6 d4", BEFORE)]);
     assert_eq!(seen(&trainer), []);
 }
 
@@ -166,17 +148,17 @@ fn a_game_the_opponent_leaves_gives_no_row() {
 fn once_may_be_chance_and_only_three_positions_are_shown() {
     let setup = Setup::new();
     let mut trainer = setup.open();
-    save(&mut trainer, "zoe", &[(1, AT_3, None)]);
+    save(&mut trainer, "zoe", &[(1, AT_3, BEFORE)]);
     assert_eq!(seen(&trainer), []);
 
     save(
         &mut trainer,
         "zoe",
         &[
-            (2, AT_2, None),
-            (3, AT_3, None),
-            (4, "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 d6", None),
-            (5, "e4 c5 Nf3 d6", None),
+            (2, AT_2, BEFORE),
+            (3, AT_3, BEFORE),
+            (4, "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 d6", BEFORE),
+            (5, "e4 c5 Nf3 d6", BEFORE),
         ],
     );
     let numbers: Vec<_> = seen(&trainer).iter().map(|row| row.0).collect();
@@ -192,18 +174,14 @@ fn a_learned_position_counts_only_games_from_a_later_day() {
     save(
         &mut trainer,
         "zoe",
-        &[
-            (2, AT_3, Some(BEFORE)),
-            (2, AT_3, Some(SAME_DAY)),
-            (2, AT_3, None),
-        ],
+        &[(2, AT_3, BEFORE), (2, AT_3, SAME_DAY)],
     );
     assert_eq!(seen(&trainer), []);
 
     save(
         &mut trainer,
         "zoe",
-        &[(2, AT_3, Some(SAME_DAY)), (2, AT_3, Some(DAY_AFTER))],
+        &[(2, AT_3, SAME_DAY), (2, AT_3, DAY_AFTER)],
     );
     assert_eq!(seen(&trainer), [row(3, &[("Bb5", 2)], "Bc4", true)]);
 }
@@ -222,9 +200,9 @@ fn a_line_learned_in_part_covers_only_that_part() {
         &mut trainer,
         "zoe",
         &[
-            (2, AT_2, Some(DAY_AFTER)),
-            (1, AT_2, Some(SAME_DAY)),
-            (3, AT_3, Some(SAME_DAY)),
+            (2, AT_2, DAY_AFTER),
+            (1, AT_2, SAME_DAY),
+            (3, AT_3, SAME_DAY),
         ],
     );
     assert_eq!(
@@ -241,8 +219,8 @@ fn accounts_are_added_up_and_kept_over_a_restart() {
     let setup = Setup::new();
     let mut trainer = setup.open();
     trainer.add_account(&account("adam")).unwrap();
-    save(&mut trainer, "zoe", &[(1, AT_3, None)]);
-    save(&mut trainer, "adam", &[(1, AT_3, None)]);
+    save(&mut trainer, "zoe", &[(1, AT_3, BEFORE)]);
+    save(&mut trainer, "adam", &[(1, AT_3, BEFORE)]);
     drop(trainer);
     setup.calendar.advance(2);
     let mut trainer = setup.open();
@@ -252,11 +230,11 @@ fn accounts_are_added_up_and_kept_over_a_restart() {
         Some(2)
     );
 
-    save(&mut trainer, "zoe", &[(4, AT_3, None)]);
+    save(&mut trainer, "zoe", &[(4, AT_3, BEFORE)]);
     assert_eq!(seen(&trainer), [row(3, &[("Bb5", 5)], "Bc4", false)]);
     trainer.remove_account(&account("zoe")).unwrap();
     assert_eq!(seen(&trainer), []);
-    save(&mut trainer, "adam", &[(2, AT_2, None)]);
+    save(&mut trainer, "adam", &[(2, AT_2, BEFORE)]);
     assert_eq!(seen(&trainer), [row(2, &[("Bc4", 2)], "Nf3", false)]);
 }
 
@@ -266,7 +244,7 @@ fn a_reset_forgets_which_games_came_after_learning() {
     let mut trainer = setup.open();
     learn(&mut trainer, LINE);
     setup.calendar.advance(1);
-    save(&mut trainer, "zoe", &[(2, AT_3, Some(DAY_AFTER))]);
+    save(&mut trainer, "zoe", &[(2, AT_3, DAY_AFTER)]);
     trainer.reset_progress().unwrap();
     assert_eq!(seen(&trainer), [row(3, &[("Bb5", 2)], "Bc4", false)]);
     learn(&mut trainer, LINE);
@@ -277,7 +255,7 @@ fn a_reset_forgets_which_games_came_after_learning() {
 fn a_move_that_is_now_in_a_line_and_a_position_that_is_not_are_left_out() {
     let setup = Setup::new();
     let mut trainer = setup.open();
-    save(&mut trainer, "zoe", &[(2, AT_3, None), (2, AT_2, None)]);
+    save(&mut trainer, "zoe", &[(2, AT_3, BEFORE), (2, AT_2, BEFORE)]);
     drop(trainer);
 
     let trainer = setup.open_with(&[(LINE, "e4 e5 Nf3 Nc6 Bb5")]);
@@ -295,7 +273,7 @@ fn the_shown_learned_positions_are_asked_as_snapshots() {
     assert_eq!(trainer.start_snapshots_from_games(LINE).unwrap(), None);
     learn(&mut trainer, LINE);
     setup.calendar.advance(1);
-    save(&mut trainer, "zoe", &[(2, AT_3, Some(DAY_AFTER))]);
+    save(&mut trainer, "zoe", &[(2, AT_3, DAY_AFTER)]);
 
     let view = trainer.start_snapshots_from_games(LINE).unwrap().unwrap();
     let progress = view.snapshot.unwrap();
@@ -303,40 +281,68 @@ fn the_shown_learned_positions_are_asked_as_snapshots() {
     assert!(!progress.origin_is_secret);
 }
 
+/// The clock is an hour ahead of UTC, so the game ended the day after.
 #[test]
-fn only_games_of_the_used_period_give_rows() {
+fn a_game_is_from_the_day_it_ended_where_the_player_is() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let calendar = Calendar::starting_in_january();
+    let environment = calendar.environment(&database);
+    let there = Environment {
+        clock: Box::new(move || {
+            let zone = TimeZone::fixed(offset(1));
+            (environment.clock)().with_time_zone(zone)
+        }),
+        ..calendar.environment(&database)
+    };
+    let content = Content {
+        openings: &[&opening("white", &[(LINE, LINE)])],
+        ..Content::default()
+    };
+    let mut trainer = Trainer::with_content(there, content).unwrap();
+    trainer.add_account(&account("zoe")).unwrap();
+    learn(&mut trainer, LINE);
+    calendar.advance(1);
+    let ended = [
+        "2026-01-30T22:30:00Z",
+        "2026-01-30T23:30:00Z",
+        "2026-01-30T23:45:00Z",
+    ];
+    let games = ended.map(|ended_at| FetchedGame {
+        side: Side::White,
+        moves: AT_3.into(),
+        ..fetched_game(Speed::Blitz, ended_at)
+    });
+    check(&mut trainer, &account("zoe"), games.to_vec());
+    assert_eq!(seen(&trainer), [row(3, &[("Bb5", 2)], "Bc4", true)]);
+}
+
+#[test]
+fn only_games_of_the_selection_give_rows() {
     let setup = Setup::new();
     let mut trainer = setup.open();
-    trainer.set_games_period(Period::default()).unwrap();
     save(
         &mut trainer,
         "zoe",
-        &[
-            (18, AT_2, Some(date(2025, 6, 1))),
-            (3, AT_3, Some(date(2026, 1, 1))),
-            (4, AT_3, None),
-        ],
+        &[(18, AT_2, date(2025, 6, 1)), (3, AT_3, date(2026, 1, 1))],
     );
-    // 3 games in the last 3 months are too few, so 12 months are used.
-    let found = trainer.from_games(LINE).unwrap();
-    assert_eq!(found.used_period, Period::LastTwelveMonths);
-    assert_eq!(
-        seen(&trainer),
-        [
-            row(2, &[("Bc4", 18)], "Nf3", false),
-            row(3, &[("Bb5", 3)], "Bc4", false),
-        ]
-    );
+    let old = row(2, &[("Bc4", 18)], "Nf3", false);
+    let new = row(3, &[("Bb5", 3)], "Bc4", false);
+    assert_eq!(seen(&trainer), [old, new.clone()]);
 
-    save(
-        &mut trainer,
-        "zoe",
-        &[
-            (2, AT_2, Some(date(2025, 6, 1))),
-            (20, AT_3, Some(date(2026, 1, 1))),
-        ],
-    );
-    assert_eq!(seen(&trainer), [row(3, &[("Bb5", 20)], "Bc4", false)]);
-    trainer.set_games_period(Period::All).unwrap();
-    assert_eq!(seen(&trainer).len(), 2);
+    let all = trainer.selection().unwrap();
+    let recent = Selection {
+        from_month: Some("2026-01".into()),
+        ..all.clone()
+    };
+    trainer.set_selection(&recent).unwrap();
+    assert_eq!(seen(&trainer), [new]);
+
+    let nobody = Selection {
+        accounts: vec![],
+        ..all
+    };
+    trainer.set_selection(&nobody).unwrap();
+    let found = trainer.from_games(LINE).unwrap();
+    assert_eq!((found.positions, found.looked_up_days_ago), (vec![], None));
 }

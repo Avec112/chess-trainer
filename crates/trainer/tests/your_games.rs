@@ -1,191 +1,350 @@
-//! Counts of the player's games, kept between visits.
+//! Your Games, from the games that are kept.
 
 mod common;
 
-use common::{Calendar, back_to_0_6_0, environment, opening, trainer};
-use jiff::civil::{Date, date};
-use trainer::{Account, Content, CountedAccount, Game, GameResult, Period, Side, Site, Trainer};
+use std::path::PathBuf;
+
+use common::{Calendar, back_to_0_6_0, check, environment, fetched_game};
+use trainer::{
+    Account, Answer, Ask, FetchKind, FetchedGame, GameResult, KeptAccount, Selection, Side, Site,
+    Speed, Trainer,
+};
 
 fn lichess(username: &str) -> Account {
     Account::new(Site::Lichess, username).unwrap()
 }
 
-fn game<'a>(side: Side, moves: &'a str, opening: Option<&'a str>, result: GameResult) -> Game<'a> {
-    Game {
-        side,
-        moves,
-        opening,
-        result,
-        played_on: None,
+fn chess_com(username: &str) -> Account {
+    Account::new(Site::ChessCom, username).unwrap()
+}
+
+struct Setup {
+    _folder: tempfile::TempDir,
+    database: PathBuf,
+    calendar: Calendar,
+}
+
+impl Setup {
+    fn new() -> Self {
+        let folder = tempfile::tempdir().unwrap();
+        Self {
+            database: folder.path().join("progress.sqlite"),
+            calendar: Calendar::starting_in_january(),
+            _folder: folder,
+        }
+    }
+
+    /// Today is 2026-01-30.
+    fn open(&self) -> Trainer {
+        self.calendar.open(&self.database)
     }
 }
 
-/// One game of every kind that is stored in its own way.
-fn games() -> Vec<Game<'static>> {
-    let alekhine = Some("Alekhine Defense: Normal Variation");
-    vec![
-        game(
-            Side::White,
-            "e4 e5 Nf3 Nc6 Bc4 Bc5 b4",
-            None,
-            GameResult::Won,
-        ),
-        game(
-            Side::White,
-            "e4 e5 Nf3 Nc6 Bc4 Bc5",
-            None,
-            GameResult::Drawn,
-        ),
-        game(Side::White, "e4 e5 Nf3 Nc6 Bc4 Bc5", None, GameResult::Won),
-        game(Side::Black, "e4 Nf6 e5 Nd5", alekhine, GameResult::Lost),
-        game(Side::Black, "a3 a6", None, GameResult::Drawn),
-    ]
+fn accounts(trainer: &Trainer) -> Vec<KeptAccount> {
+    trainer.your_games().unwrap().accounts
 }
 
-fn save(trainer: &mut Trainer, account: &Account, games: &[Game]) {
-    let counts = trainer.count_games(games.iter().copied());
-    trainer.save_game_counts(account, &counts).unwrap();
-}
-
-fn counted(account: &Account, games: u32, days_ago: i32) -> CountedAccount {
-    CountedAccount {
-        account: account.clone(),
-        games,
-        counted_days_ago: Some(days_ago),
-        is_outdated: false,
-    }
+fn counted(trainer: &Trainer) -> u32 {
+    trainer.your_games().unwrap().report.games
 }
 
 #[test]
-fn counts_survive_a_restart_with_their_date() {
-    let folder = tempfile::tempdir().unwrap();
-    let database = folder.path().join("progress.sqlite");
-    let calendar = Calendar::starting_in_january();
-    let account = lichess("zoe");
-    let mut trainer = calendar.open(&database);
-    trainer.set_games_period(Period::All).unwrap();
-    trainer.add_account(&account).unwrap();
-    save(&mut trainer, &account, &games());
-    let expected = trainer.game_report(&trainer.count_games(games())).unwrap();
-    assert_eq!(expected.games, 5);
-    assert_eq!(expected.openings[0].left_by_player, 1);
+fn the_report_counts_the_games_of_the_selection() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let (zoe, adam) = (lichess("zoe"), lichess("adam"));
+    for account in [&zoe, &adam] {
+        trainer.add_account(account).unwrap();
+    }
+    let games = vec![
+        fetched_game(Speed::Blitz, "2026-01-09T10:00:00Z"),
+        fetched_game(Speed::Rapid, "2025-12-31T23:59:59Z"),
+        fetched_game(Speed::Rapid, "2026-01-01T00:00:00Z"),
+        fetched_game(Speed::Bullet, "2026-01-10T10:00:00Z"),
+    ];
+    check(&mut trainer, &zoe, games.clone());
+    check(&mut trainer, &adam, games);
+    let selection = Selection {
+        accounts: vec![zoe.clone()],
+        speeds: vec![Speed::Blitz, Speed::Rapid],
+        from_month: Some("2026-01".into()),
+        to_month: None,
+    };
+    trainer.set_selection(&selection).unwrap();
+    trainer.set_first_month(&zoe, "2021-03").unwrap();
+    trainer.set_first_month(&adam, "2019-03").unwrap();
+
+    let yours = trainer.your_games().unwrap();
+    assert_eq!(yours.report.games, 2);
+    assert_eq!(yours.selection, selection);
+    assert_eq!(yours.first_month.as_deref(), Some("2021-03"));
+    assert_eq!(yours.this_month, "2026-01");
+    let kept = |account| KeptAccount {
+        account,
+        games: 4,
+        kept_from: Some("2025-01-30".into()),
+        checked_days_ago: Some(0),
+        is_kept_up_to_date: false,
+        can_fetch_older: true,
+        check_opens_in: 10,
+        older_opens_in: 0,
+    };
+    let first = KeptAccount {
+        is_kept_up_to_date: true,
+        ..kept(zoe)
+    };
+    assert_eq!(yours.accounts, [first, kept(adam)]);
+}
+
+/// Months that Turning Points fetched may have newer games before them.
+#[test]
+fn games_before_the_unbroken_period_do_not_count() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let zoe = chess_com("zoe");
+    trainer.add_account(&zoe).unwrap();
+    let old = [fetched_game(Speed::Blitz, "2024-05-09T10:00:00Z")];
+    trainer.keep_month(&zoe, "2024-05", &old).unwrap();
+    assert_eq!((counted(&trainer), accounts(&trainer)[0].games), (0, 0));
+
+    let new = fetched_game(Speed::Blitz, "2026-01-09T10:00:00Z");
+    check(&mut trainer, &zoe, vec![new]);
+    assert_eq!((counted(&trainer), accounts(&trainer)[0].games), (1, 1));
+}
+
+/// Months go by the clock of the site on Chess.com, here ahead of the player.
+#[test]
+fn the_period_from_chess_com_starts_with_a_whole_month() {
+    let setup = Setup::new();
+    let clock = setup.calendar.environment(&setup.database).clock;
+    let west = jiff::tz::TimeZone::fixed(jiff::tz::offset(-5));
+    let environment = trainer::Environment {
+        clock: Box::new(move || clock().with_time_zone(west.clone())),
+        ..environment(&setup.database)
+    };
+    let mut trainer = Trainer::open(environment).unwrap();
+    let zoe = chess_com("zoe");
+    trainer.add_account(&zoe).unwrap();
+    check(&mut trainer, &zoe, vec![]);
+    assert_eq!(
+        accounts(&trainer)[0].kept_from.as_deref(),
+        Some("2025-01-01")
+    );
+}
+
+#[test]
+fn an_account_that_is_not_fetched_says_so() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let zoe = lichess("zoe");
+    trainer.add_account(&zoe).unwrap();
+    let yours = trainer.your_games().unwrap();
+    let nothing = KeptAccount {
+        account: zoe,
+        games: 0,
+        kept_from: None,
+        checked_days_ago: None,
+        is_kept_up_to_date: true,
+        can_fetch_older: false,
+        check_opens_in: 0,
+        older_opens_in: 0,
+    };
+    assert_eq!((yours.report.games, yours.accounts), (0, vec![nothing]));
+}
+
+#[test]
+fn the_report_follows_a_change_of_selection_at_once() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let zoe = lichess("zoe");
+    trainer.add_account(&zoe).unwrap();
+    let games = vec![
+        fetched_game(Speed::Blitz, "2026-01-09T10:00:00Z"),
+        fetched_game(Speed::Bullet, "2026-01-10T10:00:00Z"),
+        fetched_game(Speed::Bullet, "2026-01-11T10:00:00Z"),
+    ];
+    check(&mut trainer, &zoe, games);
+    assert_eq!(counted(&trainer), 1);
+    let mut selection = trainer.selection().unwrap();
+    selection.speeds = vec![Speed::Bullet];
+    trainer.set_selection(&selection).unwrap();
+    assert_eq!(counted(&trainer), 2);
+    selection.accounts = vec![];
+    trainer.set_selection(&selection).unwrap();
+    assert_eq!(counted(&trainer), 0);
+    assert_eq!(accounts(&trainer)[0].games, 3, "still kept");
+}
+
+#[test]
+fn the_page_says_when_a_fetch_is_allowed_again() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let zoe = lichess("zoe");
+    trainer.add_account(&zoe).unwrap();
+    let waits = |trainer: &Trainer| {
+        let zoe = &accounts(trainer)[0];
+        (zoe.check_opens_in, zoe.older_opens_in)
+    };
+    check(&mut trainer, &zoe, vec![]);
+    assert_eq!(waits(&trainer), (10, 0));
+    setup.calendar.advance_minutes(3);
+    let mut older = trainer
+        .start_game_fetch(&zoe, FetchKind::Older)
+        .unwrap()
+        .unwrap();
+    assert_eq!(waits(&trainer), (7, 1));
+    setup.calendar.advance_minutes(7);
+    assert_eq!(waits(&trainer), (0, 0));
+
+    // The Account is as old as the games that are kept.
+    assert!(accounts(&trainer)[0].can_fetch_older);
+    assert_eq!(older.next(), Some(&Ask::Joined));
+    let joined = Answer::Joined(Some("2025-02-01T00:00:00Z".parse().unwrap()));
+    trainer.take_answer(&mut older, joined).unwrap();
+    assert!(!accounts(&trainer)[0].can_fetch_older);
+}
+
+#[test]
+fn games_survive_a_restart_and_a_reset_with_the_day_of_the_check() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let zoe = lichess("zoe");
+    trainer.add_account(&zoe).unwrap();
+    let game = |moves: &str, result, ended_at| FetchedGame {
+        side: Side::White,
+        moves: moves.into(),
+        result,
+        ..fetched_game(Speed::Blitz, ended_at)
+    };
+    let left = "e4 e5 Nf3 Nc6 Bc4 Bc5 b4";
+    let games = vec![
+        game(left, GameResult::Won, "2026-01-09T10:00:00Z"),
+        game(
+            "e4 e5 Nf3 Nc6 Bc4 Bc5",
+            GameResult::Drawn,
+            "2026-01-10T10:00:00Z",
+        ),
+    ];
+    check(&mut trainer, &zoe, games);
+    let before = trainer.your_games().unwrap().report;
+    assert_eq!(before.openings.len(), 1);
+    let italian = &before.openings[0];
+    assert_eq!(italian.id.as_deref(), Some("italian-game"));
+    assert_eq!((italian.games, italian.left_by_player), (2, 1));
     trainer.reset_progress().unwrap();
     drop(trainer);
 
-    calendar.advance(3);
-    let yours = calendar.open(&database).your_games().unwrap();
-    assert_eq!(yours.report, expected, "also kept by the reset");
-    assert_eq!(yours.accounts, [counted(&account, 5, 3)]);
+    setup.calendar.advance(3);
+    let yours = setup.open().your_games().unwrap();
+    assert_eq!(yours.report, before);
+    assert_eq!(yours.accounts[0].checked_days_ago, Some(3));
 }
 
 #[test]
-fn new_counts_replace_those_of_the_same_account() {
-    let mut trainer = trainer();
-    trainer.set_games_period(Period::All).unwrap();
-    let (first, second) = (lichess("zoe"), lichess("adam"));
-    for account in [&first, &second] {
-        trainer.add_account(account).unwrap();
-        save(&mut trainer, account, &games());
-    }
-    save(&mut trainer, &lichess("ZOE"), &games()[..2]);
-    let yours = trainer.your_games().unwrap();
-    assert_eq!(
-        yours.accounts,
-        [counted(&first, 2, 0), counted(&second, 5, 0)]
-    );
-    assert_eq!(yours.report.games, 7);
-}
+fn games_disappear_with_their_account() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let zoe = lichess("zoe");
+    trainer.add_account(&zoe).unwrap();
+    let game = fetched_game(Speed::Blitz, "2026-01-09T10:00:00Z");
+    check(&mut trainer, &zoe, vec![game]);
+    assert_eq!(counted(&trainer), 1);
+    trainer.remove_account(&zoe).unwrap();
+    assert_eq!((counted(&trainer), accounts(&trainer)), (0, vec![]));
 
-#[test]
-fn counts_disappear_with_their_account() {
-    let folder = tempfile::tempdir().unwrap();
-    let database = folder.path().join("progress.sqlite");
-    let account = lichess("zoe");
-    let mut trainer = Trainer::open(environment(&database)).unwrap();
-    trainer.add_account(&account).unwrap();
-    save(&mut trainer, &account, &games());
-    trainer.remove_account(&account).unwrap();
-    let rows: u32 = rusqlite::Connection::open(&database)
-        .unwrap()
-        .query_row("SELECT count(*) FROM game_count", (), |row| row.get(0))
-        .unwrap();
-    assert_eq!(rows, 0);
-
-    trainer.add_account(&account).unwrap();
-    let yours = trainer.your_games().unwrap();
-    assert_eq!(yours.report.games, 0);
-    assert_eq!(yours.accounts[0].counted_days_ago, None, "not counted");
-}
-
-#[test]
-fn counts_are_not_saved_for_an_account_that_was_removed_meanwhile() {
-    let mut trainer = trainer();
-    let account = lichess("zoe");
-    save(&mut trainer, &account, &games());
-    trainer.add_account(&account).unwrap();
-    assert_eq!(trainer.your_games().unwrap().report.games, 0);
+    trainer.add_account(&zoe).unwrap();
+    assert_eq!(counted(&trainer), 0);
+    assert_eq!(accounts(&trainer)[0].checked_days_ago, None);
 }
 
 #[test]
 fn games_from_both_sites_are_added_up() {
-    let mut trainer = trainer();
-    trainer.set_games_period(Period::All).unwrap();
-    let accounts = [Site::Lichess, Site::ChessCom].map(|site| Account::new(site, "zoe").unwrap());
-    for account in &accounts {
-        trainer.add_account(account).unwrap();
-        save(&mut trainer, account, &games());
-    }
-    let yours = trainer.your_games().unwrap();
-    assert_eq!(
-        yours.accounts,
-        accounts.map(|account| counted(&account, 5, 0))
-    );
-    assert_eq!(yours.report.games, 10);
-}
-
-#[test]
-fn counts_made_with_other_openings_are_outdated_until_a_new_lookup() {
-    let folder = tempfile::tempdir().unwrap();
-    let database = folder.path().join("progress.sqlite");
-    let (first, second) = (lichess("zoe"), lichess("adam"));
-    let open = |lines: &[(&str, &str)]| {
-        let file = opening("white", lines);
-        let content = Content {
-            openings: &[&file],
-            ..Content::default()
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    for account in [lichess("zoe"), chess_com("zoe")] {
+        trainer.add_account(&account).unwrap();
+        let game = FetchedGame {
+            opening: Some("Alekhine Defense: Normal Variation".into()),
+            moves: "e4 Nf6 e5 Nd5".into(),
+            ..fetched_game(Speed::Blitz, "2026-01-09T10:00:00Z")
         };
-        Trainer::with_content(environment(&database), content).unwrap()
-    };
-    let outdated = |trainer: &Trainer| {
-        let accounts = trainer.your_games().unwrap().accounts;
-        accounts.iter().map(|it| it.is_outdated).collect::<Vec<_>>()
-    };
-    let mut trainer = open(&[("a", "e4 e5 Nf3")]);
-    trainer.add_account(&first).unwrap();
-    trainer.add_account(&second).unwrap();
-    assert_eq!(outdated(&trainer), [false, false], "not counted yet");
-    save(&mut trainer, &first, &games());
-    save(&mut trainer, &second, &games());
-    drop(trainer);
-
-    assert_eq!(outdated(&open(&[("a", "e4 e5 Nf3")])), [false, false]);
-    let mut trainer = open(&[("a", "e4 e5 Nf3"), ("b", "e4 c5 Nf3")]);
-    assert_eq!(outdated(&trainer), [true, true]);
-    save(&mut trainer, &first, &games());
-    assert_eq!(outdated(&trainer), [false, true]);
+        check(&mut trainer, &account, vec![game]);
+    }
+    let report = trainer.your_games().unwrap().report;
+    let openings: Vec<_> = report.openings.iter().map(|it| it.games).collect();
+    assert_eq!((report.games, openings), (2, vec![2]));
 }
 
-/// The database of version 0.2.0, the last one without counts.
+/// What the clock said then is not known to be true.
 #[test]
-fn accounts_from_before_there_were_counts_are_kept() {
-    let folder = tempfile::tempdir().unwrap();
-    let database = folder.path().join("progress.sqlite");
-    let account = lichess("zoe");
-    let mut trainer = Trainer::open(environment(&database)).unwrap();
-    trainer.add_account(&account).unwrap();
+fn times_in_the_future_are_not_known() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let zoe = lichess("zoe");
+    trainer.add_account(&zoe).unwrap();
+    check(&mut trainer, &zoe, vec![]);
+    setup.calendar.advance(-1);
+    let zoe = accounts(&trainer).remove(0);
+    assert_eq!(zoe.kept_from.as_deref(), Some("2025-01-30"));
+    assert_eq!((zoe.checked_days_ago, zoe.check_opens_in), (None, 0));
+    setup.calendar.advance(-1000);
+    let zoe = accounts(&trainer).remove(0);
+    assert_eq!((zoe.kept_from, zoe.can_fetch_older), (None, false));
+}
+
+/// The counts go away, and the games must be fetched.
+#[test]
+fn a_database_with_counted_games_is_upgraded() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let (zoe, adam) = (lichess("zoe"), chess_com("adam"));
+    trainer.add_account(&zoe).unwrap();
+    trainer.add_account(&adam).unwrap();
     trainer.set_sound_on(false).unwrap();
     drop(trainer);
-    let connection = rusqlite::Connection::open(&database).unwrap();
+    let connection = rusqlite::Connection::open(&setup.database).unwrap();
+    back_to_0_6_0(&connection);
+    connection
+        .execute_batch(
+            "UPDATE account SET counted_on = '2025-12-31', counted_with = 'a';
+             UPDATE settings SET games_period = 'all';
+             INSERT INTO game_count
+             SELECT id, 'italian-game', 7, NULL, NULL, NULL, 3, 2, 1, '2025-12' FROM account;
+             INSERT INTO game_count
+             SELECT id, NULL, NULL, 'Alekhine Defense', 0, 'e4', 1, 0, 0, NULL FROM account;
+             INSERT INTO game_departure
+             SELECT id, 'italian-game', 'a', 'b4', 6, 1, 9, '2025-12' FROM account;",
+        )
+        .unwrap();
+
+    let trainer = setup.open();
+    assert_eq!(trainer.accounts().unwrap(), [zoe, adam]);
+    assert!(!trainer.sound_on().unwrap());
+    let yours = trainer.your_games().unwrap();
+    assert_eq!(yours.report.games, 0);
+    let unknown = |it: &KeptAccount| it.kept_from.is_none() && it.checked_days_ago.is_none();
+    assert!(yours.accounts.iter().all(unknown));
+    let left: u32 = connection
+        .query_row(
+            "SELECT count(*) FROM sqlite_schema WHERE name LIKE 'game_count'
+             OR name LIKE 'game_departure' OR sql LIKE '%counted_%' OR sql LIKE '%games_period%'",
+            (),
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(left, 0);
+}
+
+/// The database of version 0.2.0, the last one before Your Games.
+#[test]
+fn accounts_from_before_there_were_games_are_kept() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let zoe = lichess("zoe");
+    trainer.add_account(&zoe).unwrap();
+    trainer.set_sound_on(false).unwrap();
+    drop(trainer);
+    let connection = rusqlite::Connection::open(&setup.database).unwrap();
     back_to_0_6_0(&connection);
     connection
         .execute_batch(
@@ -225,180 +384,10 @@ fn accounts_from_before_there_were_counts_are_kept() {
         )
         .unwrap();
 
-    let mut trainer = Trainer::open(environment(&database)).unwrap();
-    assert_eq!(trainer.accounts().unwrap(), std::slice::from_ref(&account));
-    trainer.set_games_period(Period::All).unwrap();
+    let mut trainer = setup.open();
+    assert_eq!(trainer.accounts().unwrap(), std::slice::from_ref(&zoe));
     assert!(!trainer.sound_on().unwrap());
-    save(&mut trainer, &account, &games());
-    assert_eq!(trainer.your_games().unwrap().report.games, 5);
-}
-
-/// A game of the month, against an opening the app lacks.
-fn games_on(times: usize, played_on: Option<Date>) -> Vec<Game<'static>> {
-    let game = Game {
-        played_on,
-        ..game(Side::Black, "a3 a6", None, GameResult::Won)
-    };
-    vec![game; times]
-}
-
-fn shown(trainer: &Trainer) -> (u32, Period, u32) {
-    let yours = trainer.your_games().unwrap();
-    (
-        yours.report.games,
-        yours.used_period,
-        yours.games_without_month,
-    )
-}
-
-/// Today is 2026-01-30.
-#[test]
-fn a_period_has_the_whole_months_back_to_the_one_it_starts_in() {
-    let folder = tempfile::tempdir().unwrap();
-    let database = folder.path().join("progress.sqlite");
-    let mut trainer = Calendar::starting_in_january().open(&database);
-    let account = lichess("zoe");
-    trainer.add_account(&account).unwrap();
-    let games = [
-        games_on(20, Some(date(2025, 10, 1))),
-        games_on(1, Some(date(2025, 9, 30))),
-        games_on(2, Some(date(2025, 1, 1))),
-        games_on(4, Some(date(2024, 12, 31))),
-        games_on(8, None),
-    ]
-    .concat();
-    save(&mut trainer, &account, &games);
-
-    assert_eq!(trainer.games_period().unwrap(), Period::LastThreeMonths);
-    assert_eq!(shown(&trainer), (20, Period::LastThreeMonths, 8));
-    for (period, games) in [(Period::LastTwelveMonths, 23), (Period::All, 35)] {
-        trainer.set_games_period(period).unwrap();
-        assert_eq!(shown(&trainer), (games, period, 8));
-        let yours = trainer.your_games().unwrap();
-        assert_eq!(yours.accounts, [counted(&account, 35, 0)]);
-    }
-}
-
-#[test]
-fn too_few_games_in_3_months_of_all_accounts_give_12_months() {
-    let folder = tempfile::tempdir().unwrap();
-    let database = folder.path().join("progress.sqlite");
-    let mut trainer = Calendar::starting_in_january().open(&database);
-    let (first, second) = (lichess("zoe"), lichess("adam"));
-    let old = games_on(5, Some(date(2025, 5, 1)));
-    for account in [&first, &second] {
-        trainer.add_account(account).unwrap();
-    }
-    save(
-        &mut trainer,
-        &first,
-        &[games_on(10, Some(date(2026, 1, 1))), old].concat(),
-    );
-    save(&mut trainer, &second, &games_on(9, Some(date(2026, 1, 1))));
-    assert_eq!(shown(&trainer), (24, Period::LastTwelveMonths, 0));
-    assert_eq!(trainer.games_period().unwrap(), Period::LastThreeMonths);
-
-    save(&mut trainer, &second, &games_on(10, Some(date(2026, 1, 1))));
-    assert_eq!(shown(&trainer), (20, Period::LastThreeMonths, 0));
-}
-
-#[test]
-fn a_player_who_returns_after_years_gets_all_their_games() {
-    let folder = tempfile::tempdir().unwrap();
-    let database = folder.path().join("progress.sqlite");
-    let mut trainer = Calendar::starting_in_january().open(&database);
-    let account = lichess("zoe");
-    trainer.add_account(&account).unwrap();
-    let old = games_on(200, Some(date(2020, 5, 1)));
-    let games = |new| [games_on(new, Some(date(2026, 1, 1))), old.clone()].concat();
-
-    save(&mut trainer, &account, &games(19));
-    assert!(trainer.your_games().unwrap().report.has_advice);
-    for period in [Period::LastThreeMonths, Period::LastTwelveMonths] {
-        trainer.set_games_period(period).unwrap();
-        assert_eq!(shown(&trainer), (219, Period::All, 0));
-        save(&mut trainer, &account, &games(20));
-        assert_eq!(shown(&trainer), (20, period, 0));
-        save(&mut trainer, &account, &games(19));
-    }
-}
-
-#[test]
-fn the_period_is_remembered_and_only_months_are_stored() {
-    let folder = tempfile::tempdir().unwrap();
-    let database = folder.path().join("progress.sqlite");
-    let account = lichess("zoe");
-    let mut trainer = Trainer::open(environment(&database)).unwrap();
-    trainer.add_account(&account).unwrap();
-    save(
-        &mut trainer,
-        &account,
-        &games_on(2, Some(date(2025, 12, 31))),
-    );
-    trainer.set_games_period(Period::All).unwrap();
-    trainer.reset_progress().unwrap();
-    drop(trainer);
-
-    let trainer = Trainer::open(environment(&database)).unwrap();
-    assert_eq!(trainer.games_period().unwrap(), Period::All);
-    let month: String = rusqlite::Connection::open(&database)
-        .unwrap()
-        .query_row("SELECT month FROM game_count", (), |row| row.get(0))
-        .unwrap();
-    assert_eq!(month, "2025-12");
-}
-
-#[test]
-fn counts_from_before_there_were_months_are_kept_under_all() {
-    let folder = tempfile::tempdir().unwrap();
-    let database = folder.path().join("progress.sqlite");
-    let account = lichess("zoe");
-    let mut trainer = Trainer::open(environment(&database)).unwrap();
-    trainer.add_account(&account).unwrap();
-    save(&mut trainer, &account, &games());
-    drop(trainer);
-    let connection = rusqlite::Connection::open(&database).unwrap();
-    back_to_0_6_0(&connection);
-    connection
-        .execute_batch(
-            "DROP TABLE line_try;
-             ALTER TABLE settings DROP COLUMN began_on;
-             ALTER TABLE account DROP COLUMN counted_with;
-             ALTER TABLE settings DROP COLUMN against_e4;
-             ALTER TABLE settings DROP COLUMN engine_asked_at;
-             ALTER TABLE settings DROP COLUMN engine_failures;
-             DROP TABLE turning_point;
-             DROP TABLE game_gone_through;
-             DROP TABLE kept_month;
-             DROP TABLE kept_game;
-             ALTER TABLE account DROP COLUMN in_selection;
-             ALTER TABLE account DROP COLUMN first_month;
-             ALTER TABLE settings DROP COLUMN selection_speeds;
-             ALTER TABLE settings DROP COLUMN selection_from;
-             ALTER TABLE settings DROP COLUMN selection_to;
-             ALTER TABLE settings DROP COLUMN engine_cores;
-             ALTER TABLE settings DROP COLUMN pieces;
-             ALTER TABLE settings DROP COLUMN board;
-             ALTER TABLE settings DROP COLUMN dark_theme;
-             ALTER TABLE settings DROP COLUMN light_theme;
-             ALTER TABLE settings DROP COLUMN mode;
-             DROP TABLE pack;
-             ALTER TABLE settings DROP COLUMN pack_asked_at;
-             ALTER TABLE settings DROP COLUMN pack_failures;
-             DROP TABLE exercise_try;
-             ALTER TABLE settings DROP COLUMN games_period;
-             ALTER TABLE settings DROP COLUMN news_read;
-             ALTER TABLE game_count DROP COLUMN month;
-             ALTER TABLE game_departure DROP COLUMN month;
-             PRAGMA user_version = 13;",
-        )
-        .unwrap();
-
-    let mut trainer = Trainer::open(environment(&database)).unwrap();
-    assert_eq!(shown(&trainer), (5, Period::All, 5));
-    assert!(trainer.your_games().unwrap().accounts[0].is_outdated);
-    let mut recent = games_on(20, Some(date(2026, 1, 1)));
-    recent.extend(games());
-    save(&mut trainer, &account, &recent);
-    assert_eq!(shown(&trainer), (20, Period::LastThreeMonths, 5));
+    let game = fetched_game(Speed::Blitz, "2026-01-09T10:00:00Z");
+    check(&mut trainer, &zoe, vec![game]);
+    assert_eq!(counted(&trainer), 1);
 }

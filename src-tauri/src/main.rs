@@ -23,7 +23,7 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
     AgainstE4, Amount, Environment, Example, ExerciseResult, ExerciseView, ExercisesScreen,
-    FromGames, Guide, Level, Look, Motif, MoveNode, MoveResult, Opening, OpeningSummary, Period,
+    FromGames, Guide, Level, Look, Motif, MoveNode, MoveResult, Opening, OpeningSummary,
     SearchResult, SessionView, Side, StartScreen, Trainer, TrainerError,
 };
 
@@ -232,11 +232,6 @@ fn set_against_e4(trainer: SharedTrainer, opening: AgainstE4) -> Result<(), Fail
 }
 
 #[tauri::command]
-fn set_games_period(trainer: SharedTrainer, period: Period) -> Result<(), Failure> {
-    with_trainer(&trainer, |trainer| trainer.set_games_period(period))
-}
-
-#[tauri::command]
 fn reset_progress(trainer: SharedTrainer) -> Result<(), Failure> {
     with_trainer(&trainer, |trainer| trainer.reset_progress())
 }
@@ -427,7 +422,6 @@ fn main() {
             set_amount,
             against_e4,
             set_against_e4,
-            set_games_period,
             accounts::accounts,
             accounts::add_account,
             accounts::remove_account,
@@ -436,8 +430,6 @@ fn main() {
             accounts::answer_check_question,
             accounts::find_level,
             games::your_games,
-            games::count_games,
-            games::cancel_counting,
             games::check_games,
             games::fetch_older_games,
             games::cancel_fetching,

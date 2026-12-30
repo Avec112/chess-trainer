@@ -2,8 +2,8 @@ mod common;
 
 use common::{learn, opening, trainer, trainer_with, trainer_with_whole_lines};
 use trainer::{
-    Amount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, RegisterGroup,
-    Results, Side, Trainer, opening_name,
+    Amount, Game, GameReport, GameResult, OpeningAdvice, OpeningInGames, RegisterGroup, Results,
+    Side, Trainer, opening_name,
 };
 
 fn game<'a>(side: Side, moves: &'a str, opening: &'a str) -> Game<'a> {
@@ -250,7 +250,7 @@ fn an_opening_the_app_has_for_the_other_side_is_not_called_missing() {
     .focus;
     assert!(matches!(
         focus[..],
-        [Focus::Missing {
+        [OpeningAdvice::Missing {
             taught_for: Some(Side::Black),
             ..
         }]
@@ -334,7 +334,7 @@ fn an_opening_the_player_often_leaves_is_worth_focus() {
     };
     assert_eq!(
         focus(4, 2),
-        [Focus::Taught {
+        [OpeningAdvice::Taught {
             id: "italian-game".into(),
             name: "Italian Game".into(),
             games: 6,
@@ -361,7 +361,7 @@ fn an_opening_with_a_learned_line_can_be_practised() {
     let report = report(&trainer, &[a, b, others(30)]);
     assert!(matches!(
         &report.focus[..],
-        [Focus::Taught {
+        [OpeningAdvice::Taught {
             line_to_learn: None,
             ..
         }]
@@ -381,7 +381,7 @@ fn an_opening_the_app_lacks_is_worth_focus_when_it_is_common() {
     };
     assert_eq!(
         focus(5, 45),
-        [Focus::Missing {
+        [OpeningAdvice::Missing {
             name: "Alekhine Defense".into(),
             side: Side::Black,
             games: 5,
@@ -414,7 +414,9 @@ fn only_the_three_most_frequent_are_worth_focus() {
     let names: Vec<_> = focus
         .iter()
         .map(|focus| match focus {
-            Focus::Missing { name, .. } | Focus::Taught { name, .. } => name.as_str(),
+            OpeningAdvice::Missing { name, .. } | OpeningAdvice::Taught { name, .. } => {
+                name.as_str()
+            }
         })
         .collect();
     assert_eq!(names, ["D", "C", "B"]);
@@ -438,18 +440,6 @@ fn a_started_opening_that_never_occurs_is_less_important() {
     assert!(names(report(&trainer, &[sicilian(19), others(19)])).is_empty());
     let played = [sicilian(20), (1, white("e4 e5 Nf3 Nc6 Bc4 Nf6"))];
     assert!(names(report(&trainer, &played)).is_empty());
-}
-
-#[test]
-fn counts_from_several_accounts_are_added_together() {
-    let trainer = trainer();
-    let mut counts = GameCounts::default();
-    for _ in 0..2 {
-        counts.add(&trainer.count_games([white("e4 c5 Nf3 d6"), black("e4 c6 d4 d5")]));
-    }
-    let report = trainer.game_report(&counts).unwrap();
-    assert_eq!(report.games, 4);
-    assert!(report.openings.iter().all(|opening| opening.games == 2));
 }
 
 #[test]

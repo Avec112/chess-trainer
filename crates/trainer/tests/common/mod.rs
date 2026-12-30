@@ -8,8 +8,8 @@ use std::{
 use jiff::{ToSpan, Zoned, tz::TimeZone};
 
 use trainer::{
-    Amount, Content, Ending, Environment, FetchedGame, GameResult, SessionView, Side, Speed,
-    Trainer, TrainerError, Turn,
+    Account, Amount, Answer, Ask, Content, Ending, Environment, FetchKind, FetchedGame, GameResult,
+    SessionView, Side, Speed, Trainer, TrainerError, Turn,
 };
 
 fn noon(year: i16, month: i8, day: i8) -> Zoned {
@@ -228,6 +228,32 @@ pub fn fetched_game(speed: Speed, ended_at: &str) -> FetchedGame {
     }
 }
 
+/// Checks an Account for new games, and the site answers with these. They must be
+/// too few to fill a page.
+pub fn check(trainer: &mut Trainer, account: &Account, mut games: Vec<FetchedGame>) {
+    let started = trainer.start_game_fetch(account, FetchKind::Check).unwrap();
+    let mut fetching = started.expect("it is not too early");
+    let month_of = |game: &FetchedGame| game.ended_at.to_string()[..7].to_owned();
+    while let Some(ask) = fetching.next().cloned() {
+        let answer = match ask {
+            Ask::Joined => Answer::Joined(None),
+            Ask::Lichess(_) => Answer::Lichess {
+                lines: games.len(),
+                games: std::mem::take(&mut games),
+                oldest_start: None,
+            },
+            Ask::Months => Answer::Months(games.iter().map(month_of).collect()),
+            Ask::Month { month, .. } => Answer::Month {
+                games: games
+                    .extract_if(.., |game| month_of(game) == month)
+                    .collect(),
+                etag: None,
+            },
+        };
+        trainer.take_answer(&mut fetching, answer).unwrap();
+    }
+}
+
 /// Takes a database back to how version 0.6.0 left it. Tests that go further
 /// back begin with this.
 pub fn back_to_0_6_0(connection: &rusqlite::Connection) {
@@ -257,6 +283,31 @@ pub fn back_to_0_6_0(connection: &rusqlite::Connection) {
              ALTER TABLE account DROP COLUMN daily_at;
              ALTER TABLE account DROP COLUMN kept_from;
              ALTER TABLE settings DROP COLUMN checks_answered;
+             CREATE TABLE game_count (
+                account_id INTEGER NOT NULL REFERENCES account (id),
+                opening_id TEXT,
+                left_at INTEGER,
+                name TEXT,
+                is_white INTEGER,
+                first_move TEXT,
+                won INTEGER NOT NULL,
+                drawn INTEGER NOT NULL,
+                lost INTEGER NOT NULL,
+                month TEXT
+             ) STRICT;
+             CREATE TABLE game_departure (
+                account_id INTEGER NOT NULL REFERENCES account (id),
+                opening_id TEXT NOT NULL,
+                position TEXT NOT NULL,
+                move TEXT NOT NULL,
+                games INTEGER NOT NULL,
+                after_learning INTEGER NOT NULL,
+                reached INTEGER NOT NULL,
+                month TEXT
+             ) STRICT;
+             ALTER TABLE account ADD COLUMN counted_on TEXT;
+             ALTER TABLE account ADD COLUMN counted_with TEXT;
+             ALTER TABLE settings ADD COLUMN games_period TEXT NOT NULL DEFAULT 'last-3-months';
              PRAGMA user_version = 28;",
         )
         .unwrap();

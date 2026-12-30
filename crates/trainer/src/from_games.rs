@@ -5,11 +5,10 @@ use std::{
     collections::{BTreeMap, HashMap, hash_map::Entry},
 };
 
-use cozy_chess::{Board, Move, util};
 use jiff::civil::Date;
 use serde::Serialize;
 
-use crate::{Opening, Period, content::position_text, plan::Plan, snapshot};
+use crate::{Opening, content::position_text, games::Departure, plan::Plan, snapshot};
 
 /// The fewest games in a position to show it. Once may be chance.
 const FEWEST_GAMES: u32 = 2;
@@ -20,10 +19,9 @@ const MOST_POSITIONS: usize = 3;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FromGames {
-    /// `None` if no games are counted.
+    /// When the Accounts of the Selection were checked, the one that waited
+    /// longest. `None` if none was.
     pub looked_up_days_ago: Option<i32>,
-    /// The period of the games, as in `YourGames`.
-    pub used_period: Period,
     /// The most frequent first.
     pub positions: Vec<LeftPosition>,
 }
@@ -52,104 +50,81 @@ pub struct PlayedInstead {
     pub games: u32,
 }
 
-/// One move from one position, as stored.
-pub(crate) struct StoredDeparture {
-    pub(crate) position: String,
-    pub(crate) san: String,
-    pub(crate) games: u32,
-    pub(crate) after_learning: u32,
-}
-
-/// The first day the player learned a Line whose learned part has each position,
-/// by Opening and position.
-// shortcut: a Line keeps its first date also when the rest of it is learned
-// later. Store that day too if Lines often become longer.
-pub(crate) fn learned_on(
-    openings: &[Opening],
-    plan: &Plan,
-    lines: &HashMap<String, Date>,
-) -> HashMap<(String, String), Date> {
-    let mut first = HashMap::new();
-    for opening in openings {
-        for line in &opening.lines {
-            let (Some(end), Some(&day)) = (plan.learned_to(line), lines.get(&line.id)) else {
-                continue;
-            };
-            for (_, board, _) in snapshot::positions(opening, line, end) {
-                let key = (opening.id.clone(), position_text(&board));
-                let known = first.entry(key).or_insert(day);
-                *known = day.min(*known);
-            }
-        }
-    }
-    first
-}
-
 /// A position in the Lines of an Opening where the player is to move. All Lines
 /// there call for the same move.
 struct InLines<'a> {
-    board: Board,
     line: &'a str,
     step: usize,
     line_move: &'a str,
-    learned: bool,
+    /// The first day the player learned a Line whose learned part has it.
+    // shortcut: a Line keeps its first date also when the rest of it is learned
+    // later. Store that day too if Lines often become longer.
+    learned_on: Option<Date>,
 }
 
-fn parse(board: &Board, san: &str) -> Option<Move> {
-    util::parse_san_move(board, san).ok()
-}
-
-fn in_lines<'a>(opening: &'a Opening, plan: &Plan) -> HashMap<String, InLines<'a>> {
+/// `learned_on` has the day each Line was learned.
+fn in_lines<'a>(
+    opening: &'a Opening,
+    plan: &Plan,
+    learned_on: &HashMap<String, Date>,
+) -> HashMap<String, InLines<'a>> {
     let mut found: HashMap<String, InLines> = HashMap::new();
     for line in &opening.lines {
         let learned_to = plan.learned_to(line).unwrap_or(0);
+        let day = learned_on.get(&line.id).copied();
         for (step, board, san) in snapshot::positions(opening, line, line.end()) {
-            let learned = step < learned_to;
             let new = InLines {
-                board,
                 line: &line.id,
                 step,
                 line_move: san,
-                learned,
+                learned_on: day.filter(|_| step < learned_to),
             };
-            match found.entry(position_text(&new.board)) {
+            match found.entry(position_text(&board)) {
                 Entry::Vacant(entry) => {
                     entry.insert(new);
                 }
-                Entry::Occupied(mut entry) if learned && !entry.get().learned => {
-                    entry.insert(new);
-                }
-                Entry::Occupied(_) => {}
+                Entry::Occupied(mut entry) => match (entry.get().learned_on, new.learned_on) {
+                    (None, Some(_)) => {
+                        entry.insert(new);
+                    }
+                    (Some(known), Some(day)) => {
+                        entry.get_mut().learned_on = Some(known.min(day));
+                    }
+                    _ => {}
+                },
             }
         }
     }
     found
 }
 
-/// What to show of the stored departures. A position that is no longer in the
-/// Lines is left out, and so is a move that now is in them.
+/// What to show of the departures, which have the day of each game.
 pub(crate) fn positions(
     opening: &Opening,
     plan: &Plan,
-    departures: Vec<StoredDeparture>,
+    learned_on: &HashMap<String, Date>,
+    departures: BTreeMap<Departure, Vec<Option<Date>>>,
 ) -> Vec<LeftPosition> {
-    let in_lines = in_lines(opening, plan);
+    let in_lines = in_lines(opening, plan, learned_on);
     let mut played: BTreeMap<String, Vec<PlayedInstead>> = BTreeMap::new();
-    for departure in departures {
+    for (departure, mut days) in departures {
+        if departure.opening_id != opening.id {
+            continue;
+        }
         let Some(at) = in_lines.get(&departure.position) else {
             continue;
         };
         // Only games after learning can show that a move was forgotten.
-        let games = if at.learned {
-            departure.after_learning
-        } else {
-            departure.games
-        };
-        let played_move = parse(&at.board, &departure.san);
-        if games > 0 && played_move.is_some_and(|it| Some(it) != parse(&at.board, at.line_move)) {
-            let san = departure.san;
+        days.retain(|&day| {
+            at.learned_on
+                .is_none_or(|learned_on| day > Some(learned_on))
+        });
+        if !days.is_empty() {
             let moves = played.entry(departure.position).or_default();
-            moves.push(PlayedInstead { san, games });
+            moves.push(PlayedInstead {
+                san: departure.san,
+                games: days.len() as u32,
+            });
         }
     }
     let total = |moves: &[PlayedInstead]| moves.iter().map(|it| it.games).sum::<u32>();
@@ -165,7 +140,7 @@ pub(crate) fn positions(
                 line_move: at.line_move.to_owned(),
                 line: at.line.to_owned(),
                 step: at.step,
-                learned: at.learned,
+                learned: at.learned_on.is_some(),
                 position,
             }
         })

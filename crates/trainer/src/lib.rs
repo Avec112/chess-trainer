@@ -49,11 +49,11 @@ use fetching::{CHECK_WAIT, KeptMonth, OLDER_WAIT, is_over, month_of, opens_in, z
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
+use games::Training;
 pub use games::{
-    CountedAccount, Focus, Game, GameCounts, GameReport, GameResult, OpeningInGames, Period,
-    Results, UnusedOpening, YourGames,
+    Game, GameCounts, GameReport, GameResult, KeptAccount, OpeningAdvice, OpeningInGames, Results,
+    UnusedOpening, YourGames,
 };
-use games::{FEWEST_FOR_ADVICE, Training, counted_with};
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 pub use names::opening_name;
@@ -635,15 +635,6 @@ impl Trainer {
         self.storage.set_against_e4(opening)
     }
 
-    /// Which games the player learns from.
-    pub fn games_period(&self) -> Result<Period, TrainerError> {
-        self.storage.games_period()
-    }
-
-    pub fn set_games_period(&mut self, period: Period) -> Result<(), TrainerError> {
-        self.storage.set_games_period(period)
-    }
-
     /// The player's Accounts, in the order they were added.
     pub fn accounts(&self) -> Result<Vec<Account>, TrainerError> {
         self.storage.accounts()
@@ -754,7 +745,7 @@ impl Trainer {
         Ok(months)
     }
 
-    /// The games the player has chosen for Turning Points.
+    /// The games the player has chosen for Your Games and Turning Points.
     pub fn selection(&self) -> Result<Selection, TrainerError> {
         self.storage.selection()
     }
@@ -1054,42 +1045,24 @@ impl Trainer {
         Ok(GameReport::new(&self.openings, counts, training))
     }
 
-    /// Replaces what is stored about the games of an Account, with today's date.
-    /// Changes nothing if the player has removed the Account.
-    pub fn save_game_counts(
-        &mut self,
-        account: &Account,
-        counts: &GameCounts,
-    ) -> Result<(), TrainerError> {
-        let today = self.today();
-        let learned_on =
-            from_games::learned_on(&self.openings, &self.plan()?, &self.storage.learned_on()?);
-        self.storage.save_game_counts(
-            account,
-            counts,
-            &learned_on,
-            today,
-            &counted_with(&self.openings),
-        )
-    }
-
     /// Where the player's games leave the Lines of an Opening.
     pub fn from_games(&self, opening_id: &str) -> Result<FromGames, TrainerError> {
         let opening = self
             .opening(opening_id)
             .ok_or_else(|| TrainerError::UnknownOpening(opening_id.to_owned()))?;
-        let YourGames {
-            accounts,
-            used_period,
-            ..
-        } = self.your_games()?;
-        let since = used_period.since(self.today());
-        let departures = self.storage.departures(opening_id, since.as_deref())?;
+        let (accounts, counts) = self.count_kept_games()?;
+        let selection = self.selection()?;
+        let ticked = accounts
+            .iter()
+            .filter(|it| selection.accounts.contains(&it.account));
         Ok(FromGames {
-            // Those not looked up for longest, if they differ.
-            looked_up_days_ago: accounts.iter().filter_map(|it| it.counted_days_ago).max(),
-            used_period,
-            positions: from_games::positions(opening, &self.plan()?, departures),
+            looked_up_days_ago: ticked.filter_map(|it| it.checked_days_ago).max(),
+            positions: from_games::positions(
+                opening,
+                &self.plan()?,
+                &self.storage.learned_on()?,
+                counts.departures,
+            ),
         })
     }
 
@@ -1114,41 +1087,49 @@ impl Trainer {
         self.start_snapshot(Round::new(snapshots, false))
     }
 
-    /// What the stored counts of all Accounts tell the player.
+    /// What the kept games of the Selection tell the player.
     pub fn your_games(&self) -> Result<YourGames, TrainerError> {
-        let today = self.today();
-        let counted_with = counted_with(&self.openings);
-        let mut all = GameCounts::default();
-        let mut accounts = vec![];
-        for account in self.accounts()? {
-            let stored = self.storage.game_counts(&account)?;
-            if let Some(stored) = &stored {
-                all.add(&stored.counts);
-            }
-            accounts.push(CountedAccount::new(
-                account,
-                stored.as_ref(),
-                today,
-                &counted_with,
-            ));
-        }
-        // Which games are learned from, also on the pages of the Openings.
-        let period = self.games_period()?;
-        let mut used_period = period;
-        let mut games = all.since(period.since(today).as_deref());
-        while let Some(longer) = used_period.longer()
-            && games.games() < FEWEST_FOR_ADVICE
-        {
-            used_period = longer;
-            games = all.since(longer.since(today).as_deref());
-        }
+        let (accounts, counts) = self.count_kept_games()?;
         Ok(YourGames {
             accounts,
-            report: self.game_report(&games)?,
-            period,
-            used_period,
-            games_without_month: all.games_without_month(),
+            selection: self.selection()?,
+            first_month: self.storage.earliest_first_month()?,
+            this_month: (self.environment.clock)().strftime("%Y-%m").to_string(),
+            report: self.game_report(&counts)?,
         })
+    }
+
+    /// What is kept of each Account, and the counts of the games that are in the
+    /// Selection. Only those of the unbroken periods, since there may be games
+    /// missing before them.
+    fn count_kept_games(&self) -> Result<(Vec<KeptAccount>, GameCounts), TrainerError> {
+        let now = (self.environment.clock)();
+        let zone = now.time_zone();
+        let selection = self.selection()?;
+        let mut accounts = vec![];
+        let mut chosen = vec![];
+        for account in self.accounts()? {
+            let Some(known) = self.storage.known(&account)? else {
+                continue;
+            };
+            let mut games = vec![];
+            if let Some(kept_from) = known.kept_from(now.timestamp()) {
+                games = self.storage.kept_games(&account, None)?;
+                games.retain(|game| kept_from <= game.ended_at);
+            }
+            let kept = games.len();
+            games.retain(|game| selection.holds(&account, game.speed, game.ended_at, zone));
+            chosen.extend(games);
+            accounts.push(KeptAccount::new(account, &known, kept, &now));
+        }
+        let counts = self.count_games(chosen.iter().map(|game| Game {
+            side: game.side,
+            moves: &game.moves,
+            opening: game.opening.as_deref(),
+            result: game.result,
+            played_on: Some(game.ended_at.to_zoned(zone.clone()).date()),
+        }));
+        Ok((accounts, counts))
     }
 
     /// Forgets every Learned Line with its schedule and Wrong Moves, every

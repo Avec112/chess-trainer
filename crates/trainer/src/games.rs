@@ -3,16 +3,18 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use cozy_chess::{Board, util};
-use jiff::{ToSpan, civil::Date};
-use serde::{Deserialize, Serialize};
+use jiff::{Zoned, civil::Date};
+use serde::Serialize;
 
 use crate::{
-    Account, Opening, RegisterGroup, Side,
+    Account, Opening, RegisterGroup, Selection, Side,
     content::{position_key, position_text},
+    fetching::{CHECK_WAIT, Known, OLDER_WAIT, opens_in, zone_of},
+    turning_point::day,
 };
 
 /// The fewest games to give advice from, and to show results from.
-pub(crate) const FEWEST_FOR_ADVICE: u32 = 20;
+const FEWEST_FOR_ADVICE: u32 = 20;
 
 /// The fewest games in an opening to say that it is worth focus.
 const FEWEST_FOR_FOCUS: u32 = 5;
@@ -27,10 +29,10 @@ pub struct Game<'a> {
     pub side: Side,
     /// The moves in standard notation, separated by spaces.
     pub moves: &'a str,
-    /// What Lichess calls the opening. See `opening_name`.
+    /// What the site calls the opening. See `opening_name`.
     pub opening: Option<&'a str>,
     pub result: GameResult,
-    /// The day it ended where the player is, if the site says.
+    /// The day it ended where the player is, if it matters.
     pub played_on: Option<Date>,
 }
 
@@ -57,62 +59,6 @@ impl GameResult {
     pub(crate) fn from_name(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|result| result.name() == name)
     }
-}
-
-/// Which games the player learns from.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-pub enum Period {
-    #[default]
-    #[serde(rename = "last-3-months")]
-    LastThreeMonths,
-    #[serde(rename = "last-12-months")]
-    LastTwelveMonths,
-    #[serde(rename = "all")]
-    All,
-}
-
-impl Period {
-    const ALL_PERIODS: [Self; 3] = [Self::LastThreeMonths, Self::LastTwelveMonths, Self::All];
-
-    /// The name it is stored under, the same as in the UI.
-    pub(crate) fn name(self) -> &'static str {
-        match self {
-            Self::LastThreeMonths => "last-3-months",
-            Self::LastTwelveMonths => "last-12-months",
-            Self::All => "all",
-        }
-    }
-
-    pub(crate) fn from_name(name: &str) -> Option<Self> {
-        Self::ALL_PERIODS
-            .into_iter()
-            .find(|period| period.name() == name)
-    }
-
-    /// The one to use when this has too few games.
-    pub(crate) fn longer(self) -> Option<Self> {
-        match self {
-            Self::LastThreeMonths => Some(Self::LastTwelveMonths),
-            Self::LastTwelveMonths => Some(Self::All),
-            Self::All => None,
-        }
-    }
-
-    /// The first month in the period, so that it covers at least so many whole
-    /// months. `None` for all games, also those without a month.
-    pub(crate) fn since(self, today: Date) -> Option<String> {
-        let months = match self {
-            Self::LastThreeMonths => 3,
-            Self::LastTwelveMonths => 12,
-            Self::All => return None,
-        };
-        Some(month_of(today.saturating_sub(months.months())))
-    }
-}
-
-/// As it is stored, such as "2026-12".
-fn month_of(day: Date) -> String {
-    format!("{:04}-{:02}", day.year(), day.month())
 }
 
 /// What games are counted as.
@@ -180,79 +126,26 @@ pub(crate) struct Departure {
     pub(crate) san: String,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(crate) struct Departures {
-    /// The day of each game. Only the number after learning is stored.
-    pub(crate) days: Vec<Option<Date>>,
-    /// The games with the same Side that had the position, whatever they played.
-    pub(crate) reached: u32,
-}
-
-/// How many games there are of each kind in each month. Only the month is kept
-/// of when a game was played, and it is `None` if unknown. Nothing that is
-/// stored tells one game from another. It does not depend on the player's Level
-/// or Amount.
+/// How many games there are of each kind. It does not depend on the player's
+/// Level or Amount.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GameCounts {
-    pub(crate) topics: BTreeMap<(Topic, Option<String>), Results>,
-    pub(crate) departures: BTreeMap<(Departure, Option<String>), Departures>,
+    topics: BTreeMap<Topic, Results>,
+    /// The day of each game.
+    pub(crate) departures: BTreeMap<Departure, Vec<Option<Date>>>,
 }
 
 impl GameCounts {
-    pub(crate) fn games(&self) -> u32 {
-        self.topics.values().map(|results| results.games()).sum()
-    }
-
-    pub(crate) fn games_without_month(&self) -> u32 {
-        let unknown = self.topics.iter().filter(|((_, month), _)| month.is_none());
-        unknown.map(|(_, results)| results.games()).sum()
-    }
-
-    /// The games of the months from `since` on, without departures, which are
-    /// read from storage. All games if `since` is `None`.
-    pub(crate) fn since(&self, since: Option<&str>) -> Self {
-        let mut topics = self.topics.clone();
-        if let Some(since) = since {
-            topics.retain(|(_, month), _| month.as_deref().is_some_and(|month| month >= since));
-        }
-        Self {
-            topics,
-            ..Self::default()
-        }
-    }
-
-    /// Adds the games of another Account.
-    pub fn add(&mut self, other: &Self) {
-        for (topic, &results) in &other.topics {
-            self.topics.entry(topic.clone()).or_default().add(results);
-        }
-        for (departure, more) in &other.departures {
-            let known = self.departures.entry(departure.clone()).or_default();
-            known.days.extend(&more.days);
-            known.reached += more.reached;
-        }
-    }
-
     pub(crate) fn count<'a>(
         openings: &[Opening],
         games: impl IntoIterator<Item = Game<'a>>,
     ) -> Self {
         let books: Vec<_> = openings.iter().map(Book::new).collect();
         let mut counts = Self::default();
-        let mut reached: HashMap<(bool, u64, Option<String>), u32> = HashMap::new();
-        let mut keys = BTreeMap::new();
         for game in games {
             let Some((topic, boards)) = topic(&books, &game) else {
                 continue;
             };
-            let is_white = game.side == Side::White;
-            let month = game.played_on.map(month_of);
-            for board in &boards[..boards.len() - 1] {
-                if game.side.is_to_move(board) {
-                    let key = (is_white, position_key(board), month.clone());
-                    *reached.entry(key).or_default() += 1;
-                }
-            }
             if let Topic::Taught {
                 id,
                 left_at: Some(step),
@@ -260,52 +153,19 @@ impl GameCounts {
                 && game.side.plays_after(step - 1)
                 && let Some(san) = game.moves.split_whitespace().nth(step - 1)
             {
-                let board = &boards[step - 1];
                 let departure = Departure {
                     opening_id: id.clone(),
-                    position: position_text(board),
+                    position: position_text(&boards[step - 1]),
                     san: san.to_owned(),
                 };
-                let key = (departure, month.clone());
-                keys.insert(key.clone(), (is_white, position_key(board), month.clone()));
-                let departures = counts.departures.entry(key).or_default();
-                departures.days.push(game.played_on);
+                let days = counts.departures.entry(departure).or_default();
+                days.push(game.played_on);
             }
-            counts
-                .topics
-                .entry((topic, month))
-                .or_default()
-                .add(game.result.into());
-        }
-        for (departure, departures) in &mut counts.departures {
-            departures.reached = reached[&keys[departure]];
+            let results = counts.topics.entry(topic).or_default();
+            results.add(game.result.into());
         }
         counts
     }
-}
-
-/// Raise it when a change to how games are recognised makes stored counts outdated.
-const RULE: u32 = 1;
-
-/// Identifies what games are counted with: the moves of the Openings, and how
-/// games are recognised. Texts do not count.
-pub(crate) fn counted_with(openings: &[Opening]) -> String {
-    let mut all = RULE.to_string();
-    for opening in openings {
-        all += &format!("\n{} {:?} {}", opening.id, opening.side, opening.shows);
-        for line in &opening.lines {
-            all.push('\n');
-            for &node in &line.path[1..] {
-                all += opening.san(node);
-                all.push(' ');
-            }
-        }
-    }
-    // FNV-1a, since the hash of the standard library may change with its version.
-    let hash = all.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
-        (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
-    });
-    format!("{hash:016x}")
 }
 
 /// The positions in an Opening, so that games are recognised also when they
@@ -478,64 +338,63 @@ pub struct GameReport {
     /// Whether there are enough games to give advice.
     pub has_advice: bool,
     /// What to train, the most frequent first.
-    pub focus: Vec<Focus>,
+    pub focus: Vec<OpeningAdvice>,
     /// Openings the player has started to learn, but that never occur.
     pub less_important: Vec<UnusedOpening>,
     /// Every opening in the games, the most frequent first.
     pub openings: Vec<OpeningInGames>,
 }
 
-/// The report on the player's games, and which games it is made from.
+/// The report on the games of the Selection, and what is kept.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct YourGames {
-    pub accounts: Vec<CountedAccount>,
+    /// Every Account, ticked in the Selection or not.
+    pub accounts: Vec<KeptAccount>,
+    pub selection: Selection,
+    /// The first month with games of the ticked Accounts, written `2024-03`.
+    /// `None` until it is known.
+    pub first_month: Option<String>,
+    pub this_month: String,
     pub report: GameReport,
-    /// The period the player chose.
-    pub period: Period,
-    /// The period of the report, longer if the chosen one has too few games.
-    pub used_period: Period,
-    /// Games counted before months were stored, or without a known one.
-    pub games_without_month: u32,
 }
 
+/// What is kept of the games of an Account.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct CountedAccount {
+pub struct KeptAccount {
     pub account: Account,
-    pub games: u32,
-    /// `None` if its games are not counted yet.
-    pub counted_days_ago: Option<i32>,
-    /// Whether its games were counted with other Openings than the app has now.
-    pub is_outdated: bool,
+    /// In the unbroken period, at every Speed.
+    pub games: usize,
+    /// The first day of the unbroken period, `2026-01-30`. `None` until fetched.
+    pub kept_from: Option<String>,
+    /// `None` until fetched, and if the clock has been set back since.
+    pub checked_days_ago: Option<i32>,
+    pub is_kept_up_to_date: bool,
+    pub can_fetch_older: bool,
+    /// Whole minutes until it is allowed again, 0 if it is now.
+    pub check_opens_in: i64,
+    pub older_opens_in: i64,
 }
 
-impl CountedAccount {
-    pub(crate) fn new(
-        account: Account,
-        stored: Option<&StoredCounts>,
-        today: Date,
-        counted_with: &str,
-    ) -> Self {
+impl KeptAccount {
+    pub(crate) fn new(account: Account, known: &Known, games: usize, now: &Zoned) -> Self {
+        let (site, at) = (account.site(), now.timestamp());
+        let kept_from = known.kept_from(at);
+        let checked_at = known.checked_at.filter(|&checked_at| checked_at <= at);
+        let days_since = |day: Date| (now.date() - day).get_days();
         Self {
             account,
-            games: stored.map_or(0, |stored| stored.counts.games()),
-            counted_days_ago: stored
-                .map(|stored| (today - stored.counted_on).get_days())
-                // The clock of the computer may have been set back.
-                .map(|days| days.max(0)),
-            is_outdated: stored
-                .is_some_and(|stored| stored.counted_with.as_deref() != Some(counted_with)),
+            games,
+            kept_from: kept_from.map(|from| day(from, &zone_of(site, now.time_zone()))),
+            checked_days_ago: checked_at
+                .map(|at| days_since(at.to_zoned(now.time_zone().clone()).date())),
+            is_kept_up_to_date: known.is_kept_up_to_date,
+            can_fetch_older: known.has_older(site, now),
+            check_opens_in: opens_in(known.tried_at, CHECK_WAIT, at),
+            older_opens_in: opens_in(known.older_at, OLDER_WAIT, at),
         }
     }
-}
-
-/// The counts of one Account, from the day its games were looked up.
-pub(crate) struct StoredCounts {
-    pub(crate) counted_on: Date,
-    /// See `counted_with`. `None` if counted before it was stored.
-    pub(crate) counted_with: Option<String>,
-    pub(crate) counts: GameCounts,
 }
 
 /// Something that is worth training.
@@ -545,7 +404,7 @@ pub(crate) struct StoredCounts {
     rename_all = "camelCase",
     rename_all_fields = "camelCase"
 )]
-pub enum Focus {
+pub enum OpeningAdvice {
     /// An Opening in the app whose Lines the player often leaves.
     Taught {
         id: String,
@@ -570,7 +429,7 @@ pub enum Focus {
     },
 }
 
-impl Focus {
+impl OpeningAdvice {
     fn games(&self) -> u32 {
         match self {
             Self::Taught { games, .. } | Self::Missing { games, .. } => *games,
@@ -629,13 +488,11 @@ impl GameReport {
         let mut totals: Vec<Total> = vec![];
         let mut games = 0;
         let mut as_white = 0;
-        for ((topic, _), &results) in &counts.topics {
+        for (topic, &results) in &counts.topics {
             let (shown, left_at) = match topic {
                 Topic::Taught { id, left_at } => {
-                    // The Opening may be gone in a later version of the app.
-                    let Some(opening) = openings.iter().find(|opening| opening.id == *id) else {
-                        continue;
-                    };
+                    let opening = openings.iter().find(|opening| opening.id == *id);
+                    let opening = opening.expect("the games were counted with these Openings");
                     (Some(OpeningInGames::taught(opening)), *left_at)
                 }
                 Topic::Missing {
@@ -765,7 +622,7 @@ impl Total {
         }
     }
 
-    fn taught_focus(&self, training: &Training) -> Option<Focus> {
+    fn taught_focus(&self, training: &Training) -> Option<OpeningAdvice> {
         let OpeningInGames {
             id,
             name,
@@ -781,7 +638,7 @@ impl Total {
             .left_at
             .iter()
             .max_by_key(|&(&step, &times)| (times, std::cmp::Reverse(step)))?;
-        Some(Focus::Taught {
+        Some(OpeningAdvice::Taught {
             id: id.clone()?,
             name: name.clone(),
             games: *games,
@@ -791,9 +648,9 @@ impl Total {
         })
     }
 
-    fn missing_focus(&self, of_games: u32) -> Option<Focus> {
+    fn missing_focus(&self, of_games: u32) -> Option<OpeningAdvice> {
         let games = self.shown.games;
-        (games >= FEWEST_FOR_FOCUS && games * 10 >= of_games).then(|| Focus::Missing {
+        (games >= FEWEST_FOR_FOCUS && games * 10 >= of_games).then(|| OpeningAdvice::Missing {
             name: self.shown.name.clone(),
             side: self.shown.side,
             games,

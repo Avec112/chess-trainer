@@ -39,8 +39,8 @@ export interface Selection {
   toMonth: string | null;
 }
 
-/** Why an Account has no rating or games to show. */
-export type LookupFailure = "unknownAccount" | "noRating" | "noGames" | "tooManyRequests" | "noConnection" | "site";
+/** Why an Account has no rating to show, or its games were not fetched. */
+export type LookupFailure = "unknownAccount" | "noRating" | "tooManyRequests" | "noConnection" | "site";
 
 /** What a site says about one Account. Has either a rating or a failure. */
 export interface Lookup {
@@ -76,29 +76,33 @@ export interface AskedAccount {
   isTicked: boolean;
 }
 
-export interface CountedAccount {
+/** What is kept of the games of an Account. */
+export interface KeptAccount {
   account: Account;
+  /** In the unbroken period up to the last check, at every Speed. */
   games: number;
-  /** `null` if its games are not counted yet. */
-  countedDaysAgo: number | null;
-  /** Whether its games were counted with other Openings than the app has now. */
-  isOutdated: boolean;
+  /** The first day of that period, `2026-01-30`. `null` until fetched. */
+  keptFrom: string | null;
+  /** `null` until fetched, and if the clock has been set back since. */
+  checkedDaysAgo: number | null;
+  isKeptUpToDate: boolean;
+  /** Whether the site may have games from before `keptFrom`. */
+  canFetchOlder: boolean;
+  /** Whole minutes until `checkGames` asks for its games again, 0 if it does now. */
+  checkOpensIn: number;
+  /** The same for `fetchOlderGames`. */
+  olderOpensIn: number;
 }
 
-/** Which games the player learns from. */
-export type Period = "last-3-months" | "last-12-months" | "all";
-
-/** The report on the player's games, and which games it is made from. */
+/** The report on the games of the Selection, and what is kept. */
 export interface YourGames {
-  /** Only Accounts on Lichess, which are the only ones that give games. */
-  accounts: CountedAccount[];
+  /** Every Account, ticked in the Selection or not. */
+  accounts: KeptAccount[];
+  selection: Selection;
+  /** The first month with games of the ticked Accounts. `null` until it is known. */
+  firstMonth: string | null;
+  thisMonth: string;
   report: GameReport;
-  /** The period the player chose. */
-  period: Period;
-  /** The period of the report, longer if the chosen one has too few games. */
-  usedPeriod: Period;
-  /** Games counted without a month, which only `all` has. */
-  gamesWithoutMonth: number;
 }
 
 /** What the player's games tell them. The lists have the most frequent first. */
@@ -106,14 +110,14 @@ export interface GameReport {
   games: number;
   /** Whether there are enough games to give advice. */
   hasAdvice: boolean;
-  focus: Focus[];
+  focus: OpeningAdvice[];
   /** Openings the player has started to learn, but that never occur. */
   lessImportant: { id: string; name: string }[];
   openings: OpeningInGames[];
 }
 
 /** Something that is worth training. */
-export type Focus =
+export type OpeningAdvice =
   /** An Opening in the app whose Lines the player often leaves. `lineToLearn` is `null` if there is something to practise. */
   | {
       kind: "taught";
@@ -160,9 +164,8 @@ export interface LeftPosition {
 }
 
 export interface FromGames {
-  /** `null` if no games are counted. */
+  /** When the Accounts of the Selection were checked, the one that waited longest. `null` if none was. */
   lookedUpDaysAgo: number | null;
-  usedPeriod: Period;
   positions: LeftPosition[];
 }
 
@@ -715,14 +718,8 @@ export const checkQuestion = () => invoke<AskedAccount[] | null>("check_question
 export const answerCheckQuestion = (ticked: Account[]) => invoke<void>("answer_check_question", { ticked });
 /** Asks the sites for the ratings of all Accounts. */
 export const findLevel = () => invoke<LevelSearch>("find_level");
-/** Asks no site. */
-export const setGamesPeriod = (period: Period) => invoke<void>("set_games_period", { period });
-/** What the games counted so far say. Asks no site. */
+/** What the kept games of the Selection say. Asks no site. */
 export const yourGames = () => invoke<YourGames>("your_games");
-/** Fetches and counts the last games of every Account. Those not reached before it is cancelled are left out. */
-export const countGames = (onProgress: (progress: GameProgress) => void) =>
-  invoke<GameLookup[]>("count_games", { onProgress: new Channel(onProgress) });
-export const cancelCounting = () => invoke<void>("cancel_counting");
 /**
  * Looks for new games: `byItself` of the Accounts that are kept up to date and not tried today, otherwise of those in the Selection.
  * Those not reached before it is cancelled are left out. One that is checked too soon again is not asked for, which is no failure.
@@ -750,7 +747,7 @@ export const nextDueLine = () => invoke<SessionView | null>("next_due_line");
 /** Asks for single moves from the Learned Lines in an Opening, or from all of them mixed. `null` if there are none. */
 export const startSnapshots = (openingId: string | null) =>
   invoke<SessionView | null>("start_snapshots", { openingId });
-/** Where the player's counted games leave the Lines of an Opening. Asks no site. */
+/** Where the kept games of the Selection leave the Lines of an Opening. Asks no site. */
 export const fromGames = (openingId: string) => invoke<FromGames>("from_games", { openingId });
 /** Asks for the Learned positions that `fromGames` shows. `null` if there are none. */
 export const startSnapshotsFromGames = (openingId: string) =>

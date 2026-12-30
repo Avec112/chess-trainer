@@ -6,13 +6,13 @@ use std::{
     time::{Duration, Instant},
 };
 
-use jiff::{Timestamp, tz::TimeZone};
+use jiff::Timestamp;
 use reqwest::{Client, header::ACCEPT};
 use serde::{Deserialize, Deserializer, Serialize, de::Error};
 use tauri::{AppHandle, State, ipc::Channel};
 use tokio::{pin, select, sync::Notify};
 use trainer::{
-    Account, Answer, Ask, Ending, FetchKind, FetchedGame, Game, GameResult, LichessAsk, Side, Site,
+    Account, Answer, Ask, Ending, FetchKind, FetchedGame, GameResult, LichessAsk, Side, Site,
     Speed, Trainer, YourGames,
 };
 
@@ -25,15 +25,11 @@ use crate::{
     with_trainer,
 };
 
-/// The most games to fetch for each Account on Lichess. For Chess.com, see
-/// `chess_com`.
-const MOST_GAMES: usize = 200;
-
 /// How long a site may be silent. All the games may take longer.
 const SILENCE_LIMIT: Duration = Duration::from_secs(30);
 
-/// Far more than `MOST_GAMES` take, which is about 1 kB each. Turning Points can
-/// ask for more games than that, see `Trainer::lichess_ask`.
+/// Far more than a page of games takes, which is about 1 kB each. Turning Points
+/// can ask for more games than that, see `Trainer::lichess_ask`.
 const SIZE_LIMIT: usize = 4 * 1024 * 1024;
 
 /// Whether games are being fetched, and how to stop it.
@@ -348,30 +344,6 @@ pub fn your_games(trainer: SharedTrainer) -> Result<YourGames, Failure> {
     with_trainer(&trainer, |trainer| trainer.your_games())
 }
 
-/// Fetches and counts the games of every Account, one at a time.
-/// Accounts that were not reached before the player cancelled are left out.
-#[tauri::command]
-pub async fn count_games(
-    app: AppHandle,
-    trainer: SharedTrainer<'_>,
-    sites: State<'_, Sites>,
-    search: State<'_, GameSearch>,
-    on_progress: Channel<Progress>,
-) -> Result<Vec<GameLookup>, Failure> {
-    let running = search.start().ok_or_else(is_searching)?;
-    let accounts = with_trainer(&trainer, |trainer| trainer.accounts())?;
-    let client = client(&app)?;
-    let fetch = |account: Account| fetch(&client, account, &on_progress);
-    let save = |account: &Account, games: &[FetchedGame]| {
-        with_trainer(&trainer, |trainer| {
-            let counts = trainer.count_games(games.iter().map(as_game));
-            trainer.save_game_counts(account, &counts)
-        })
-    };
-    let cancelled = running.cancel.notified();
-    count_all(accounts, &sites, Instant::now, cancelled, fetch, save).await
-}
-
 /// The client that games and the Engine are fetched with. It gives up when a
 /// site is silent.
 pub fn client(app: &AppHandle) -> Result<Client, Failure> {
@@ -382,88 +354,9 @@ pub fn client(app: &AppHandle) -> Result<Client, Failure> {
         .map_err(logged_failure)
 }
 
-/// Stops the search in progress, if there is one.
-#[tauri::command]
-pub fn cancel_counting(search: State<GameSearch>) {
-    search.cancel();
-}
-
-/// Accounts that were not reached before `cancelled` are left out.
-async fn count_all<F: Future<Output = Result<Vec<FetchedGame>, LookupFailure>>>(
-    accounts: Vec<Account>,
-    sites: &Sites,
-    now: impl Fn() -> Instant,
-    cancelled: impl Future<Output = ()>,
-    fetch: impl Fn(Account) -> F,
-    save: impl Fn(&Account, &[FetchedGame]) -> Result<(), Failure>,
-) -> Result<Vec<GameLookup>, Failure> {
-    pin!(cancelled);
-    let mut lookups = vec![];
-    for account in accounts {
-        let games = select! {
-            biased;
-            () = &mut cancelled => break,
-            games = sites.to(account.site()).ask(&now, fetch(account.clone())) => games,
-        };
-        let failure = match games {
-            Ok(games) => {
-                save(&account, &games)?;
-                None
-            }
-            Err(failure) => Some(failure),
-        };
-        lookups.push(GameLookup { account, failure });
-    }
-    Ok(lookups)
-}
-
-async fn fetch(
-    client: &Client,
-    account: Account,
-    on_progress: &Channel<Progress>,
-) -> Result<Vec<FetchedGame>, LookupFailure> {
-    let most_games = match account.site() {
-        Site::Lichess => MOST_GAMES,
-        Site::ChessCom => chess_com::MOST_GAMES,
-    };
-    let report = |games| {
-        // The search goes on even if its progress cannot be shown.
-        let _ = on_progress.send(Progress {
-            account: account.clone(),
-            games,
-            most_games: Some(most_games),
-        });
-    };
-    report(0);
-    match account.site() {
-        Site::Lichess => fetch_from_lichess(client, &account, &your_games_ask(), report)
-            .await
-            .and_then(with_games),
-        Site::ChessCom => chess_com::fetch(client, &account, chess_com::is_enough, report).await,
-    }
-}
-
 pub fn no_connection(error: reqwest::Error) -> LookupFailure {
     eprintln!("could not fetch games: {error}");
     LookupFailure::NoConnection
-}
-
-/// What Your Games asks Lichess for.
-fn your_games_ask() -> LichessAsk {
-    LichessAsk {
-        speeds: vec![Speed::Blitz, Speed::Rapid],
-        since: None,
-        until: None,
-        most_games: MOST_GAMES,
-    }
-}
-
-/// The games of an answer. That there are none is a failure to the player.
-fn with_games(answer: LichessAnswer) -> Result<Vec<FetchedGame>, LookupFailure> {
-    if answer.games.is_empty() {
-        return Err(LookupFailure::NoGames);
-    }
-    Ok(answer.games)
 }
 
 /// What Lichess answered when it was asked for games.
@@ -519,18 +412,6 @@ fn address(account: &Account, ask: &LichessAsk) -> String {
         time("since", ask.since),
         time("until", ask.until),
     )
-}
-
-/// The game as Your Games counts it.
-pub fn as_game(game: &FetchedGame) -> Game<'_> {
-    Game {
-        side: game.side,
-        moves: &game.moves,
-        opening: game.opening.as_deref(),
-        result: game.result,
-        // The player's date then, as the app's clock gives today.
-        played_on: Some(game.ended_at.to_zoned(TimeZone::system()).date()),
-    }
 }
 
 /// Reads games as they arrive, one on each line.
@@ -776,7 +657,7 @@ pub mod tests {
         for chunk in body.as_bytes().chunks(chunk_size) {
             reader.push(chunk)?;
         }
-        reader.finish().and_then(with_games)
+        Ok(reader.finish()?.games)
     }
 
     fn answer(body: &str) -> Result<LichessAnswer, LookupFailure> {
@@ -790,13 +671,10 @@ pub mod tests {
     }
 
     #[test]
-    fn a_game_ended_with_its_last_move_and_is_from_that_day() {
-        // 11 o'clock UTC is the same date almost everywhere.
+    fn a_game_ended_with_its_last_move() {
         let dated = WON.replace("5000", "1767351600123");
         let games = read(&dated, 100).unwrap();
         assert_eq!(games[0].ended_at, at(1_767_351_600_123));
-        let day = Some(jiff::civil::date(2026, 1, 2));
-        assert_eq!(as_game(&games[0]).played_on, day);
         let undated = WON.replace(r#""lastMoveAt":5000,"#, "");
         assert_eq!(answer(&undated).unwrap().games, []);
     }
@@ -912,9 +790,7 @@ pub mod tests {
     }
 
     #[test]
-    fn no_games_is_not_the_same_as_an_answer_that_cannot_be_read() {
-        assert_eq!(read("", 1), Err(LookupFailure::NoGames));
-        assert_eq!(read(UNFINISHED, 100), Err(LookupFailure::NoGames));
+    fn an_answer_that_cannot_be_read_is_a_failure() {
         assert_eq!(read("<html>", 100), Err(LookupFailure::Site));
     }
 
@@ -925,12 +801,6 @@ pub mod tests {
         assert_eq!(reader.push(&chunk), Ok(()));
         assert_eq!(reader.push(&chunk), Ok(()));
         assert_eq!(reader.push(b"a"), Err(LookupFailure::Site));
-    }
-
-    #[test]
-    fn the_address_asks_for_the_right_games() {
-        let games = "https://lichess.org/api/games/user/someone?max=200&rated=true&perfType=blitz,rapid&opening=true";
-        assert_eq!(address(&account("someone"), &your_games_ask()), games);
     }
 
     #[test]
@@ -972,52 +842,45 @@ pub mod tests {
         }
     }
 
-    /// Counts with answers from `answer`, and returns the failures with the
-    /// names that were asked for and saved.
-    fn count(
+    /// Fetches with answers from `answer`, and returns the failures with the names
+    /// that were asked for.
+    fn fetch(
         sites: &Sites,
-        answer: impl Fn(&str) -> Result<Vec<FetchedGame>, LookupFailure>,
-    ) -> (Vec<Option<LookupFailure>>, Vec<String>, Vec<String>) {
+        answer: impl Fn(&str) -> Result<bool, Failed>,
+    ) -> (Vec<Option<LookupFailure>>, Vec<String>) {
         let asked = RefCell::new(vec![]);
-        let saved = RefCell::new(vec![]);
         let accounts = ["one", "two", "three"].map(account).to_vec();
         let fetch = async |account: Account| {
             asked.borrow_mut().push(account.username().to_owned());
             answer(account.username())
         };
-        let save = |account: &Account, _: &[FetchedGame]| {
-            saved.borrow_mut().push(account.username().to_owned());
-            Ok(())
-        };
-        let counting = count_all(accounts, sites, Instant::now, pending(), fetch, save);
-        let lookups = tauri::async_runtime::block_on(counting).unwrap();
+        let lookups = block_on(fetch_all(accounts, sites, pending(), fetch)).unwrap();
         let failures = lookups.iter().map(|lookup| lookup.failure).collect();
-        (failures, asked.into_inner(), saved.into_inner())
+        (failures, asked.into_inner())
     }
 
     #[test]
     fn a_failed_account_does_not_hide_the_others() {
-        let (failures, _, saved) = count(&Sites::default(), |name| match name {
-            "two" => Err(LookupFailure::UnknownAccount),
-            _ => Ok(vec![]),
+        let (failures, asked) = fetch(&Sites::default(), |name| match name {
+            "two" => Err(LookupFailure::UnknownAccount.into()),
+            _ => Ok(true),
         });
         assert_eq!(failures, [None, Some(LookupFailure::UnknownAccount), None]);
-        assert_eq!(saved, ["one", "three"]);
+        assert_eq!(asked, ["one", "two", "three"]);
     }
 
     #[test]
     fn lichess_is_left_alone_after_a_refusal() {
         let sites = Sites::default();
         let refused = Some(LookupFailure::TooManyRequests);
-        let (failures, asked, saved) = count(&sites, |name| match name {
-            "one" => Ok(vec![]),
-            _ => Err(LookupFailure::TooManyRequests),
+        let (failures, asked) = fetch(&sites, |name| match name {
+            "one" => Ok(true),
+            _ => Err(LookupFailure::TooManyRequests.into()),
         });
         assert_eq!(failures, [None, refused, refused]);
         assert_eq!(asked, ["one", "two"]);
-        assert_eq!(saved, ["one"]);
 
-        let (failures, asked, _) = count(&sites, |_| Ok(vec![]));
+        let (failures, asked) = fetch(&sites, |_| Ok(true));
         assert_eq!(failures, [refused; 3], "also in a new search");
         assert!(asked.is_empty());
     }
@@ -1027,50 +890,15 @@ pub mod tests {
         let accounts = [Site::Lichess, Site::ChessCom, Site::Lichess, Site::ChessCom]
             .map(|site| Account::new(site, "someone").unwrap());
         let fetch = async |account: Account| match account.site() {
-            Site::Lichess => Err(LookupFailure::TooManyRequests),
-            Site::ChessCom => Ok(vec![]),
+            Site::Lichess => Err(LookupFailure::TooManyRequests.into()),
+            Site::ChessCom => Ok(true),
         };
         let sites = Sites::default();
-        let counting = count_all(
-            accounts.to_vec(),
-            &sites,
-            Instant::now,
-            pending(),
-            fetch,
-            |_, _| Ok(()),
-        );
-        let lookups = tauri::async_runtime::block_on(counting).unwrap();
+        let fetching = fetch_all(accounts.to_vec(), &sites, pending(), fetch);
+        let lookups = block_on(fetching).unwrap();
         let failures: Vec<_> = lookups.iter().map(|lookup| lookup.failure).collect();
         let refused = Some(LookupFailure::TooManyRequests);
         assert_eq!(failures, [refused, None, refused, None]);
-    }
-
-    #[test]
-    fn a_cancelled_search_keeps_the_accounts_that_were_done() {
-        let search = GameSearch::default();
-        let running = search.start().unwrap();
-        let sites = Sites::default();
-        let saved = Cell::new(0);
-        let fetch = async |account: Account| {
-            if account.username() == "two" {
-                search.cancel();
-                pending::<()>().await;
-            }
-            Ok(vec![])
-        };
-        let counting = count_all(
-            ["one", "two", "three"].map(account).to_vec(),
-            &sites,
-            Instant::now,
-            running.cancel.notified(),
-            fetch,
-            |_, _| {
-                saved.set(saved.get() + 1);
-                Ok(())
-            },
-        );
-        let lookups = tauri::async_runtime::block_on(counting).unwrap();
-        assert_eq!((lookups.len(), saved.get()), (1, 1));
     }
 
     #[test]
@@ -1100,21 +928,19 @@ pub mod tests {
             let asked = Cell::new(false);
             let fetch = async |_| {
                 asked.set(true);
-                Ok(vec![])
+                Ok(true)
             };
             let accounts = vec![account("one")];
-            let counting = count_all(accounts, &sites, Instant::now, pending(), fetch, |_, _| {
-                Ok(())
-            });
-            pin!(counting);
+            let fetching = fetch_all(accounts, &sites, pending(), fetch);
+            pin!(fetching);
             select! {
                 biased;
-                _ = &mut counting => panic!("did not wait"),
+                _ = &mut fetching => panic!("did not wait"),
                 () = ready(()) => {}
             }
             assert!(!asked.get());
             drop(first);
-            assert_eq!(counting.await.unwrap().len(), 1);
+            assert_eq!(fetching.await.unwrap().len(), 1);
         });
     }
 
@@ -1312,11 +1138,21 @@ pub mod tests {
     fn lichess_gives_games() {
         tauri::async_runtime::block_on(async {
             let client = client_builder("test").build().unwrap();
-            let channel = Channel::new(|_| Ok(()));
-            let games = fetch(&client, account("thibault"), &channel).await.unwrap();
+            let ask = LichessAsk {
+                speeds: Speed::ALL.to_vec(),
+                since: None,
+                until: None,
+                most_games: 200,
+            };
+            let fetch = async |name| {
+                let account = account(name);
+                let answer = fetch_from_lichess(&client, &account, &ask, |_| {}).await?;
+                Ok(answer.games)
+            };
+            let games = fetch("thibault").await.unwrap();
             assert!(games.len() > 100, "{}", games.len());
             assert!(games.iter().any(|game| game.opening.is_some()));
-            let unknown = fetch(&client, account("zzqqxxnotauser99"), &channel).await;
+            let unknown = fetch("zzqqxxnotauser99").await;
             assert_eq!(unknown, Err(LookupFailure::UnknownAccount));
         });
     }

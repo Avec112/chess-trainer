@@ -1,5 +1,5 @@
-//! Reads a player's last games from Chess.com. It gives them by month, with the
-//! oldest first.
+//! Reads a player's games from Chess.com. It gives them by month, with the oldest
+//! first.
 
 use jiff::Timestamp;
 use reqwest::{
@@ -11,38 +11,10 @@ use trainer::{Account, Ending, FetchedGame, GameResult, Side, Speed, opening_nam
 
 use crate::{accounts::LookupFailure, games::no_connection};
 
-/// The most games to count.
-pub const MOST_GAMES: usize = 1000;
-
-/// Enough games to stop at after `USUAL_MONTHS`.
-const ENOUGH_GAMES: usize = 200;
-
-/// Months with games that are looked through also when there are enough games.
-const USUAL_MONTHS: usize = 12;
-
-/// The most months to look through, so that a player with few blitz and rapid
-/// games does not have to wait for all their years. Months without any games are
-/// not counted.
-const MOST_MONTHS: usize = 24;
-
 /// A game takes about 5 kB, and some play thousands in a month.
 const SIZE_LIMIT: usize = 64 * 1024 * 1024;
 
 const START: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-
-/// Asks for one month at a time, the last one first, until `is_enough` says so
-/// about the months asked for and the games in them. `report` is told how many
-/// games there are.
-pub async fn fetch(
-    client: &Client,
-    account: &Account,
-    is_enough: impl Fn(usize, &[FetchedGame]) -> bool,
-    report: impl Fn(usize),
-) -> Result<Vec<FetchedGame>, LookupFailure> {
-    let months = months(client, account).await?;
-    let get_month = async |listed: String| get_month(client, account, &listed).await;
-    collect(months, get_month, is_enough, report).await
-}
 
 /// Every month Chess.com lists for the player, written `2026-12`, the newest
 /// first.
@@ -110,34 +82,6 @@ fn is_unchanged(status: StatusCode) -> Result<bool, LookupFailure> {
 fn address(account: &Account) -> String {
     let player = account.username().to_ascii_lowercase();
     format!("https://api.chess.com/pub/player/{player}/games")
-}
-
-/// Enough to count: `MOST_GAMES`, or `ENOUGH_GAMES` after `USUAL_MONTHS`.
-pub fn is_enough(months: usize, games: &[FetchedGame]) -> bool {
-    games.len() >= MOST_GAMES || (months >= USUAL_MONTHS && games.len() >= ENOUGH_GAMES)
-}
-
-/// What Your Games counts: the blitz and rapid games of the months.
-async fn collect<F: Future<Output = Result<Vec<FetchedGame>, LookupFailure>>>(
-    months: Vec<String>,
-    get_month: impl Fn(String) -> F,
-    is_enough: impl Fn(usize, &[FetchedGame]) -> bool,
-    report: impl Fn(usize),
-) -> Result<Vec<FetchedGame>, LookupFailure> {
-    let mut games = vec![];
-    for (index, month) in months.into_iter().take(MOST_MONTHS).enumerate() {
-        let played = get_month(month).await?.into_iter();
-        games.extend(played.filter(|game| matches!(game.speed, Speed::Blitz | Speed::Rapid)));
-        games.truncate(MOST_GAMES);
-        report(games.len());
-        if is_enough(index + 1, &games) {
-            break;
-        }
-    }
-    if games.is_empty() {
-        return Err(LookupFailure::NoGames);
-    }
-    Ok(games)
 }
 
 async fn get(client: &Client, address: &str) -> Result<Vec<u8>, LookupFailure> {
@@ -362,12 +306,9 @@ mod tests {
     }
 
     #[test]
-    fn a_game_has_the_time_it_ended_and_is_from_that_day() {
-        // 11 o'clock UTC is the same date almost everywhere.
+    fn a_game_has_the_time_it_ended() {
         let games = read(vec![game(|game| game["end_time"] = 1_767_351_600.into())]).unwrap();
         assert_eq!(games[0].ended_at.as_second(), 1_767_351_600);
-        let day = Some(jiff::civil::date(2026, 1, 2));
-        assert_eq!(crate::games::as_game(&games[0]).played_on, day);
         let undated = game(|game| game["end_time"] = serde_json::Value::Null);
         assert_eq!(read(vec![undated]), Ok(vec![]));
     }
@@ -442,35 +383,6 @@ mod tests {
         );
     }
 
-    /// The games and months asked for, when the months have `in_months`.
-    fn collected(
-        in_months: &[Vec<serde_json::Value>],
-        is_enough: impl Fn(usize, &[FetchedGame]) -> bool,
-    ) -> (usize, usize) {
-        let asked = std::cell::Cell::new(0);
-        let get_month = async |month: String| {
-            asked.set(asked.get() + 1);
-            let games = &in_months[month.parse::<usize>().unwrap()];
-            read(games.clone())
-        };
-        let months = (0..in_months.len()).map(|month| month.to_string());
-        let collecting = collect(months.collect(), get_month, is_enough, |_| {});
-        let games = tauri::async_runtime::block_on(collecting).unwrap();
-        (games.len(), asked.get())
-    }
-
-    #[test]
-    fn a_thousand_games_or_a_year_with_two_hundred_are_enough() {
-        let counted = |per_month| collected(&vec![vec![game(|_| {}); per_month]; 24], is_enough);
-        assert_eq!(counted(300), (1000, 4), "the most games");
-        assert_eq!(counted(30), (360, 12), "a year with enough");
-        assert_eq!(counted(17), (204, 12), "just enough");
-        assert_eq!(counted(10), (200, 20), "more months until enough");
-        assert_eq!(counted(5), (120, 24), "all months asked for");
-        let more = vec![vec![game(|_| {})]; 30];
-        assert_eq!(collected(&more, |_, _| false), (24, 24), "no month more");
-    }
-
     #[test]
     fn the_result_is_seen_from_the_players_side_and_the_last_game_is_first() {
         let games = read(vec![
@@ -494,27 +406,19 @@ mod tests {
     }
 
     #[test]
-    fn only_rated_blitz_and_rapid_games_of_usual_chess_count() {
-        let count = |game: serde_json::Value| {
-            let get_month = async |_| read(vec![game.clone()]);
-            let collecting = collect(vec!["a".into()], get_month, |_, _| false, |_| {});
-            tauri::async_runtime::block_on(collecting).map(|games| games.len())
-        };
+    fn only_rated_games_of_usual_chess_count() {
         for (field, value) in [
             ("rated", serde_json::json!(false)),
-            ("time_class", "bullet".into()),
-            ("time_class", "daily".into()),
             ("rules", "chess960".into()),
             ("initial_setup", "8/8/8/8/8/8/8/K1k5 w - - 0 1".into()),
         ] {
-            let left_out = count(game(|game| game[field] = value.clone()));
-            assert_eq!(left_out, Err(LookupFailure::NoGames), "{field}: {value}");
+            let left_out = read(vec![game(|game| game[field] = value.clone())]);
+            assert_eq!(left_out, Ok(vec![]), "{field}: {value}");
         }
-        let rapid = game(|game| {
-            game["time_class"] = "rapid".into();
+        let without_setup = game(|game| {
             game.as_object_mut().unwrap().remove("initial_setup");
         });
-        assert_eq!(count(rapid), Ok(1));
+        assert_eq!(read(vec![without_setup]).unwrap().len(), 1);
     }
 
     #[test]
@@ -573,33 +477,11 @@ mod tests {
     /// belongs to a grandmaster who plays a lot of blitz.
     #[test]
     #[ignore = "asks Chess.com on the network"]
-    fn chess_com_gives_games() {
+    fn chess_com_gives_the_months_and_a_month() {
         tauri::async_runtime::block_on(async {
             let client = crate::accounts::client_builder("test").build().unwrap();
             let account = |name| Account::new(trainer::Site::ChessCom, name).unwrap();
             let hikaru = account("Hikaru");
-            let games = fetch(&client, &hikaru, is_enough, |_| {}).await.unwrap();
-            assert_eq!(games.len(), MOST_GAMES);
-            let named = games.iter().filter(|game| game.opening.is_some()).count();
-            assert!(named > 950, "{named}");
-            let newest = &months(&client, &hikaru).await.unwrap()[0];
-            let first = month(&client, &hikaru, newest, None).await.unwrap();
-            let MonthAnswer::Games { etag, .. } = first else {
-                panic!("asked for without an ETag");
-            };
-            let again = month(&client, &hikaru, newest, etag.as_deref()).await;
-            assert_eq!(again, Ok(MonthAnswer::Unchanged), "{etag:?}");
-            let unknown = fetch(&client, &account("zzqqxxnotauser99"), is_enough, |_| {}).await;
-            assert_eq!(unknown, Err(LookupFailure::UnknownAccount));
-        });
-    }
-
-    #[test]
-    #[ignore = "asks Chess.com on the network"]
-    fn chess_com_gives_the_months_and_a_month() {
-        tauri::async_runtime::block_on(async {
-            let client = crate::accounts::client_builder("test").build().unwrap();
-            let hikaru = Account::new(trainer::Site::ChessCom, "Hikaru").unwrap();
             let listed = months(&client, &hikaru).await.unwrap();
             assert!(listed.len() > 100, "{}", listed.len());
             assert!(
@@ -610,11 +492,15 @@ mod tests {
             let MonthAnswer::Games { games, etag } = first else {
                 panic!("asked for without an ETag");
             };
+            let named = games.iter().filter(|game| game.opening.is_some()).count();
+            assert!(named * 100 > games.len() * 95, "{named}");
             let has = |speed| games.iter().any(|game| game.speed == speed);
             assert!(has(Speed::Bullet) && has(Speed::Blitz), "{}", games.len());
             assert!(games.iter().all(|game| game.rating.is_some()));
             let again = month(&client, &hikaru, "2025-06", etag.as_deref()).await;
             assert_eq!(again, Ok(MonthAnswer::Unchanged), "{etag:?}");
+            let unknown = months(&client, &account("zzqqxxnotauser99")).await;
+            assert_eq!(unknown, Err(LookupFailure::UnknownAccount));
         });
     }
 }

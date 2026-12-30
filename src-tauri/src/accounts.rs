@@ -18,13 +18,12 @@ const TIME_LIMIT: Duration = Duration::from_secs(15);
 /// Far more than either site sends about one player.
 const SIZE_LIMIT: usize = 1024 * 1024;
 
-/// Why an Account has no rating or games to show.
+/// Why an Account has no rating to show, or its games were not fetched.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum LookupFailure {
     UnknownAccount,
     NoRating,
-    NoGames,
     TooManyRequests,
     NoConnection,
     /// The site answered with something the app does not understand.

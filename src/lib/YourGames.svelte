@@ -11,7 +11,7 @@
     progress = "starting";
     lookups = [];
     try {
-      lookups = await trainer.countGames((current) => (progress = current));
+      lookups = await trainer.checkGames(false, (current) => (progress = current));
     } catch (error) {
       onfail(error);
     }
@@ -50,7 +50,6 @@
 
   const isSearching = $derived(progress !== null);
   const report = $derived(yours?.report);
-  const isCounted = $derived(yours?.accounts.some(({ countedDaysAgo }) => countedDaysAgo !== null) ?? false);
   const groups = $derived(
     (Object.keys(text.groups) as trainer.RegisterGroup[])
       .map((group) => ({
@@ -70,26 +69,17 @@
     }, onfail);
   });
 
-  function stateOf({ account, games, countedDaysAgo }: trainer.CountedAccount) {
+  function stateOf({ account, games, keptFrom, checkedDaysAgo }: trainer.KeptAccount) {
     const failure = lookups.find(({ account: { site, username } }) => site === account.site && username === account.username)?.failure;
-    const counted = countedDaysAgo === null ? text.notCounted : text.counted(games, countedDaysAgo);
-    if (!failure) return counted;
+    const kept = keptFrom === null ? text.notFetched : text.keptGames(games, keptFrom, checkedDaysAgo);
+    if (!failure) return kept;
     const reason = text.lookupFailures[failure];
-    return countedDaysAgo === null ? reason : `${reason} (${counted})`;
-  }
-
-  async function changePeriod(period: trainer.Period) {
-    try {
-      await trainer.setGamesPeriod(period);
-      yours = await trainer.yourGames();
-    } catch (error) {
-      onfail(error);
-    }
+    return keptFrom === null ? reason : `${reason} (${kept})`;
   }
 
   async function cancel() {
     try {
-      await trainer.cancelCounting();
+      await trainer.cancelFetching();
     } catch (error) {
       onfail(error);
     }
@@ -122,13 +112,10 @@
         {:else}
           <p>{text.yourGamesHint}</p>
           <ul class="accounts">
-            {#each yours.accounts as counted (`${counted.account.site} ${counted.account.username}`)}
-              <li><span class="name">{counted.account.username}</span> {text.sites[counted.account.site]}: {stateOf(counted)}</li>
+            {#each yours.accounts as kept (`${kept.account.site} ${kept.account.username}`)}
+              <li><span class="name">{kept.account.username}</span> {text.sites[kept.account.site]}: {stateOf(kept)}</li>
             {/each}
           </ul>
-          {#if yours.accounts.some(({ isOutdated }) => isOutdated)}
-            <p>{text.openingsChanged}</p>
-          {/if}
           <div class="controls">
             <!-- Not disabled, so it keeps the focus. -->
             <button aria-disabled={isSearching} bind:this={lookUpButton} onclick={() => lookUp(onfail, onlookedup)}>
@@ -145,23 +132,6 @@
               ></progress>
               <span aria-hidden="true">{text.fetchedGames(progress.account, progress.games)}</span>
             </div>
-          {/if}
-        {/if}
-
-        {#if isCounted}
-          <label class="period">
-            {text.gamesFrom}
-            <select bind:value={() => yours!.period, changePeriod}>
-              {#each Object.entries(text.periods) as [value, name] (value)}
-                <option {value}>{name}</option>
-              {/each}
-            </select>
-          </label>
-          {#if yours.usedPeriod !== yours.period && report?.games}
-            <p>{text.longerPeriod(yours.period, yours.usedPeriod)}</p>
-          {/if}
-          {#if yours.gamesWithoutMonth > 0 && yours.usedPeriod !== "all"}
-            <p>{text.withoutMonth(yours.gamesWithoutMonth)}</p>
           {/if}
         {/if}
       </div>
@@ -307,13 +277,6 @@
 
   .advice p {
     margin: 0;
-  }
-
-  .period {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 20px 0 8px;
   }
 
   .missing {

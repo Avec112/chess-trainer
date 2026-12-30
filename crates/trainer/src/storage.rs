@@ -10,13 +10,10 @@ use jiff::{Timestamp, civil::Date};
 use rusqlite::{Connection, OptionalExtension, Row, TransactionBehavior, types::Type};
 
 use crate::{
-    Account, AgainstE4, Amount, Ending, ExerciseKind, FetchedGame, Gain, GameCounts, GameResult,
-    Level, Look, Mode, Motif, Period, Score, Selection, Side, Site, Speed, TrainerError,
-    TurningPoint,
+    Account, AgainstE4, Amount, Ending, ExerciseKind, FetchedGame, Gain, GameResult, Level, Look,
+    Mode, Motif, Score, Selection, Side, Site, Speed, TrainerError, TurningPoint,
     exercise::{Exercise, Standing},
     fetching::{FetchKind, Fetching, KeptMonth, Known, Taken, TakenMonth, is_over},
-    from_games::StoredDeparture,
-    games::{Results, StoredCounts, Topic},
     pack::{Fetched, LastFetch},
     round::LastTry,
     schedule::Schedule,
@@ -281,7 +278,8 @@ const MIGRATIONS: &[&str] = &[
     // `kept_from` to `checked_at`, which is when the last check that succeeded
     // began. `tried_at` is the last check, also a failed one, `older_at` the last
     // time older games were asked for, and `daily_at` the last ask for Daily
-    // games. `month` is of Chess.com only.
+    // games. `month` is of Chess.com only. What was counted in advance goes away,
+    // since the kept games are counted when they are shown.
     "DROP TABLE kept_game;
      DROP TABLE kept_month;
      CREATE TABLE kept_month (
@@ -313,7 +311,12 @@ const MIGRATIONS: &[&str] = &[
      ALTER TABLE account ADD COLUMN daily_at INTEGER;
      ALTER TABLE account ADD COLUMN kept_from INTEGER;
      ALTER TABLE settings ADD COLUMN checks_answered INTEGER NOT NULL DEFAULT 1;
-     UPDATE settings SET checks_answered = NOT EXISTS (SELECT 1 FROM account)",
+     UPDATE settings SET checks_answered = NOT EXISTS (SELECT 1 FROM account);
+     DROP TABLE game_count;
+     DROP TABLE game_departure;
+     ALTER TABLE account DROP COLUMN counted_on;
+     ALTER TABLE account DROP COLUMN counted_with;
+     ALTER TABLE settings DROP COLUMN games_period",
 ];
 
 pub(crate) struct Storage {
@@ -488,7 +491,6 @@ impl Storage {
         transaction.execute("DELETE FROM line_try", ())?;
         transaction.execute("DELETE FROM snapshot_try", ())?;
         transaction.execute("DELETE FROM exercise_try", ())?;
-        transaction.execute("UPDATE game_departure SET after_learning = 0", ())?;
         transaction.execute("UPDATE settings SET began_on = ?1", [today.to_string()])?;
         transaction.commit()?;
         Ok(())
@@ -777,16 +779,6 @@ impl Storage {
         Ok(())
     }
 
-    pub(crate) fn games_period(&self) -> Result<Period, TrainerError> {
-        self.named_setting("games_period", Period::from_name)
-    }
-
-    pub(crate) fn set_games_period(&self, period: Period) -> Result<(), TrainerError> {
-        self.connection
-            .execute("UPDATE settings SET games_period = ?1", [period.name()])?;
-        Ok(())
-    }
-
     pub(crate) fn accounts(&self) -> Result<Vec<Account>, TrainerError> {
         self.accounts_where("TRUE")
     }
@@ -1035,8 +1027,6 @@ impl Storage {
     pub(crate) fn remove_account(&self, account: &Account) -> Result<(), TrainerError> {
         let transaction = self.connection.unchecked_transaction()?;
         if let Some(id) = self.account_id(account)? {
-            transaction.execute("DELETE FROM game_count WHERE account_id = ?1", [id])?;
-            transaction.execute("DELETE FROM game_departure WHERE account_id = ?1", [id])?;
             let games = "SELECT id FROM game_gone_through WHERE account_id = ?1";
             transaction.execute(
                 &format!(
@@ -1082,167 +1072,6 @@ impl Storage {
             })?
             .collect::<Result<_, _>>()?;
         Ok(lines)
-    }
-
-    /// Where the player left the Lines of an Opening, with all Accounts added up,
-    /// in the months from `since` on.
-    pub(crate) fn departures(
-        &self,
-        opening_id: &str,
-        since: Option<&str>,
-    ) -> Result<Vec<StoredDeparture>, TrainerError> {
-        let mut query = self.connection.prepare(
-            "SELECT position, move, sum(games), sum(after_learning) FROM game_departure
-             WHERE opening_id = ?1 AND (?2 IS NULL OR month >= ?2) GROUP BY position, move",
-        )?;
-        let departures = query
-            .query_map((opening_id, since), |row| {
-                Ok(StoredDeparture {
-                    position: row.get(0)?,
-                    san: row.get(1)?,
-                    games: row.get(2)?,
-                    after_learning: row.get(3)?,
-                })
-            })?
-            .collect::<Result<_, _>>()?;
-        Ok(departures)
-    }
-
-    /// Changes nothing if there is no such Account. `learned_on` says when the
-    /// player first learned a position in an Opening.
-    pub(crate) fn save_game_counts(
-        &self,
-        account: &Account,
-        counts: &GameCounts,
-        learned_on: &HashMap<(String, String), Date>,
-        today: Date,
-        counted_with: &str,
-    ) -> Result<(), TrainerError> {
-        let transaction = self.connection.unchecked_transaction()?;
-        let Some(id) = self.account_id(account)? else {
-            return Ok(());
-        };
-        transaction.execute(
-            "UPDATE account SET counted_on = ?2, counted_with = ?3 WHERE id = ?1",
-            (id, today.to_string(), counted_with),
-        )?;
-        transaction.execute("DELETE FROM game_count WHERE account_id = ?1", [id])?;
-        transaction.execute("DELETE FROM game_departure WHERE account_id = ?1", [id])?;
-        for ((departure, month), departures) in &counts.departures {
-            let key = (departure.opening_id.clone(), departure.position.clone());
-            let after_learning = learned_on.get(&key).map_or(0, |learned_on| {
-                let days = departures.days.iter().flatten();
-                days.filter(|&day| day > learned_on).count()
-            });
-            transaction.execute(
-                "INSERT INTO game_departure
-                 (account_id, opening_id, position, move, games, after_learning, reached, month)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-                (
-                    id,
-                    &departure.opening_id,
-                    &departure.position,
-                    &departure.san,
-                    departures.days.len() as u32,
-                    after_learning as u32,
-                    departures.reached,
-                    month,
-                ),
-            )?;
-        }
-        for ((topic, month), results) in &counts.topics {
-            let Results { won, drawn, lost } = results;
-            match topic {
-                Topic::Taught {
-                    id: opening,
-                    left_at,
-                } => transaction.execute(
-                    "INSERT INTO game_count
-                     (account_id, opening_id, left_at, won, drawn, lost, month)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-                    (
-                        id,
-                        opening,
-                        left_at.map(|step| step as u32),
-                        won,
-                        drawn,
-                        lost,
-                        month,
-                    ),
-                )?,
-                Topic::Missing {
-                    name,
-                    is_white,
-                    first_move,
-                } => transaction.execute(
-                    "INSERT INTO game_count
-                     (account_id, name, is_white, first_move, won, drawn, lost, month)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-                    (id, name, is_white, first_move, won, drawn, lost, month),
-                )?,
-            };
-        }
-        transaction.commit()?;
-        Ok(())
-    }
-
-    /// `None` if the games of the Account are not counted.
-    pub(crate) fn game_counts(
-        &self,
-        account: &Account,
-    ) -> Result<Option<StoredCounts>, TrainerError> {
-        let Some(id) = self.account_id(account)? else {
-            return Ok(None);
-        };
-        let (counted_on, counted_with) = self.connection.query_row(
-            "SELECT counted_on, counted_with FROM account WHERE id = ?1",
-            [id],
-            |row| {
-                let day: Option<String> = row.get(0)?;
-                let day = day.map(|day| read_date(0, &day)).transpose()?;
-                Ok((day, row.get(1)?))
-            },
-        )?;
-        let Some(counted_on) = counted_on else {
-            return Ok(None);
-        };
-        let mut query = self.connection.prepare(
-            "SELECT opening_id, left_at, name, is_white, first_move, won, drawn, lost, month
-             FROM game_count WHERE account_id = ?1",
-        )?;
-        let counts = query
-            .query_map([id], |row| {
-                let opening: Option<String> = row.get(0)?;
-                let topic = if let Some(id) = opening {
-                    let left_at: Option<u32> = row.get(1)?;
-                    Topic::Taught {
-                        id,
-                        left_at: left_at.map(|step| step as usize),
-                    }
-                } else {
-                    Topic::Missing {
-                        name: row.get(2)?,
-                        is_white: row.get(3)?,
-                        first_move: row.get(4)?,
-                    }
-                };
-                let results = Results {
-                    won: row.get(5)?,
-                    drawn: row.get(6)?,
-                    lost: row.get(7)?,
-                };
-                Ok(((topic, row.get(8)?), results))
-            })?
-            .collect::<Result<_, _>>()?;
-        Ok(Some(StoredCounts {
-            counted_on,
-            counted_with,
-            // The departures are read per Opening, see `departures`.
-            counts: GameCounts {
-                topics: counts,
-                ..GameCounts::default()
-            },
-        }))
     }
 
     /// When each game of an Account that is gone through ended, in

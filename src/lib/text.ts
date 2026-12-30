@@ -1,6 +1,6 @@
 import { numbered, numberedLine, stepOf } from "./notation";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, AgainstE4, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Period, Piece, PlayedInGame, RegisterGroup, Score, Side, Site, Speed, Tactic, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, AgainstE4, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Piece, PlayedInGame, RegisterGroup, Score, Side, Site, Speed, Tactic, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -361,24 +361,9 @@ export const text = {
   lineLearnedHint: "You have played it to the end. It is one of your learned lines.",
   yourGames: "Your games",
   yourGamesHint:
-    "See which openings you play and meet, from your last rated blitz and rapid games: up to 200 of each account on Lichess, and 1000 on Chess.com.",
+    "See which openings you play and meet, from the games you choose on Turning points. The first time, the app fetches the last 12 months, up to 1000 games for each account.",
   fromGames: (positions: number) => `From your games: ${positions} ${positions === 1 ? "position" : "positions"}`,
   lookedUp: (days: number) => `looked up ${daysAgo(days)}`,
-  shortPeriods: {
-    "last-3-months": "last 3 months",
-    "last-12-months": "last 12 months",
-    all: "all games",
-  } satisfies Record<Period, string>,
-  gamesFrom: "Games from:",
-  periods: {
-    "last-3-months": "last 3 months",
-    "last-12-months": "last 12 months",
-    all: "all",
-  } satisfies Record<Period, string>,
-  longerPeriod: (chosen: Period, used: Period): string =>
-    `Too few games in the ${text.periods[chosen]}, so these are from ${used === "all" ? "all your games. They may be old." : `the ${text.periods[used]}.`}`,
-  withoutMonth: (games: number) =>
-    `${countOfGames(games)} counted earlier ${games === 1 ? "has no month, and is" : "have no month, and are"} only shown under "all" until you look up the games again.`,
   atMove: (move: number, before?: string) => (before ? `Move ${move}, after ${before}:` : `Move ${move}:`),
   playedInstead: (played: { san: string; games: number }[]) =>
     `you played ${new Intl.ListFormat("en").format(played.map(({ san, games }) => `${san} (${games})`))}`,
@@ -392,9 +377,11 @@ export const text = {
   fetchingGames: ({ site, username }: Account): string => `Fetching the games of ${username} on ${text.sites[site]}`,
   fetchedGames: ({ site, username }: Account, games: number): string =>
     `${username} on ${text.sites[site]}: ${countOfGames(games)}`,
-  notCounted: "Not looked up yet",
-  openingsChanged: "The openings have changed since your games were counted. Look them up again.",
-  counted: (games: number, days: number) => `${countOfGames(games)}, looked up ${daysAgo(days)}`,
+  notFetched: "Games not fetched yet",
+  keptGames: (games: number, from: string, checkedDaysAgo: number | null) => {
+    const checked = checkedDaysAgo === null ? "" : `, checked ${daysAgo(checkedDaysAgo)}`;
+    return `${countOfGames(games)} since ${dayName(from)}${checked}`;
+  },
   focusOn: "Focus on",
   oftenLeft: (left: number, games: number, move: number) =>
     `You left the lines first in ${left} of ${countOfGames(games)}, most often at move ${move}.`,
@@ -671,7 +658,6 @@ export const text = {
     noRating: "No blitz or rapid rating found",
     tooManyRequests: "Too many requests. Wait a minute, then try again.",
     noConnection: "Could not connect. Try again later.",
-    noGames: "No rated blitz or rapid games found",
     site: "The site gave no usable answer. Try again later.",
   } satisfies Record<LookupFailure, string>,
   suggestedLevel: (level: string, isUncertain: boolean) =>
