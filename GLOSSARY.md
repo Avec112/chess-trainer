@@ -93,7 +93,7 @@ The strength of the opponents the player expects, as a range of Lichess ratings:
 _Avoid_: Rating, difficulty
 
 **Account**:
-A name the player uses on Lichess or Chess.com. The player can add several, also on the same site, to find their **Level** and see **Your Games**. Each can be ticked in the **Selection**.
+A name the player uses on Lichess or Chess.com. The player can add several, also on the same site, to find their **Level** and see **Your Games**. Each can be ticked in the **Selection**. Each can also be kept up to date: then the app looks for new games by itself, at most once a day.
 _Avoid_: User, profile, login
 
 **Speed**:
@@ -101,7 +101,7 @@ The kind of game by how long the players have to think: Bullet, Blitz, Rapid, Cl
 _Avoid_: Time control, game type
 
 **Selection**:
-The games the player has chosen for **Turning Points**: which **Accounts**, which **Speeds**, and which period.
+The games the player has chosen for **Your Games** and **Turning Points**: which **Accounts**, which **Speeds**, and which period.
 _Avoid_: Filter, focus
 
 **Engine**:
@@ -113,7 +113,7 @@ A position in one of the player's own games where the move they played left them
 _Avoid_: Mistake, blunder, inaccuracy, error
 
 **Your Games**:
-The report on which openings the player plays and meets, made from counts of the games of their **Accounts**. They include the positions where the player leaves the **Lines**, shown with each **Opening**. Also openings the app lacks are in it.
+The report on which openings the player plays and meets, made from the games in the **Selection** that are kept on their computer. It includes the positions where the player leaves the **Lines**, shown with each **Opening**. Also openings the app lacks are in it.
 _Avoid_: Statistics, analysis, game review
 
 **Amount**:

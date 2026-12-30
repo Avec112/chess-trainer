@@ -367,9 +367,9 @@ export const text = {
   lineLearnedHint: "You have played it to the end. It is one of your learned lines.",
   yourGames: "Your games",
   yourGamesHint:
-    "See which openings you play and meet, from the games you choose here. The first time, the app fetches the last 12 months, up to 1000 games for each account. That can take a minute.",
+    "See which openings you play and meet, from the games you choose here. The first time, the app fetches the last 12 months, up to 1000 games for each account. That can take a few minutes.",
   fromGames: (positions: number) => `From your games: ${positions} ${positions === 1 ? "position" : "positions"}`,
-  lookedUp: (days: number) => `looked up ${daysAgo(days)}`,
+  gamesChecked: (days: number) => `checked ${daysAgo(days)}`,
   atMove: (move: number, before?: string) => (before ? `Move ${move}, after ${before}:` : `Move ${move}:`),
   playedInstead: (played: { san: string; games: number }[]) =>
     `you played ${new Intl.ListFormat("en").format(played.map(({ san, games }) => `${san} (${games})`))}`,
@@ -416,7 +416,7 @@ export const text = {
   score: "Score",
   fairPlay: "Fair play: use Chess Trainer between your games, never for help during one.",
   gamesPrivacy:
-    "The games come from Lichess and Chess.com. This page fetches them only when you choose Look up my games, and stores only counts, by the month of the games, also of positions and the moves you played there, on your computer until you remove the account. Turning points stores more, and says what on its page. Chess Trainer is not affiliated with Lichess or Chess.com.",
+    "The games come from Lichess and Chess.com. The app asks for them by itself only for the accounts you have ticked under Settings, at most once a day. Otherwise it asks when you choose Check now, Fetch older games or go through games. For each rated game it keeps when it ended, the speed, your side, the result, how it ended, both ratings, the opening, the moves and the address of the game. The address leads to a page that names your opponent. The name itself and the clocks are not stored. All of it is on your computer until you remove the account. Chess Trainer is not affiliated with Lichess or Chess.com.",
   turningPoints: "Turning points",
   turningPointsHint:
     "Positions from your own games where one move changed a lot, found by the chess engine Stockfish on your computer.",
@@ -606,7 +606,7 @@ export const text = {
     `${count}${more ? " more" : ""} where the engine prefers another move, for reasons we cannot name.`,
   showUnnamed: "Show them",
   turningPointsPrivacy:
-    "The games come from Lichess and Chess.com. This page fetches them only when you choose to go through games. It stores when each game ended and its speed, and the positions of the turning points with the moves and the day of the game. From Chess.com it also keeps your rated games: when each ended, its speed, your side, the result and the moves. All of it is on your computer until you remove the account. Opponents and links are not stored, and whole games from Lichess are not.",
+    "The games are those the app keeps for Your games, where you can read what it stores of each. When you go through games, it first looks for new ones on Lichess and Chess.com, unless it just did, and asks for older ones if your choice needs them. The older ones are kept if they come from Chess.com, and thrown away afterwards if they come from Lichess. The app also stores which games are gone through, and the positions of the turning points with the moves, the day of the game and how Stockfish judged them. All of it is on your computer until you remove the account.",
   engineNote:
     "The engine is Stockfish, free software under the GPL. It runs as a program of its own, which your computer fetches from the Stockfish project. It can be wrong, and small differences are left out.",
   stockfishPage: "https://stockfishchess.org/",
@@ -678,7 +678,7 @@ export const text = {
   sameLevel: "You already use this level.",
   useLevel: "Use this level",
   accountsPrivacy:
-    "The app sends the usernames to the sites only when you choose Find my level, Look up my games or go through games. It is not affiliated with Lichess or Chess.com.",
+    "The app sends the usernames to the sites when you choose Find my level, Check now, Fetch older games or go through games. By itself, it does so only for the accounts you tick here, at most once a day. Removing an account also removes its games and turning points. The app is not affiliated with Lichess or Chess.com.",
   /**
    * Rounded from the tables by ChessGoals, updated in July 2026, for a Lichess blitz rating of 1090 and 1490.
    * They have no numbers for lower FIDE ratings.

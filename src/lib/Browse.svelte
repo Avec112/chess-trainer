@@ -139,7 +139,7 @@
     <details class="games" open={window.innerHeight >= ROOM_FOR_GAMES}>
       <summary>
         {text.fromGames(games.positions.length)}
-        {#if games.lookedUpDaysAgo !== null}<span>· {text.lookedUp(games.lookedUpDaysAgo)}</span>{/if}
+        {#if games.lookedUpDaysAgo !== null}<span>· {text.gamesChecked(games.lookedUpDaysAgo)}</span>{/if}
       </summary>
       <ul>
         {#each games.positions as left (left.position)}

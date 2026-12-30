@@ -232,6 +232,6 @@ We looked for no research on whether a dashboard makes players better, and the t
 - `Focus` is already the name of a type for advice in `games.rs`. Rename that one.
 - `GLOSSARY.md` gets **Focus** (and it leaves the words to avoid under Selection) and **Dashboard** if the texts use it; **Account**, **Your Games** and **Selection** follow.
 - `README.md` and the privacy texts must follow each part when it comes: the app now asks the sites by itself for ticked Accounts, and keeps games from both, with ratings and addresses.
-- **Check against the real sites** before relying on it: that Chess.com answers `304` for a current month, what it answers for a month without games, and how often Lichess leaves out the rating change.
+- **Check against the real sites** before relying on it: that Chess.com answers `304` for a current month, what it answers for a month without games, and how often Lichess leaves out the rating change. Found on 2026-12-30: Chess.com answers `304` without a body, and `200` with `{"games":[]}` for a month without games. Lichess left out the change in 0 of 504 rated games. It can give a few more games than asked for (304 for `max=300`), and sends about 8 games a second.
 - **Before the app earns money:** ask Chess.com, whose agreement and API article disagree on commercial use.
 - Left to the builder: names, tables, file layout, texts, and how the page adapts to narrow windows.

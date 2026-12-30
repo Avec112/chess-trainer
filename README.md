@@ -1,6 +1,6 @@
 # Chess Trainer
 
-A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition, and practice finding checkmate, stopping it, and winning pieces with forks, pins, skewers and discovered attacks. It can also find the turning points in your own games, and make exercises of them. It works offline, and only uses the network to [look for new versions](#updating) and, if you ask for it, to [find your level](#finding-your-level), [look up your games](#your-games), [fetch more exercises](#more-exercises), and [fetch a chess engine and go through your games](#turning-points).
+A free desktop app for Linux, macOS and Windows that helps beginners learn common chess openings by repetition, and practice finding checkmate, stopping it, and winning pieces with forks, pins, skewers and discovered attacks. It can also find the turning points in your own games, and make exercises of them. It works offline. By itself, it only uses the network to [look for new versions](#updating), and for [new games of the accounts you choose](#your-games). If you ask for it, it also uses it to [find your level](#finding-your-level), [fetch your games](#your-games), [fetch more exercises](#more-exercises), and [fetch a chess engine and go through your games](#turning-points).
 
 ## Installation
 
@@ -67,7 +67,7 @@ The app has three levels, by the Lichess rating of the opponents you meet: **Beg
 
 Under **Settings > Level > Which level am I?**, you can add your accounts on Lichess and Chess.com and let the app find your level from your blitz or rapid ratings.
 
-The app contacts the two sites only when you choose **Find my level**. It sends them your usernames, and its own name, version and web address, and they see your IP address. The usernames are stored on your computer, and the ratings are not stored.
+For this, the app contacts the two sites only when you choose **Find my level**. It sends them your usernames, and its own name, version and web address, and they see your IP address. The usernames are stored on your computer, and the ratings it finds this way are not stored. The accounts are also used for [your games](#your-games), which the app can look for by itself.
 
 ### Your progress
 
@@ -83,9 +83,25 @@ Your progress is stored only on your computer. That includes the day you began a
 
 ### Your games
 
-**Openings > Your games** shows which openings you play and meet, and where training helps most. The page of an opening shows the positions where you most often leave its lines, and lets you practice those you have learned. It needs an account on Lichess or Chess.com, added as above. You choose whether both use the games of the last 3 months (the default), the last 12 months, or all of them; with too few games in the period, they use the next longer one.
+**Openings > Your games** shows which openings you play and meet, and where training helps most. The page of an opening shows the positions where you most often leave its lines, and lets you practice those you have learned. It needs an account on Lichess or Chess.com, added as above. Under **Which games** you choose the accounts, the speeds (bullet, blitz, rapid, classical on Lichess only, and daily) and the period. The page of an opening and [Turning points](#turning-points) use the same choice.
 
-The app contacts the two sites only when you choose **Look up my games**. It sends the same as when it finds your level, and fetches the last rated blitz and rapid games of each account: up to 200 on Lichess, and up to 1000 on Chess.com. There it looks through the last 12 months with games, or further if it has fewer than 200 games, but never more than 24. The games are thrown away once they are counted. For Your games, only counts are stored, with the month of the games and the date you looked them up, also of the positions where you left the lines and the moves you played there, on your computer, until you look up the games again or remove the account. [Turning points](#turning-points) stores more.
+The app asks the two sites for your rated games:
+
+- by itself, when it opens or you go to **Today**, at most once a day for each account with **Look for new games when the app opens** ticked under **Settings > Level > Which level am I?**. The first account you add is ticked, and later ones are not. If you had accounts before the app could do this, it asks you first
+- when you choose **Check now**, for the accounts you chose under **Which games**, with 10 minutes between
+- when you choose **Fetch older games**, with 1 minute between
+- when you [go through games](#turning-points)
+
+It sends the same as when it finds your level, and which games it asks for. The first time, it fetches the last 12 months, the newest first, and stops after about 1000 games for each account. **Fetch older games** takes the 12 months before that, in the same way. Chess.com only gives whole months, so there it stops after the month that passes 1000. 1000 games from Lichess take two to three minutes. After that, it only asks for what may be new.
+
+For each rated game of usual chess, at every speed, the app stores on your computer:
+
+- when it ended, its speed, your side, the result and how it ended
+- your rating and your opponent's
+- the name of the opening, and all the moves
+- the address of the game. It leads to a page on the site that names your opponent
+
+It also stores when it last asked, how far back the games go, and which months it has from Chess.com. Your opponent's name, clocks, and what the site's engine says are not stored. Removing the account removes all of this. **Reset progress** does not.
 
 Use Chess Trainer between your games, never for help during one.
 
@@ -101,17 +117,18 @@ On the board of a turning point you can try moves for both sides, see what your 
 
 It needs an account on Lichess or Chess.com, added as above, and the chess engine [Stockfish](https://stockfishchess.org/). Stockfish is not part of the app. When you choose **Download Stockfish**, your computer fetches Stockfish 19, about 80 MB, from [the Stockfish project](https://github.com/official-stockfish/Stockfish) on GitHub, which sees your IP address. The app knows the size and checksum of the file in advance, and throws away a file that does not match. Nothing is fetched unless you press the button. Then there is a wait of 10 minutes before the next, and a longer one if it failed. The app runs Stockfish as a program of its own, only to go through your games and to judge the moves you try in their turning points, and you can remove it under **Settings > Chess engine**. On Linux, Stockfish 19 needs glibc 2.35 or newer.
 
-Under **Which games** you choose the accounts, the speeds (bullet, blitz, rapid, classical on Lichess only, and daily) and the period. Only those games are fetched, gone through and shown, also in the exercises from your games.
+It uses the games you choose under **Which games**, the same as in [Your games](#your-games). Only those are gone through and shown, also in the exercises from your games.
 
-The app contacts the two sites only when you choose **Go through 20 games**, or **Go through 20 more games** once some are done. It sends the same as when it finds your level, and takes 20 of your rated games for each account at a time: the newest that fit your choice and are not gone through. Lichess is asked for the games of your choice. Chess.com only gives whole months, so the app fetches those, the newest first and at most 24 for each account at a time, until it has 20 games. A month that is over is fetched only once. Stockfish judges the games on your computer, one at a time, with the number of cores you choose under **Settings > Chess engine**, at most half of them. Games from Lichess are thrown away once Stockfish has judged them. What is stored on your computer, until you remove the account (the speeds and the period you chose stay):
+When you choose **Go through 20 games**, or **Go through 20 more games** once some are done, the app takes 20 games for each account: the newest that fit your choice and are not gone through. First it looks for new games, as **Check now** does, unless it did so in the last 10 minutes. Then it takes the games it has. Only if they are too few, and your choice reaches further back than they do, it asks the site for older ones: Lichess for the games of your choice, and Chess.com for whole months, the newest first and at most 24 for each account at a time, until it has 20 games.
+
+Stockfish judges the games on your computer, one at a time, with the number of cores you choose under **Settings > Chess engine**, at most half of them. The older months from Chess.com are kept, with the same as for [your games](#your-games). The older games from Lichess are thrown away once Stockfish has judged them. This is also stored on your computer, until you remove the account (the speeds and the period you chose stay):
 
 - your choice of games, and the month each account began
 - for each game gone through: the account, when the game ended and its speed
-- for each rated game in the months fetched from Chess.com, at all speeds: when it ended, its speed, your side, the result and the moves. Also which months are kept
 - for each turning point: the position, the moves, the day of the game, and how Stockfish judged it
 - your tries at the exercises, which **Reset progress** removes. The turning points are kept
 
-Your opponents, clocks and links to the games are not stored. Stockfish can be wrong, and small differences are left out.
+Stockfish can be wrong, and small differences are left out.
 
 Chess Trainer is not affiliated with Lichess, Chess.com or Stockfish.
 
