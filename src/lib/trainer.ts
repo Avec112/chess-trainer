@@ -59,13 +59,21 @@ export interface LevelSearch {
 export interface GameProgress {
   account: Account;
   games: number;
-  mostGames: number;
+  /** About how many it stops after. `null` for a check, which takes all that are new. */
+  mostGames: number | null;
 }
 
-/** How it went for one Account. Its counts are stored if nothing failed. */
+/** How it went for one Account. */
 export interface GameLookup {
   account: Account;
   failure: LookupFailure | null;
+}
+
+/** An Account in the question about looking for new games. */
+export interface AskedAccount {
+  account: Account;
+  /** Before the player answers. */
+  isTicked: boolean;
 }
 
 export interface CountedAccount {
@@ -700,6 +708,11 @@ export const accounts = () => invoke<Account[]>("accounts");
 /** Returns whether the sites allow such a username. If not, nothing is added. */
 export const addAccount = ({ site, username }: Account) => invoke<boolean>("add_account", { site, username });
 export const removeAccount = ({ site, username }: Account) => invoke<void>("remove_account", { site, username });
+/** Whether the app looks for new games of an Account by itself. */
+export const setKeptUpToDate = (account: Account, on: boolean) => invoke<void>("set_kept_up_to_date", { account, on });
+/** The question to those who upgrade: which Accounts to look for new games of. `null` when it is answered. */
+export const checkQuestion = () => invoke<AskedAccount[] | null>("check_question");
+export const answerCheckQuestion = (ticked: Account[]) => invoke<void>("answer_check_question", { ticked });
 /** Asks the sites for the ratings of all Accounts. */
 export const findLevel = () => invoke<LevelSearch>("find_level");
 /** Asks no site. */
@@ -710,6 +723,17 @@ export const yourGames = () => invoke<YourGames>("your_games");
 export const countGames = (onProgress: (progress: GameProgress) => void) =>
   invoke<GameLookup[]>("count_games", { onProgress: new Channel(onProgress) });
 export const cancelCounting = () => invoke<void>("cancel_counting");
+/**
+ * Looks for new games: `byItself` of the Accounts that are kept up to date and not tried today, otherwise of those in the Selection.
+ * Those not reached before it is cancelled are left out. One that is checked too soon again is not asked for, which is no failure.
+ */
+export const checkGames = (byItself: boolean, onProgress: (progress: GameProgress) => void) =>
+  invoke<GameLookup[]>("check_games", { byItself, onProgress: new Channel(onProgress) });
+/** Fetches the games of an Account from before those that are kept. */
+export const fetchOlderGames = (account: Account, onProgress: (progress: GameProgress) => void) =>
+  invoke<GameLookup[]>("fetch_older_games", { account, onProgress: new Channel(onProgress) });
+/** Stops `checkGames` or `fetchOlderGames`. What is complete is kept. */
+export const cancelFetching = () => invoke<void>("cancel_fetching");
 /** Removes all training progress and ends any session. Settings are kept. */
 export const resetProgress = () => invoke<void>("reset_progress");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });

@@ -28,7 +28,7 @@ use crate::{
     accounts::{self, LookupFailure},
     chess_com,
     engine::{self, Engine, KeptEngine, Line},
-    games::{self, GameLookup, LichessAnswer},
+    games::{self, Failed, GameLookup, LichessAnswer},
     logged_failure,
     sites::Sites,
     stockfish::{self, EngineUse},
@@ -110,27 +110,6 @@ struct Found {
     games: Vec<FetchedGame>,
     /// The month of a `Limit`.
     limit: Option<String>,
-}
-
-/// Why the games of an Account were not found.
-#[derive(Debug)]
-enum Failed {
-    /// The run goes on with the next Account.
-    Site(LookupFailure),
-    /// The run ends.
-    Trainer(Failure),
-}
-
-impl From<LookupFailure> for Failed {
-    fn from(failure: LookupFailure) -> Self {
-        Self::Site(failure)
-    }
-}
-
-impl From<Failure> for Failed {
-    fn from(failure: Failure) -> Self {
-        Self::Trainer(failure)
-    }
 }
 
 #[tauri::command]
@@ -241,23 +220,15 @@ where
     accounts.retain(|account| SITES.contains(&account.site()) && !selection.speeds.is_empty());
     pin!(cancelled);
     for account in accounts {
-        let fetching = fetch(account.clone());
-        // To the site, a failure of the Trainer is no failure.
-        let request = async {
-            match fetching.await {
-                Ok(found) => Ok(Ok(found)),
-                Err(Failed::Trainer(failure)) => Ok(Err(failure)),
-                Err(Failed::Site(failure)) => Err(failure),
-            }
-        };
         let found = select! {
             biased;
             () = &mut cancelled => break,
-            found = sites.to(account.site()).ask(Instant::now, request) => found,
+            found = games::ask_in_turn(sites, account.site(), fetch(account.clone())) => found,
         };
         let Found { games, limit } = match found {
-            Ok(found) => found?,
-            Err(failure) => {
+            Ok(found) => found,
+            Err(Failed::Trainer(failure)) => return Err(failure),
+            Err(Failed::Site(failure)) => {
                 let failure = Some(failure);
                 run.lookups.push(GameLookup { account, failure });
                 continue;
@@ -617,6 +588,7 @@ mod tests {
     };
 
     use super::*;
+    use crate::games::tests::with_account;
 
     fn game(side: Side, moves: &str, ended_at: i64) -> FetchedGame {
         FetchedGame {
@@ -647,20 +619,6 @@ mod tests {
     fn months_before_2026(count: i16) -> Vec<String> {
         let month = |back| format!("{}-{:02}", 2025 - back / 12, 12 - back % 12);
         (0..count).map(month).collect()
-    }
-
-    /// A Trainer in memory at the end of 2026, with one Account, which is ticked.
-    fn with_account(site: Site) -> (Mutex<Result<Trainer, Failure>>, Account) {
-        let now: jiff::Zoned = "2026-12-28T12:00:00[UTC]".parse().unwrap();
-        let mut trainer = Trainer::open(Environment {
-            clock: Box::new(move || now.clone()),
-            seed: 1,
-            database: ":memory:".into(),
-        })
-        .unwrap();
-        let account = Account::new(site, "someone").unwrap();
-        trainer.add_account(&account).unwrap();
-        (Mutex::new(Ok(trainer)), account)
     }
 
     fn selection(trainer: &Mutex<Result<Trainer, Failure>>) -> Selection {

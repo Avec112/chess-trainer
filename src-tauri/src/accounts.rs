@@ -121,6 +121,41 @@ pub fn remove_account(trainer: SharedTrainer, site: Site, username: &str) -> Res
     with_trainer(&trainer, |trainer| trainer.remove_account(&account))
 }
 
+/// Whether the app looks for new games of an Account by itself.
+#[tauri::command]
+pub fn set_kept_up_to_date(
+    trainer: SharedTrainer,
+    account: Account,
+    on: bool,
+) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| {
+        trainer.set_kept_up_to_date(&account, on)
+    })
+}
+
+/// An Account in the question about looking for new games.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AskedAccount {
+    account: Account,
+    /// Before the player answers.
+    is_ticked: bool,
+}
+
+/// The question to those who upgrade: which Accounts to look for new games of.
+/// `None` when it is answered.
+#[tauri::command]
+pub fn check_question(trainer: SharedTrainer) -> Result<Option<Vec<AskedAccount>>, Failure> {
+    let question = with_trainer(&trainer, |trainer| trainer.check_question())?;
+    let asked = |(account, is_ticked)| AskedAccount { account, is_ticked };
+    Ok(question.map(|accounts| accounts.into_iter().map(asked).collect()))
+}
+
+#[tauri::command]
+pub fn answer_check_question(trainer: SharedTrainer, ticked: Vec<Account>) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.answer_check_question(&ticked))
+}
+
 /// Looks up all the player's Accounts, one at a time as the sites ask for.
 #[tauri::command]
 pub async fn find_level(
