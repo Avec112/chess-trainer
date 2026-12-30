@@ -71,9 +71,14 @@
       .join(" ");
   });
 
+  /** The question asked last, so that a slow answer cannot replace a newer one, or a newer choice. */
+  let asked = 0;
+
   function load() {
+    const question = ++asked;
     Promise.all([trainer.turningPoints(), trainer.exercisesScreen(), trainer.accounts()]).then(
       ([current, exercises, added]) => {
+        if (question !== asked) return;
         screen = current;
         motifs = exercises.motifs;
         accounts = added;
@@ -114,6 +119,7 @@
     if (!screen) return;
     // At once, so that the next change starts from this one.
     screen = { ...screen, selection };
+    asked++;
     // What the last run said was about the games chosen then.
     run.result = null;
     try {
