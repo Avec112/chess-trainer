@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { onMount } from "svelte";
+  import { games, keyOf } from "./games.svelte";
   import { text } from "./text";
   import * as trainer from "./trainer";
 
@@ -80,6 +81,7 @@
   async function remove(account: trainer.Account) {
     try {
       await trainer.removeAccount(account);
+      delete games.failures[keyOf(account)];
       search = null;
       await load();
       wasFirst = false;
@@ -171,6 +173,8 @@
     </p>
   {:else if search}
     <p class="suggestion">{text.noLevelFound}</p>
+  {:else if isSearching && games.progress}
+    <p>{text.levelWaitsForGames}</p>
   {/if}
 </div>
 {#if suggestion && suggestion.level !== level}

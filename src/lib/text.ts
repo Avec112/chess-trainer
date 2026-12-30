@@ -638,6 +638,7 @@ export const text = {
   impossibleUsername: "Usernames have 2 to 30 letters, digits, hyphens and underscores.",
   findMyLevel: "Find my level",
   findingLevel: "Looking…",
+  levelWaitsForGames: "The app is fetching games, so this may take a few minutes.",
   levelNames: {
     beginner: "Beginner",
     improving: "Improving",
