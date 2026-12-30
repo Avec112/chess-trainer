@@ -30,7 +30,8 @@ pub struct FetchedGame {
 }
 
 /// How a game ended, whoever won.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub enum Ending {
     Checkmate,
     Resignation,
@@ -42,7 +43,7 @@ pub enum Ending {
 }
 
 impl Ending {
-    const ALL: [Self; 5] = [
+    pub(crate) const ALL: [Self; 5] = [
         Self::Checkmate,
         Self::Resignation,
         Self::Time,

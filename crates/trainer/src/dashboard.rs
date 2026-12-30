@@ -1,15 +1,25 @@
 //! Whether the player has become better since they began to train.
 
-use std::slice;
+use std::{cmp::Reverse, slice};
 
 use jiff::{Timestamp, ToSpan, Zoned, civil::Date};
 use serde::Serialize;
 
-use crate::{Account, Change, FetchedGame, GameResult, KeptAccount, Speed, comparison::strength_z};
+use crate::{
+    Account, Change, Ending, FetchedGame, GameCounts, GameReport, GameResult, KeptAccount, Opening,
+    OpeningInGames, Results, Speed,
+    comparison::strength_z,
+    games::{Sorted, Training},
+};
 
 /// The fewest games on each side of `began_on` that are compared, and the most.
 const FEWEST: usize = 30;
 const NEWEST: usize = 100;
+
+/// The fewest games since `began_on` to show charts of them alone.
+const FEWEST_SINCE: usize = 20;
+
+const MOST_OPENINGS: usize = 5;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -42,6 +52,29 @@ pub struct ShownGames {
     /// Where the chart starts until the player asks for all: 6 months before
     /// `began_on`.
     pub ratings_from: String,
+    /// Since `began_on`. `None` with fewer than 20 games.
+    pub since: Option<GameCharts>,
+    pub all: GameCharts,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GameCharts {
+    /// Those that can be read, as in Your Games.
+    pub games: usize,
+    /// The five most played, the most frequent first.
+    pub openings: Vec<OpeningInGames>,
+    /// All the rest, also games without a name for the opening. `None` if there
+    /// are none.
+    pub other: Option<Results>,
+    /// The most frequent first, without those that never happened.
+    pub losses: Vec<Loss>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Loss {
+    pub ending: Ending,
+    pub games: usize,
 }
 
 /// Whether the results are better since the player began.
@@ -85,10 +118,13 @@ pub struct RatingPoint {
 pub(crate) type AccountGames = (KeptAccount, Vec<FetchedGame>);
 
 impl ShownGames {
+    /// `sorted` has the games of all the Accounts in `kept`, in the same order.
     /// `chosen` is what the player chose to see, if they have. `None` without an
     /// Account.
     pub(crate) fn new(
+        openings: &[Opening],
         kept: &[AccountGames],
+        sorted: &[Option<Sorted>],
         chosen: Option<(Account, Option<Speed>)>,
         began_on: Date,
         now: &Zoned,
@@ -110,6 +146,20 @@ impl ShownGames {
             },
         };
         let (account, games) = shown;
+
+        let of_accounts = kept
+            .iter()
+            .flat_map(|(kept, games)| games.iter().map(move |game| (&kept.account, game)));
+        let read: Vec<_> = of_accounts
+            .zip(sorted)
+            .filter(|((of, game), _)| **of == account.account && Some(game.speed) == speed)
+            .filter_map(|((_, game), sorted)| Some((game, sorted.as_ref()?)))
+            .collect();
+        let read_since: Vec<_> = read
+            .iter()
+            .copied()
+            .filter(|(_, sorted)| sorted.game.played_on >= Some(began_on))
+            .collect();
 
         let day = |game: &FetchedGame| game.ended_at.to_zoned(now.time_zone().clone()).date();
         let games = games.iter().filter(|game| Some(game.speed) == speed);
@@ -140,7 +190,50 @@ impl ShownGames {
             rating,
             ratings: rated.into_iter().rev().map(point).collect(),
             ratings_from: began_on.saturating_sub(6.months()).to_string(),
+            since: (read_since.len() >= FEWEST_SINCE)
+                .then(|| GameCharts::new(openings, &read_since)),
+            all: GameCharts::new(openings, &read),
         })
+    }
+}
+
+impl GameCharts {
+    fn new(openings: &[Opening], games: &[(&FetchedGame, &Sorted)]) -> Self {
+        let counts = GameCounts::of(games.iter().map(|&(_, sorted)| sorted));
+        // Only the advice depends on the training, and it is not shown here.
+        let training = |_: &Opening| Training {
+            is_started: false,
+            first_line: String::new(),
+        };
+        let mut openings = GameReport::new(openings, &counts, training).openings;
+        openings.truncate(MOST_OPENINGS);
+        let mut other = Results::default();
+        for (game, _) in games {
+            other.add(game.result.into());
+        }
+        for opening in &openings {
+            other.subtract(opening.results);
+        }
+        let lost_by = |ending| {
+            let is_it =
+                |game: &FetchedGame| game.result == GameResult::Lost && game.ending == ending;
+            games.iter().filter(|(game, _)| is_it(game)).count()
+        };
+        let mut losses: Vec<_> = Ending::ALL
+            .map(|ending| Loss {
+                ending,
+                games: lost_by(ending),
+            })
+            .into_iter()
+            .filter(|loss| loss.games > 0)
+            .collect();
+        losses.sort_by_key(|loss| Reverse(loss.games));
+        Self {
+            games: games.len(),
+            openings,
+            other: (other.games() > 0).then_some(other),
+            losses,
+        }
     }
 }
 

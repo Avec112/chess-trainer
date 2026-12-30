@@ -43,7 +43,9 @@ pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 pub use course::AgainstE4;
 use course::Course;
 use dashboard::AccountGames;
-pub use dashboard::{Dashboard, Progressed, RatingChange, RatingPoint, ShownGames};
+pub use dashboard::{
+    Dashboard, GameCharts, Loss, Progressed, RatingChange, RatingPoint, ShownGames,
+};
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
     Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, ExercisesScreen, Motif,
@@ -1109,10 +1111,14 @@ impl Trainer {
         let now = (self.environment.clock)();
         let kept = self.games_of_accounts(&now)?;
         let began_on = self.storage.began_on()?;
+        let games = kept.iter().flat_map(|(_, games)| games);
+        let games = games.map(|game| Game::new(game, now.time_zone()));
+        let sorted = games::sort(&self.openings, games);
+        let chosen = self.storage.shown()?;
         Ok(Dashboard {
             began_on: began_on.to_string(),
             today: now.date().to_string(),
-            shown: ShownGames::new(&kept, self.storage.shown()?, began_on, &now),
+            shown: ShownGames::new(&self.openings, &kept, &sorted, chosen, began_on, &now),
             accounts: kept.into_iter().map(|(account, _)| account).collect(),
         })
     }
@@ -1140,13 +1146,7 @@ impl Trainer {
             chosen.extend(games);
             accounts.push(kept);
         }
-        let counts = self.count_games(chosen.iter().map(|game| Game {
-            side: game.side,
-            moves: &game.moves,
-            opening: game.opening.as_deref(),
-            result: game.result,
-            played_on: Some(game.ended_at.to_zoned(zone.clone()).date()),
-        }));
+        let counts = self.count_games(chosen.iter().map(|game| Game::new(game, zone)));
         Ok((accounts, counts))
     }
 

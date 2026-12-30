@@ -3,11 +3,11 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use cozy_chess::{Board, util};
-use jiff::{Zoned, civil::Date};
+use jiff::{Zoned, civil::Date, tz::TimeZone};
 use serde::Serialize;
 
 use crate::{
-    Account, Opening, RegisterGroup, Selection, Side,
+    Account, FetchedGame, Opening, RegisterGroup, Selection, Side,
     content::{position_key, position_text},
     fetching::{CHECK_WAIT, Known, OLDER_WAIT, opens_in, zone_of},
     turning_point::day,
@@ -34,6 +34,18 @@ pub struct Game<'a> {
     pub result: GameResult,
     /// The day it ended where the player is, if it matters.
     pub played_on: Option<Date>,
+}
+
+impl<'a> Game<'a> {
+    pub(crate) fn new(game: &'a FetchedGame, zone: &TimeZone) -> Self {
+        Self {
+            side: game.side,
+            moves: &game.moves,
+            opening: game.opening.as_deref(),
+            result: game.result,
+            played_on: Some(game.ended_at.to_zoned(zone.clone()).date()),
+        }
+    }
 }
 
 /// How the game ended for the player.
@@ -78,6 +90,18 @@ pub(crate) enum Topic {
     },
 }
 
+impl Topic {
+    /// The one in the app, also when only the name says so.
+    fn opening<'o>(&self, openings: &'o [Opening]) -> Option<&'o Opening> {
+        openings.iter().find(|opening| match self {
+            Self::Taught { id, .. } => opening.id == *id,
+            Self::Missing { name, is_white, .. } => {
+                name.as_ref() == Some(&opening.name) && *is_white == (opening.side == Side::White)
+            }
+        })
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 pub struct Results {
     pub won: u32,
@@ -86,14 +110,20 @@ pub struct Results {
 }
 
 impl Results {
-    fn games(self) -> u32 {
+    pub(crate) fn games(self) -> u32 {
         self.won + self.drawn + self.lost
     }
 
-    fn add(&mut self, other: Self) {
+    pub(crate) fn add(&mut self, other: Self) {
         self.won += other.won;
         self.drawn += other.drawn;
         self.lost += other.lost;
+    }
+
+    pub(crate) fn subtract(&mut self, other: Self) {
+        self.won -= other.won;
+        self.drawn -= other.drawn;
+        self.lost -= other.lost;
     }
 
     /// A draw is half a win. `None` when there are too few games to tell.
@@ -140,32 +170,77 @@ impl GameCounts {
         openings: &[Opening],
         games: impl IntoIterator<Item = Game<'a>>,
     ) -> Self {
-        let books: Vec<_> = openings.iter().map(Book::new).collect();
+        Self::of(sort(openings, games).iter().flatten())
+    }
+
+    pub(crate) fn of<'s, 'a: 's>(sorted: impl IntoIterator<Item = &'s Sorted<'a>>) -> Self {
         let mut counts = Self::default();
-        for game in games {
-            let Some((topic, boards)) = topic(&books, &game) else {
-                continue;
-            };
-            if let Topic::Taught {
-                id,
-                left_at: Some(step),
-            } = &topic
-                && game.side.plays_after(step - 1)
-                && let Some(san) = game.moves.split_whitespace().nth(step - 1)
-            {
-                let departure = Departure {
-                    opening_id: id.clone(),
-                    position: position_text(&boards[step - 1]),
-                    san: san.to_owned(),
-                };
-                let days = counts.departures.entry(departure).or_default();
-                days.push(game.played_on);
+        for sorted in sorted {
+            if let Some(departure) = &sorted.departure {
+                let days = counts.departures.entry(departure.clone()).or_default();
+                days.push(sorted.game.played_on);
             }
-            let results = counts.topics.entry(topic).or_default();
-            results.add(game.result.into());
+            let results = counts.topics.entry(sorted.topic.clone()).or_default();
+            results.add(sorted.game.result.into());
         }
         counts
     }
+}
+
+/// A game and what it is counted as.
+pub(crate) struct Sorted<'a> {
+    pub(crate) game: Game<'a>,
+    topic: Topic,
+    /// `None` if the player did not leave the Lines first.
+    departure: Option<Departure>,
+}
+
+// Remove this when the dashboard compares each Opening with how it was before.
+#[expect(dead_code)]
+impl Sorted<'_> {
+    /// The Opening it is in by the rules of Your Games, also when only the name
+    /// says so.
+    pub(crate) fn opening<'o>(&self, openings: &'o [Opening]) -> Option<&'o Opening> {
+        self.topic.opening(openings)
+    }
+
+    pub(crate) fn left_by_player(&self) -> bool {
+        self.departure.is_some()
+    }
+}
+
+/// Reads the moves, which takes almost all the time. Gives one for each game, in
+/// the same order, so that the caller knows which Account it is of. `None` for
+/// one that cannot be read.
+pub(crate) fn sort<'a>(
+    openings: &[Opening],
+    games: impl IntoIterator<Item = Game<'a>>,
+) -> Vec<Option<Sorted<'a>>> {
+    let books: Vec<_> = openings.iter().map(Book::new).collect();
+    let sorted = games.into_iter().map(|game| {
+        let (topic, boards) = topic(&books, &game)?;
+        let departure = if let Topic::Taught {
+            id,
+            left_at: Some(step),
+        } = &topic
+            && game.side.plays_after(step - 1)
+            && let Some(san) = game.moves.split_whitespace().nth(step - 1)
+        {
+            Some(Departure {
+                opening_id: id.clone(),
+                position: position_text(&boards[step - 1]),
+                san: san.to_owned(),
+            })
+        } else {
+            None
+        };
+        Some(Sorted {
+            game,
+            topic,
+            departure,
+        })
+    });
+    sorted.collect()
 }
 
 /// The positions in an Opening, so that games are recognised also when they
@@ -489,9 +564,9 @@ impl GameReport {
         let mut games = 0;
         let mut as_white = 0;
         for (topic, &results) in &counts.topics {
+            let opening = topic.opening(openings);
             let (shown, left_at) = match topic {
-                Topic::Taught { id, left_at } => {
-                    let opening = openings.iter().find(|opening| opening.id == *id);
+                Topic::Taught { left_at, .. } => {
                     let opening = opening.expect("the games were counted with these Openings");
                     (Some(OpeningInGames::taught(opening)), *left_at)
                 }
@@ -509,15 +584,15 @@ impl GameReport {
                     if name.is_none() && side == Side::White {
                         as_white += results.games();
                     }
-                    let shown = name.as_ref().map(|name| {
-                        let mut same = openings.iter().filter(|opening| opening.name == *name);
-                        match same.clone().find(|opening| opening.side == side) {
-                            Some(opening) => OpeningInGames::taught(opening),
-                            None => OpeningInGames {
-                                taught_for: same.next().map(|opening| opening.side),
-                                ..OpeningInGames::new(None, name.clone(), side, group)
-                            },
-                        }
+                    let shown = name.as_ref().map(|name| match opening {
+                        Some(opening) => OpeningInGames::taught(opening),
+                        None => OpeningInGames {
+                            taught_for: openings
+                                .iter()
+                                .find(|opening| opening.name == *name)
+                                .map(|opening| opening.side),
+                            ..OpeningInGames::new(None, name.clone(), side, group)
+                        },
                     });
                     (shown, None)
                 }

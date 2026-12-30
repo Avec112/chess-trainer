@@ -7,8 +7,8 @@ use std::path::PathBuf;
 use common::{Calendar, back_to_0_6_0, check, environment, fetched_game};
 use jiff::{SignedDuration, Timestamp, tz::TimeZone};
 use trainer::{
-    Account, Change, Environment, FetchedGame, GameResult, Progressed, RatingChange, RatingPoint,
-    ShownGames, Site, Speed, Trainer,
+    Account, Change, Ending, Environment, FetchedGame, GameCharts, GameResult, Loss, Progressed,
+    RatingChange, RatingPoint, Results, ShownGames, Side, Site, Speed, Trainer,
 };
 
 fn lichess(username: &str) -> Account {
@@ -100,6 +100,13 @@ fn without_games_the_first_account_is_shown() {
         rating: None,
         ratings: vec![],
         ratings_from: "2025-07-30".into(),
+        since: None,
+        all: GameCharts {
+            games: 0,
+            openings: vec![],
+            other: None,
+            losses: vec![],
+        },
     };
     let dashboard = trainer.dashboard().unwrap();
     assert_eq!(dashboard.shown, Some(expected));
@@ -316,8 +323,8 @@ fn results(first: &str, wins: i64, games: i64, opponent: u32) -> Vec<FetchedGame
     results
 }
 
-/// The answer when the player began on 2026-01-30 and these are the games.
-fn answer(games: Vec<FetchedGame>) -> Progressed {
+/// What is shown when the player began on 2026-01-30 and these are the games.
+fn shown_of(games: &[FetchedGame]) -> ShownGames {
     let setup = Setup::new();
     let mut trainer = setup.open();
     let zoe = lichess("zoe");
@@ -329,7 +336,11 @@ fn answer(games: Vec<FetchedGame>) -> Progressed {
         setup.calendar.advance(1);
     }
     trainer.set_shown(&zoe, Some(Speed::Rapid)).unwrap();
-    shown_games(&trainer).answer.unwrap()
+    shown_games(&trainer)
+}
+
+fn answer(games: Vec<FetchedGame>) -> Progressed {
+    shown_of(&games).answer.unwrap()
 }
 
 /// The word for the results before and since, each as won games of all games.
@@ -443,4 +454,129 @@ fn the_games_of_another_speed_do_not_count() {
     games.extend(results(SINCE, 15, 30, 1000));
     let expected = Progressed::NothingBefore { games: 0, of: 30 };
     assert_eq!(answer(games), expected);
+}
+
+/// Won games from before the player began, so many of each kind: how many, the
+/// Side, the moves and what the site calls the opening.
+fn played(kinds: &[(usize, Side, &str, Option<&str>)]) -> Vec<FetchedGame> {
+    let kinds = kinds
+        .iter()
+        .flat_map(|&(times, side, moves, opening)| {
+            std::iter::repeat_n((side, moves, opening), times)
+        })
+        .collect::<Vec<_>>();
+    let games = hourly(Speed::Rapid, kinds.len() as i64, BEFORE);
+    games
+        .into_iter()
+        .zip(kinds)
+        .map(|(game, (side, moves, opening))| FetchedGame {
+            side,
+            moves: moves.into(),
+            opening: opening.map(Into::into),
+            result: GameResult::Won,
+            ..game
+        })
+        .collect()
+}
+
+const ITALIAN: (Side, &str) = (Side::White, "e4 e5 Nf3 Nc6 Bc4 Bc5");
+
+#[test]
+fn the_five_most_played_openings_and_the_rest() {
+    let games = played(&[
+        (1, Side::White, "e4 e5 d4 exd4", None),
+        (2, Side::Black, "d4 f5 c4 Nf6", None),
+        (3, Side::White, "c4 e5 Nc3 Nf6", None),
+        (4, Side::Black, "e4 e6 d4 d5", None),
+        (5, Side::Black, "e4 c6 d4 d5", None),
+        (6, Side::White, "e4 e5 Nf3 Nc6 Bb5 a6", None),
+        (7, ITALIAN.0, ITALIAN.1, None),
+    ]);
+    let charts = shown_of(&games).all;
+    assert_eq!(charts.games, 28);
+    let openings: Vec<_> = charts
+        .openings
+        .iter()
+        .map(|opening| (opening.id.as_deref().unwrap(), opening.games))
+        .collect();
+    let expected = [
+        ("italian-game", 7),
+        ("ruy-lopez", 6),
+        ("caro-kann-defense", 5),
+        ("french-defense", 4),
+        ("english-opening", 3),
+    ];
+    assert_eq!(openings, expected);
+    let other = Results {
+        won: 3,
+        ..Results::default()
+    };
+    assert_eq!(charts.other, Some(other));
+}
+
+#[test]
+fn the_same_opening_with_each_side_is_two() {
+    let name = Some("Kadas Opening");
+    let games = played(&[
+        (2, Side::White, "h4 d5 h5 Nf6", name),
+        (1, Side::Black, "h4 d5 h5 Nf6", name),
+    ]);
+    let charts = shown_of(&games).all;
+    let openings: Vec<_> = charts
+        .openings
+        .iter()
+        .map(|opening| (opening.name.as_str(), opening.side, opening.games))
+        .collect();
+    let expected = [
+        ("Kadas Opening", Side::White, 2),
+        ("Kadas Opening", Side::Black, 1),
+    ];
+    assert_eq!(openings, expected);
+    assert_eq!(charts.other, None);
+}
+
+#[test]
+fn the_score_takes_20_games() {
+    let score = |count| {
+        let games = played(&[(count, ITALIAN.0, ITALIAN.1, None)]);
+        shown_of(&games).all.openings[0].score_percent
+    };
+    assert_eq!(score(19), None);
+    assert_eq!(score(20), Some(100));
+}
+
+#[test]
+fn fewer_than_20_games_since_the_player_began_show_all() {
+    let games = |since| {
+        let mut games = results(BEFORE, 0, 5, 1000);
+        games.extend(results(SINCE, 0, since, 1000));
+        let shown = shown_of(&games);
+        (shown.since.map(|charts| charts.games), shown.all.games)
+    };
+    assert_eq!(games(19), (None, 24));
+    assert_eq!(games(20), (Some(20), 25));
+}
+
+#[test]
+fn losses_are_counted_by_how_they_ended() {
+    let mut games = hourly(Speed::Rapid, 7, BEFORE);
+    let ends = [
+        (GameResult::Lost, Ending::Checkmate),
+        (GameResult::Lost, Ending::Time),
+        (GameResult::Lost, Ending::Time),
+        (GameResult::Lost, Ending::Left),
+        (GameResult::Won, Ending::Time),
+        (GameResult::Won, Ending::Resignation),
+        (GameResult::Drawn, Ending::Other),
+    ];
+    for (game, (result, ending)) in games.iter_mut().zip(ends) {
+        (game.result, game.ending) = (result, ending);
+    }
+    let loss = |ending, games| Loss { ending, games };
+    let expected = [
+        loss(Ending::Time, 2),
+        loss(Ending::Checkmate, 1),
+        loss(Ending::Left, 1),
+    ];
+    assert_eq!(shown_of(&games).all.losses, expected);
 }
