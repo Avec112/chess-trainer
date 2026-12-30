@@ -18,7 +18,7 @@
 
   const SPEEDS = Object.keys(text.speeds) as Speed[];
 
-  /** A stored month counts in a run also when there is no slider to show it on. */
+  /** A stored month counts also when there is no slider to show it on. */
   const isStored = $derived(selection.fromMonth !== null || selection.toMonth !== null);
 
   const isTicked = ({ site, username }: Account) =>

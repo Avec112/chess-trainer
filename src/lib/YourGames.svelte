@@ -1,32 +1,14 @@
-<script lang="ts" module>
-  import * as trainer from "./trainer";
-
-  /** The search in progress. It goes on when the player leaves the page, so they must not start another. */
-  let progress = $state.raw<trainer.GameProgress | "starting" | null>(null);
-  /** What went wrong in the last search. */
-  let lookups = $state.raw<trainer.GameLookup[]>([]);
-
-  async function lookUp(onfail: (error: unknown) => void, onlookedup: () => void) {
-    if (progress) return;
-    progress = "starting";
-    lookups = [];
-    try {
-      lookups = await trainer.checkGames(false, (current) => (progress = current));
-    } catch (error) {
-      onfail(error);
-    }
-    progress = null;
-    onlookedup();
-  }
-</script>
-
 <script lang="ts">
   import { tick } from "svelte";
+  import { run } from "./engine.svelte";
   import { takeLostFocus } from "./focus";
+  import { cancel, check, fetchOlder, games, keyOf } from "./games.svelte";
+  import GameSelection from "./GameSelection.svelte";
   import OpeningPreview from "./OpeningPreview.svelte";
   import { openingPreview } from "./preview.svelte";
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
+  import * as trainer from "./trainer";
 
   interface Props {
     onstart: (request: SessionRequest) => void;
@@ -37,18 +19,31 @@
     onturningpoints: () => void;
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
-    /** Called when a search ends, also after the player left the page. */
-    onlookedup: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { onstart, onopen, onall, onturningpoints, onaccounts, onlookedup, onfail }: Props = $props();
+  let { onstart, onopen, onall, onturningpoints, onaccounts, onfail }: Props = $props();
 
   let yours = $state.raw<trainer.YourGames | null>(null);
-  let lookUpButton = $state<HTMLButtonElement>();
+  let checkButton = $state<HTMLButtonElement>();
+  /** The question asked last, so that a slow answer cannot replace a newer one, or a newer choice. */
+  let asked = 0;
   const preview = openingPreview();
 
-  const isSearching = $derived(progress !== null);
+  const progress = $derived(games.progress === "starting" ? null : games.progress);
+  const isFetching = $derived(games.progress !== null);
+  /** A run in Turning Points looks for new games first. */
+  const isRunFetching = $derived(run.progress === "starting" || run.progress?.games === 0);
+  const chosen = $derived(
+    yours?.accounts.filter(({ account }) => yours!.selection.accounts.some((other) => keyOf(other) === keyOf(account))) ?? [],
+  );
+  /** What must be ticked before there are games to count. */
+  const unticked = $derived(
+    (["accounts", "speeds"] as const).filter((group) => yours?.selection[group].length === 0),
+  );
+  /** Until one of them may be checked. */
+  const checkOpensIn = $derived(chosen.length > 0 ? Math.min(...chosen.map((kept) => kept.checkOpensIn)) : 0);
+  const canCheck = $derived(!isFetching && chosen.length > 0 && checkOpensIn === 0);
   const report = $derived(yours?.report);
   const groups = $derived(
     (Object.keys(text.groups) as trainer.RegisterGroup[])
@@ -59,33 +54,65 @@
       .filter(({ openings }) => openings.length > 0),
   );
 
-  // Again when a search ends, also one that was started before the player left and returned.
-  $effect(() => {
-    void isSearching;
-    trainer.yourGames().then((current) => {
+  async function load() {
+    const question = ++asked;
+    try {
+      const current = await trainer.yourGames();
+      if (question !== asked) return;
+      const focused = document.activeElement;
       // Its row may go away without the pointer leaving it.
       preview.hide();
       yours = current;
-    }, onfail);
+      await tick();
+      // Such as Fetch older games, when there are no more.
+      if (!focused?.isConnected) checkButton?.focus();
+    } catch (error) {
+      onfail(error);
+    }
+  }
+
+  // Again when a fetch ends, whoever started it.
+  $effect(() => {
+    void isFetching;
+    void isRunFetching;
+    load();
   });
 
-  function stateOf({ account, games, keptFrom, checkedDaysAgo }: trainer.KeptAccount) {
-    const failure = lookups.find(({ account: { site, username } }) => site === account.site && username === account.username)?.failure;
-    const kept = keptFrom === null ? text.notFetched : text.keptGames(games, keptFrom, checkedDaysAgo);
+  // The waits get shorter while the page is open.
+  $effect(() => {
+    if (!yours?.accounts.some((kept) => kept.checkOpensIn > 0 || kept.olderOpensIn > 0)) return;
+    const timer = setTimeout(load, 60_000);
+    return () => clearTimeout(timer);
+  });
+
+  async function choose(selection: trainer.Selection) {
+    if (!yours) return;
+    // At once, so that the next change starts from this one.
+    yours = { ...yours, selection };
+    asked++;
+    // What the last run in Turning Points said was about the games chosen then.
+    run.result = null;
+    try {
+      await trainer.setSelection(selection);
+    } catch (error) {
+      onfail(error);
+    }
+    load();
+  }
+
+  function stateOf({ account, games: count, keptFrom, checkedDaysAgo }: trainer.KeptAccount) {
+    const failure = games.failures[keyOf(account)];
+    const kept = keptFrom === null ? text.notFetched : text.keptGames(count, keptFrom, checkedDaysAgo);
     if (!failure) return kept;
     const reason = text.lookupFailures[failure];
     return keptFrom === null ? reason : `${reason} (${kept})`;
   }
 
-  async function cancel() {
-    try {
-      await trainer.cancelFetching();
-    } catch (error) {
-      onfail(error);
-    }
+  async function stop() {
+    await cancel(onfail);
     // The button that had the focus is about to disappear.
     await tick();
-    lookUpButton?.focus();
+    checkButton?.focus();
   }
 
   function train(id: string, lineToLearn: string | null) {
@@ -110,32 +137,76 @@
           <p>{text.accountNeeded}</p>
           <button class="primary" onclick={onaccounts}>{text.addAnAccount}</button>
         {:else}
+          <GameSelection
+            accounts={yours.accounts.map(({ account }) => account)}
+            selection={yours.selection}
+            firstMonth={yours.firstMonth}
+            thisMonth={yours.thisMonth}
+            disabled={run.progress !== null}
+            onchange={choose}
+          />
           <p>{text.yourGamesHint}</p>
           <ul class="accounts">
-            {#each yours.accounts as kept (`${kept.account.site} ${kept.account.username}`)}
-              <li><span class="name">{kept.account.username}</span> {text.sites[kept.account.site]}: {stateOf(kept)}</li>
+            {#each yours.accounts as kept, index (keyOf(kept.account))}
+              <li>
+                <span class="state">
+                  <span class="name">{kept.account.username}</span>
+                  {text.sites[kept.account.site]}: {stateOf(kept)}
+                  {#if kept.canFetchOlder && kept.olderOpensIn > 0 && !isFetching}
+                    <span id="older-{index}" class="wait">{text.olderOpens(kept.olderOpensIn)}</span>
+                  {/if}
+                </span>
+                {#if kept.canFetchOlder}
+                  <button
+                    aria-label={text.fetchOlderGamesOf(kept.account)}
+                    aria-disabled={isFetching || kept.olderOpensIn > 0}
+                    aria-describedby="older-{index} fetching"
+                    onclick={() => kept.olderOpensIn === 0 && fetchOlder(kept.account, onfail)}
+                  >
+                    {text.fetchOlderGames}
+                  </button>
+                {/if}
+              </li>
             {/each}
           </ul>
           <div class="controls">
             <!-- Not disabled, so it keeps the focus. -->
-            <button aria-disabled={isSearching} bind:this={lookUpButton} onclick={() => lookUp(onfail, onlookedup)}>
-              {isSearching ? text.lookingUpGames : text.lookUpGames}
+            <button
+              class={{ primary: yours.accounts.every(({ keptFrom }) => keptFrom === null) }}
+              aria-disabled={!canCheck}
+              aria-describedby="unticked check-opens fetching"
+              bind:this={checkButton}
+              onclick={() => canCheck && check(onfail)}
+            >
+              {isFetching ? text.checkingGames : text.checkNow}
             </button>
-            {#if isSearching}<button onclick={cancel}>{text.cancel}</button>{/if}
+            {#if isFetching}<button onclick={stop}>{text.cancel}</button>{/if}
+            <span id="unticked" class="reason" role="status">
+              {unticked.map((group) => text.nothingTicked[group]).join(" ")}
+            </span>
+            {#if checkOpensIn > 0 && !isFetching}
+              <span id="check-opens" class="reason">{text.checkOpens(checkOpensIn)}</span>
+            {/if}
           </div>
-          <p class="visually-hidden" role="status">
-            {progress && progress !== "starting" ? text.fetchingGames(progress.account) : ""}
+          <p id="fetching" class="visually-hidden" role="status">
+            {progress ? text.fetchingGames(progress.account) : ""}
           </p>
-          {#if progress && progress !== "starting"}
+          {#if progress}
             <div class="working">
-              <progress aria-label={text.fetchingGames(progress.account)} max={progress.mostGames} value={progress.games}
-              ></progress>
+              <!-- Without a value it only shows that something goes on, as nobody knows how many are new. A new one, since a value cannot be taken back. -->
+              {#key progress.mostGames}
+                <progress
+                  aria-label={text.fetchingGames(progress.account)}
+                  max={progress.mostGames}
+                  value={progress.mostGames === null ? undefined : progress.games}
+                ></progress>
+              {/key}
               <span aria-hidden="true">{text.fetchedGames(progress.account, progress.games)}</span>
             </div>
           {/if}
         {/if}
       </div>
-      {#if report && report.games > 0}
+      {#if report && (report.games > 0 || chosen.some(({ keptFrom }) => keptFrom))}
         <div class="box">
           {#if report.hasAdvice}
             <h2>{text.focusOn}</h2>
@@ -257,6 +328,34 @@
   }
 
   .accounts {
+    color: var(--muted);
+  }
+
+  .accounts li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 4px 0;
+  }
+
+  /* The button goes below it when there is little room. */
+  .state {
+    flex: 1 1 16em;
+  }
+
+  .wait {
+    display: block;
+  }
+
+  .accounts button {
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+
+  .reason {
+    align-self: center;
     color: var(--muted);
   }
 

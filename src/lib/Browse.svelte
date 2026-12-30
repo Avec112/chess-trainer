@@ -2,6 +2,7 @@
   import { tick, untrack } from "svelte";
   import Board from "./Board.svelte";
   import { takeLostFocus } from "./focus";
+  import { games as fetched } from "./games.svelte";
   import LevelName from "./LevelName.svelte";
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
@@ -35,9 +36,12 @@
   let games = $state.raw<FromGames | null>(null);
   let controls = $state<HTMLElement>();
 
+  const isFetching = $derived(fetched.progress !== null);
+
   // A new guide comes when the progress may have changed, and regularly after that.
   $effect(() => {
     void guide;
+    void isFetching;
     fromGames(opening.id).then(
       (current) => (games = current),
       // The page works without it.

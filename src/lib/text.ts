@@ -25,6 +25,8 @@ function daysAgo(days: number) {
 
 const countOfGames = (games: number) => (games === 1 ? "1 game" : `${games} games`);
 
+const inMinutes = (minutes: number) => (minutes === 1 ? "1 minute" : `${minutes} minutes`);
+
 const wait = (minutes: number) => (minutes < 60 ? `${minutes} min` : `${Math.ceil(minutes / 60)} h`);
 
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
@@ -74,6 +76,10 @@ export const text = {
   allLearnedHint:
     "You have learned every line the app suggests for you. Choose an opening to practice freely, or see how much to learn under Settings.",
   suggestedFrom: (opening: string) => `From ${opening}`,
+  checkQuestion: "Look for new games when the app opens?",
+  checkQuestionText:
+    "Until now, the app asked Lichess and Chess.com only when you pressed a button. It can now look for new games by itself, at most once a day, for the accounts you tick. You can change it under Settings.",
+  save: "Save",
   welcome: "Welcome to Chess Trainer",
   welcomeHint: "Start with your first line. After that, the app brings it back when it is time to repeat it.",
   groups: {
@@ -361,7 +367,7 @@ export const text = {
   lineLearnedHint: "You have played it to the end. It is one of your learned lines.",
   yourGames: "Your games",
   yourGamesHint:
-    "See which openings you play and meet, from the games you choose on Turning points. The first time, the app fetches the last 12 months, up to 1000 games for each account.",
+    "See which openings you play and meet, from the games you choose here. The first time, the app fetches the last 12 months, up to 1000 games for each account. That can take a minute.",
   fromGames: (positions: number) => `From your games: ${positions} ${positions === 1 ? "position" : "positions"}`,
   lookedUp: (days: number) => `looked up ${daysAgo(days)}`,
   atMove: (move: number, before?: string) => (before ? `Move ${move}, after ${before}:` : `Move ${move}:`),
@@ -372,8 +378,12 @@ export const text = {
   practicePositions: "Practice these positions",
   accountNeeded: "Your games show which openings you play and meet, and where training helps most. Add your accounts on Lichess and Chess.com to see it.",
   addAnAccount: "Add an account",
-  lookUpGames: "Look up my games",
-  lookingUpGames: "Looking…",
+  checkNow: "Check now",
+  checkingGames: "Looking…",
+  checkOpens: (minutes: number) => `You can check again in ${inMinutes(minutes)}.`,
+  fetchOlderGames: "Fetch older games",
+  fetchOlderGamesOf: ({ site, username }: Account): string => `Fetch older games of ${username} on ${text.sites[site]}`,
+  olderOpens: (minutes: number) => `You can fetch older games in ${inMinutes(minutes)}.`,
   fetchingGames: ({ site, username }: Account): string => `Fetching the games of ${username} on ${text.sites[site]}`,
   fetchedGames: ({ site, username }: Account, games: number): string =>
     `${username} on ${text.sites[site]}: ${countOfGames(games)}`,
@@ -467,7 +477,7 @@ export const text = {
     if (from) return `${monthName(from)} to ${to ? monthName(to) : "now"}`;
     return to ? `Up to ${monthName(to)}` : "All your games";
   },
-  periodAfterFirstRun: "You can choose a period after the first run, when the app knows how far back your games go.",
+  periodAfterFirstRun: "You can choose a period when the app has fetched games, and knows how far back they go.",
   goThroughGames: (isFirst: boolean) => (isFirst ? "Go through 20 games" : "Go through 20 more games"),
   nothingTicked: { accounts: "Tick at least one account.", speeds: "Tick at least one speed." },
   goingThrough: "Going through…",
@@ -623,6 +633,8 @@ export const text = {
   addAccount: "Add",
   removeAccount: "Remove",
   removeAccountOf: (username: string, site: string) => `Remove ${username} on ${site}`,
+  keepUpToDate: "Look for new games when the app opens",
+  isKeptUpToDate: "The app looks for new games of this account when it opens, at most once a day. You can turn it off here.",
   impossibleUsername: "Usernames have 2 to 30 letters, digits, hyphens and underscores.",
   findMyLevel: "Find my level",
   findingLevel: "Looking…",

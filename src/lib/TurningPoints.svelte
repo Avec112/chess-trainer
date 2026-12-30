@@ -8,6 +8,7 @@
   import { Exploring, quitEngine } from "./exploring.svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
   import { takeLostFocus } from "./focus";
+  import { games } from "./games.svelte";
   import GameSelection from "./GameSelection.svelte";
   import PageLink from "./PageLink.svelte";
   import type { Sound } from "./sound";
@@ -81,9 +82,12 @@
     );
   }
 
-  // Again when a run ends, also one that was started before the player left and returned.
+  const isFetching = $derived(games.progress !== null);
+
+  // Again when a run or a fetch ends, also one that was started before the player left and returned.
   $effect(() => {
     void isGoing;
+    void isFetching;
     load();
   });
   refreshEngine((error) => onfail(error));

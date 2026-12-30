@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import About from "./lib/About.svelte";
   import Basics from "./lib/Basics.svelte";
   import Browse from "./lib/Browse.svelte";
+  import { checkByItself } from "./lib/games.svelte";
   import Exercise, { type ExerciseRequest } from "./lib/Exercise.svelte";
   import Exercises, { leaveForTurningPoints } from "./lib/Exercises.svelte";
   import { shownTheme, useLook } from "./lib/look.svelte";
@@ -231,6 +233,12 @@
     failure = typeof error === "string" && error in text.failures ? (error as trainer.Failure) : "other";
   }
 
+  // When the app starts, and each time Today is opened.
+  const isToday = $derived(place === "start" && !requestedSession && !requestedExercises);
+  $effect(() => {
+    if (isToday) untrack(checkByItself);
+  });
+
   refreshProgress();
   lookForUpdate();
   trainer.soundOn().then((on) => (soundOn = on), fail);
@@ -355,7 +363,6 @@
         onall={() => open("openings")}
         onturningpoints={() => openTurningPoints("yourGames")}
         onaccounts={() => open("accounts")}
-        onlookedup={refreshProgress}
         onfail={fail}
       />
     {:else if place === "settings" || place === "accounts"}
@@ -383,6 +390,7 @@
         onstart={startSession}
         onexercises={(request) => (requestedExercises = request)}
         onbasics={level === "beginner" ? () => open("basics") : undefined}
+        onfail={fail}
       />
     {/if}
   </main>

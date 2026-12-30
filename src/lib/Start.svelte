@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { tick } from "svelte";
+  import CheckQuestion from "./CheckQuestion.svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
-  import type { StartScreen } from "./trainer";
+  import { checkQuestion, type AskedAccount, type StartScreen } from "./trainer";
 
   interface Props {
     screen: StartScreen;
@@ -10,23 +12,37 @@
     onexercises: (request: ExerciseRequest) => void;
     /** Opens the Basics. Only for beginners. */
     onbasics?: () => void;
+    onfail: (error: unknown) => void;
   }
 
-  let { screen, onstart, onexercises, onbasics }: Props = $props();
+  let { screen, onstart, onexercises, onbasics, onfail }: Props = $props();
+
+  let question = $state.raw<AskedAccount[] | null>(null);
+  let heading = $state<HTMLElement>();
+
+  checkQuestion().then((asked) => (question = asked), (error) => onfail(error));
+
+  async function removeQuestion() {
+    question = null;
+    // The button that had the focus is gone.
+    await tick();
+    heading?.focus();
+  }
 
   const suggestion = $derived(screen.lineToLearn);
   const isDue = $derived(screen.dueLines + screen.dueExercises > 0);
 </script>
 
-<section>
+<section class="scrolls">
+  {#if question}<CheckQuestion {question} onanswered={removeQuestion} {onfail} />{/if}
   {#if isDue}
-    <h1>{text.dueCount(screen.dueLines, screen.dueExercises)}</h1>
+    <h1 tabindex="-1" bind:this={heading}>{text.dueCount(screen.dueLines, screen.dueExercises)}</h1>
     <p>{text.dueHint(screen.dueLines, screen.dueExercises)}</p>
   {:else if screen.learnedLines === 0}
-    <h1>{text.welcome}</h1>
+    <h1 tabindex="-1" bind:this={heading}>{text.welcome}</h1>
     <p>{text.welcomeHint}</p>
   {:else}
-    <h1>{text.nothingDue}</h1>
+    <h1 tabindex="-1" bind:this={heading}>{text.nothingDue}</h1>
     <p>
       {#if screen.nextDueInDays !== null}{text.nextDue(screen.nextDueInDays)}{/if}
       {suggestion ? text.nothingDueHint : text.allLearnedHint}
@@ -65,8 +81,13 @@
     grid-column: 2 / -1;
     align-self: center;
     justify-self: center;
-    max-width: 30em;
+    box-sizing: border-box;
+    max-width: calc(30em + 18px);
+    /* With the question, there may be more than a low window has room for. */
+    max-height: 100%;
     padding-bottom: 10vh;
+    /* Room for the outlines, which would be cut off at the edge. */
+    padding-left: 4px;
   }
 
   h1 {

@@ -20,11 +20,13 @@
 
   let { level, hasFocus, onlevelchange, onfail }: Props = $props();
 
-  let accounts = $state.raw<trainer.Account[]>([]);
+  let accounts = $state.raw<trainer.KeptAccount[]>([]);
   let site = $state<trainer.Site>("lichess");
   let username = $state("");
   let isImpossible = $state(false);
   let isSearching = $state(false);
+  /** Whether the app has just begun to look for new games of the first Account. */
+  let wasFirst = $state(false);
   /** The answer for the Accounts in the list. Gone when the list changes. */
   let search = $state.raw<trainer.LevelSearch | null>(null);
   let usernameField: HTMLInputElement;
@@ -32,11 +34,25 @@
 
   const suggestion = $derived(search?.suggestion);
 
-  trainer.accounts().then((current) => (accounts = current), (error) => onfail(error));
+  load().catch((error) => onfail(error));
   if (running) findLevel();
   onMount(() => {
     if (hasFocus) usernameField.focus();
   });
+
+  async function load() {
+    ({ accounts } = await trainer.yourGames());
+  }
+
+  async function keepUpToDate(account: trainer.Account, on: boolean) {
+    try {
+      await trainer.setKeptUpToDate(account, on);
+      wasFirst = false;
+      await load();
+    } catch (error) {
+      onfail(error);
+    }
+  }
 
   /** What the last search says about the Account at a place in the list. */
   function found(index: number) {
@@ -54,7 +70,8 @@
       if (isImpossible) return;
       username = "";
       search = null;
-      accounts = await trainer.accounts();
+      await load();
+      wasFirst = accounts.length === 1 && accounts[0].isKeptUpToDate;
     } catch (error) {
       onfail(error);
     }
@@ -64,7 +81,8 @@
     try {
       await trainer.removeAccount(account);
       search = null;
-      accounts = await trainer.accounts();
+      await load();
+      wasFirst = false;
       // The button that had the focus is gone.
       usernameField.focus();
     } catch (error) {
@@ -117,9 +135,9 @@
 
 {#if accounts.length > 0}
   <ul>
-    {#each accounts as account, index (`${account.site} ${account.username}`)}
+    {#each accounts as { account, isKeptUpToDate }, index (`${account.site} ${account.username}`)}
       <li>
-        <span class="name">{account.username}</span>
+        <span class="name" id="account-{index}">{account.username}</span>
         <span>{text.sites[account.site]}</span>
         <span class="found">{found(index)}</span>
         <button
@@ -127,9 +145,20 @@
           disabled={isSearching}
           onclick={() => remove(account)}>{text.removeAccount}</button
         >
+        <label>
+          <input
+            type="checkbox"
+            aria-describedby="account-{index}"
+            bind:checked={() => isKeptUpToDate, (on) => keepUpToDate(account, on)}
+          />
+          {text.keepUpToDate}
+        </label>
       </li>
     {/each}
   </ul>
+{/if}
+<p role="status">{wasFirst ? text.isKeptUpToDate : ""}</p>
+{#if accounts.length > 0}
   <!-- Not disabled, so it keeps the focus. -->
   <button aria-disabled={isSearching} onclick={findLevel}>{isSearching ? text.findingLevel : text.findMyLevel}</button>
 {/if}
@@ -161,7 +190,7 @@
   }
 
   select,
-  input {
+  form input {
     box-sizing: border-box;
     padding: 8px 12px;
     font: inherit;
@@ -171,8 +200,23 @@
     border-radius: 8px;
   }
 
-  input {
+  form input {
     width: 200px;
+  }
+
+  label {
+    display: inline-flex;
+    flex-basis: 100%;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  label input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
   }
 
   ul {

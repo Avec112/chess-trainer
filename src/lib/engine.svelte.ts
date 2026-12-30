@@ -3,6 +3,7 @@
  * Shared, so that Settings and the page with Turning Points cannot start two fetches,
  * and both go on when the player leaves the page.
  */
+import { games, keyOf } from "./games.svelte";
 import * as trainer from "./trainer";
 
 type OnFail = (error: unknown) => void;
@@ -82,6 +83,11 @@ export async function goThroughGames(onfail: OnFail) {
     // First, so that the page with Turning Points can say that it is seen.
     run.isSeen = false;
     run.result = result;
+    // It looked for new games too, so what Your Games says of an earlier fetch may be over.
+    for (const { account, failure } of result.lookups) {
+      if (failure) games.failures[keyOf(account)] = failure;
+      else delete games.failures[keyOf(account)];
+    }
   } catch (error) {
     onfail(error);
   }
