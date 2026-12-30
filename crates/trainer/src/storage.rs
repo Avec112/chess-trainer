@@ -14,6 +14,7 @@ use crate::{
     Level, Look, Mode, Motif, Period, Score, Selection, Side, Site, Speed, TrainerError,
     TurningPoint,
     exercise::{Exercise, Standing},
+    fetching::{FetchKind, Fetching, KeptMonth, Known, Taken, TakenMonth, is_over},
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
     pack::{Fetched, LastFetch},
@@ -875,11 +876,160 @@ impl Storage {
     }
 
     pub(crate) fn add_account(&self, account: &Account) -> Result<(), TrainerError> {
+        let transaction = self.connection.unchecked_transaction()?;
+        if self.accounts()?.is_empty() {
+            transaction.execute(
+                "INSERT INTO account (site, username, is_kept_up_to_date) VALUES (?1, ?2, 1)",
+                (account.site().name(), account.username()),
+            )?;
+            self.set_checks_answered()?;
+        } else {
+            transaction.execute(
+                "INSERT INTO account (site, username) VALUES (?1, ?2) ON CONFLICT DO NOTHING",
+                (account.site().name(), account.username()),
+            )?;
+        }
+        transaction.commit()?;
+        Ok(())
+    }
+
+    /// Changes nothing if there is no such Account.
+    pub(crate) fn set_kept_up_to_date(
+        &self,
+        account: &Account,
+        on: bool,
+    ) -> Result<(), TrainerError> {
         self.connection.execute(
-            "INSERT INTO account (site, username) VALUES (?1, ?2) ON CONFLICT DO NOTHING",
-            (account.site().name(), account.username()),
+            "UPDATE account SET is_kept_up_to_date = ?3 WHERE site = ?1 AND username = ?2",
+            (account.site().name(), account.username(), on),
         )?;
         Ok(())
+    }
+
+    /// Whether the player knows that the app can look for games by itself.
+    pub(crate) fn checks_answered(&self) -> Result<bool, TrainerError> {
+        let answered =
+            self.connection
+                .query_row("SELECT checks_answered FROM settings", (), |row| row.get(0))?;
+        Ok(answered)
+    }
+
+    pub(crate) fn set_checks_answered(&self) -> Result<(), TrainerError> {
+        self.connection
+            .execute("UPDATE settings SET checks_answered = 1", ())?;
+        Ok(())
+    }
+
+    /// `None` if there is no such Account.
+    pub(crate) fn known(&self, account: &Account) -> Result<Option<Known>, TrainerError> {
+        let known = self
+            .connection
+            .query_row(
+                "SELECT first_month, kept_from, checked_at, tried_at, older_at, daily_at,
+                        is_kept_up_to_date, EXISTS (SELECT 1 FROM kept_game
+                            WHERE account_id = account.id AND speed = 'daily')
+                 FROM account WHERE site = ?1 AND username = ?2",
+                (account.site().name(), account.username()),
+                |row| {
+                    let time = |column| -> rusqlite::Result<Option<Timestamp>> {
+                        let millis: Option<i64> = row.get(column)?;
+                        millis.map(|millis| read_time(column, millis)).transpose()
+                    };
+                    Ok(Known {
+                        first_month: row.get(0)?,
+                        kept_from: time(1)?,
+                        checked_at: time(2)?,
+                        tried_at: time(3)?,
+                        older_at: time(4)?,
+                        daily_at: time(5)?,
+                        is_kept_up_to_date: row.get(6)?,
+                        has_daily: row.get(7)?,
+                    })
+                },
+            )
+            .optional()?;
+        Ok(known)
+    }
+
+    /// Notes when games of an Account were asked for.
+    pub(crate) fn set_asked(
+        &self,
+        account: &Account,
+        kind: FetchKind,
+        now: Timestamp,
+    ) -> Result<(), TrainerError> {
+        self.connection.execute(
+            &format!(
+                "UPDATE account SET {} = ?3 WHERE site = ?1 AND username = ?2",
+                asked_column(kind)
+            ),
+            (
+                account.site().name(),
+                account.username(),
+                now.as_millisecond(),
+            ),
+        )?;
+        Ok(())
+    }
+
+    /// `false`, and nothing is stored, if the player has removed the Account
+    /// since the fetch began, also if it is there again.
+    pub(crate) fn save_taken(
+        &self,
+        fetching: &Fetching,
+        taken: &Taken,
+        now: Timestamp,
+    ) -> Result<bool, TrainerError> {
+        let transaction = self.connection.unchecked_transaction()?;
+        let account = &fetching.account;
+        let id: Option<i64> = transaction
+            .query_row(
+                &format!(
+                    "SELECT id FROM account WHERE site = ?1 AND username = ?2 AND {} = ?3",
+                    asked_column(fetching.kind)
+                ),
+                (
+                    account.site().name(),
+                    account.username(),
+                    fetching.began.as_millisecond(),
+                ),
+                |row| row.get(0),
+            )
+            .optional()?;
+        let Some(id) = id else {
+            return Ok(false);
+        };
+        let millis = |at: Option<Timestamp>| at.map(Timestamp::as_millisecond);
+        transaction.execute(
+            "UPDATE account SET first_month = coalesce(?2, first_month),
+                 kept_from = coalesce(?3, kept_from), checked_at = coalesce(?4, checked_at),
+                 daily_at = coalesce(?5, daily_at)
+             WHERE id = ?1",
+            (
+                id,
+                &taken.first_month,
+                millis(taken.kept_from),
+                millis(taken.checked_at),
+                millis(taken.daily_at),
+            ),
+        )?;
+        add_games(&transaction, id, None, &taken.games)?;
+        if let Some(TakenMonth { month, new }) = &taken.month {
+            let for_good = is_over(month, now);
+            match new {
+                Some((games, etag)) => {
+                    replace_month(&transaction, id, month, for_good, etag.as_deref(), games)?;
+                }
+                None => {
+                    transaction.execute(
+                        "UPDATE kept_month SET for_good = ?3 WHERE account_id = ?1 AND month = ?2",
+                        (id, month, for_good),
+                    )?;
+                }
+            }
+        }
+        transaction.commit()?;
+        Ok(true)
     }
 
     pub(crate) fn remove_account(&self, account: &Account) -> Result<(), TrainerError> {
@@ -1113,19 +1263,21 @@ impl Storage {
         Ok(times)
     }
 
-    /// The months of an Account that are never fetched again.
-    pub(crate) fn months_kept_for_good(
-        &self,
-        account: &Account,
-    ) -> Result<HashSet<String>, TrainerError> {
+    pub(crate) fn kept_months(&self, account: &Account) -> Result<Vec<KeptMonth>, TrainerError> {
         let Some(id) = self.account_id(account)? else {
-            return Ok(HashSet::new());
+            return Ok(vec![]);
         };
         let mut query = self
             .connection
-            .prepare("SELECT month FROM kept_month WHERE account_id = ?1 AND for_good")?;
+            .prepare("SELECT month, for_good, etag FROM kept_month WHERE account_id = ?1")?;
         let months = query
-            .query_map([id], |row| row.get(0))?
+            .query_map([id], |row| {
+                Ok(KeptMonth {
+                    month: row.get(0)?,
+                    for_good: row.get(1)?,
+                    etag: row.get(2)?,
+                })
+            })?
             .collect::<Result<_, _>>()?;
         Ok(months)
     }
@@ -1142,17 +1294,7 @@ impl Storage {
         let Some(id) = self.account_id(account)? else {
             return Ok(());
         };
-        for table in ["kept_month", "kept_game"] {
-            transaction.execute(
-                &format!("DELETE FROM {table} WHERE account_id = ?1 AND month = ?2"),
-                (id, month),
-            )?;
-        }
-        transaction.execute(
-            "INSERT INTO kept_month (account_id, month, for_good) VALUES (?1, ?2, ?3)",
-            (id, month, for_good),
-        )?;
-        add_games(&transaction, id, Some(month), games)?;
+        replace_month(&transaction, id, month, for_good, None, games)?;
         transaction.commit()?;
         Ok(())
     }
@@ -1377,6 +1519,36 @@ fn read_name<T>(
             format!("there is no {kind} {name}").into(),
         )
     })
+}
+
+/// Where it is noted when games of each kind were asked for.
+fn asked_column(kind: FetchKind) -> &'static str {
+    match kind {
+        FetchKind::Check => "tried_at",
+        FetchKind::Older => "older_at",
+    }
+}
+
+/// Keeps the games of a month of Chess.com in place of those kept before.
+fn replace_month(
+    connection: &Connection,
+    account_id: i64,
+    month: &str,
+    for_good: bool,
+    etag: Option<&str>,
+    games: &[FetchedGame],
+) -> rusqlite::Result<()> {
+    for table in ["kept_month", "kept_game"] {
+        connection.execute(
+            &format!("DELETE FROM {table} WHERE account_id = ?1 AND month = ?2"),
+            (account_id, month),
+        )?;
+    }
+    connection.execute(
+        "INSERT INTO kept_month (account_id, month, for_good, etag) VALUES (?1, ?2, ?3, ?4)",
+        (account_id, month, for_good, etag),
+    )?;
+    add_games(connection, account_id, Some(month), games)
 }
 
 /// Leaves out those that are kept already.

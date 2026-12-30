@@ -5,6 +5,7 @@ mod account;
 mod content;
 mod course;
 mod exercise;
+mod fetching;
 mod frequencies;
 mod from_games;
 mod games;
@@ -43,6 +44,8 @@ pub use exercise::{
     Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, ExercisesScreen, Motif,
     MotifSummary, PlayedInGame, StepKind,
 };
+pub use fetching::{Answer, Ask, FetchKind, Fetching};
+use fetching::{CHECK_WAIT, KeptMonth, OLDER_WAIT, is_over, opens_in};
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
@@ -646,9 +649,109 @@ impl Trainer {
         self.storage.accounts()
     }
 
-    /// Changes nothing if the player has the Account already.
+    /// Changes nothing if the player has the Account already. The first one is
+    /// kept up to date until the player says otherwise, and later ones are not.
     pub fn add_account(&mut self, account: &Account) -> Result<(), TrainerError> {
         self.storage.add_account(account)
+    }
+
+    pub fn set_kept_up_to_date(&mut self, account: &Account, on: bool) -> Result<(), TrainerError> {
+        self.storage.set_kept_up_to_date(account, on)?;
+        self.storage.set_checks_answered()
+    }
+
+    /// The question to those who have been told that the app asks the sites only
+    /// when they press: each Account, and whether it is ticked beforehand. `None`
+    /// when it is answered.
+    pub fn check_question(&self) -> Result<Option<Vec<(Account, bool)>>, TrainerError> {
+        let accounts = self.accounts()?;
+        if accounts.is_empty() || self.storage.checks_answered()? {
+            return Ok(None);
+        }
+        let is_ticked = accounts.len() == 1;
+        let question = accounts.into_iter().map(|account| (account, is_ticked));
+        Ok(Some(question.collect()))
+    }
+
+    pub fn answer_check_question(&mut self, ticked: &[Account]) -> Result<(), TrainerError> {
+        for account in ticked {
+            self.storage.set_kept_up_to_date(account, true)?;
+        }
+        self.storage.set_checks_answered()
+    }
+
+    /// The Accounts to look for new games of without being asked: those that are
+    /// ticked and not tried today, where the player is.
+    pub fn accounts_to_check(&self) -> Result<Vec<Account>, TrainerError> {
+        if !self.storage.checks_answered()? {
+            return Ok(vec![]);
+        }
+        let now = (self.environment.clock)();
+        let mut due = vec![];
+        for account in self.accounts()? {
+            let known = self.storage.known(&account)?;
+            // A time in the future is from a clock that was wrong.
+            let is_tried_today = |at: Timestamp| {
+                at <= now.timestamp() && at.to_zoned(now.time_zone().clone()).date() == now.date()
+            };
+            if known
+                .is_some_and(|it| it.is_kept_up_to_date && !it.tried_at.is_some_and(is_tried_today))
+            {
+                due.push(account);
+            }
+        }
+        Ok(due)
+    }
+
+    /// Begins to fetch games of an Account, and notes the time. `None` if it is
+    /// too early, there is nothing older to fetch, or the player has removed the
+    /// Account.
+    pub fn start_game_fetch(
+        &mut self,
+        account: &Account,
+        kind: FetchKind,
+    ) -> Result<Option<Fetching>, TrainerError> {
+        let now = (self.environment.clock)();
+        let Some(known) = self.storage.known(account)? else {
+            return Ok(None);
+        };
+        let minutes = match kind {
+            FetchKind::Check => opens_in(known.tried_at, CHECK_WAIT, now.timestamp()),
+            FetchKind::Older => opens_in(known.older_at, OLDER_WAIT, now.timestamp()),
+        };
+        let is_needed = kind == FetchKind::Check || known.has_older(account.site(), &now);
+        if minutes > 0 || !is_needed {
+            return Ok(None);
+        }
+        let months = self.kept_months(account)?;
+        self.storage.set_asked(account, kind, now.timestamp())?;
+        Ok(Fetching::new(account, kind, &known, months, &now))
+    }
+
+    /// Stores what is complete of an answer to `Fetching::next`, which then has
+    /// what to ask next.
+    pub fn take_answer(
+        &mut self,
+        fetching: &mut Fetching,
+        answer: Answer,
+    ) -> Result<(), TrainerError> {
+        let now = (self.environment.clock)().timestamp();
+        let taken = fetching.take(answer);
+        if !self.storage.save_taken(fetching, &taken, now)? {
+            fetching.stop();
+        }
+        Ok(())
+    }
+
+    /// The months of Chess.com that are kept for an Account.
+    fn kept_months(&self, account: &Account) -> Result<Vec<KeptMonth>, TrainerError> {
+        let now = (self.environment.clock)().timestamp();
+        let mut months = self.storage.kept_months(account)?;
+        for month in &mut months {
+            // The clock may have been ahead when it was kept.
+            month.for_good &= is_over(&month.month, now);
+        }
+        Ok(months)
     }
 
     /// The games the player has chosen for Turning Points.
@@ -786,10 +889,14 @@ impl Trainer {
             .filter(|month| selection.has_month(month))
             .collect();
         months.sort_by(|a, b| b.cmp(a));
-        let kept_for_good = self.storage.months_kept_for_good(account)?;
+        let kept = self.kept_months(account)?;
+        let is_kept = |month: &String| {
+            kept.iter()
+                .any(|kept| kept.for_good && kept.month == *month)
+        };
         let mut enough = 0;
         for month in months {
-            if kept_for_good.contains(month) || fetched.contains(month) {
+            if is_kept(month) || fetched.contains(month) {
                 let games = self.storage.kept_games(account, Some(month))?;
                 enough += self.new_games(account, selection, games)?.len();
                 if enough >= GAMES_IN_RUN {
@@ -809,11 +916,9 @@ impl Trainer {
         month: &str,
         games: &[FetchedGame],
     ) -> Result<(), TrainerError> {
-        // Chess.com may still add games to a month that has just ended.
         let now = (self.environment.clock)().timestamp();
-        let for_good = month_end(month, &TimeZone::UTC)
-            .is_some_and(|end| now >= end + SignedDuration::from_hours(48));
-        self.storage.keep_month(account, month, for_good, games)
+        self.storage
+            .keep_month(account, month, is_over(month, now), games)
     }
 
     /// The games kept for an Account that a run goes through.
