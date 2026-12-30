@@ -494,7 +494,7 @@ export const text = {
   trained: "Trained",
   notTrained: "No training",
   daysPlayed: "Days you played",
-  playedOnDays: (days: number) => `Played on ${counted(days, "day")}`,
+  playedOnDays: (days: number) => `Played on ${counted(days, "day")}, counting all your accounts and speeds`,
   /** `null` when the games are not fetched. */
   playedOnDay: (day: string, games: number | null) => {
     if (games === null) return `${dayName(day)}: games not fetched`;

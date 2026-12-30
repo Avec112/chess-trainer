@@ -47,8 +47,8 @@
   </div>
 {/if}
 <div class="columns">
-  <section class="box" aria-labelledby="{id} openings">
-    <h2 id="{id} openings">{since ? text.yourOpenings : text.ofAllGames(text.yourOpenings)}</h2>
+  <section class="box" aria-labelledby="{id}-openings">
+    <h2 id="{id}-openings">{since ? text.yourOpenings : text.ofAllGames(text.yourOpenings)}</h2>
     <div class="legend" aria-hidden="true">
       {#each RESULTS as result (result)}
         <span><span class="swatch" style:background="var(--{result})"></span>{text.resultNames[result]}</span>
@@ -72,8 +72,8 @@
     </table>
     <p>{text.scoreHint}</p>
   </section>
-  <section class="box" aria-labelledby="{id} losses">
-    <h2 id="{id} losses">{since ? text.howYouLose : text.ofAllGames(text.howYouLose)}</h2>
+  <section class="box" aria-labelledby="{id}-losses">
+    <h2 id="{id}-losses">{since ? text.howYouLose : text.ofAllGames(text.howYouLose)}</h2>
     {#if lost < FEWEST_LOSSES}
       <p>{text.fewLosses(charts.losses)}</p>
     {:else}

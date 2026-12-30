@@ -25,7 +25,10 @@
   let width = $state(0);
   let showsAll = $state(false);
   /** The day the player points at. */
-  let pointed = $state<string | null>(null);
+  let hovered = $state<string | null>(null);
+  /** The day chosen with the keys, which is back when the pointer leaves. */
+  let chosen = $state<string | null>(null);
+  const pointed = $derived(hovered ?? chosen);
 
   const recent = $derived(ratings.filter(({ day }) => day >= from));
   /** Without games in the last months, there is only one chart to show. */
@@ -65,14 +68,15 @@
   function point(event: PointerEvent & { currentTarget: HTMLElement }) {
     const at = event.clientX - event.currentTarget.getBoundingClientRect().left;
     const distance = ({ day }: RatingPoint) => Math.abs(x(day) - at);
-    pointed = points.reduce((nearest, other) => (distance(other) < distance(nearest) ? other : nearest)).day;
+    hovered = points.reduce((nearest, other) => (distance(other) < distance(nearest) ? other : nearest)).day;
   }
 
   function step(event: KeyboardEvent) {
     const to = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: last }[event.key];
     if (to === undefined) return;
     event.preventDefault();
-    pointed = points[Math.min(Math.max(to, 0), last)].day;
+    hovered = null;
+    chosen = points[Math.min(Math.max(to, 0), last)].day;
   }
 </script>
 
@@ -94,12 +98,9 @@
   aria-valuetext={text.ratingOnDay(points[index])}
   bind:clientWidth={width}
   onpointermove={point}
-  onpointerleave={({ currentTarget }) => {
-    // A day chosen with the keys stays.
-    if (document.activeElement !== currentTarget) pointed = null;
-  }}
+  onpointerleave={() => (hovered = null)}
   onkeydown={step}
-  onblur={() => (pointed = null)}
+  onblur={() => (chosen = null)}
 >
   {#if width > 0}
     <svg {width} height={HEIGHT} aria-hidden="true">

@@ -49,8 +49,8 @@
 </div>
 <div class="columns">
   {#if trainedDays.length > 0}
-    <section class="box" aria-labelledby="{id} trained">
-      <h2 id="{id} trained">{text.daysTrained}</h2>
+    <section class="box" aria-labelledby="{id}-trained">
+      <h2 id="{id}-trained">{text.daysTrained}</h2>
       <p>{text.trainedOnDays(trainedNow.length)}</p>
       <div class="days" aria-hidden="true">
         {#each days as day (day)}
@@ -61,36 +61,35 @@
         <span><span class="swatch trained"></span>{text.trained}</span>
         <span><span class="swatch"></span>{text.notTrained}</span>
       </div>
-      {#if trainedNow.length > 0}
-        <details>
-          <summary>{text.asTable}</summary>
-          <table class="numbers">
-            <thead>
+      <!-- Hidden and not removed, so that it stays open. -->
+      <details hidden={trainedNow.length === 0}>
+        <summary>{text.asTable}</summary>
+        <table class="numbers">
+          <thead>
+            <tr>
+              <th scope="col">{text.day}</th>
+              <th scope="col">{text.lines}</th>
+              <th scope="col">{text.snapshots}</th>
+              <th scope="col">{text.exercises}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each trainedNow as { day, lines, snapshots, exercises } (day)}
               <tr>
-                <th scope="col">{text.day}</th>
-                <th scope="col">{text.lines}</th>
-                <th scope="col">{text.snapshots}</th>
-                <th scope="col">{text.exercises}</th>
+                <th scope="row">{text.dayName(day)}</th>
+                <td>{lines}</td>
+                <td>{snapshots}</td>
+                <td>{exercises}</td>
               </tr>
-            </thead>
-            <tbody>
-              {#each trainedNow as { day, lines, snapshots, exercises } (day)}
-                <tr>
-                  <th scope="row">{text.dayName(day)}</th>
-                  <td>{lines}</td>
-                  <td>{snapshots}</td>
-                  <td>{exercises}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </details>
-      {/if}
+            {/each}
+          </tbody>
+        </table>
+      </details>
     </section>
   {/if}
   {#if played}
-    <section class="box" aria-labelledby="{id} played">
-      <h2 id="{id} played">{text.daysPlayed}</h2>
+    <section class="box" aria-labelledby="{id}-played">
+      <h2 id="{id}-played">{text.daysPlayed}</h2>
       <p>{text.playedOnDays(playedNow.length)}</p>
       <div class="days" aria-hidden="true">
         {#each days as day (day)}
@@ -105,27 +104,26 @@
         <span aria-hidden="true"><span class="swatch"></span>{text.notPlayed}</span>
         {#if days.some(isUnfetched)}<span><span class="swatch unfetched"></span>{text.gamesNotFetched}</span>{/if}
       </div>
-      {#if playedNow.length > 0}
-        <details>
-          <summary>{text.asTable}</summary>
-          <table class="numbers">
-            <thead>
+      <!-- Hidden and not removed, so that it stays open. -->
+      <details hidden={playedNow.length === 0}>
+        <summary>{text.asTable}</summary>
+        <table class="numbers">
+          <thead>
+            <tr>
+              <th scope="col">{text.day}</th>
+              <th scope="col">{text.games}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each playedNow as { day, games } (day)}
               <tr>
-                <th scope="col">{text.day}</th>
-                <th scope="col">{text.games}</th>
+                <th scope="row">{text.dayName(day)}</th>
+                <td>{games}</td>
               </tr>
-            </thead>
-            <tbody>
-              {#each playedNow as { day, games } (day)}
-                <tr>
-                  <th scope="row">{text.dayName(day)}</th>
-                  <td>{games}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </details>
-      {/if}
+            {/each}
+          </tbody>
+        </table>
+      </details>
     </section>
   {/if}
 </div>
