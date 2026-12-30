@@ -1,15 +1,20 @@
 //! Whether the player has become better since they began to train.
 
-use std::{cmp::Reverse, slice};
+use std::{
+    cmp::Reverse,
+    collections::{HashMap, HashSet},
+    slice,
+};
 
 use jiff::{Timestamp, ToSpan, Zoned, civil::Date};
 use serde::Serialize;
 
 use crate::{
-    Account, Change, Ending, FetchedGame, GameCounts, GameReport, GameResult, KeptAccount, Opening,
-    OpeningInGames, Results, Speed,
-    comparison::strength_z,
+    Account, Change, Ending, FetchedGame, GameCounts, GameReport, GameResult, KeptAccount, Motif,
+    Opening, OpeningInGames, Results, Side, Speed,
+    comparison::{share_z, strength_z},
     games::{Sorted, Training},
+    storage::{ExerciseTry, LineTry, SnapshotTry},
 };
 
 /// The fewest games on each side of `began_on` that are compared, and the most.
@@ -21,6 +26,16 @@ const FEWEST_SINCE: usize = 20;
 
 const MOST_OPENINGS: usize = 5;
 
+/// The fewest games in an Opening on each side of the day it was learned.
+const FEWEST_IN_OPENING: usize = 10;
+
+/// How many of the first Exercises with a Motif are compared with as many of the
+/// latest.
+const EXERCISES: usize = 20;
+
+/// The days, today included, that decide what was trained most.
+const LATELY: i32 = 30;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Dashboard {
@@ -31,6 +46,51 @@ pub struct Dashboard {
     pub accounts: Vec<KeptAccount>,
     /// `None` without an Account.
     pub shown: Option<ShownGames>,
+    /// What was trained most in the last 30 days first.
+    pub trained: Vec<Trained>,
+}
+
+/// How something the player trains goes now, and how it went before. The games
+/// are of all Accounts and Speeds.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Trained {
+    pub what: TrainedIn,
+    pub standing: TrainedStanding,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum TrainedIn {
+    Opening {
+        id: String,
+        name: String,
+        side: Side,
+    },
+    /// Never From your games, since its Exercises are not of even difficulty.
+    Motif { motif: Motif },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum TrainedStanding {
+    /// Games since the Opening was learned, or different Exercises.
+    Waiting { have: usize, need: usize },
+    /// An Opening with too few games from before.
+    OnlyNow { now: Share },
+    Compared {
+        before: Share,
+        now: Share,
+        /// Never one of the "Looks" words.
+        change: Change,
+    },
+}
+
+/// For an Opening, the games where the player did not leave the Lines first. For
+/// a Motif, the Exercises that were right on the first try.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct Share {
+    pub right: u32,
+    pub of: u32,
 }
 
 /// The games of one Account at one Speed, since ratings cannot be added
@@ -298,4 +358,146 @@ fn most_played(kept: &[AccountGames], year_ago: Timestamp) -> Option<(&AccountGa
             .map(|(_, account, speed)| (account, speed))
     };
     most(year_ago).or_else(|| most(Timestamp::MIN))
+}
+
+/// Everything the player has trained, in order.
+pub(crate) struct Log {
+    pub(crate) lines: Vec<LineTry>,
+    pub(crate) snapshots: Vec<SnapshotTry>,
+    pub(crate) exercises: Vec<ExerciseTry>,
+}
+
+/// A game in an Opening.
+struct GameIn<'a> {
+    opening_id: &'a str,
+    played_on: Date,
+    left_by_player: bool,
+}
+
+/// `openings` are in the order of the Register, and `motifs` in that of
+/// `Motif::ALL`, each with the ids of its Exercises at the player's Level.
+pub(crate) fn trained(
+    all_openings: &[Opening],
+    openings: Vec<&Opening>,
+    motifs: Vec<(Motif, HashSet<&str>)>,
+    learned_on: &HashMap<String, Date>,
+    sorted: &[Option<Sorted>],
+    log: &Log,
+    today: Date,
+) -> Vec<Trained> {
+    let first_day = today.saturating_sub((LATELY - 1).days());
+    let time = |tries: &mut dyn Iterator<Item = (Date, u32)>| -> u64 {
+        let lately = tries.filter(|&(day, _)| first_day <= day);
+        lately.map(|(_, millis)| u64::from(millis)).sum()
+    };
+    let games: Vec<_> = sorted
+        .iter()
+        .flatten()
+        .filter_map(|sorted| {
+            Some(GameIn {
+                opening_id: &sorted.opening(all_openings)?.id,
+                played_on: sorted.game.played_on?,
+                left_by_player: sorted.left_by_player(),
+            })
+        })
+        .collect();
+
+    let mut trained = vec![];
+    for opening in openings {
+        let days = opening.lines.iter().filter_map(|l| learned_on.get(&l.id));
+        let Some(&learned_on) = days.min() else {
+            continue;
+        };
+        let lines = log.lines.iter();
+        let lines = lines.filter(|it| opening.lines.iter().any(|line| line.id == it.line_id));
+        let snapshots = log.snapshots.iter();
+        let snapshots = snapshots.filter(|it| it.opening_id == opening.id);
+        let millis = time(
+            &mut lines
+                .map(|it| (it.completed_on, it.millis))
+                .chain(snapshots.map(|it| (it.tried_on, it.millis))),
+        );
+        let what = TrainedIn::Opening {
+            id: opening.id.clone(),
+            name: opening.name.clone(),
+            side: opening.side,
+        };
+        let games = games.iter().filter(|game| game.opening_id == opening.id);
+        let standing = TrainedStanding::of_opening(games, learned_on);
+        trained.push((millis, Trained { what, standing }));
+    }
+    for (motif, at_level) in motifs {
+        let tries = log.exercises.iter().filter(|it| it.motif == motif);
+        let mut met = HashSet::new();
+        let first_tries: Vec<_> = tries
+            .clone()
+            .filter(|it| at_level.contains(it.exercise_id.as_str()) && met.insert(&it.exercise_id))
+            .map(|it| it.is_right)
+            .collect();
+        if first_tries.is_empty() {
+            continue;
+        }
+        let millis = time(&mut tries.map(|it| (it.tried_on, it.millis)));
+        let what = TrainedIn::Motif { motif };
+        let standing = TrainedStanding::of_motif(&first_tries);
+        trained.push((millis, Trained { what, standing }));
+    }
+    trained.sort_by_key(|&(millis, _)| Reverse(millis));
+    trained.into_iter().map(|(_, trained)| trained).collect()
+}
+
+impl TrainedStanding {
+    /// The games on the day itself may be from before or after, and do not count.
+    fn of_opening<'a>(games: impl Iterator<Item = &'a GameIn<'a>>, learned_on: Date) -> Self {
+        let (mut before, mut now) = (vec![], vec![]);
+        for game in games {
+            if game.played_on < learned_on {
+                before.push(!game.left_by_player);
+            } else if game.played_on > learned_on {
+                now.push(!game.left_by_player);
+            }
+        }
+        if now.len() < FEWEST_IN_OPENING {
+            Self::Waiting {
+                have: now.len(),
+                need: FEWEST_IN_OPENING,
+            }
+        } else if before.len() < FEWEST_IN_OPENING {
+            let now = Share::new(&now);
+            Self::OnlyNow { now }
+        } else {
+            Self::compared(&before, &now)
+        }
+    }
+
+    /// Whether each different Exercise was right the first time, in order.
+    fn of_motif(first_tries: &[bool]) -> Self {
+        let (have, need) = (first_tries.len(), 2 * EXERCISES);
+        if have < need {
+            return Self::Waiting { have, need };
+        }
+        Self::compared(&first_tries[..EXERCISES], &first_tries[have - EXERCISES..])
+    }
+
+    fn compared(before: &[bool], now: &[bool]) -> Self {
+        let (before, now) = (Share::new(before), Share::new(now));
+        let change = match Change::from_z(share_z(before, now)) {
+            Change::LooksBetter | Change::LooksLower => Change::NoClearChange,
+            change => change,
+        };
+        Self::Compared {
+            before,
+            now,
+            change,
+        }
+    }
+}
+
+impl Share {
+    fn new(tries: &[bool]) -> Self {
+        Self {
+            right: tries.iter().filter(|&&is_right| is_right).count() as u32,
+            of: tries.len() as u32,
+        }
+    }
 }

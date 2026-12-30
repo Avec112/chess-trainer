@@ -17,7 +17,7 @@ use crate::{
     pack::{Fetched, LastFetch},
     round::LastTry,
     schedule::Schedule,
-    session::Session,
+    session::{LONGEST_PAUSE_MILLIS, Session},
     snapshot::Snapshot,
     turning_point::StoredTurningPoint,
 };
@@ -28,6 +28,32 @@ pub(crate) struct GoneThrough {
     pub(crate) account: Account,
     pub(crate) speed: Speed,
     pub(crate) ended_at: Timestamp,
+}
+
+/// A first try at an Exercise in a session.
+pub(crate) struct ExerciseTry {
+    pub(crate) exercise_id: String,
+    pub(crate) motif: Motif,
+    pub(crate) tried_on: Date,
+    pub(crate) is_right: bool,
+    pub(crate) millis: u32,
+}
+
+/// A completed Line.
+pub(crate) struct LineTry {
+    pub(crate) line_id: String,
+    pub(crate) completed_on: Date,
+    // Remove this when the dashboard counts what was trained each day.
+    #[expect(dead_code)]
+    pub(crate) is_learn: bool,
+    pub(crate) millis: u32,
+}
+
+/// A first try at a Snapshot in a session.
+pub(crate) struct SnapshotTry {
+    pub(crate) opening_id: String,
+    pub(crate) tried_on: Date,
+    pub(crate) millis: u32,
 }
 
 /// Each entry upgrades the database by one schema version.
@@ -625,6 +651,65 @@ impl Storage {
             standings.insert(id, standing);
         }
         Ok(standings)
+    }
+
+    /// Every first try at an Exercise in a session, in order.
+    pub(crate) fn exercise_tries(&self) -> Result<Vec<ExerciseTry>, TrainerError> {
+        let mut query = self.connection.prepare(
+            "SELECT exercise_id, motif, tried_on, is_right, millis FROM exercise_try ORDER BY id",
+        )?;
+        let tries = query
+            .query_map((), |row| {
+                let motif = read_name(row, 1, "motif", Motif::from_name)?;
+                let tried_on: String = row.get(2)?;
+                Ok(ExerciseTry {
+                    exercise_id: row.get(0)?,
+                    motif,
+                    tried_on: read_date(2, &tried_on)?,
+                    is_right: row.get(3)?,
+                    millis: read_millis(row, 4, motif.moves_to_find())?,
+                })
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(tries)
+    }
+
+    /// Every completed Line, in order.
+    pub(crate) fn line_tries(&self) -> Result<Vec<LineTry>, TrainerError> {
+        let mut query = self.connection.prepare(
+            "SELECT line_id, completed_on, mode = 'learn', millis FROM line_try ORDER BY id",
+        )?;
+        let tries = query
+            .query_map((), |row| {
+                let completed_on: String = row.get(1)?;
+                Ok(LineTry {
+                    line_id: row.get(0)?,
+                    completed_on: read_date(1, &completed_on)?,
+                    is_learn: row.get(2)?,
+                    // Its pauses were cut before it was stored.
+                    millis: row.get(3)?,
+                })
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(tries)
+    }
+
+    /// Every first try at a Snapshot in a session, in order.
+    pub(crate) fn snapshot_tries(&self) -> Result<Vec<SnapshotTry>, TrainerError> {
+        let mut query = self
+            .connection
+            .prepare("SELECT opening_id, tried_on, millis FROM snapshot_try ORDER BY id")?;
+        let tries = query
+            .query_map((), |row| {
+                let tried_on: String = row.get(1)?;
+                Ok(SnapshotTry {
+                    opening_id: row.get(0)?,
+                    tried_on: read_date(1, &tried_on)?,
+                    millis: read_millis(row, 2, 1)?,
+                })
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(tries)
     }
 
     /// The rows of each Pack the player has fetched, by name.
@@ -1465,6 +1550,12 @@ fn read_time(column: usize, millis: i64) -> rusqlite::Result<Timestamp> {
     Timestamp::from_millisecond(millis).map_err(|error| {
         rusqlite::Error::FromSqlConversionFailure(column, Type::Integer, Box::new(error))
     })
+}
+
+/// The time for so many moves by the player, each cut to the longest pause.
+fn read_millis(row: &Row, column: usize, moves: usize) -> rusqlite::Result<u32> {
+    let millis: i64 = row.get(column)?;
+    Ok(millis.min(LONGEST_PAUSE_MILLIS * moves as i64) as u32)
 }
 
 fn read_date(column: usize, day: &str) -> rusqlite::Result<Date> {

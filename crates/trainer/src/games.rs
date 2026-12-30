@@ -195,8 +195,6 @@ pub(crate) struct Sorted<'a> {
     departure: Option<Departure>,
 }
 
-// Remove this when the dashboard compares each Opening with how it was before.
-#[expect(dead_code)]
 impl Sorted<'_> {
     /// The Opening it is in by the rules of Your Games, also when only the name
     /// says so.

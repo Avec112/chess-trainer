@@ -4,11 +4,12 @@ mod common;
 
 use std::path::PathBuf;
 
-use common::{Calendar, back_to_0_6_0, check, environment, fetched_game};
+use common::{Calendar, back_to_0_6_0, check, environment, fetched_game, learn};
 use jiff::{SignedDuration, Timestamp, tz::TimeZone};
 use trainer::{
-    Account, Change, Ending, Environment, FetchedGame, GameCharts, GameResult, Loss, Progressed,
-    RatingChange, RatingPoint, Results, ShownGames, Side, Site, Speed, Trainer,
+    Account, Change, Content, Ending, Environment, ExerciseFile, FetchedGame, GameCharts,
+    GameResult, Level, Loss, Motif, Progressed, RatingChange, RatingPoint, Results, Share,
+    ShownGames, Side, Site, Speed, Trained, TrainedIn, TrainedStanding, Trainer,
 };
 
 fn lichess(username: &str) -> Account {
@@ -579,4 +580,328 @@ fn losses_are_counted_by_how_they_ended() {
         loss(Ending::Left, 1),
     ];
     assert_eq!(shown_of(&games).all.losses, expected);
+}
+
+/// The games of all Accounts are sorted together.
+#[test]
+fn the_charts_have_the_games_of_the_shown_account_and_speed() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let (zoe, adam) = (lichess("zoe"), lichess("adam"));
+    let ruy_lopez = (Side::White, "e4 e5 Nf3 Nc6 Bb5 a6");
+    let caro_kann = (Side::Black, "e4 c6 d4 d5");
+    let french = (Side::Black, "e4 e6 d4 d5");
+    let unreadable = (1, Side::White, "e4 nonsense", None);
+    for (account, rapid, blitz) in [(&zoe, ITALIAN, ruy_lopez), (&adam, caro_kann, french)] {
+        trainer.add_account(account).unwrap();
+        let mut games = played(&[
+            (1, rapid.0, rapid.1, None),
+            unreadable,
+            (3, blitz.0, blitz.1, None),
+            (1, rapid.0, rapid.1, None),
+            unreadable,
+        ]);
+        for game in &mut games[2..5] {
+            game.speed = Speed::Blitz;
+        }
+        check(&mut trainer, account, games);
+    }
+    for (account, speed, id, games) in [
+        (&zoe, Speed::Rapid, "italian-game", 2),
+        (&zoe, Speed::Blitz, "ruy-lopez", 3),
+        (&adam, Speed::Rapid, "caro-kann-defense", 2),
+        (&adam, Speed::Blitz, "french-defense", 3),
+    ] {
+        trainer.set_shown(account, Some(speed)).unwrap();
+        let all = shown_games(&trainer).all;
+        assert_eq!(all.games, games as usize);
+        let openings: Vec<_> = all
+            .openings
+            .iter()
+            .map(|opening| (opening.id.as_deref(), opening.games))
+            .collect();
+        assert_eq!(openings, [(Some(id), games)]);
+    }
+}
+
+/// The day after a Line is learned in `trained_in_italian`.
+const AFTER: &str = "2026-01-31T00:00:00Z";
+
+/// So many games in the Italian Game from `first`, with `moves` in all but
+/// `stayed` of them.
+fn italian(first: &str, stayed: usize, games: usize, moves: &str) -> Vec<FetchedGame> {
+    let mut italian = hourly(Speed::Rapid, games as i64, first);
+    for (number, game) in italian.iter_mut().enumerate() {
+        game.side = ITALIAN.0;
+        game.moves = if number < stayed { ITALIAN.1 } else { moves }.into();
+    }
+    italian
+}
+
+const LEFT_BY_PLAYER: &str = "e4 e5 Nf3 Nc6 Bc4 Bc5 h4 h5";
+const LEFT_BY_OPPONENT: &str = "e4 e5 Nf3 Nc6 Bc4 a5 h4 h5";
+
+/// Where the player stands in the Italian Game with these games, when the first
+/// Line was learned on 2026-01-30 and another later.
+fn trained_in_italian(games: Vec<FetchedGame>) -> TrainedStanding {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    learn(&mut trainer, "italian-giuoco-pianissimo");
+    setup.calendar.advance(5);
+    learn(&mut trainer, "italian-polerio");
+    setup.calendar.advance(5);
+    let zoe = lichess("zoe");
+    trainer.add_account(&zoe).unwrap();
+    check(&mut trainer, &zoe, games);
+    let trained = trainer.dashboard().unwrap().trained;
+    let [Trained { what, standing }] = &trained[..] else {
+        panic!("not one row: {trained:?}");
+    };
+    let italian = TrainedIn::Opening {
+        id: "italian-game".into(),
+        name: "Italian Game".into(),
+        side: Side::White,
+    };
+    assert_eq!(*what, italian);
+    standing.clone()
+}
+
+fn share(right: u32, of: u32) -> Share {
+    Share { right, of }
+}
+
+fn compared(before: Share, now: Share, change: Change) -> TrainedStanding {
+    TrainedStanding::Compared {
+        before,
+        now,
+        change,
+    }
+}
+
+#[test]
+fn staying_in_the_lines_is_compared_with_before_they_were_learned() {
+    for (before, now, change) in [
+        (3, 7, Change::Better),
+        (3, 6, Change::NoClearChange),
+        (6, 3, Change::NoClearChange),
+        (7, 3, Change::Lower),
+    ] {
+        let mut games = italian(BEFORE, before, 10, LEFT_BY_PLAYER);
+        games.extend(italian(AFTER, now, 10, LEFT_BY_PLAYER));
+        let expected = compared(share(before as u32, 10), share(now as u32, 10), change);
+        assert_eq!(trained_in_italian(games), expected);
+    }
+}
+
+#[test]
+fn the_opponent_leaving_first_is_not_held_against_the_player() {
+    let mut games = italian(BEFORE, 0, 10, LEFT_BY_PLAYER);
+    games.extend(italian(AFTER, 0, 10, LEFT_BY_OPPONENT));
+    let expected = compared(share(0, 10), share(10, 10), Change::Better);
+    assert_eq!(trained_in_italian(games), expected);
+}
+
+#[test]
+fn games_of_every_account_and_speed_count_for_an_opening() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    learn(&mut trainer, "italian-giuoco-pianissimo");
+    setup.calendar.advance(5);
+    let (zoe, adam) = (lichess("zoe"), lichess("adam"));
+    trainer.add_account(&zoe).unwrap();
+    trainer.add_account(&adam).unwrap();
+    let mut games = italian(BEFORE, 1, 10, LEFT_BY_PLAYER);
+    games.extend(italian(AFTER, 4, 5, LEFT_BY_PLAYER));
+    check(&mut trainer, &zoe, games);
+    let mut blitz = italian(AFTER, 5, 5, LEFT_BY_PLAYER);
+    blitz.iter_mut().for_each(|game| game.speed = Speed::Blitz);
+    check(&mut trainer, &adam, blitz);
+
+    trainer.set_shown(&zoe, Some(Speed::Rapid)).unwrap();
+    let trained = trainer.dashboard().unwrap().trained;
+    let expected = compared(share(1, 10), share(9, 10), Change::Better);
+    assert_eq!(trained[0].standing, expected);
+    trainer.set_shown(&adam, Some(Speed::Blitz)).unwrap();
+    assert_eq!(trainer.dashboard().unwrap().trained, trained);
+}
+
+#[test]
+fn the_day_the_line_was_learned_counts_on_neither_side() {
+    let mut games = italian("2026-01-29T14:00:00Z", 10, 10, LEFT_BY_PLAYER);
+    games.extend(italian("2026-01-30T00:00:00Z", 0, 24, LEFT_BY_PLAYER));
+    games.extend(italian(AFTER, 10, 10, LEFT_BY_PLAYER));
+    let expected = compared(share(10, 10), share(10, 10), Change::NoClearChange);
+    assert_eq!(trained_in_italian(games), expected);
+}
+
+#[test]
+fn an_opening_needs_10_games_on_each_side() {
+    let sides = |before, now| {
+        let mut games = italian(BEFORE, 0, before, LEFT_BY_PLAYER);
+        games.extend(italian(AFTER, 8, now, LEFT_BY_PLAYER));
+        trained_in_italian(games)
+    };
+    let waiting = TrainedStanding::Waiting { have: 9, need: 10 };
+    assert_eq!(sides(10, 9), waiting);
+    assert_eq!(sides(9, 9), waiting);
+    let only_now = TrainedStanding::OnlyNow { now: share(8, 10) };
+    assert_eq!(sides(9, 10), only_now);
+}
+
+const MATE: &str = "2kr1b1r/p1p2pp1/2pqb3/7p/3N2n1/2NPB3/PPP2PPP/R2Q1RK1 w - - 2 13,d4e6 d6h2";
+
+/// Where the player stands with mate in one after these tries, as the number of
+/// the Exercise and whether it was right. The Beginner Exercises are 0 to 59, and
+/// the Improving ones 60 to 119.
+fn trained_in_mate(tries: &[(usize, bool)]) -> Vec<TrainedStanding> {
+    let setup = Setup::new();
+    let rows = |ids: std::ops::Range<usize>| {
+        let rows: Vec<_> = ids.map(|id| format!("{id},{MATE}")).collect();
+        rows.join("\n")
+    };
+    let (beginner, improving) = (rows(0..60), rows(60..120));
+    let file = |level, rows| ExerciseFile {
+        motif: Motif::MateInOne,
+        level,
+        rows,
+    };
+    let content = Content {
+        exercises: &[
+            file(Level::Beginner, &beginner),
+            file(Level::Improving, &improving),
+        ],
+        ..Content::default()
+    };
+    let environment = setup.calendar.environment(&setup.database);
+    let trainer = Trainer::with_content(environment, content).unwrap();
+    for (id, is_right) in tries {
+        add_try(&setup, "mate-in-one", &id.to_string(), 0, *is_right, 1000);
+    }
+    let trained = trainer.dashboard().unwrap().trained;
+    let standing = |it: Trained| {
+        let mate = Motif::MateInOne;
+        assert_eq!(it.what, TrainedIn::Motif { motif: mate });
+        it.standing
+    };
+    trained.into_iter().map(standing).collect()
+}
+
+/// A first try at an Exercise so many days before 2026-01-30.
+fn add_try(setup: &Setup, motif: &str, id: &str, days_ago: u32, is_right: bool, millis: u32) {
+    let connection = rusqlite::Connection::open(&setup.database).unwrap();
+    connection
+        .execute(
+            "INSERT INTO exercise_try (exercise_id, motif, tried_on, is_right, millis)
+             VALUES (?1, ?2, date('2026-01-30', ?3), ?4, ?5)",
+            (id, motif, format!("-{days_ago} days"), is_right, millis),
+        )
+        .unwrap();
+}
+
+/// Tries at so many different Exercises, the first `right` of them right.
+fn tries(first: usize, right: usize, count: usize) -> Vec<(usize, bool)> {
+    (0..count).map(|it| (first + it, it < right)).collect()
+}
+
+#[test]
+fn a_motif_compares_the_first_20_exercises_with_the_latest_20() {
+    for (now, change) in [(16, Change::Better), (15, Change::NoClearChange)] {
+        let mut all = tries(0, 11, 20);
+        // Those between count on neither side.
+        all.extend(tries(20, 0, 10));
+        all.extend(tries(30, now, 20));
+        let expected = compared(share(11, 20), share(now as u32, 20), change);
+        assert_eq!(trained_in_mate(&all), [expected]);
+    }
+    let waiting = TrainedStanding::Waiting { have: 39, need: 40 };
+    assert_eq!(trained_in_mate(&tries(0, 39, 39)), [waiting]);
+}
+
+#[test]
+fn an_exercise_that_returns_counts_only_the_first_time() {
+    let mut all = tries(0, 0, 20);
+    all.extend(tries(0, 20, 20));
+    let waiting = TrainedStanding::Waiting { have: 20, need: 40 };
+    assert_eq!(trained_in_mate(&all), [waiting]);
+    all.extend(tries(20, 0, 20));
+    all.extend(tries(20, 20, 20));
+    let expected = compared(share(0, 20), share(0, 20), Change::NoClearChange);
+    assert_eq!(trained_in_mate(&all), [expected]);
+}
+
+#[test]
+fn exercises_of_another_level_do_not_count() {
+    let mut all = tries(60, 40, 40);
+    assert_eq!(trained_in_mate(&all), []);
+    all.extend(tries(0, 1, 1));
+    let waiting = TrainedStanding::Waiting { have: 1, need: 40 };
+    assert_eq!(trained_in_mate(&all), [waiting]);
+}
+
+#[test]
+fn all_right_both_times_is_no_change() {
+    let expected = compared(share(20, 20), share(20, 20), Change::NoClearChange);
+    assert_eq!(trained_in_mate(&tries(0, 40, 40)), [expected]);
+
+    let mut all = tries(0, 0, 20);
+    all.extend(tries(20, 20, 20));
+    let expected = compared(share(0, 20), share(20, 20), Change::Better);
+    assert_eq!(trained_in_mate(&all), [expected]);
+}
+
+/// Beginner Exercises that ship in the app.
+const MATE_IN_ONE: &str = "000rZ";
+const MATE_IN_TWO: &str = "00Cfq";
+const FORK: &str = "00BNd";
+
+#[test]
+fn what_was_trained_most_lately_comes_first() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let order = |trainer: &Trainer| -> Vec<String> {
+        let trained = trainer.dashboard().unwrap().trained;
+        let name = |it: Trained| match it.what {
+            TrainedIn::Opening { id, .. } => id,
+            TrainedIn::Motif { motif } => motif.name().into(),
+        };
+        trained.into_iter().map(name).collect()
+    };
+    let minutes = |count: u32| count * 60_000;
+    // Without any time they keep their order, whichever was learned first.
+    learn(&mut trainer, "caro-kann-advance");
+    learn(&mut trainer, "italian-giuoco-pianissimo");
+    add_try(&setup, "fork", FORK, 0, true, 0);
+    add_try(&setup, "mate-in-two", MATE_IN_TWO, 0, true, 0);
+    add_try(&setup, "your-games", "1", 0, true, minutes(1));
+    let (italian, caro_kann) = ("italian-game", "caro-kann-defense");
+    let expected = [italian, caro_kann, "mate-in-two", "fork"];
+    assert_eq!(order(&trainer), expected);
+
+    // The 30 days have today in them.
+    add_try(&setup, "mate-in-two", MATE_IN_TWO, 30, true, minutes(1));
+    add_try(&setup, "mate-in-two", MATE_IN_TWO, 31, true, minutes(1));
+    add_try(&setup, "fork", FORK, 29, true, 1);
+    let expected = ["fork", italian, caro_kann, "mate-in-two"];
+    assert_eq!(order(&trainer), expected);
+
+    // Lines and Snapshots both count for an Opening.
+    let connection = rusqlite::Connection::open(&setup.database).unwrap();
+    connection
+        .execute_batch(
+            "INSERT INTO line_try (line_id, completed_on, mode, is_retry, wrong_moves, millis)
+             VALUES ('caro-kann-exchange', '2026-01-30', 'practice', 0, 0, 100000);
+             INSERT INTO snapshot_try (opening_id, position, tried_on, is_right, millis)
+             VALUES ('caro-kann-defense', '', '2026-01-30', 1, 50000),
+                    ('italian-game', '', '2026-01-30', 1, 32400000)",
+        )
+        .unwrap();
+    // The Snapshot was left open for nine hours, and counts two minutes.
+    let expected = [caro_kann, italian, "fork", "mate-in-two"];
+    assert_eq!(order(&trainer), expected);
+
+    // So were these. Two minutes count for each move the player finds.
+    add_try(&setup, "mate-in-one", MATE_IN_ONE, 0, true, minutes(540));
+    add_try(&setup, "mate-in-two", MATE_IN_TWO, 0, true, minutes(540));
+    let expected = ["mate-in-two", caro_kann, italian, "mate-in-one", "fork"];
+    assert_eq!(order(&trainer), expected);
 }

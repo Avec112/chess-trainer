@@ -4,6 +4,8 @@ use std::f64::consts::LN_10;
 
 use serde::Serialize;
 
+use crate::Share;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Change {
@@ -32,6 +34,19 @@ pub(crate) fn strength_z(before: &[(u32, f64)], since: &[(u32, f64)]) -> f64 {
     let (before, before_error) = strength(before);
     let (since, since_error) = strength(since);
     (since - before) / before_error.hypot(since_error)
+}
+
+/// `z` for two shares, neither of them of nothing. The uncertainty is from both
+/// groups together, so that it is not 0 when all are right in one of them.
+pub(crate) fn share_z(before: Share, now: Share) -> f64 {
+    let [before_right, before_of, now_right, now_of] =
+        [before.right, before.of, now.right, now.of].map(f64::from);
+    let p = (before_right + now_right) / (before_of + now_of);
+    let variance = p * (1.0 - p) * (1.0 / before_of + 1.0 / now_of);
+    if variance == 0.0 {
+        return 0.0;
+    }
+    (now_right / now_of - before_right / before_of) / variance.sqrt()
 }
 
 /// The rating that best explains the results, and its uncertainty.

@@ -56,6 +56,15 @@ impl Motif {
         }
     }
 
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|motif| motif.name() == name)
+    }
+
+    /// How many moves the player finds in an Exercise.
+    pub(crate) fn moves_to_find(self) -> usize {
+        self.solution_length().div_ceil(2)
+    }
+
     /// How many moves the solution has, the opponent's reply included.
     fn solution_length(self) -> usize {
         match self {

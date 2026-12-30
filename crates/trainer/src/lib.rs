@@ -42,9 +42,10 @@ pub use comparison::Change;
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 pub use course::AgainstE4;
 use course::Course;
-use dashboard::AccountGames;
+use dashboard::{AccountGames, Log};
 pub use dashboard::{
-    Dashboard, GameCharts, Loss, Progressed, RatingChange, RatingPoint, ShownGames,
+    Dashboard, GameCharts, Loss, Progressed, RatingChange, RatingPoint, Share, ShownGames, Trained,
+    TrainedIn, TrainedStanding,
 };
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
@@ -56,11 +57,11 @@ use fetching::{CHECK_WAIT, KeptMonth, OLDER_WAIT, is_over, month_of, opens_in, z
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
-use games::Training;
 pub use games::{
     Game, GameCounts, GameReport, GameResult, KeptAccount, OpeningAdvice, OpeningInGames, Results,
     UnusedOpening, YourGames,
 };
+use games::{Sorted, Training};
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 pub use names::opening_name;
@@ -1119,8 +1120,35 @@ impl Trainer {
             began_on: began_on.to_string(),
             today: now.date().to_string(),
             shown: ShownGames::new(&self.openings, &kept, &sorted, chosen, began_on, &now),
+            trained: self.trained(&sorted, now.date())?,
             accounts: kept.into_iter().map(|(account, _)| account).collect(),
         })
+    }
+
+    fn trained(
+        &self,
+        sorted: &[Option<Sorted>],
+        today: Date,
+    ) -> Result<Vec<Trained>, TrainerError> {
+        let ids = |motif| {
+            let exercises = self.exercises(motif)?.into_iter();
+            Ok((motif, exercises.map(|it| it.id.as_str()).collect()))
+        };
+        let motifs = Motif::ALL.into_iter().filter(|&it| it != Motif::YourGames);
+        let log = Log {
+            lines: self.storage.line_tries()?,
+            snapshots: self.storage.snapshot_tries()?,
+            exercises: self.storage.exercise_tries()?,
+        };
+        Ok(dashboard::trained(
+            &self.openings,
+            self.plan()?.page_order(),
+            motifs.map(ids).collect::<Result<_, TrainerError>>()?,
+            &self.storage.learned_on()?,
+            sorted,
+            &log,
+            today,
+        ))
     }
 
     /// Remembers what the player chose to see. Without a Speed, the one with the

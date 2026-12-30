@@ -91,7 +91,7 @@ pub(crate) const WRONG_MOVES_BEFORE_ARROW: u32 = 3;
 
 /// The most a pause between two moves counts, so that an app left open does not
 /// become hours of training. An estimate.
-const LONGEST_PAUSE_MILLIS: i64 = 120_000;
+pub(crate) const LONGEST_PAUSE_MILLIS: i64 = 120_000;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
