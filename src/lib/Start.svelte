@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import CheckQuestion from "./CheckQuestion.svelte";
+  import Dashboard from "./Dashboard.svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
@@ -12,10 +13,12 @@
     onexercises: (request: ExerciseRequest) => void;
     /** Opens the Basics. Only for beginners. */
     onbasics?: () => void;
+    /** Called when the player wants to add an Account. */
+    onaccounts: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { screen, onstart, onexercises, onbasics, onfail }: Props = $props();
+  let { screen, onstart, onexercises, onbasics, onaccounts, onfail }: Props = $props();
 
   let question = $state.raw<AskedAccount[] | null>(null);
   let heading = $state<HTMLElement>();
@@ -33,7 +36,7 @@
   const isDue = $derived(screen.dueLines + screen.dueExercises > 0);
 </script>
 
-<section class="scrolls">
+<section class="page">
   {#if question}<CheckQuestion {question} onanswered={removeQuestion} {onfail} />{/if}
   {#if isDue}
     <h1 tabindex="-1" bind:this={heading}>{text.dueCount(screen.dueLines, screen.dueExercises)}</h1>
@@ -74,26 +77,17 @@
   </div>
   {#if suggestion}<p class="from">{text.suggestedFrom(suggestion.openingName)}</p>{/if}
   {#if onbasics}<button class="link basics" onclick={onbasics}>{text.readBasics}</button>{/if}
+  <Dashboard {screen} {onaccounts} {onfail} />
 </section>
 
 <style>
   section {
-    grid-column: 2 / -1;
-    align-self: center;
-    justify-self: center;
-    box-sizing: border-box;
-    max-width: calc(30em + 18px);
-    /* With the question, there may be more than a low window has room for. */
-    max-height: 100%;
-    padding-bottom: 10vh;
     /* Room for the outlines, which would be cut off at the edge. */
     padding-left: 4px;
   }
 
   h1 {
-    margin: 0 0 8px;
-    font-size: 32px;
-    line-height: 1.25;
+    margin-bottom: 8px;
   }
 
   p {
@@ -101,6 +95,7 @@
     font-size: 18px;
     color: var(--muted);
   }
+
   .from {
     margin: 8px 0 0;
     font-size: 14px;

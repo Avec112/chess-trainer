@@ -1,8 +1,10 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import CheckControls from "./CheckControls.svelte";
   import { run } from "./engine.svelte";
   import { takeLostFocus } from "./focus";
-  import { cancel, check, fetchOlder, games, keyOf } from "./games.svelte";
+  import FetchOlder from "./FetchOlder.svelte";
+  import { check, games, keyOf } from "./games.svelte";
   import GameSelection from "./GameSelection.svelte";
   import OpeningPreview from "./OpeningPreview.svelte";
   import { openingPreview } from "./preview.svelte";
@@ -25,12 +27,11 @@
   let { onstart, onopen, onall, onturningpoints, onaccounts, onfail }: Props = $props();
 
   let yours = $state.raw<trainer.YourGames | null>(null);
-  let checkButton = $state<HTMLButtonElement>();
+  let controls = $state<CheckControls>();
   /** The question asked last, so that a slow answer cannot replace a newer one, or a newer choice. */
   let asked = 0;
   const preview = openingPreview();
 
-  const progress = $derived(games.progress === "starting" ? null : games.progress);
   const isFetching = $derived(games.progress !== null);
   /** A run in Turning Points looks for new games first. */
   const isRunFetching = $derived(run.progress === "starting" || run.progress?.games === 0);
@@ -43,7 +44,6 @@
   );
   /** Until one of them may be checked. */
   const checkOpensIn = $derived(chosen.length > 0 ? Math.min(...chosen.map((kept) => kept.checkOpensIn)) : 0);
-  const canCheck = $derived(!isFetching && chosen.length > 0 && checkOpensIn === 0);
   const report = $derived(yours?.report);
   const groups = $derived(
     (Object.keys(text.groups) as trainer.RegisterGroup[])
@@ -65,7 +65,7 @@
       yours = current;
       await tick();
       // Such as Fetch older games, when there are no more.
-      if (!focused?.isConnected) checkButton?.focus();
+      if (!focused?.isConnected) controls?.focus();
     } catch (error) {
       onfail(error);
     }
@@ -108,13 +108,6 @@
     return keptFrom === null ? reason : `${reason} (${kept})`;
   }
 
-  async function stop() {
-    await cancel(onfail);
-    // The button that had the focus is about to disappear.
-    await tick();
-    checkButton?.focus();
-  }
-
   function train(id: string, lineToLearn: string | null) {
     onstart(
       lineToLearn
@@ -147,63 +140,25 @@
           />
           <p>{text.yourGamesHint}</p>
           <ul class="accounts">
-            {#each yours.accounts as kept, index (keyOf(kept.account))}
+            {#each yours.accounts as kept (keyOf(kept.account))}
               <li>
                 <span class="state">
                   <span class="name">{kept.account.username}</span>
                   {text.sites[kept.account.site]}: {stateOf(kept)}
-                  {#if kept.canFetchOlder && kept.olderOpensIn > 0 && !isFetching}
-                    <span id="older-{index}" class="wait">{text.olderOpens(kept.olderOpensIn)}</span>
-                  {/if}
                 </span>
-                {#if kept.canFetchOlder}
-                  <button
-                    aria-label={text.fetchOlderGamesOf(kept.account)}
-                    aria-disabled={isFetching || kept.olderOpensIn > 0}
-                    aria-describedby="older-{index} fetching"
-                    onclick={() => kept.olderOpensIn === 0 && fetchOlder(kept.account, onfail)}
-                  >
-                    {text.fetchOlderGames}
-                  </button>
-                {/if}
+                <FetchOlder {kept} {onfail} />
               </li>
             {/each}
           </ul>
-          <div class="controls">
-            <!-- Not disabled, so it keeps the focus. -->
-            <button
-              class={{ primary: yours.accounts.every(({ keptFrom }) => keptFrom === null) }}
-              aria-disabled={!canCheck}
-              aria-describedby="unticked check-opens fetching"
-              bind:this={checkButton}
-              onclick={() => canCheck && check(onfail)}
-            >
-              {isFetching ? text.checkingGames : text.checkNow}
-            </button>
-            {#if isFetching}<button onclick={stop}>{text.cancel}</button>{/if}
-            <span id="unticked" class="reason" role="status">
-              {unticked.map((group) => text.nothingTicked[group]).join(" ")}
-            </span>
-            {#if checkOpensIn > 0 && !isFetching}
-              <span id="check-opens" class="reason">{text.checkOpens(checkOpensIn)}</span>
-            {/if}
-          </div>
-          <p id="fetching" class="visually-hidden" role="status">
-            {progress ? text.fetchingGames(progress.account) : ""}
-          </p>
-          {#if progress}
-            <div class="working">
-              <!-- Without a value it only shows that something goes on, as nobody knows how many are new. A new one, since a value cannot be taken back. -->
-              {#key progress.mostGames}
-                <progress
-                  aria-label={text.fetchingGames(progress.account)}
-                  max={progress.mostGames}
-                  value={progress.mostGames === null ? undefined : progress.games}
-                ></progress>
-              {/key}
-              <span aria-hidden="true">{text.fetchedGames(progress.account, progress.games)}</span>
-            </div>
-          {/if}
+          <CheckControls
+            canCheck={chosen.length > 0 && checkOpensIn === 0}
+            {checkOpensIn}
+            isPrimary={yours.accounts.every(({ keptFrom }) => keptFrom === null)}
+            note={unticked.map((group) => text.nothingTicked[group]).join(" ")}
+            oncheck={() => check(onfail)}
+            {onfail}
+            bind:this={controls}
+          />
         {/if}
       </div>
       {#if report && (report.games > 0 || chosen.some(({ keptFrom }) => keptFrom))}
@@ -343,20 +298,6 @@
   /* The button goes below it when there is little room. */
   .state {
     flex: 1 1 16em;
-  }
-
-  .wait {
-    display: block;
-  }
-
-  .accounts button {
-    padding: 6px 12px;
-    font-size: 14px;
-  }
-
-  .reason {
-    align-self: center;
-    color: var(--muted);
   }
 
   .name {

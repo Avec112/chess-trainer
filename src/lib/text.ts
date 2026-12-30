@@ -1,6 +1,6 @@
 import { numbered, numberedLine, stepOf } from "./notation";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, AgainstE4, Amount, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Piece, PlayedInGame, RegisterGroup, Score, Side, Site, Speed, Tactic, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, AgainstE4, Amount, Change, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Piece, PlayedInGame, Progressed, RatingChange, RatingPoint, RegisterGroup, Score, Side, Site, Speed, Tactic, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -392,6 +392,37 @@ export const text = {
     const checked = checkedDaysAgo === null ? "" : `, checked ${daysAgo(checkedDaysAgo)}`;
     return `${countOfGames(games)} since ${dayName(from)}${checked}`;
   },
+  dashboardAccountNeeded: "Add your account on Lichess or Chess.com to see whether you do better in your games.",
+  account: "Account",
+  speed: "Speed",
+  accountChecked: (days: number) => `Checked ${daysAgo(days)}`,
+  sinceYouBegan: (day: string, answer: Progressed): string =>
+    `Since you began on ${dayName(day)}: ${answer.kind === "compared" ? text.changes[answer.change] : "too early to say"}`,
+  changes: {
+    better: "better",
+    looksBetter: "looks better, but not certain yet",
+    noClearChange: "no clear change",
+    looksLower: "looks lower, but not certain yet",
+    lower: "lower",
+  } satisfies Record<Change, string>,
+  inYourGames: "In your games",
+  gamesSinceYouBegan: (games: number, of: number) => `${games} of ${of} games since you began`,
+  nothingBefore: (games: number, of: number) =>
+    `There ${games === 1 ? "is" : "are"} ${countOfGames(games)} from before you began, and it takes ${of}. So there is nothing to compare with.`,
+  olderMayHelp: "Older games may help.",
+  ratingChange: ({ before, now, games }: RatingChange) => `Rating ${before} → ${now}, ${countOfGames(games)}`,
+  rating: "Rating",
+  ratingOnDay: ({ day, rating }: RatingPoint) => `${dayName(day)}: ${rating}`,
+  ratingPeriod: "Period of the chart",
+  ratingsFromBefore: "From 6 months before",
+  allRatings: "All",
+  youBegan: "You began",
+  asTable: "The numbers as a table",
+  day: "Day",
+  dayName,
+  howDoWeKnow: "How do we know?",
+  howWeKnow:
+    'The word does not come from the rating, which goes up and down by itself. It compares your results against the ratings of your opponents, in up to 100 games before you began and up to 100 since. "Better" means that chance alone rarely gives so large a difference, about 1 time in 20. If you look every day, you will meet it by chance more often. A real gain often takes more than 60 games to show. It does not tell what made the difference.',
   focusOn: "Focus on",
   oftenLeft: (left: number, games: number, move: number) =>
     `You left the lines first in ${left} of ${countOfGames(games)}, most often at move ${move}.`,

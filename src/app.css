@@ -107,6 +107,10 @@
   /* The Levels of the Openings, with --success for Beginner. The same in every theme. */
   --improving: #7fb4ff;
   --experienced: #cba6ff;
+  /* Results. Not green and red, so that color-blind players can tell them apart. At least 3 to 1 on every surface. */
+  --won: #4f94ea;
+  --drawn: #b0b0b0;
+  --lost: #d68400;
   /* What is --surface inside a box, which has that color itself. */
   --raised: color-mix(in srgb, var(--surface), var(--text) 6%);
   color-scheme: dark;
@@ -119,6 +123,9 @@
 [data-theme$="-light"] {
   --improving: #1d5fc4;
   --experienced: #6b35b0;
+  --won: #1f62c8;
+  --drawn: #6a6a6e;
+  --lost: #b85c00;
   /* A darker one would give the colored text too little contrast. */
   --raised: var(--background);
   color-scheme: light;

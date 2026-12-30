@@ -390,6 +390,7 @@
         onstart={startSession}
         onexercises={(request) => (requestedExercises = request)}
         onbasics={level === "beginner" ? () => open("basics") : undefined}
+        onaccounts={() => open("accounts")}
         onfail={fail}
       />
     {/if}
