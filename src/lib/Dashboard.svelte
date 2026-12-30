@@ -161,6 +161,8 @@
         <span class="muted">
           {kept.keptFrom === null ? text.notFetched : text.keptGames(kept.games, kept.keptFrom, null)}
         </span>
+        <!-- Without games there is no answer below to offer it. -->
+        {#if kept.games === 0 && mayFetchOlder}<FetchOlder {kept} {onfail} />{/if}
       </div>
     {:else}
       <p>{text.dashboardAccountNeeded}</p>
@@ -280,6 +282,7 @@
     display: flex;
     flex-basis: 100%;
     flex-wrap: wrap;
+    align-items: center;
     gap: 4px 20px;
   }
 
