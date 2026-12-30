@@ -71,9 +71,9 @@ pub struct TrainedDay {
 pub struct Played {
     /// The oldest first.
     pub days: Vec<PlayedDay>,
-    /// Days outside of this may have games that are not fetched: the latest
-    /// `kept_from` of the Accounts with games kept, and the latest day one of
-    /// them was checked.
+    /// The day `from`, and days before it or after `to`, may have games that
+    /// are not fetched: the latest `kept_from` of the Accounts with games kept,
+    /// and the latest day one of them was checked.
     pub from: String,
     pub to: String,
 }

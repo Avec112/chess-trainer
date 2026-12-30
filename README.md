@@ -80,7 +80,7 @@ For this, the app contacts the two sites only when you choose **Find my level**.
 - It says "better" or "lower" only when chance alone rarely gives so large a difference, about 1 time in 20. A smaller one "looks better" or "looks lower, but not certain yet", or is "no clear change".
 - With fewer than 30 games in one of the groups, it is too early to say.
 
-**In what you have trained** compares by the same limits. For an opening: how often you did not leave its lines first, before and after you learned one of them, with at least 10 games each. These are the games of all your accounts and speeds. For exercises: how many you got right the first time you met them, among your first 20 and your latest 20 at your level, once you have met 40.
+**In what you have trained** compares by the same limits, but only a clear difference gets a word: a smaller one is "no clear change", never "looks better" or "looks lower". For an opening: how often you did not leave its lines first, before and after you learned one of them, with at least 10 games each. These are the games of all your accounts and speeds. For exercises: how many you got right the first time you met them, among your first 20 and your latest 20 at your level, once you have met 40.
 
 The rest of the page shows your openings and how you lose, the days you trained and played, and how your training was split over the last 30 days. The app never says that training was the cause of a change.
 

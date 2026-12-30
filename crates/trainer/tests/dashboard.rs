@@ -378,6 +378,21 @@ fn the_word_follows_the_results() {
 }
 
 #[test]
+fn a_draw_counts_as_half_a_win() {
+    let mut games = results(BEFORE, 0, 100, 1000);
+    games
+        .iter_mut()
+        .for_each(|game| game.result = GameResult::Drawn);
+    games.extend(results(SINCE, 50, 100, 1000));
+    let expected = Progressed::Compared {
+        change: Change::NoClearChange,
+        before: 100,
+        since: 100,
+    };
+    assert_eq!(answer(games), expected);
+}
+
+#[test]
 fn the_word_does_not_follow_the_rating() {
     let mut games = results(BEFORE, 50, 100, 1000);
     let mut since = results(SINCE, 50, 100, 1000);

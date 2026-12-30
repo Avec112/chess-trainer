@@ -40,7 +40,13 @@
 <section class="page">
   {#if question}<CheckQuestion {question} onanswered={removeQuestion} {onfail} />{/if}
   {#if isDue}
-    <h1 tabindex="-1" bind:this={heading} {@attach takeLostFocus}>{text.dueCount(screen.dueLines, screen.dueExercises)}</h1>
+    <h1
+      tabindex="-1"
+      bind:this={heading}
+      {@attach takeLostFocus}
+    >
+      {text.dueCount(screen.dueLines, screen.dueExercises)}
+    </h1>
     <p>{text.dueHint(screen.dueLines, screen.dueExercises)}</p>
   {:else if screen.learnedLines === 0}
     <h1 tabindex="-1" bind:this={heading} {@attach takeLostFocus}>{text.welcome}</h1>
