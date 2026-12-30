@@ -67,11 +67,26 @@ The app has three levels, by the Lichess rating of the opponents you meet: **Beg
 
 Under **Settings > Level > Which level am I?**, you can add your accounts on Lichess and Chess.com and let the app find your level from your blitz or rapid ratings.
 
-For this, the app contacts the two sites only when you choose **Find my level**. It sends them your usernames, and its own name, version and web address, and they see your IP address. The usernames are stored on your computer, and the ratings it finds this way are not stored. The accounts are also used for [your games](#your-games), which the app can look for by itself.
+For this, the app contacts the two sites only when you choose **Find my level**. It sends them your usernames, and its own name, version and web address, and they see your IP address. The usernames are stored on your computer, and the ratings it finds this way are not stored. The accounts are also used for [Today](#today) and [your games](#your-games), which the app can look for by itself.
+
+### Today
+
+**Today**, the first page, tells what is due, and whether you do better since you began to train. For your games it needs an account on Lichess or Chess.com, added as above. Everything is worked out on your computer, from your training and the games the app keeps.
+
+**In your games** is about one account and one speed at a time, since ratings of different sites and speeds cannot be added together. You choose which at the top. Your rating is shown, but the word in the heading does not come from it, since a rating goes up and down by itself:
+
+- The app compares up to 100 games from just before you began with up to 100 of the latest since.
+- For each group, it finds the strength that best explains your results against the ratings of your opponents, and how uncertain that is.
+- It says "better" or "lower" only when chance alone rarely gives so large a difference, about 1 time in 20. A smaller one "looks better" or "looks lower, but not certain yet", or is "no clear change".
+- With fewer than 30 games in one of the groups, it is too early to say.
+
+**In what you have trained** compares by the same limits. For an opening: how often you did not leave its lines first, before and after you learned one of them, with at least 10 games each. These are the games of all your accounts and speeds. For exercises: how many you got right the first time you met them, among your first 20 and your latest 20 at your level, once you have met 40.
+
+The rest of the page shows your openings and how you lose, the days you trained and played, and how your training was split over the last 30 days. The app never says that training was the cause of a change.
 
 ### Your progress
 
-Your progress is stored only on your computer. That includes the day you began and, for each line you complete, the day, whether you learned or practiced it, your wrong moves and how long it took. The app does not show this log yet. **Settings > Reset progress** removes it.
+Your progress is stored only on your computer. That includes the day you began and, for each line you complete, the day, whether you learned or practiced it, your wrong moves and how long it took. [Today](#today) is made from this. **Settings > Reset progress** removes it, and you begin again that day.
 
 ### Basics
 
@@ -87,9 +102,9 @@ Your progress is stored only on your computer. That includes the day you began a
 
 The app asks the two sites for your rated games:
 
-- by itself, when it opens or you go to **Today**, at most once a day for each account with **Look for new games when the app opens** ticked under **Settings > Level > Which level am I?**. The first account you add is ticked, and later ones are not. If you had accounts before the app could do this, it asks you first
-- when you choose **Check now**, for the accounts you chose under **Which games**, with 10 minutes between
-- when you choose **Fetch older games**, with 1 minute between
+- by itself, when it opens or you go to **Today**, at most once a day for each account with **Look for new games when the app opens** ticked, there or under **Settings > Level > Which level am I?**. The first account you add is ticked, and later ones are not. If you had accounts before the app could do this, it asks you first
+- when you choose **Check now**, for the accounts you chose under **Which games**, or on **Today** for the account shown there, with 10 minutes between
+- when you choose **Fetch older games**, here or on **Today**, with 1 minute between
 - when you [go through games](#turning-points)
 
 It sends the same as when it finds your level, and which games it asks for. The first time, it fetches the last 12 months, the newest first, and stops after about 1000 games for each account. **Fetch older games** takes the 12 months before that, in the same way. Chess.com only gives whole months, so there it stops after the month that passes 1000. 1000 games from Lichess take two to three minutes. After that, it only asks for what may be new.
@@ -101,7 +116,7 @@ For each rated game of usual chess, at every speed, the app stores on your compu
 - the name of the opening, and all the moves
 - the address of the game. It leads to a page on the site that names your opponent
 
-It also stores when it last asked, how far back the games go, and which months it has from Chess.com. Your opponent's name, clocks, and what the site's engine says are not stored. Removing the account removes all of this. **Reset progress** does not.
+It also stores when it last asked, how far back the games go, which months it has from Chess.com, and which account and speed you chose to see on **Today**. Your opponent's name, clocks, and what the site's engine says are not stored. Removing the account removes all of this, except that speed. **Reset progress** does not.
 
 Use Chess Trainer between your games, never for help during one.
 

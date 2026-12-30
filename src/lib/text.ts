@@ -531,7 +531,7 @@ export const text = {
   score: "Score",
   fairPlay: "Fair play: use Chess Trainer between your games, never for help during one.",
   gamesPrivacy:
-    "The games come from Lichess and Chess.com. The app asks for them by itself only for the accounts you have ticked under Settings, at most once a day. Otherwise it asks when you choose Check now, Fetch older games or go through games. For each rated game it keeps when it ended, the speed, your side, the result, how it ended, both ratings, the opening, the moves and the address of the game. The address leads to a page that names your opponent. The name itself and the clocks are not stored. All of it is on your computer until you remove the account. Chess Trainer is not affiliated with Lichess or Chess.com.",
+    "The games come from Lichess and Chess.com. The app asks for them by itself only for the accounts you have ticked on Today or under Settings, at most once a day. Otherwise it asks when you choose Check now or Fetch older games, here or on Today, or go through games. For each rated game it keeps when it ended, the speed, your side, the result, how it ended, both ratings, the opening, the moves and the address of the game. The address leads to a page that names your opponent. The name itself and the clocks are not stored. All of it is on your computer until you remove the account. The account and speed you chose to see on Today are stored there too. Chess Trainer is not affiliated with Lichess or Chess.com.",
   turningPoints: "Turning points",
   turningPointsHint:
     "Positions from your own games where one move changed a lot, found by the chess engine Stockfish on your computer.",
@@ -794,7 +794,7 @@ export const text = {
   sameLevel: "You already use this level.",
   useLevel: "Use this level",
   accountsPrivacy:
-    "The app sends the usernames to the sites when you choose Find my level, Check now, Fetch older games or go through games. By itself, it does so only for the accounts you tick here, at most once a day. Removing an account also removes its games and turning points. The app is not affiliated with Lichess or Chess.com.",
+    "The app sends the usernames to the sites when you choose Find my level, Check now or Fetch older games, also on Today, or go through games. By itself, it does so only for the accounts you tick here or on Today, at most once a day. Removing an account also removes its games and turning points. The app is not affiliated with Lichess or Chess.com.",
   /**
    * Rounded from the tables by ChessGoals, updated in July 2026, for a Lichess blitz rating of 1090 and 1490.
    * They have no numbers for lower FIDE ratings.

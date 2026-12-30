@@ -116,6 +116,10 @@ _Avoid_: Mistake, blunder, inaccuracy, error
 The report on which openings the player plays and meets, made from the games in the **Selection** that are kept on their computer. It includes the positions where the player leaves the **Lines**, shown with each **Opening**. Also openings the app lacks are in it.
 _Avoid_: Statistics, analysis, game review
 
+**Dashboard**:
+The page called Today: what is **Due**, and whether the player does better since they began. It shows one **Account** and one **Speed** at a time, and never says that training was the cause.
+_Avoid_: Statistics, home, profile
+
 **Amount**:
 How much the player wants to learn: how many **Lines** the app suggests in each **Opening**. Every **Line** is taught to its end. **Openings** that share a place in the **Course** share that number too. The page counts what is learned against it. It follows the **Level** unless the player chooses otherwise.
 _Avoid_: Depth, limit
