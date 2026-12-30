@@ -5,7 +5,11 @@ use std::slice;
 use jiff::{Timestamp, ToSpan, Zoned, civil::Date};
 use serde::Serialize;
 
-use crate::{Account, FetchedGame, KeptAccount, Speed};
+use crate::{Account, Change, FetchedGame, GameResult, KeptAccount, Speed, comparison::strength_z};
+
+/// The fewest games on each side of `began_on` that are compared, and the most.
+const FEWEST: usize = 30;
+const NEWEST: usize = 100;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -29,6 +33,8 @@ pub struct ShownGames {
     pub speed: Option<Speed>,
     /// Those with kept games, in the order of `Speed::ALL`.
     pub speeds: Vec<Speed>,
+    /// `None` if no games are kept.
+    pub answer: Option<Progressed>,
     /// `None` if no game has a rating.
     pub rating: Option<RatingChange>,
     /// The last of each day, the oldest first.
@@ -36,6 +42,26 @@ pub struct ShownGames {
     /// Where the chart starts until the player asks for all: 6 months before
     /// `began_on`.
     pub ratings_from: String,
+}
+
+/// Whether the results are better since the player began.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Progressed {
+    /// Too few games from before the player began. Waiting does not help.
+    NothingBefore {
+        games: usize,
+        of: usize,
+    },
+    TooEarly {
+        games: usize,
+        of: usize,
+    },
+    Compared {
+        change: Change,
+        before: usize,
+        since: usize,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -88,6 +114,7 @@ impl ShownGames {
         let day = |game: &FetchedGame| game.ended_at.to_zoned(now.time_zone().clone()).date();
         let games = games.iter().filter(|game| Some(game.speed) == speed);
         let since = games.clone().filter(|game| day(game) >= began_on).count();
+        let answer = speed.map(|_| progressed(games.clone(), |game| day(game) >= began_on));
         let mut rated: Vec<_> = games
             .filter_map(|game| Some((day(game), game.rating?)))
             .collect();
@@ -109,10 +136,52 @@ impl ShownGames {
                 .into_iter()
                 .filter(|&speed| count(shown, speed, Timestamp::MIN) > 0)
                 .collect(),
+            answer,
             rating,
             ratings: rated.into_iter().rev().map(point).collect(),
             ratings_from: began_on.saturating_sub(6.months()).to_string(),
         })
+    }
+}
+
+/// Compares the results, never the player's rating, which goes up and down by
+/// itself. `games` are the newest first.
+fn progressed<'a>(
+    games: impl Iterator<Item = &'a FetchedGame>,
+    is_since: impl Fn(&FetchedGame) -> bool,
+) -> Progressed {
+    let (mut before, mut since) = (vec![], vec![]);
+    for game in games {
+        let Some(opponent) = game.opponent_rating else {
+            continue;
+        };
+        let score = match game.result {
+            GameResult::Won => 1.0,
+            GameResult::Drawn => 0.5,
+            GameResult::Lost => 0.0,
+        };
+        let group = if is_since(game) {
+            &mut since
+        } else {
+            &mut before
+        };
+        if group.len() < NEWEST {
+            group.push((opponent, score));
+        }
+    }
+    let of = FEWEST;
+    if before.len() < FEWEST {
+        let games = before.len();
+        Progressed::NothingBefore { games, of }
+    } else if since.len() < FEWEST {
+        let games = since.len();
+        Progressed::TooEarly { games, of }
+    } else {
+        Progressed::Compared {
+            change: Change::from_z(strength_z(&before, &since)),
+            before: before.len(),
+            since: since.len(),
+        }
     }
 }
 

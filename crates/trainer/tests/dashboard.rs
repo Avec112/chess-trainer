@@ -7,7 +7,8 @@ use std::path::PathBuf;
 use common::{Calendar, back_to_0_6_0, check, environment, fetched_game};
 use jiff::{SignedDuration, Timestamp, tz::TimeZone};
 use trainer::{
-    Account, Environment, FetchedGame, RatingChange, RatingPoint, ShownGames, Site, Speed, Trainer,
+    Account, Change, Environment, FetchedGame, GameResult, Progressed, RatingChange, RatingPoint,
+    ShownGames, Site, Speed, Trainer,
 };
 
 fn lichess(username: &str) -> Account {
@@ -95,6 +96,7 @@ fn without_games_the_first_account_is_shown() {
         account: zoe,
         speed: None,
         speeds: vec![],
+        answer: None,
         rating: None,
         ratings: vec![],
         ratings_from: "2025-07-30".into(),
@@ -293,4 +295,152 @@ fn a_database_from_0_6_0_gets_a_dashboard() {
     check(&mut trainer, &zoe, games);
     trainer.set_shown(&zoe, Some(Speed::Rapid)).unwrap();
     assert_eq!(shown(&trainer), (zoe, Some(Speed::Rapid)));
+}
+
+/// Before the player began, and since.
+const BEFORE: &str = "2026-01-10T00:00:00Z";
+const SINCE: &str = "2026-01-30T00:00:00Z";
+
+/// So many Rapid games from `first`, the first `wins` of them won and the rest
+/// lost, against opponents rated `opponent`.
+fn results(first: &str, wins: i64, games: i64, opponent: u32) -> Vec<FetchedGame> {
+    let mut results = hourly(Speed::Rapid, games, first);
+    for (number, game) in (0..).zip(&mut results) {
+        game.result = if number < wins {
+            GameResult::Won
+        } else {
+            GameResult::Lost
+        };
+        game.opponent_rating = Some(opponent);
+    }
+    results
+}
+
+/// The answer when the player began on 2026-01-30 and these are the games.
+fn answer(games: Vec<FetchedGame>) -> Progressed {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let zoe = lichess("zoe");
+    trainer.add_account(&zoe).unwrap();
+    setup.calendar.advance(30);
+    // One check takes less than a page of games.
+    for page in games.chunks(200) {
+        check(&mut trainer, &zoe, page.to_vec());
+        setup.calendar.advance(1);
+    }
+    trainer.set_shown(&zoe, Some(Speed::Rapid)).unwrap();
+    shown_games(&trainer).answer.unwrap()
+}
+
+/// The word for the results before and since, each as won games of all games.
+fn word(before: (i64, i64), since: (i64, i64)) -> Change {
+    let mut games = results(BEFORE, before.0, before.1, 1000);
+    games.extend(results(SINCE, since.0, since.1, 1000));
+    match answer(games) {
+        Progressed::Compared { change, .. } => change,
+        other => panic!("not compared: {other:?}"),
+    }
+}
+
+#[test]
+fn the_word_follows_the_results() {
+    let even = (50, 100);
+    for (before, since, expected) in [
+        (even, (62, 100), Change::Better),
+        (even, (61, 100), Change::LooksBetter),
+        (even, (58, 100), Change::LooksBetter),
+        (even, (57, 100), Change::NoClearChange),
+        (even, (43, 100), Change::NoClearChange),
+        (even, (42, 100), Change::LooksLower),
+        (even, (38, 100), Change::Lower),
+        ((30, 30), (30, 30), Change::NoClearChange),
+        ((0, 30), (30, 30), Change::Better),
+    ] {
+        assert_eq!(word(before, since), expected, "{before:?} then {since:?}");
+    }
+}
+
+#[test]
+fn the_word_does_not_follow_the_rating() {
+    let mut games = results(BEFORE, 50, 100, 1000);
+    let mut since = results(SINCE, 50, 100, 1000);
+    games.iter_mut().for_each(|game| game.rating = Some(900));
+    since.iter_mut().for_each(|game| game.rating = Some(1100));
+    games.extend(since);
+    let expected = Progressed::Compared {
+        change: Change::NoClearChange,
+        before: 100,
+        since: 100,
+    };
+    assert_eq!(answer(games), expected);
+}
+
+#[test]
+fn stronger_opponents_count() {
+    let mut games = results(BEFORE, 50, 100, 1000);
+    games.extend(results(SINCE, 50, 100, 1200));
+    let expected = Progressed::Compared {
+        change: Change::Better,
+        before: 100,
+        since: 100,
+    };
+    assert_eq!(answer(games), expected);
+}
+
+#[test]
+fn it_takes_30_games_on_each_side() {
+    let sides = |before, since| {
+        let mut games = results(BEFORE, 0, before, 1000);
+        games.extend(results(SINCE, 0, since, 1000));
+        answer(games)
+    };
+    let too_early = Progressed::TooEarly { games: 29, of: 30 };
+    assert_eq!(sides(30, 29), too_early);
+    let nothing = Progressed::NothingBefore { games: 29, of: 30 };
+    assert_eq!(sides(29, 30), nothing);
+    assert_eq!(sides(29, 29), nothing);
+    let compared = Progressed::Compared {
+        change: Change::NoClearChange,
+        before: 30,
+        since: 30,
+    };
+    assert_eq!(sides(30, 30), compared);
+}
+
+#[test]
+fn only_the_newest_100_count() {
+    let mut games = results("2025-12-01T00:00:00Z", 0, 100, 1000);
+    games.extend(results(BEFORE, 50, 100, 1000));
+    games.extend(results(SINCE, 50, 100, 1000));
+    let expected = Progressed::Compared {
+        change: Change::NoClearChange,
+        before: 100,
+        since: 100,
+    };
+    assert_eq!(answer(games), expected);
+}
+
+#[test]
+fn a_game_without_the_opponents_rating_does_not_count() {
+    let mut games = results(BEFORE, 15, 30, 1000);
+    games.extend(results(SINCE, 15, 30, 1000));
+    games.last_mut().unwrap().opponent_rating = None;
+    let expected = Progressed::TooEarly { games: 29, of: 30 };
+    assert_eq!(answer(games), expected);
+}
+
+#[test]
+fn a_player_who_began_before_any_game_has_nothing_to_compare_with() {
+    let games = results(SINCE, 50, 100, 1000);
+    let expected = Progressed::NothingBefore { games: 0, of: 30 };
+    assert_eq!(answer(games), expected);
+}
+
+#[test]
+fn the_games_of_another_speed_do_not_count() {
+    let mut games = results(BEFORE, 15, 30, 1000);
+    games.iter_mut().for_each(|game| game.speed = Speed::Blitz);
+    games.extend(results(SINCE, 15, 30, 1000));
+    let expected = Progressed::NothingBefore { games: 0, of: 30 };
+    assert_eq!(answer(games), expected);
 }

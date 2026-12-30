@@ -2,6 +2,7 @@
 //! sends player actions here and renders what comes back.
 
 mod account;
+mod comparison;
 mod content;
 mod course;
 mod dashboard;
@@ -37,11 +38,12 @@ use jiff::{SignedDuration, Timestamp, Zoned, civil::Date, tz::TimeZone};
 use serde::{Deserialize, Serialize};
 
 pub use account::{Account, Rating, Site, Speed, Suggestion};
+pub use comparison::Change;
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 pub use course::AgainstE4;
 use course::Course;
 use dashboard::AccountGames;
-pub use dashboard::{Dashboard, RatingChange, RatingPoint, ShownGames};
+pub use dashboard::{Dashboard, Progressed, RatingChange, RatingPoint, ShownGames};
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
     Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, ExercisesScreen, Motif,
