@@ -317,6 +317,10 @@ const MIGRATIONS: &[&str] = &[
      ALTER TABLE account DROP COLUMN counted_on;
      ALTER TABLE account DROP COLUMN counted_with;
      ALTER TABLE settings DROP COLUMN games_period",
+    // The Account and the Speed the player chose to see. No Account is marked
+    // until then. The mark goes away with the Account, since ids are used again.
+    "ALTER TABLE account ADD COLUMN is_shown INTEGER NOT NULL DEFAULT 0;
+     ALTER TABLE settings ADD COLUMN shown_speed TEXT",
 ];
 
 pub(crate) struct Storage {
@@ -352,6 +356,13 @@ impl Storage {
             [today.to_string()],
         )?;
         Ok(())
+    }
+
+    pub(crate) fn began_on(&self) -> Result<Date, TrainerError> {
+        let day: String =
+            self.connection
+                .query_row("SELECT began_on FROM settings", (), |row| row.get(0))?;
+        Ok(read_date(0, &day)?)
     }
 
     /// Learning a Line again keeps the first date. It also keeps the schedule,
@@ -895,6 +906,43 @@ impl Storage {
             "UPDATE account SET is_kept_up_to_date = ?3 WHERE site = ?1 AND username = ?2",
             (account.site().name(), account.username(), on),
         )?;
+        Ok(())
+    }
+
+    /// What the player chose to see. `None` until they choose, and when that
+    /// Account is removed.
+    pub(crate) fn shown(&self) -> Result<Option<(Account, Option<Speed>)>, TrainerError> {
+        let shown = self
+            .connection
+            .query_row(
+                "SELECT site, username, shown_speed FROM account, settings WHERE is_shown",
+                (),
+                |row| {
+                    let speed: Option<String> = row.get(2)?;
+                    let speed = speed.as_deref().and_then(Speed::from_name);
+                    Ok((read_account(row)?, speed))
+                },
+            )
+            .optional()?;
+        Ok(shown)
+    }
+
+    /// Changes nothing if there is no such Account.
+    pub(crate) fn set_shown(
+        &self,
+        account: &Account,
+        speed: Option<Speed>,
+    ) -> Result<(), TrainerError> {
+        let transaction = self.connection.unchecked_transaction()?;
+        let Some(id) = self.account_id(account)? else {
+            return Ok(());
+        };
+        transaction.execute("UPDATE account SET is_shown = (id = ?1)", [id])?;
+        transaction.execute(
+            "UPDATE settings SET shown_speed = ?1",
+            [speed.map(Speed::name)],
+        )?;
+        transaction.commit()?;
         Ok(())
     }
 

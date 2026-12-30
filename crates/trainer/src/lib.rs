@@ -4,6 +4,7 @@
 mod account;
 mod content;
 mod course;
+mod dashboard;
 mod exercise;
 mod fetching;
 mod frequencies;
@@ -32,13 +33,15 @@ use std::{
     path::PathBuf,
 };
 
-use jiff::{SignedDuration, Timestamp, civil::Date, tz::TimeZone};
+use jiff::{SignedDuration, Timestamp, Zoned, civil::Date, tz::TimeZone};
 use serde::{Deserialize, Serialize};
 
 pub use account::{Account, Rating, Site, Speed, Suggestion};
 pub use content::{ContentError, Line, Opening, RegisterGroup, Side, TreeNode};
 pub use course::AgainstE4;
 use course::Course;
+use dashboard::AccountGames;
+pub use dashboard::{Dashboard, RatingChange, RatingPoint, ShownGames};
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
     Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, ExercisesScreen, Motif,
@@ -1099,28 +1102,41 @@ impl Trainer {
         })
     }
 
+    /// Whether the player has become better since they began to train.
+    pub fn dashboard(&self) -> Result<Dashboard, TrainerError> {
+        let now = (self.environment.clock)();
+        let kept = self.games_of_accounts(&now)?;
+        let began_on = self.storage.began_on()?;
+        Ok(Dashboard {
+            began_on: began_on.to_string(),
+            today: now.date().to_string(),
+            shown: ShownGames::new(&kept, self.storage.shown()?, began_on, &now),
+            accounts: kept.into_iter().map(|(account, _)| account).collect(),
+        })
+    }
+
+    /// Remembers what the player chose to see. Without a Speed, the one with the
+    /// most games. Changes nothing if there is no such Account.
+    pub fn set_shown(
+        &mut self,
+        account: &Account,
+        speed: Option<Speed>,
+    ) -> Result<(), TrainerError> {
+        self.storage.set_shown(account, speed)
+    }
+
     /// What is kept of each Account, and the counts of the games that are in the
-    /// Selection. Only those of the unbroken periods, since there may be games
-    /// missing before them.
+    /// Selection.
     fn count_kept_games(&self) -> Result<(Vec<KeptAccount>, GameCounts), TrainerError> {
         let now = (self.environment.clock)();
         let zone = now.time_zone();
         let selection = self.selection()?;
         let mut accounts = vec![];
         let mut chosen = vec![];
-        for account in self.accounts()? {
-            let Some(known) = self.storage.known(&account)? else {
-                continue;
-            };
-            let mut games = vec![];
-            if let Some(kept_from) = known.kept_from(now.timestamp()) {
-                games = self.storage.kept_games(&account, None)?;
-                games.retain(|game| kept_from <= game.ended_at);
-            }
-            let kept = games.len();
-            games.retain(|game| selection.holds(&account, game.speed, game.ended_at, zone));
+        for (kept, mut games) in self.games_of_accounts(&now)? {
+            games.retain(|game| selection.holds(&kept.account, game.speed, game.ended_at, zone));
             chosen.extend(games);
-            accounts.push(KeptAccount::new(account, &known, kept, &now));
+            accounts.push(kept);
         }
         let counts = self.count_games(chosen.iter().map(|game| Game {
             side: game.side,
@@ -1130,6 +1146,25 @@ impl Trainer {
             played_on: Some(game.ended_at.to_zoned(zone.clone()).date()),
         }));
         Ok((accounts, counts))
+    }
+
+    /// Every Account with its kept games. Only those of the unbroken periods,
+    /// since there may be games missing before them.
+    fn games_of_accounts(&self, now: &Zoned) -> Result<Vec<AccountGames>, TrainerError> {
+        let mut kept = vec![];
+        for account in self.accounts()? {
+            let Some(known) = self.storage.known(&account)? else {
+                continue;
+            };
+            let mut games = vec![];
+            if let Some(kept_from) = known.kept_from(now.timestamp()) {
+                games = self.storage.kept_games(&account, None)?;
+                games.retain(|game| kept_from <= game.ended_at);
+            }
+            let account = KeptAccount::new(account, &known, games.len(), now);
+            kept.push((account, games));
+        }
+        Ok(kept)
     }
 
     /// Forgets every Learned Line with its schedule and Wrong Moves, every
