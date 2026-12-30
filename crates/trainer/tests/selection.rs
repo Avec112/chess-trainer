@@ -156,6 +156,8 @@ fn games_gone_through_before_they_had_a_speed_are_removed() {
              ALTER TABLE game_gone_through DROP COLUMN speed;
              ALTER TABLE account DROP COLUMN in_selection;
              ALTER TABLE account DROP COLUMN first_month;
+             DROP TABLE line_try;
+             ALTER TABLE settings DROP COLUMN began_on;
              ALTER TABLE account DROP COLUMN counted_with;
              ALTER TABLE settings DROP COLUMN against_e4;
              ALTER TABLE settings DROP COLUMN selection_speeds;

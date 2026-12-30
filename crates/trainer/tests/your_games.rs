@@ -188,7 +188,9 @@ fn accounts_from_before_there_were_counts_are_kept() {
     rusqlite::Connection::open(&database)
         .unwrap()
         .execute_batch(
-            "ALTER TABLE account DROP COLUMN counted_with;
+            "DROP TABLE line_try;
+             ALTER TABLE settings DROP COLUMN began_on;
+             ALTER TABLE account DROP COLUMN counted_with;
              ALTER TABLE settings DROP COLUMN against_e4;
              ALTER TABLE settings DROP COLUMN engine_asked_at;
              ALTER TABLE settings DROP COLUMN engine_failures;
@@ -357,7 +359,9 @@ fn counts_from_before_there_were_months_are_kept_under_all() {
     rusqlite::Connection::open(&database)
         .unwrap()
         .execute_batch(
-            "ALTER TABLE account DROP COLUMN counted_with;
+            "DROP TABLE line_try;
+             ALTER TABLE settings DROP COLUMN began_on;
+             ALTER TABLE account DROP COLUMN counted_with;
              ALTER TABLE settings DROP COLUMN against_e4;
              ALTER TABLE settings DROP COLUMN engine_asked_at;
              ALTER TABLE settings DROP COLUMN engine_failures;

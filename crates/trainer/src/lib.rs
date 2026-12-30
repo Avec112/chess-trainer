@@ -429,6 +429,7 @@ impl Trainer {
             snapshots: None,
             exercises: None,
         };
+        trainer.storage.begin(trainer.today())?;
         trainer.read_game_exercises()?;
         Ok(trainer)
     }
@@ -1000,9 +1001,10 @@ impl Trainer {
     }
 
     /// Forgets every Learned Line with its schedule and Wrong Moves, every
-    /// Snapshot and Exercise tried, and ends any session in progress. Settings are kept.
+    /// Snapshot and Exercise tried and the log of Lines, and ends any session in
+    /// progress. The player begins again today. Settings are kept.
     pub fn reset_progress(&mut self) -> Result<(), TrainerError> {
-        self.storage.remove_progress()?;
+        self.storage.remove_progress(self.today())?;
         self.end_session();
         Ok(())
     }
@@ -1192,11 +1194,12 @@ impl Trainer {
     }
 
     /// Replaces any session in progress.
-    fn start(&mut self, session: Session) -> Result<SessionView, TrainerError> {
+    fn start(&mut self, mut session: Session) -> Result<SessionView, TrainerError> {
         if session.mode != Mode::Snapshot {
             self.storage.set_seen(&session.line_id, self.today())?;
         }
         self.end_session();
+        session.add_time((self.environment.clock)().timestamp());
         Ok(self.session.insert(session).view())
     }
 
@@ -1225,8 +1228,10 @@ impl Trainer {
         if self.snapshots.is_some() {
             return self.play_snapshot_move(from, to, 0);
         }
-        let today = self.today();
+        let now = (self.environment.clock)();
+        let today = now.date();
         let session = self.session.as_mut().ok_or(TrainerError::NoSession)?;
+        session.add_time(now.timestamp());
         let outcome = session.play(from, to, &self.openings);
         match outcome {
             MoveOutcome::WrongMove { .. } => self
@@ -1542,7 +1547,9 @@ impl Trainer {
 
     /// Plays the opponent's next move. Does nothing on the player's turn.
     pub fn play_opponent_move(&mut self) -> Result<SessionView, TrainerError> {
+        let now = (self.environment.clock)().timestamp();
         let session = self.session.as_mut().ok_or(TrainerError::NoSession)?;
+        session.add_time(now);
         session.play_opponent_move();
         self.view()
     }
@@ -1550,6 +1557,7 @@ impl Trainer {
     fn save_completed_line(&mut self, today: Date) -> Result<(), TrainerError> {
         let session = self.session.as_ref().ok_or(TrainerError::NoSession)?;
         let line_id = &session.line_id;
+        self.storage.add_line_try(session, today, self.is_retry)?;
         match session.mode {
             Mode::Learn => self.storage.add_learned_line(
                 line_id,

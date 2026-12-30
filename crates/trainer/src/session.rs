@@ -2,6 +2,7 @@
 //! all Due Lines is a series of these.
 
 use cozy_chess::{Board, util};
+use jiff::Timestamp;
 use serde::Serialize;
 
 use crate::{
@@ -88,6 +89,10 @@ pub enum Turn {
 pub(crate) const WRONG_MOVES_BEFORE_HIGHLIGHT: u32 = 2;
 pub(crate) const WRONG_MOVES_BEFORE_ARROW: u32 = 3;
 
+/// The most a pause between two moves counts, so that an app left open does not
+/// become hours of training. An estimate.
+const LONGEST_PAUSE_MILLIS: i64 = 120_000;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MoveResult {
@@ -131,6 +136,10 @@ pub(crate) struct Session {
     board: Board,
     pub(crate) wrong_moves: u32,
     wrong_moves_here: u32,
+    /// The time spent so far.
+    pub(crate) millis: u32,
+    /// When that was last added to. `None` before the session has started.
+    timed_at: Option<Timestamp>,
 }
 
 impl Session {
@@ -150,6 +159,17 @@ impl Session {
             board: Board::default(),
             wrong_moves: 0,
             wrong_moves_here: 0,
+            millis: 0,
+            timed_at: None,
+        }
+    }
+
+    /// Adds the time since the last call, or starts the time the first time.
+    pub(crate) fn add_time(&mut self, now: Timestamp) {
+        if let Some(before) = self.timed_at.replace(now) {
+            // Negative if the clock was set back.
+            let pause = now.as_millisecond() - before.as_millisecond();
+            self.millis += pause.clamp(0, LONGEST_PAUSE_MILLIS) as u32;
         }
     }
 

@@ -261,7 +261,9 @@ fn a_theme_from_before_dark_and_light_had_their_own_is_kept_for_both() {
     rusqlite::Connection::open(&database)
         .unwrap()
         .execute_batch(
-            "ALTER TABLE account DROP COLUMN counted_with;
+            "DROP TABLE line_try;
+             ALTER TABLE settings DROP COLUMN began_on;
+             ALTER TABLE account DROP COLUMN counted_with;
              ALTER TABLE settings DROP COLUMN against_e4;
              ALTER TABLE settings DROP COLUMN light_theme;
              ALTER TABLE settings RENAME COLUMN dark_theme TO theme;

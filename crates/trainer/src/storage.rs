@@ -11,13 +11,14 @@ use rusqlite::{Connection, OptionalExtension, Row, TransactionBehavior, types::T
 
 use crate::{
     Account, AgainstE4, Amount, ExerciseKind, FetchedGame, Gain, GameCounts, GameResult, Level,
-    Look, Motif, Period, Score, Selection, Side, Site, Speed, TrainerError, TurningPoint,
+    Look, Mode, Motif, Period, Score, Selection, Side, Site, Speed, TrainerError, TurningPoint,
     exercise::{Exercise, Standing},
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
     pack::{Fetched, LastFetch},
     round::LastTry,
     schedule::Schedule,
+    session::Session,
     snapshot::Snapshot,
     turning_point::StoredTurningPoint,
 };
@@ -255,6 +256,23 @@ const MIGRATIONS: &[&str] = &[
     // Identifies the Openings the games were counted with. Unknown for those
     // counted before.
     "ALTER TABLE account ADD COLUMN counted_with TEXT",
+    // Each Line completed, in order, and the day the player began to train. Those
+    // who trained before there was a log began with the first they trained.
+    // Without that, `began_on` is empty until the app has opened.
+    "CREATE TABLE line_try (
+        id INTEGER PRIMARY KEY,
+        line_id TEXT NOT NULL,
+        completed_on TEXT NOT NULL,
+        mode TEXT NOT NULL,
+        is_retry INTEGER NOT NULL,
+        wrong_moves INTEGER NOT NULL,
+        millis INTEGER NOT NULL
+     ) STRICT;
+     ALTER TABLE settings ADD COLUMN began_on TEXT;
+     UPDATE settings SET began_on = (SELECT min(day) FROM (
+        SELECT learned_on AS day FROM learned_line
+        UNION ALL SELECT tried_on FROM snapshot_try
+        UNION ALL SELECT tried_on FROM exercise_try))",
 ];
 
 pub(crate) struct Storage {
@@ -281,6 +299,15 @@ impl Storage {
         transaction.pragma_update(None, "user_version", MIGRATIONS.len() as u32)?;
         transaction.commit()?;
         Ok(Self { connection })
+    }
+
+    /// Changes nothing if the player has begun already.
+    pub(crate) fn begin(&self, today: Date) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "UPDATE settings SET began_on = ?1 WHERE began_on IS NULL",
+            [today.to_string()],
+        )?;
+        Ok(())
     }
 
     /// Learning a Line again keeps the first date. It also keeps the schedule,
@@ -413,13 +440,45 @@ impl Storage {
         Ok(lines)
     }
 
-    pub(crate) fn remove_progress(&self) -> Result<(), TrainerError> {
+    /// The player begins again today.
+    pub(crate) fn remove_progress(&self, today: Date) -> Result<(), TrainerError> {
         let transaction = self.connection.unchecked_transaction()?;
         transaction.execute("DELETE FROM learned_line", ())?;
+        transaction.execute("DELETE FROM line_try", ())?;
         transaction.execute("DELETE FROM snapshot_try", ())?;
         transaction.execute("DELETE FROM exercise_try", ())?;
         transaction.execute("UPDATE game_departure SET after_learning = 0", ())?;
+        transaction.execute("UPDATE settings SET began_on = ?1", [today.to_string()])?;
         transaction.commit()?;
+        Ok(())
+    }
+
+    /// Logs a completed Line. `is_retry` is whether it had returned in the same
+    /// session after a Wrong Move.
+    pub(crate) fn add_line_try(
+        &self,
+        session: &Session,
+        today: Date,
+        is_retry: bool,
+    ) -> Result<(), TrainerError> {
+        let mode = match session.mode {
+            Mode::Learn => "learn",
+            Mode::Practice => "practice",
+            Mode::Snapshot => return Ok(()),
+        };
+        self.connection.execute(
+            "INSERT INTO line_try
+                 (line_id, completed_on, mode, is_retry, wrong_moves, millis)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            (
+                &session.line_id,
+                today.to_string(),
+                mode,
+                is_retry,
+                session.wrong_moves,
+                session.millis,
+            ),
+        )?;
         Ok(())
     }
 

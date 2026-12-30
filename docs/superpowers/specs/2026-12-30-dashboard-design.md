@@ -157,7 +157,7 @@ For each rated game of usual chess, at every Speed, from both sites: the Account
 
 - Lichess gives the rating before the game and the change, Chess.com the rating after. It is stored as after.
 - Not stored: the opponent's name, clocks, evaluations.
-- Also new: `began_on`, the Focus and what was turned down, the shown Account and Speed, which Accounts are kept up to date and when each was checked, and **a log with one row for each Line completed**: the Line, the day, Learn or Practice, whether it returned in the same session after a Wrong Move, the number of Wrong Moves, and **how long it took** (decided). Snapshots and Exercises already store their time.
+- Also new: `began_on`, the Focus and what was turned down, the shown Account and Speed, which Accounts are kept up to date and when each was checked, and **a log with one row for each Line completed**: the Line, the day, Learn or Practice, whether it returned in the same session after a Wrong Move, the number of Wrong Moves, and **how long it took** (decided). A pause between two moves counts at most two minutes, an estimate, so that an app left open does not become hours of training. Snapshots and Exercises already store their time.
 - Removing an Account removes its games. The openings are worked out from the moves when they are shown, so a new version of the app with more Openings also works on old games.
 
 ### Your Games and Turning Points
@@ -227,7 +227,7 @@ We looked for no research on whether a dashboard makes players better, and the t
 
 - **The rules live in the Trainer**, tested through its public interface: the comparison, before and now, the recommendations, which months or games to ask for next. `src-tauri` fetches and asks. `ts` only draws.
 - **Tests worth having:** the comparison with known results, all won, all lost, 29 and 30 games; a player who began before any game; two games that ended at the same time; a day that changes at midnight in the player's time zone; and a fetch broken off half way.
-- `kept_game`, `kept_month` and Turning Points are in no release (checked against `v0.5.0`), but are in the owner's database. A new migration adds the columns, and forgets which months are kept so that they are fetched again. Games gone through and their Turning Points must stay.
+- `kept_game`, `kept_month` and Turning Points are released with 0.6.0, before part 2. So the migrations that made them must never change. A new migration adds the columns, and forgets which months are kept so that they are fetched again. Games gone through and their Turning Points must stay.
 - `game_count` and `game_departure` are released. They go away with part 2, together with `games_period`. Until an Account's games are fetched, Your Games says that they must be.
 - `Focus` is already the name of a type for advice in `games.rs`. Rename that one.
 - `GLOSSARY.md` gets **Focus** (and it leaves the words to avoid under Selection) and **Dashboard** if the texts use it; **Account**, **Your Games** and **Selection** follow.

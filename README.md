@@ -69,6 +69,10 @@ Under **Settings > Level > Which level am I?**, you can add your accounts on Lic
 
 The app contacts the two sites only when you choose **Find my level**. It sends them your usernames, and its own name, version and web address, and they see your IP address. The usernames are stored on your computer, and the ratings are not stored.
 
+### Your progress
+
+Your progress is stored only on your computer. That includes the day you began and, for each line you complete, the day, whether you learned or practiced it, your wrong moves and how long it took. The app does not show this log yet. **Settings > Reset progress** removes it.
+
 ### Basics
 
 **Basics** is a page with short advice for beginners: what to ask before every move, what the pieces are worth, and rules of thumb for each part of the game, with links to where the app trains them and to the sources.
