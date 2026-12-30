@@ -113,6 +113,8 @@
   --lost: #d68400;
   /* What is --surface inside a box, which has that color itself. */
   --raised: color-mix(in srgb, var(--surface), var(--text) 6%);
+  /* A day without anything. --raised is too faint for it in the dark, and a lighter one is too close to --won. */
+  --empty: color-mix(in srgb, var(--surface), var(--text) 13%);
   color-scheme: dark;
   font: 16px/1.5 system-ui, sans-serif;
   color: var(--text);
@@ -128,6 +130,7 @@
   --lost: #b85c00;
   /* A darker one would give the colored text too little contrast. */
   --raised: var(--background);
+  --empty: var(--background);
   color-scheme: light;
 }
 

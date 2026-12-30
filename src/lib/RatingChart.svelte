@@ -181,7 +181,7 @@
   }
 
   .round {
-    stroke: var(--raised);
+    stroke: color-mix(in srgb, var(--surface), var(--text) 15%);
   }
 
   .began {

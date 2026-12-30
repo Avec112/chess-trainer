@@ -426,7 +426,8 @@ export const text = {
   nothingBefore: (games: number, of: number) =>
     `There ${games === 1 ? "is" : "are"} ${countOfGames(games)} from before you began, and it takes ${of}. So there is nothing to compare with.`,
   olderMayHelp: "Older games may help.",
-  ratingChange: ({ before, now, games }: RatingChange) => `Rating ${before} → ${now}, ${countOfGames(games)}`,
+  ratingChange: ({ before, now, games }: RatingChange) =>
+    games === 0 ? `Rating ${now}` : `Rating ${before} → ${now}, ${countOfGames(games)}`,
   rating: "Rating",
   ratingOnDay: ({ day, rating }: RatingPoint) => `${dayName(day)}: ${rating}`,
   ratingPeriod: "Period of the chart",
@@ -783,7 +784,7 @@ export const text = {
   lookupFailures: {
     unknownAccount: "No such account",
     noRating: "No blitz or rapid rating found",
-    tooManyRequests: "Too many requests. Wait a minute, then try again.",
+    tooManyRequests: "Too many requests. Try again later.",
     noConnection: "Could not connect. Try again later.",
     site: "The site gave no usable answer. Try again later.",
   } satisfies Record<LookupFailure, string>,

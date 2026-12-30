@@ -179,7 +179,7 @@
   .days span,
   .swatch {
     box-sizing: border-box;
-    background: var(--raised);
+    background: var(--empty);
   }
 
   .days .trained,
