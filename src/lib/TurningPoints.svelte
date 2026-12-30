@@ -183,125 +183,135 @@
   <h1 tabindex="-1" {@attach takeLostFocus}>{text.turningPoints}</h1>
   <p>{text.turningPointsHint}</p>
   {#if screen && engine.state}
-    {#if accounts.length > 0}
-      <GameSelection
-        {accounts}
-        selection={screen.selection}
-        firstMonth={screen.firstMonth}
-        thisMonth={screen.thisMonth}
-        disabled={isGoing}
-        onchange={choose}
-      />
-    {/if}
-    {#if !engine.state.available}
-      <p>{text.engineUnavailable}</p>
-    {:else if accounts.length === 0}
-      <p>{text.turningPointsAccountNeeded}</p>
-      <button class="primary" onclick={onaccounts}>{text.addAnAccount}</button>
-    {:else if !engine.state.installed}
-      <p>{text.engineNeeded}</p>
-      <div bind:this={offer}><EngineDownload {onfail} /></div>
-    {:else}
-      <p>{text.goThroughHint}</p>
-      <p>
-        {text.engineCoresUsed(engine.state.cores, engine.state.threads)}
-        {#if engine.state.steps.length > 1}
-          <button
-            class="link"
-            aria-expanded={showsCores}
-            aria-controls="cores-choice"
-            onclick={() => (showsCores = !showsCores)}
-          >
-            {text.change}
-          </button>
+    <div class="columns">
+      <div class="box">
+        {#if accounts.length > 0}
+          <GameSelection
+            {accounts}
+            selection={screen.selection}
+            firstMonth={screen.firstMonth}
+            thisMonth={screen.thisMonth}
+            disabled={isGoing}
+            onchange={choose}
+          />
         {/if}
-      </p>
-      <div id="cores-choice">
-        {#if showsCores}<EngineCores {onfail} />{/if}
-      </div>
-      <div class="controls">
-        <!-- Not disabled, so it keeps the focus. It takes it over from the button that downloaded the Engine. -->
-        <button
-          aria-disabled={isGoing || unticked.length > 0}
-          aria-describedby="unticked"
-          bind:this={goButton}
-          {@attach takeLostFocus}
-          onclick={() => unticked.length === 0 && goThroughGames(onfail)}
-        >
-          {isGoing ? text.goingThrough : text.goThroughGames(screen.games === 0)}
-        </button>
-        {#if isGoing}<button onclick={cancel}>{text.cancel}</button>{/if}
-        <span id="unticked" class="unticked" role="status">
-          {unticked.map((group) => text.nothingTicked[group]).join(" ")}
-        </span>
-      </div>
-      {#if going}
-        <div class="working">
-          {#if going.games > 0}
-            <progress
-              aria-label={text.goingThroughGamesOf(going.account)}
-              max={going.games}
-              value={going.game - 1 + (going.steps > 0 ? going.step / going.steps : 0)}
-            ></progress>
+        {#if !engine.state.available}
+          <p>{text.engineUnavailable}</p>
+        {:else if accounts.length === 0}
+          <p>{text.turningPointsAccountNeeded}</p>
+          <button class="primary" onclick={onaccounts}>{text.addAnAccount}</button>
+        {:else if !engine.state.installed}
+          <p>{text.engineNeeded}</p>
+          <div bind:this={offer}><EngineDownload {onfail} /></div>
+        {:else}
+          <p>{text.goThroughHint}</p>
+          <p>
+            {text.engineCoresUsed(engine.state.cores, engine.state.threads)}
+            {#if engine.state.steps.length > 1}
+              <button
+                class="link"
+                aria-expanded={showsCores}
+                aria-controls="cores-choice"
+                onclick={() => (showsCores = !showsCores)}
+              >
+                {text.change}
+              </button>
+            {/if}
+          </p>
+          <div id="cores-choice">
+            {#if showsCores}<EngineCores {onfail} />{/if}
+          </div>
+          <div class="controls">
+            <!-- Not disabled, so it keeps the focus. It takes it over from the button that downloaded the Engine. -->
+            <button
+              aria-disabled={isGoing || unticked.length > 0}
+              aria-describedby="unticked"
+              bind:this={goButton}
+              {@attach takeLostFocus}
+              onclick={() => unticked.length === 0 && goThroughGames(onfail)}
+            >
+              {isGoing ? text.goingThrough : text.goThroughGames(screen.games === 0)}
+            </button>
+            {#if isGoing}<button onclick={cancel}>{text.cancel}</button>{/if}
+            <span id="unticked" class="unticked" role="status">
+              {unticked.map((group) => text.nothingTicked[group]).join(" ")}
+            </span>
+          </div>
+          {#if going}
+            <div class="working">
+              {#if going.games > 0}
+                <progress
+                  aria-label={text.goingThroughGamesOf(going.account)}
+                  max={going.games}
+                  value={going.game - 1 + (going.steps > 0 ? going.step / going.steps : 0)}
+                ></progress>
+              {/if}
+              <span aria-hidden="true">{progressLabel(going)}</span>
+            </div>
           {/if}
-          <span aria-hidden="true">{progressLabel(going)}</span>
+          <!-- While it goes on, only a new Account is announced, not every game. -->
+          <div class={{ outcome: true, "visually-hidden": isGoing }} role="status">
+            {#if going}
+              {going.games === 0 ? text.fetchingGames(going.account) : text.goingThroughGamesOf(going.account)}
+            {:else if run.result}
+              {outcome}
+              <ul>
+                {#each failures as { account, failure } (`${account.site} ${account.username}`)}
+                  <li>{text.accountFailed(account, failure!)}</li>
+                {/each}
+                {#each run.result.limits as { account, month } (`${account.site} ${account.username}`)}
+                  <li>{text.reachedLimit(account, month)}</li>
+                {/each}
+              </ul>
+            {/if}
+          </div>
+        {/if}
+        {#if screen.games > 0 && screen.firstDay && screen.lastDay}
+          <p class="gone-through">{text.gamesGoneThrough(screen.games, screen.firstDay, screen.lastDay)}</p>
+        {/if}
+      </div>
+
+      {#if screen.games > 0 || screen.exercises.total > 0}
+        <div class="box">
+          {#if screen.games > 0}
+            <h2>{text.whatComesBack}</h2>
+            <ul class="advice">
+              {#each screen.advice as advice (advice.train)}
+                <li>
+                  <div>
+                    <p class="found">{text.adviceFound(advice)}</p>
+                    <p>{text.adviceTip(advice)}</p>
+                  </div>
+                  {#if canTrain(advice.train)}
+                    <button onclick={() => train(advice.train)}>{text.trainMotif(text.motifNames[advice.train])}</button>
+                  {/if}
+                </li>
+              {:else}
+                <li>{text.nothingComesBack}</li>
+              {/each}
+            </ul>
+          {/if}
+
+          {#if screen.exercises.total > 0}
+            <div class="own">
+              <div>
+                <h2>{text.motifNames["your-games"]}</h2>
+                <p>{text.ownExercises(screen.exercises)}</p>
+              </div>
+              {#if screen.exercises.returnsInDays === null}
+                <button
+                  class="primary"
+                  aria-label={text.trainMotif(text.motifNames["your-games"])}
+                  onclick={() => train("your-games")}
+                >
+                  {text.trainExercises}
+                </button>
+              {/if}
+            </div>
+          {/if}
         </div>
       {/if}
-      <!-- While it goes on, only a new Account is announced, not every game. -->
-      <div class={{ outcome: true, "visually-hidden": isGoing }} role="status">
-        {#if going}
-          {going.games === 0 ? text.fetchingGames(going.account) : text.goingThroughGamesOf(going.account)}
-        {:else if run.result}
-          {outcome}
-          <ul>
-            {#each failures as { account, failure } (`${account.site} ${account.username}`)}
-              <li>{text.accountFailed(account, failure!)}</li>
-            {/each}
-            {#each run.result.limits as { account, month } (`${account.site} ${account.username}`)}
-              <li>{text.reachedLimit(account, month)}</li>
-            {/each}
-          </ul>
-        {/if}
-      </div>
-    {/if}
-    {#if screen.games > 0 && screen.firstDay && screen.lastDay}
-      <p class="gone-through">{text.gamesGoneThrough(screen.games, screen.firstDay, screen.lastDay)}</p>
-
-      <h2>{text.whatComesBack}</h2>
-      <ul class="advice">
-        {#each screen.advice as advice (advice.train)}
-          <li>
-            <div>
-              <p class="found">{text.adviceFound(advice)}</p>
-              <p>{text.adviceTip(advice)}</p>
-            </div>
-            {#if canTrain(advice.train)}
-              <button onclick={() => train(advice.train)}>{text.trainMotif(text.motifNames[advice.train])}</button>
-            {/if}
-          </li>
-        {:else}
-          <li>{text.nothingComesBack}</li>
-        {/each}
-      </ul>
-    {/if}
-
-    {#if screen.exercises.total > 0}
-      <div class="own">
-        <div>
-          <h2>{text.motifNames["your-games"]}</h2>
-          <p>{text.ownExercises(screen.exercises)}</p>
-        </div>
-        {#if screen.exercises.returnsInDays === null}
-          <button
-            class="primary"
-            aria-label={text.trainMotif(text.motifNames["your-games"])}
-            onclick={() => train("your-games")}
-          >
-            {text.trainExercises}
-          </button>
-        {/if}
-      </div>
-    {/if}
+    </div>
 
     {#if selected && exploring}
       <h2>{text.turningPointCount(points.length)}</h2>
@@ -357,11 +367,6 @@
   section {
     /* Keeps hidden labels inside, so they do not make the page taller than the window. */
     position: relative;
-    max-width: none;
-  }
-
-  section > :not(.points) {
-    max-width: 40em;
   }
 
   h2 {
@@ -484,6 +489,7 @@
   }
 
   footer {
+    max-width: 60em;
     margin-top: 32px;
     font-size: 14px;
   }

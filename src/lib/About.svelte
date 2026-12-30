@@ -12,23 +12,36 @@
 
 <section class="page">
   <h1>{text.aboutTitle}</h1>
-  <p>{version && text.currentVersion(version)} {text.madeBy}</p>
-  <PageLink address={text.homePage} />
-  <p class="license">{text.license.terms}</p>
-  <PageLink address={text.license.url} />
-
-  <h2>{text.whatIsNew}</h2>
-  {#each news as { version, points } (version)}
-    <h3>{version}</h3>
-    <ul>
-      {#each points as point (point)}<li>{point}</li>{/each}
-    </ul>
-  {/each}
-
-  <Credits />
+  <div class="columns">
+    <div class="box">
+      <h2>{text.whatIsNew}</h2>
+      {#each news as { version, points } (version)}
+        <h3>{version}</h3>
+        <ul>
+          {#each points as point (point)}<li>{point}</li>{/each}
+        </ul>
+      {/each}
+    </div>
+    <div class="beside">
+      <div class="box">
+        <h2>{text.versionAndLicense}</h2>
+        <p>{version && text.currentVersion(version)} {text.madeBy}</p>
+        <PageLink address={text.homePage} />
+        <p class="license">{text.license.terms}</p>
+        <PageLink address={text.license.url} />
+      </div>
+      <div class="box"><Credits /></div>
+    </div>
+  </div>
 </section>
 
 <style>
+  .beside {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
   h2 {
     margin: 32px 0 4px;
     font-size: 20px;

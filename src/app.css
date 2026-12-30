@@ -107,6 +107,8 @@
   /* The Levels of the Openings, with --success for Beginner. The same in every theme. */
   --improving: #7fb4ff;
   --experienced: #cba6ff;
+  /* What is --surface inside a box, which has that color itself. */
+  --raised: color-mix(in srgb, var(--surface), var(--text) 6%);
   color-scheme: dark;
   font: 16px/1.5 system-ui, sans-serif;
   color: var(--text);
@@ -117,6 +119,8 @@
 [data-theme$="-light"] {
   --improving: #1d5fc4;
   --experienced: #6b35b0;
+  /* A darker one would give the colored text too little contrast. */
+  --raised: var(--background);
   color-scheme: light;
 }
 
@@ -194,7 +198,48 @@ button.link:hover {
 /* A screen without a board. */
 .page {
   grid-column: 2 / -1;
-  max-width: 40em;
+}
+
+/* A part of such a screen. */
+.box {
+  min-width: 0;
+  padding: 16px 20px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+/* So that buttons and lines can be seen in it. */
+.box > * {
+  --surface: var(--raised);
+}
+
+.box > :first-child {
+  margin-top: 0;
+}
+
+.box > :last-child {
+  margin-bottom: 0;
+}
+
+/* Lines that are too long are hard to read. */
+.box p {
+  max-width: 45em;
+}
+
+/* Boxes beside each other, when there is room. */
+.columns {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 1200px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .columns > :only-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .page h1 {

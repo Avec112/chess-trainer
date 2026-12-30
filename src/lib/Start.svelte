@@ -8,9 +8,11 @@
     screen: StartScreen;
     onstart: (request: SessionRequest) => void;
     onexercises: (request: ExerciseRequest) => void;
+    /** Opens the Basics. Only for beginners. */
+    onbasics?: () => void;
   }
 
-  let { screen, onstart, onexercises }: Props = $props();
+  let { screen, onstart, onexercises, onbasics }: Props = $props();
 
   const suggestion = $derived(screen.lineToLearn);
   const isDue = $derived(screen.dueLines + screen.dueExercises > 0);
@@ -55,6 +57,7 @@
     {/if}
   </div>
   {#if suggestion}<p class="from">{text.suggestedFrom(suggestion.openingName)}</p>{/if}
+  {#if onbasics}<button class="link basics" onclick={onbasics}>{text.readBasics}</button>{/if}
 </section>
 
 <style>
@@ -80,5 +83,9 @@
   .from {
     margin: 8px 0 0;
     font-size: 14px;
+  }
+
+  .basics {
+    margin-top: 24px;
   }
 </style>

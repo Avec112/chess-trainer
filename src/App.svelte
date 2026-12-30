@@ -1,5 +1,6 @@
 <script lang="ts">
   import About from "./lib/About.svelte";
+  import Basics from "./lib/Basics.svelte";
   import Browse from "./lib/Browse.svelte";
   import Exercise, { type ExerciseRequest } from "./lib/Exercise.svelte";
   import Exercises, { leaveForTurningPoints } from "./lib/Exercises.svelte";
@@ -33,7 +34,7 @@
   /** The version with news the player has not read, if any. */
   let unreadNews = $state<string | null>(null);
   /** A page without a session. `accounts` is the place in Settings where they are added. */
-  type Page = "start" | "openings" | "openingTree" | "yourGames" | "exercises" | "mate" | "tactics" | "turningPoints" | "settings" | "accounts" | "about";
+  type Page = "start" | "openings" | "openingTree" | "yourGames" | "exercises" | "mate" | "tactics" | "turningPoints" | "basics" | "settings" | "accounts" | "about";
   /** The Motif whose page is open under Exercises. */
   let motif = $state<trainer.Motif | null>(null);
   /** What is shown when there is no session. An Opening is being browsed. */
@@ -372,10 +373,17 @@
         onreset={resetProgress}
         onfail={fail}
       />
+    {:else if place === "basics"}
+      <Basics onopen={(page) => (page === "turningPoints" ? openTurningPoints("exercises") : open(page))} />
     {:else if place === "about"}
       <About />
     {:else}
-      <Start {screen} onstart={startSession} onexercises={(request) => (requestedExercises = request)} />
+      <Start
+        {screen}
+        onstart={startSession}
+        onexercises={(request) => (requestedExercises = request)}
+        onbasics={level === "beginner" ? () => open("basics") : undefined}
+      />
     {/if}
   </main>
   {#if newVersion && !requestedSession && !requestedExercises}

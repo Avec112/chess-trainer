@@ -69,6 +69,10 @@ Under **Settings > Level > Which level am I?**, you can add your accounts on Lic
 
 The app contacts the two sites only when you choose **Find my level**. It sends them your usernames, and its own name, version and web address, and they see your IP address. The usernames are stored on your computer, and the ratings are not stored.
 
+### Basics
+
+**Basics** is a page with short advice for beginners: what to ask before every move, what the pieces are worth, and rules of thumb for each part of the game, with links to where the app trains them and to the sources.
+
 ### Opening tree
 
 **Openings > Opening tree** shows all openings for White or Black as one tree of moves, to look around in. You see which replies are common at each level, and which opening each choice leads to.

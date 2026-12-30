@@ -114,126 +114,137 @@
     <button onclick={onturningpoints}>{text.turningPoints}</button>
   </header>
   {#if yours}
-    {#if yours.accounts.length === 0}
-      <p>{text.accountNeeded}</p>
-      <button class="primary" onclick={onaccounts}>{text.addAnAccount}</button>
-    {:else}
-      <p>{text.yourGamesHint}</p>
-      <ul class="accounts">
-        {#each yours.accounts as counted (`${counted.account.site} ${counted.account.username}`)}
-          <li><span class="name">{counted.account.username}</span> {text.sites[counted.account.site]}: {stateOf(counted)}</li>
-        {/each}
-      </ul>
-      {#if yours.accounts.some(({ isOutdated }) => isOutdated)}
-        <p>{text.openingsChanged}</p>
-      {/if}
-      <div class="controls">
-        <!-- Not disabled, so it keeps the focus. -->
-        <button aria-disabled={isSearching} bind:this={lookUpButton} onclick={() => lookUp(onfail, onlookedup)}>
-          {isSearching ? text.lookingUpGames : text.lookUpGames}
-        </button>
-        {#if isSearching}<button onclick={cancel}>{text.cancel}</button>{/if}
+    <div class="columns">
+      <div class="box">
+        {#if yours.accounts.length === 0}
+          <p>{text.accountNeeded}</p>
+          <button class="primary" onclick={onaccounts}>{text.addAnAccount}</button>
+        {:else}
+          <p>{text.yourGamesHint}</p>
+          <ul class="accounts">
+            {#each yours.accounts as counted (`${counted.account.site} ${counted.account.username}`)}
+              <li><span class="name">{counted.account.username}</span> {text.sites[counted.account.site]}: {stateOf(counted)}</li>
+            {/each}
+          </ul>
+          {#if yours.accounts.some(({ isOutdated }) => isOutdated)}
+            <p>{text.openingsChanged}</p>
+          {/if}
+          <div class="controls">
+            <!-- Not disabled, so it keeps the focus. -->
+            <button aria-disabled={isSearching} bind:this={lookUpButton} onclick={() => lookUp(onfail, onlookedup)}>
+              {isSearching ? text.lookingUpGames : text.lookUpGames}
+            </button>
+            {#if isSearching}<button onclick={cancel}>{text.cancel}</button>{/if}
+          </div>
+          <p class="visually-hidden" role="status">
+            {progress && progress !== "starting" ? text.fetchingGames(progress.account) : ""}
+          </p>
+          {#if progress && progress !== "starting"}
+            <div class="working">
+              <progress aria-label={text.fetchingGames(progress.account)} max={progress.mostGames} value={progress.games}
+              ></progress>
+              <span aria-hidden="true">{text.fetchedGames(progress.account, progress.games)}</span>
+            </div>
+          {/if}
+        {/if}
+
+        {#if isCounted}
+          <label class="period">
+            {text.gamesFrom}
+            <select bind:value={() => yours!.period, changePeriod}>
+              {#each Object.entries(text.periods) as [value, name] (value)}
+                <option {value}>{name}</option>
+              {/each}
+            </select>
+          </label>
+          {#if yours.usedPeriod !== yours.period && report?.games}
+            <p>{text.longerPeriod(yours.period, yours.usedPeriod)}</p>
+          {/if}
+          {#if yours.gamesWithoutMonth > 0 && yours.usedPeriod !== "all"}
+            <p>{text.withoutMonth(yours.gamesWithoutMonth)}</p>
+          {/if}
+        {/if}
       </div>
-      <p class="visually-hidden" role="status">
-        {progress && progress !== "starting" ? text.fetchingGames(progress.account) : ""}
-      </p>
-      {#if progress && progress !== "starting"}
-        <div class="working">
-          <progress aria-label={text.fetchingGames(progress.account)} max={progress.mostGames} value={progress.games}
-          ></progress>
-          <span aria-hidden="true">{text.fetchedGames(progress.account, progress.games)}</span>
+      {#if report && report.games > 0}
+        <div class="box">
+          {#if report.hasAdvice}
+            <h2>{text.focusOn}</h2>
+            <ul class="advice">
+              {#each report.focus as focus (`${focus.kind} ${focus.name}`)}
+                <li>
+                  {#if focus.kind === "taught"}
+                    <div>
+                      <h3>{focus.name}</h3>
+                      <p>{text.oftenLeft(focus.left, focus.games, focus.moveNumber)}</p>
+                    </div>
+                    <button
+                      aria-label={focus.lineToLearn ? text.learnOpening(focus.name) : text.practiceNamed(focus.name)}
+                      onclick={() => train(focus.id, focus.lineToLearn)}
+                      >{focus.lineToLearn ? text.learnShort : text.practiceShort}</button
+                    >
+                  {:else}
+                    <div>
+                      <h3>{focus.name}</h3>
+                      <p>{text.oftenMet(focus.games, focus.ofGames, focus.side)}</p>
+                    </div>
+                    <span class="missing">{text.notInApp(focus.taughtFor)}</span>
+                  {/if}
+                </li>
+              {:else}
+                <li>{text.nothingToFocusOn}</li>
+              {/each}
+            </ul>
+            {#if report.lessImportant.length > 0}
+              <h2>{text.lessImportant}</h2>
+              <ul>
+                {#each report.lessImportant as { id, name } (id)}<li>{text.neverPlayed(name)}</li>{/each}
+              </ul>
+            {/if}
+          {:else}
+            <p>{text.tooFewGames}</p>
+          {/if}
         </div>
       {/if}
-    {/if}
-
-    {#if isCounted}
-      <label class="period">
-        {text.gamesFrom}
-        <select bind:value={() => yours!.period, changePeriod}>
-          {#each Object.entries(text.periods) as [value, name] (value)}
-            <option {value}>{name}</option>
-          {/each}
-        </select>
-      </label>
-      {#if yours.usedPeriod !== yours.period && report?.games}
-        <p>{text.longerPeriod(yours.period, yours.usedPeriod)}</p>
-      {/if}
-      {#if yours.gamesWithoutMonth > 0 && yours.usedPeriod !== "all"}
-        <p>{text.withoutMonth(yours.gamesWithoutMonth)}</p>
-      {/if}
-    {/if}
+    </div>
 
     {#if report && report.games > 0}
-      {#if report.hasAdvice}
-        <h2>{text.focusOn}</h2>
-        <ul class="advice">
-          {#each report.focus as focus (`${focus.kind} ${focus.name}`)}
-            <li>
-              {#if focus.kind === "taught"}
-                <div>
-                  <h3>{focus.name}</h3>
-                  <p>{text.oftenLeft(focus.left, focus.games, focus.moveNumber)}</p>
-                </div>
-                <button
-                  aria-label={focus.lineToLearn ? text.learnOpening(focus.name) : text.practiceNamed(focus.name)}
-                  onclick={() => train(focus.id, focus.lineToLearn)}
-                  >{focus.lineToLearn ? text.learnShort : text.practiceShort}</button
-                >
-              {:else}
-                <div>
-                  <h3>{focus.name}</h3>
-                  <p>{text.oftenMet(focus.games, focus.ofGames, focus.side)}</p>
-                </div>
-                <span class="missing">{text.notInApp(focus.taughtFor)}</span>
-              {/if}
-            </li>
-          {:else}
-            <li>{text.nothingToFocusOn}</li>
-          {/each}
-        </ul>
-        {#if report.lessImportant.length > 0}
-          <h2>{text.lessImportant}</h2>
-          <ul>
-            {#each report.lessImportant as { id, name } (id)}<li>{text.neverPlayed(name)}</li>{/each}
-          </ul>
-        {/if}
-      {:else}
-        <p class="few">{text.tooFewGames}</p>
-      {/if}
-
       <h2>{text.allOpeningsInGames}</h2>
       <p>{text.leavingHint}</p>
-      {#each groups as { group, openings } (group)}
-        <table>
-          <caption>{text.groups[group]}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{text.opening}</th>
-              <th scope="col">{text.games}</th>
-              <th scope="col">{text.leftByYou}</th>
-              <th scope="col">{text.results}</th>
-              <th scope="col">{text.score}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each openings as { id, name, taughtFor, games, leftByPlayer, results, scorePercent } (`${id} ${name}`)}
-              <tr>
-                <th scope="row">
-                  {#if id}
-                    <button class="link" onclick={() => onopen(id)} {...preview.on(id)}>{name}</button>
-                  {:else}
-                    {name}<span class="missing">{text.notInApp(taughtFor)}</span>
-                  {/if}
-                </th>
-                <td>{games}</td>
-                <td>{id ? leftByPlayer : "–"}</td>
-                <td class="results">{results.won}–{results.drawn}–{results.lost}</td>
-                <td>{scorePercent === null ? "–" : `${scorePercent}%`}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      {/each}
+      <div class="columns tables">
+        {#each groups as { group, openings } (group)}
+          <div class="box">
+            <table>
+              <caption>{text.groups[group]}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{text.opening}</th>
+                  <th scope="col">{text.games}</th>
+                  <th scope="col">{text.leftByYou}</th>
+                  <th scope="col">{text.results}</th>
+                  <th scope="col">{text.score}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each openings as { id, name, taughtFor, games, leftByPlayer, results, scorePercent } (`${id} ${name}`)}
+                  <tr>
+                    <th scope="row">
+                      {#if id}
+                        <button class="link" onclick={() => onopen(id)} {...preview.on(id)}>{name}</button>
+                      {:else}
+                        {name}<span class="missing">{text.notInApp(taughtFor)}</span>
+                      {/if}
+                    </th>
+                    <td>{games}</td>
+                    <td>{id ? leftByPlayer : "–"}</td>
+                    <td class="results">{results.won}–{results.drawn}–{results.lost}</td>
+                    <td>{scorePercent === null ? "–" : `${scorePercent}%`}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        {/each}
+      </div>
     {/if}
 
     <p class="notes">{text.fairPlay}</p>
@@ -305,10 +316,6 @@
     margin: 20px 0 8px;
   }
 
-  .few {
-    margin-top: 24px;
-  }
-
   .missing {
     font-size: 13px;
     font-weight: 400;
@@ -318,7 +325,6 @@
 
   table {
     width: 100%;
-    margin: 12px 0 24px;
     border-collapse: collapse;
   }
 
@@ -361,10 +367,18 @@
   }
 
   tbody .missing {
-    margin-left: 8px;
+    display: block;
+  }
+
+  /* As many as there are groups. */
+  @media (min-width: 2300px) {
+    .tables {
+      grid-template-columns: repeat(auto-fit, minmax(30em, 1fr));
+    }
   }
 
   .notes {
+    max-width: 60em;
     margin-top: 12px;
     font-size: 14px;
   }

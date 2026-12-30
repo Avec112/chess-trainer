@@ -2,7 +2,7 @@
   import { run } from "./engine.svelte";
   import { text } from "./text";
 
-  type Page = "start" | "openings" | "exercises" | "settings" | "about";
+  type Page = "start" | "openings" | "exercises" | "basics" | "settings" | "about";
 
   /** The pages under a part of the app. They are only shown when the player is in that part. */
   const UNDER = {
@@ -80,6 +80,7 @@
   {@render entry("start", text.startScreen)}
   {@render part("openings")}
   {@render part("exercises")}
+  {@render entry("basics", text.basics)}
   <div class="rest" bind:this={rest}>
     {#if unreadNews}<button class="news" onclick={openNews}>{text.newIn(unreadNews)}</button>{/if}
     {@render entry("settings", text.settings)}

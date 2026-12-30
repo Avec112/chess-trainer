@@ -100,7 +100,7 @@
 <!-- Dark and light each have a theme of their own. -->
 {#snippet themes(mode: "dark" | "light")}
   <h3 id="{mode}-theme">{text.themeWhen[mode]}</h3>
-  <div class="choices" role="radiogroup" aria-labelledby="{mode}-theme">
+  <div class="choices themes" role="radiogroup" aria-labelledby="{mode}-theme">
     {#each Object.entries(THEMES) as [theme, name] (theme)}
       <label class="choice">
         <input
@@ -130,43 +130,45 @@
     {text.sound}
   </label>
 
-  <h2>{text.level}</h2>
-  <p id="level-hint">{text.levelHint}</p>
-  <LevelPicker {level} {onlevelchange} describedBy="level-hint" />
-  <p class="levels">{text.levelOption(text.levelNames[level], text.levelRatings[level])}</p>
-  <p class="levels"><LevelHelp /></p>
+  <div class="columns">
+    <div class="box">
+      <h2>{text.level}</h2>
+      <p id="level-hint">{text.levelHint}</p>
+      <LevelPicker {level} {onlevelchange} describedBy="level-hint" />
+      <p class="levels">{text.levelOption(text.levelNames[level], text.levelRatings[level])}</p>
+      <p class="levels"><LevelHelp /></p>
 
-  <details class="help" open={showAccounts}>
-    <summary>{text.findLevel}</summary>
-    <Accounts {level} hasFocus={showAccounts} {onlevelchange} {onfail} />
-    <p>{text.ratingHint}</p>
-    <table>
-      <thead>
-        <tr>{#each text.ratingTable.columns as column (column)}<th scope="col">{column}</th>{/each}</tr>
-      </thead>
-      <tbody>
-        {#each (Object.keys(text.levelNames) as Level[]) as row (row)}
-          <tr>
-            <th scope="row"><LevelName level={row} /></th>
-            {#each [text.levelRatings[row], ...text.ratingTable.rows[row]] as rating, index (index)}<td>{rating}</td>{/each}
-          </tr>
+      <details class="help" open={showAccounts}>
+        <summary>{text.findLevel}</summary>
+        <Accounts {level} hasFocus={showAccounts} {onlevelchange} {onfail} />
+        <p>{text.ratingHint}</p>
+        <table>
+          <thead>
+            <tr>{#each text.ratingTable.columns as column (column)}<th scope="col">{column}</th>{/each}</tr>
+          </thead>
+          <tbody>
+            {#each (Object.keys(text.levelNames) as Level[]) as row (row)}
+              <tr>
+                <th scope="row"><LevelName level={row} /></th>
+                {#each [text.levelRatings[row], ...text.ratingTable.rows[row]] as rating, index (index)}<td>{rating}</td>{/each}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+        <p>{text.ratingTableHint}</p>
+        <PageLink address={text.ratingLink.url} label={text.ratingLink.label} />
+      </details>
+
+      <h2 id="amount">{text.amount}</h2>
+      <p id="amount-hint">{text.amountHint}</p>
+      <select aria-labelledby="amount" aria-describedby="amount-hint" bind:value={() => amount, onamountchange}>
+        {#each Object.entries(text.amounts) as [value, name] (value)}
+          <option {value}>{name}</option>
         {/each}
-      </tbody>
-    </table>
-    <p>{text.ratingTableHint}</p>
-    <PageLink address={text.ratingLink.url} label={text.ratingLink.label} />
-  </details>
+      </select>
+    </div>
 
-  <h2 id="amount">{text.amount}</h2>
-  <p id="amount-hint">{text.amountHint}</p>
-  <select aria-labelledby="amount" aria-describedby="amount-hint" bind:value={() => amount, onamountchange}>
-    {#each Object.entries(text.amounts) as [value, name] (value)}
-      <option {value}>{name}</option>
-    {/each}
-  </select>
-
-  <div class="look">
-    <div>
+    <div class="box">
       <h2 id="theme">{text.theme}</h2>
       <p>{text.themeHint}</p>
       <div class="modes" role="radiogroup" aria-label={text.mode}>
@@ -187,55 +189,65 @@
       <p class="system" aria-live="polite">{look.mode === "system" ? text.followsSystem(shownMode()) : ""}</p>
       {@render themes("dark")}
       {@render themes("light")}
-
-      <h2 id="board">{text.boardColors}</h2>
-      <div class="choices" role="radiogroup" aria-labelledby="board">
-        {#each Object.entries(BOARDS) as [board, { name, light, dark }] (board)}
-          {@render choice("board", board, name, { pieces: look.pieces, board, light, dark })}
-        {/each}
-      </div>
-
-      <h2 id="pieces">{text.pieceSet}</h2>
-      <div class="choices" role="radiogroup" aria-labelledby="pieces">
-        {#each Object.entries(PIECE_SETS) as [pieces, name] (pieces)}
-          {@render choice("pieces", pieces, name, { ...BOARDS[look.board], pieces, board: look.board })}
-        {/each}
-      </div>
-
-      <h2>{text.updates}</h2>
-      <p>{version && text.currentVersion(version)} {text.updateChecksHint}</p>
-      <label>
-        <input type="checkbox" bind:checked={() => updateChecksOn, onupdatecheckschange} />
-        {text.updateChecks}
-      </label>
-
-      <h2>{text.engine}</h2>
-      <p>{text.engineHint}</p>
-      {#if engine.state && !engine.state.available}
-        <p>{text.engineUnavailable}</p>
-      {:else if engine.state}
-        <!-- Takes over the focus from the button that is gone when the Engine is fetched or removed. -->
-        {#key engine.state.installed}
-          <p tabindex="-1" {@attach takeLostFocus}>
-            {engine.state.installed ? text.engineInstalled : text.engineNotInstalled}
-            {engine.state.installed && run.progress ? text.engineBusy : ""}
-          </p>
-        {/key}
-        {#if engine.state.installed}
-          <EngineCores {onfail} />
-          <!-- Not disabled, so it keeps the focus. -->
-          <button aria-disabled={run.progress !== null} onclick={() => removeEngine(onfail)}>{text.removeEngine}</button>
-        {:else}
-          <EngineDownload {onfail} />
-        {/if}
-      {/if}
-
-      <h2>{text.progress}</h2>
-      <p>{text.resetHint}</p>
-      <button onclick={askToReset}>{text.reset}</button>
-      <p role="status">{wasReset ? text.resetDone : ""}</p>
     </div>
-    <div class="preview"><Board position={sample} side="white" /></div>
+
+    <div class="box look">
+      <div>
+        <h2 id="board">{text.boardColors}</h2>
+        <div class="choices" role="radiogroup" aria-labelledby="board">
+          {#each Object.entries(BOARDS) as [board, { name, light, dark }] (board)}
+            {@render choice("board", board, name, { pieces: look.pieces, board, light, dark })}
+          {/each}
+        </div>
+
+        <h2 id="pieces">{text.pieceSet}</h2>
+        <div class="choices" role="radiogroup" aria-labelledby="pieces">
+          {#each Object.entries(PIECE_SETS) as [pieces, name] (pieces)}
+            {@render choice("pieces", pieces, name, { ...BOARDS[look.board], pieces, board: look.board })}
+          {/each}
+        </div>
+      </div>
+      <div class="preview"><Board position={sample} side="white" /></div>
+    </div>
+
+    <div class="columns rest">
+      <div class="box engine">
+        <h2>{text.engine}</h2>
+        <p>{text.engineHint}</p>
+        {#if engine.state && !engine.state.available}
+          <p>{text.engineUnavailable}</p>
+        {:else if engine.state}
+          <!-- Takes over the focus from the button that is gone when the Engine is fetched or removed. -->
+          {#key engine.state.installed}
+            <p tabindex="-1" {@attach takeLostFocus}>
+              {engine.state.installed ? text.engineInstalled : text.engineNotInstalled}
+              {engine.state.installed && run.progress ? text.engineBusy : ""}
+            </p>
+          {/key}
+          {#if engine.state.installed}
+            <EngineCores {onfail} />
+            <!-- Not disabled, so it keeps the focus. -->
+            <button aria-disabled={run.progress !== null} onclick={() => removeEngine(onfail)}>{text.removeEngine}</button>
+          {:else}
+            <EngineDownload {onfail} />
+          {/if}
+        {/if}
+      </div>
+      <div class="box">
+        <h2>{text.updates}</h2>
+        <p>{version && text.currentVersion(version)} {text.updateChecksHint}</p>
+        <label>
+          <input type="checkbox" bind:checked={() => updateChecksOn, onupdatecheckschange} />
+          {text.updateChecks}
+        </label>
+      </div>
+      <div class="box">
+        <h2>{text.progress}</h2>
+        <p>{text.resetHint}</p>
+        <button onclick={askToReset}>{text.reset}</button>
+        <p role="status">{wasReset ? text.resetDone : ""}</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -291,9 +303,9 @@
 
   th,
   td {
-    padding: 4px 20px 4px 0;
+    padding: 4px 16px 4px 0;
     text-align: left;
-    white-space: nowrap;
+    vertical-align: top;
     border-bottom: 1px solid var(--surface);
   }
 
@@ -308,26 +320,57 @@
     cursor: pointer;
   }
 
-  section {
-    max-width: none;
+  .columns {
+    margin-top: 16px;
   }
 
-  section > :not(.look) {
-    max-width: 40em;
+  .rest {
+    margin: 0;
   }
 
+  /* The board shows what is chosen beside it, and is never higher than that. */
   .look {
     display: grid;
-    /* The board is as large as in training, see App.svelte, if there is room. */
-    grid-template-columns: minmax(200px, 1fr) minmax(0, calc(100vh - 48px - 56px));
-    gap: 28px;
+    grid-template-columns: minmax(0, 1fr) min(54%, 504px);
+    gap: 16px;
+    align-items: start;
   }
 
-  /* Stays in view while the player scrolls. */
+  /* Stays in view while the player scrolls through the choices, but never leaves the box. */
   .preview {
     position: sticky;
     top: 0;
-    align-self: start;
+  }
+
+  section .look h2:first-child {
+    margin-top: 0;
+  }
+
+  @media (min-width: 1200px) {
+    .look,
+    .rest {
+      grid-column: 1 / -1;
+    }
+
+    .engine {
+      grid-row: span 2;
+    }
+  }
+
+  @media (min-width: 2200px) {
+    .look,
+    .rest {
+      grid-column: auto;
+    }
+
+    .rest {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+
+    .engine {
+      grid-row: auto;
+    }
   }
 
   .choices {
@@ -337,6 +380,16 @@
     margin-top: 8px;
     /* The page cuts off the outline of a choice at its edge. */
     padding-left: 5px;
+  }
+
+  /* At most eight beside each other, so that the choices are not lower than the board. */
+  .look .choices {
+    grid-template-columns: repeat(auto-fill, minmax(max(88px, (100% - 7 * 11px) / 8), 1fr));
+  }
+
+  /* All five beside each other. */
+  .themes {
+    grid-template-columns: repeat(5, minmax(0, 110px));
   }
 
   .choice {
