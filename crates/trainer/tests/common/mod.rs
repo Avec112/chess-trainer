@@ -7,7 +7,10 @@ use std::{
 
 use jiff::{ToSpan, Zoned, tz::TimeZone};
 
-use trainer::{Amount, Content, Environment, SessionView, Trainer, TrainerError, Turn};
+use trainer::{
+    Amount, Content, Ending, Environment, FetchedGame, GameResult, SessionView, Side, Speed,
+    Trainer, TrainerError, Turn,
+};
 
 fn noon(year: i16, month: i8, day: i8) -> Zoned {
     let noon = jiff::civil::date(year, month, day).at(12, 0, 0, 0);
@@ -207,4 +210,54 @@ impl Calendar {
     pub fn open(&self, database: &Path) -> Trainer {
         Trainer::open(self.environment(database)).unwrap()
     }
+}
+
+/// A drawn game that lasted a move. The address says its Speed and when it ended.
+pub fn fetched_game(speed: Speed, ended_at: &str) -> FetchedGame {
+    FetchedGame {
+        address: format!("https://example.test/{ended_at}/{}", speed.name()),
+        ended_at: ended_at.parse().unwrap(),
+        speed,
+        side: Side::Black,
+        result: GameResult::Drawn,
+        ending: Ending::Other,
+        rating: None,
+        opponent_rating: None,
+        opening: None,
+        moves: "e4 e5".into(),
+    }
+}
+
+/// Takes a database back to how version 0.6.0 left it. Tests that go further
+/// back begin with this.
+pub fn back_to_0_6_0(connection: &rusqlite::Connection) {
+    connection
+        .execute_batch(
+            "DROP TABLE kept_month;
+             DROP TABLE kept_game;
+             CREATE TABLE kept_month (
+                account_id INTEGER NOT NULL REFERENCES account (id),
+                month TEXT NOT NULL,
+                PRIMARY KEY (account_id, month)
+             ) STRICT;
+             CREATE TABLE kept_game (
+                account_id INTEGER NOT NULL REFERENCES account (id),
+                month TEXT NOT NULL,
+                ended_at INTEGER NOT NULL,
+                speed TEXT NOT NULL,
+                is_white INTEGER NOT NULL,
+                result TEXT NOT NULL,
+                moves TEXT NOT NULL,
+                PRIMARY KEY (account_id, ended_at)
+             ) STRICT;
+             ALTER TABLE account DROP COLUMN is_kept_up_to_date;
+             ALTER TABLE account DROP COLUMN tried_at;
+             ALTER TABLE account DROP COLUMN checked_at;
+             ALTER TABLE account DROP COLUMN older_at;
+             ALTER TABLE account DROP COLUMN daily_at;
+             ALTER TABLE account DROP COLUMN kept_from;
+             ALTER TABLE settings DROP COLUMN checks_answered;
+             PRAGMA user_version = 28;",
+        )
+        .unwrap();
 }

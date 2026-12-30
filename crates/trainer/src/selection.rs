@@ -10,15 +10,60 @@ pub const GAMES_IN_RUN: usize = 20;
 /// The most months a run fetches from Chess.com for an Account.
 pub const MOST_MONTHS: usize = 24;
 
-/// A game as a site gave it.
-#[derive(Debug, Clone, PartialEq)]
+/// A finished game as a site gave it.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FetchedGame {
+    /// Where it is on the site, which tells it from every other game.
+    pub address: String,
     pub ended_at: Timestamp,
     pub speed: Speed,
     /// The player's.
     pub side: Side,
     pub result: GameResult,
+    pub ending: Ending,
+    /// The player's, after the game. `None` if the site does not say.
+    pub rating: Option<u32>,
+    pub opponent_rating: Option<u32>,
+    /// What the site calls the opening.
+    pub opening: Option<String>,
     pub moves: String,
+}
+
+/// How a game ended, whoever won.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ending {
+    Checkmate,
+    Resignation,
+    Time,
+    /// One of the players left the game.
+    Left,
+    /// Also every draw.
+    Other,
+}
+
+impl Ending {
+    const ALL: [Self; 5] = [
+        Self::Checkmate,
+        Self::Resignation,
+        Self::Time,
+        Self::Left,
+        Self::Other,
+    ];
+
+    /// The name it is stored under.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Checkmate => "checkmate",
+            Self::Resignation => "resignation",
+            Self::Time => "time",
+            Self::Left => "left",
+            Self::Other => "other",
+        }
+    }
+
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|ending| ending.name() == name)
+    }
 }
 
 /// What a run asks Lichess for.

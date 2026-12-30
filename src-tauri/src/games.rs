@@ -11,7 +11,9 @@ use reqwest::{Client, header::ACCEPT};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State, ipc::Channel};
 use tokio::{pin, select, sync::Notify};
-use trainer::{Account, FetchedGame, Game, GameResult, LichessAsk, Side, Site, Speed, YourGames};
+use trainer::{
+    Account, Ending, FetchedGame, Game, GameResult, LichessAsk, Side, Site, Speed, YourGames,
+};
 
 use crate::{
     Failure, SharedTrainer,
@@ -284,11 +286,17 @@ pub struct PlayedGame {
 impl PlayedGame {
     /// The game as a run takes it. `None` without the time it ended.
     pub fn fetched(self) -> Option<FetchedGame> {
+        let ended_at = self.ended_at?;
         Some(FetchedGame {
-            ended_at: self.ended_at?,
+            address: ended_at.to_string(),
+            ended_at,
             speed: self.speed,
             side: self.side,
             result: self.result,
+            ending: Ending::Other,
+            rating: None,
+            opponent_rating: None,
+            opening: self.opening,
             moves: self.moves,
         })
     }
@@ -620,6 +628,11 @@ mod tests {
             ..game(Side::White, "e4", None, GameResult::Lost)
         };
         let fetched = FetchedGame {
+            address: ended_at.to_string(),
+            ending: Ending::Other,
+            rating: None,
+            opponent_rating: None,
+            opening: None,
             ended_at,
             speed: Speed::Blitz,
             side: Side::White,

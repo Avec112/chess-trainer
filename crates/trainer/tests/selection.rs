@@ -4,12 +4,11 @@ mod common;
 
 use std::path::Path;
 
-use common::Calendar;
+use common::{Calendar, back_to_0_6_0, fetched_game as game};
 use jiff::{Timestamp, tz::TimeZone};
 use trainer::{
-    Account, Environment, ExerciseKind, FetchedGame, Gain, GameResult, LichessAsk, Motif,
-    MotifSummary, Score, Selection, Side, Site, Speed, Trainer, TrainerError, TurningPoint,
-    TurningPointsScreen, lichess_more,
+    Account, Environment, ExerciseKind, FetchedGame, Gain, LichessAsk, Motif, MotifSummary, Score,
+    Selection, Site, Speed, Trainer, TrainerError, TurningPoint, TurningPointsScreen, lichess_more,
 };
 
 const OWN: Motif = Motif::YourGames;
@@ -87,9 +86,10 @@ fn a_new_account_is_ticked_and_a_removed_one_is_gone() {
     let connection = rusqlite::Connection::open(&database).unwrap();
     connection
         .execute_batch(
-            "INSERT INTO kept_month SELECT id, '2025-01' FROM account;
+            "INSERT INTO kept_month SELECT id, '2025-01', 1, NULL FROM account;
              INSERT INTO kept_game
-             SELECT id, '2025-01', 0, 'blitz', 1, 'won', 'e4' FROM account;",
+             SELECT id, 'https://example.test/', '2025-01', 0, 'blitz', 1, 'won', 'other',
+                    NULL, NULL, NULL, 'e4' FROM account;",
         )
         .unwrap();
     trainer.remove_account(&lichess("adam")).unwrap();
@@ -147,6 +147,7 @@ fn games_gone_through_before_they_had_a_speed_are_removed() {
 
     // The database as it was before.
     let connection = rusqlite::Connection::open(&database).unwrap();
+    back_to_0_6_0(&connection);
     connection
         .execute_batch(
             "INSERT INTO exercise_try (exercise_id, motif, tried_on, is_right, millis)
@@ -376,16 +377,6 @@ fn time(text: &str) -> Timestamp {
     text.parse().unwrap()
 }
 
-fn game(speed: Speed, ended_at: &str) -> FetchedGame {
-    FetchedGame {
-        ended_at: time(ended_at),
-        speed,
-        side: Side::Black,
-        result: GameResult::Drawn,
-        moves: "e4 e5".into(),
-    }
-}
-
 /// A blitz game at noon on each of these days of a month.
 fn blitz_games(month: &str, days: std::ops::RangeInclusive<u32>) -> Vec<FetchedGame> {
     days.map(|day| game(Speed::Blitz, &format!("{month}-{day:02}T12:00:00Z")))
@@ -613,23 +604,6 @@ fn only_the_months_of_the_period_are_asked_for() {
         next_month(&trainer, &adam, &chosen, &listed, &fetched),
         None
     );
-}
-
-#[test]
-fn two_games_that_ended_in_the_same_instant_are_one() {
-    let adam = chess_com("adam");
-    let (_, mut trainer) = with_account(&adam);
-    let twice = [
-        game(Speed::Blitz, "2026-01-09T10:00:00Z"),
-        game(Speed::Rapid, "2026-01-09T10:00:00Z"),
-    ];
-    trainer.keep_month(&adam, "2026-01", &twice).unwrap();
-    let kept = trainer.kept_to_go_through(&adam, &starting(&adam)).unwrap();
-    assert_eq!(kept, twice[..1]);
-
-    gone_through(&mut trainer, &adam, Speed::Blitz, "2026-01-09T10:00:00Z");
-    gone_through(&mut trainer, &adam, Speed::Blitz, "2026-01-09T10:00:00Z");
-    assert_eq!(trainer.turning_points().unwrap().games, 1);
 }
 
 #[test]

@@ -2,7 +2,7 @@ mod common;
 
 use std::path::Path;
 
-use common::{Calendar, environment, learn, trainer};
+use common::{Calendar, back_to_0_6_0, environment, learn, trainer};
 use trainer::{Amount, Level, Look, Trainer, TrainerError};
 
 const PHILIDOR: &str = "italian-philidor";
@@ -258,8 +258,9 @@ fn a_theme_from_before_dark_and_light_had_their_own_is_kept_for_both() {
     let folder = tempfile::tempdir().unwrap();
     let database = folder.path().join("progress.sqlite");
     drop(Trainer::open(environment(&database)).unwrap());
-    rusqlite::Connection::open(&database)
-        .unwrap()
+    let connection = rusqlite::Connection::open(&database).unwrap();
+    back_to_0_6_0(&connection);
+    connection
         .execute_batch(
             "DROP TABLE line_try;
              ALTER TABLE settings DROP COLUMN began_on;

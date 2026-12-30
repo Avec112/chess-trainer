@@ -2,7 +2,7 @@ mod common;
 
 use std::path::Path;
 
-use common::{Calendar, follow_arrow, learn, play_from_memory};
+use common::{Calendar, back_to_0_6_0, follow_arrow, learn, play_from_memory};
 use trainer::{MoveOutcome, Trainer, Turn};
 
 const PHILIDOR: &str = "italian-philidor";
@@ -159,8 +159,9 @@ fn a_new_player_begins_the_day_the_app_is_first_opened() {
 
 /// Takes the database back to how it was before the log, and runs `change`.
 fn before_the_log(database: &Path, change: &str) {
-    rusqlite::Connection::open(database)
-        .unwrap()
+    let connection = rusqlite::Connection::open(database).unwrap();
+    back_to_0_6_0(&connection);
+    connection
         .execute_batch(&format!(
             "DROP TABLE line_try;
              ALTER TABLE settings DROP COLUMN began_on;

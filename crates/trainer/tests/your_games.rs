@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{Calendar, environment, opening, trainer};
+use common::{Calendar, back_to_0_6_0, environment, opening, trainer};
 use jiff::civil::{Date, date};
 use trainer::{Account, Content, CountedAccount, Game, GameResult, Period, Side, Site, Trainer};
 
@@ -185,8 +185,9 @@ fn accounts_from_before_there_were_counts_are_kept() {
     trainer.add_account(&account).unwrap();
     trainer.set_sound_on(false).unwrap();
     drop(trainer);
-    rusqlite::Connection::open(&database)
-        .unwrap()
+    let connection = rusqlite::Connection::open(&database).unwrap();
+    back_to_0_6_0(&connection);
+    connection
         .execute_batch(
             "DROP TABLE line_try;
              ALTER TABLE settings DROP COLUMN began_on;
@@ -356,8 +357,9 @@ fn counts_from_before_there_were_months_are_kept_under_all() {
     trainer.add_account(&account).unwrap();
     save(&mut trainer, &account, &games());
     drop(trainer);
-    rusqlite::Connection::open(&database)
-        .unwrap()
+    let connection = rusqlite::Connection::open(&database).unwrap();
+    back_to_0_6_0(&connection);
+    connection
         .execute_batch(
             "DROP TABLE line_try;
              ALTER TABLE settings DROP COLUMN began_on;

@@ -63,7 +63,9 @@ pub use position::{PlacedPiece, PlayedMove, Position, SquareMove};
 use round::Round;
 use schedule::{Schedule, is_due};
 pub use search::SearchResult;
-pub use selection::{FetchedGame, GAMES_IN_RUN, LichessAsk, MOST_MONTHS, Selection, lichess_more};
+pub use selection::{
+    Ending, FetchedGame, GAMES_IN_RUN, LichessAsk, MOST_MONTHS, Selection, lichess_more,
+};
 use selection::{month_end, month_start};
 use session::Session;
 pub use session::{Mode, MoveOutcome, MoveResult, Progress, SessionView, Turn};
@@ -738,12 +740,12 @@ impl Trainer {
         games: Vec<FetchedGame>,
     ) -> Result<Vec<FetchedGame>, TrainerError> {
         let mut games = self.new_games(account, selection, games)?;
-        games.sort_by_key(|game| std::cmp::Reverse(game.ended_at));
         games.truncate(GAMES_IN_RUN);
         Ok(games)
     }
 
-    /// Those in the Selection that are not gone through.
+    /// Those in the Selection that are not gone through, the newest first. Two
+    /// that ended in the same instant are one, see `Storage::add_gone_through`.
     fn new_games(
         &self,
         account: &Account,
@@ -756,6 +758,8 @@ impl Trainer {
             selection.holds(account, game.speed, game.ended_at, &zone)
                 && !gone_through.contains(&game.ended_at.as_millisecond())
         });
+        games.sort_by_key(|game| std::cmp::Reverse(game.ended_at));
+        games.dedup_by_key(|game| game.ended_at);
         Ok(games)
     }
 

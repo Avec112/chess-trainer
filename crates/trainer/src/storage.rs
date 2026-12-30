@@ -10,8 +10,9 @@ use jiff::{Timestamp, civil::Date};
 use rusqlite::{Connection, OptionalExtension, Row, TransactionBehavior, types::Type};
 
 use crate::{
-    Account, AgainstE4, Amount, ExerciseKind, FetchedGame, Gain, GameCounts, GameResult, Level,
-    Look, Mode, Motif, Period, Score, Selection, Side, Site, Speed, TrainerError, TurningPoint,
+    Account, AgainstE4, Amount, Ending, ExerciseKind, FetchedGame, Gain, GameCounts, GameResult,
+    Level, Look, Mode, Motif, Period, Score, Selection, Side, Site, Speed, TrainerError,
+    TurningPoint,
     exercise::{Exercise, Standing},
     from_games::StoredDeparture,
     games::{Results, StoredCounts, Topic},
@@ -273,6 +274,45 @@ const MIGRATIONS: &[&str] = &[
         SELECT learned_on AS day FROM learned_line
         UNION ALL SELECT tried_on FROM snapshot_try
         UNION ALL SELECT tried_on FROM exercise_try))",
+    // Games are kept from both sites, with all the app may need of them. Those
+    // kept before lack some of it, and are fetched again. Times are in
+    // milliseconds since 1970. The unbroken period of an Account goes from
+    // `kept_from` to `checked_at`, which is when the last check that succeeded
+    // began. `tried_at` is the last check, also a failed one, `older_at` the last
+    // time older games were asked for, and `daily_at` the last ask for Daily
+    // games. `month` is of Chess.com only.
+    "DROP TABLE kept_game;
+     DROP TABLE kept_month;
+     CREATE TABLE kept_month (
+        account_id INTEGER NOT NULL REFERENCES account (id),
+        month TEXT NOT NULL,
+        for_good INTEGER NOT NULL,
+        etag TEXT,
+        PRIMARY KEY (account_id, month)
+     ) STRICT;
+     CREATE TABLE kept_game (
+        account_id INTEGER NOT NULL REFERENCES account (id),
+        address TEXT NOT NULL,
+        month TEXT,
+        ended_at INTEGER NOT NULL,
+        speed TEXT NOT NULL,
+        is_white INTEGER NOT NULL,
+        result TEXT NOT NULL,
+        ending TEXT NOT NULL,
+        rating INTEGER,
+        opponent_rating INTEGER,
+        opening TEXT,
+        moves TEXT NOT NULL,
+        PRIMARY KEY (account_id, address)
+     ) STRICT;
+     ALTER TABLE account ADD COLUMN is_kept_up_to_date INTEGER NOT NULL DEFAULT 0;
+     ALTER TABLE account ADD COLUMN tried_at INTEGER;
+     ALTER TABLE account ADD COLUMN checked_at INTEGER;
+     ALTER TABLE account ADD COLUMN older_at INTEGER;
+     ALTER TABLE account ADD COLUMN daily_at INTEGER;
+     ALTER TABLE account ADD COLUMN kept_from INTEGER;
+     ALTER TABLE settings ADD COLUMN checks_answered INTEGER NOT NULL DEFAULT 1;
+     UPDATE settings SET checks_answered = NOT EXISTS (SELECT 1 FROM account)",
 ];
 
 pub(crate) struct Storage {
@@ -1083,7 +1123,7 @@ impl Storage {
         };
         let mut query = self
             .connection
-            .prepare("SELECT month FROM kept_month WHERE account_id = ?1")?;
+            .prepare("SELECT month FROM kept_month WHERE account_id = ?1 AND for_good")?;
         let months = query
             .query_map([id], |row| row.get(0))?
             .collect::<Result<_, _>>()?;
@@ -1108,30 +1148,11 @@ impl Storage {
                 (id, month),
             )?;
         }
-        if for_good {
-            transaction.execute(
-                "INSERT INTO kept_month (account_id, month) VALUES (?1, ?2)",
-                (id, month),
-            )?;
-        }
-        for game in games {
-            // shortcut: two games of an Account that ended in the same instant are one; key the games by what the site calls them if players miss games
-            transaction.execute(
-                "INSERT INTO kept_game
-                 (account_id, month, ended_at, speed, is_white, result, moves)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-                 ON CONFLICT DO NOTHING",
-                (
-                    id,
-                    month,
-                    game.ended_at.as_millisecond(),
-                    game.speed.name(),
-                    game.side == Side::White,
-                    game.result.name(),
-                    &game.moves,
-                ),
-            )?;
-        }
+        transaction.execute(
+            "INSERT INTO kept_month (account_id, month, for_good) VALUES (?1, ?2, ?3)",
+            (id, month, for_good),
+        )?;
+        add_games(&transaction, id, Some(month), games)?;
         transaction.commit()?;
         Ok(())
     }
@@ -1146,29 +1167,28 @@ impl Storage {
             return Ok(Vec::new());
         };
         let mut query = self.connection.prepare(
-            "SELECT ended_at, speed, is_white, result, moves FROM kept_game
-             WHERE account_id = ?1 AND (?2 IS NULL OR month = ?2)",
+            "SELECT ended_at, speed, is_white, result, ending, address, rating,
+                    opponent_rating, opening, moves
+             FROM kept_game WHERE account_id = ?1 AND (?2 IS NULL OR month = ?2)
+             ORDER BY ended_at DESC, address",
         )?;
         let games = query
             .query_map((id, month), |row| {
-                let result: String = row.get(3)?;
-                let result = GameResult::from_name(&result).ok_or_else(|| {
-                    rusqlite::Error::FromSqlConversionFailure(
-                        3,
-                        Type::Text,
-                        format!("there is no result {result}").into(),
-                    )
-                })?;
                 Ok(FetchedGame {
                     ended_at: read_time(0, row.get(0)?)?,
-                    speed: read_speed(row, 1)?,
+                    speed: read_name(row, 1, "speed", Speed::from_name)?,
                     side: if row.get(2)? {
                         Side::White
                     } else {
                         Side::Black
                     },
-                    result,
-                    moves: row.get(4)?,
+                    result: read_name(row, 3, "result", GameResult::from_name)?,
+                    ending: read_name(row, 4, "ending", Ending::from_name)?,
+                    address: row.get(5)?,
+                    rating: row.get(6)?,
+                    opponent_rating: row.get(7)?,
+                    opening: row.get(8)?,
+                    moves: row.get(9)?,
                 })
             })?
             .collect::<Result<_, _>>()?;
@@ -1187,6 +1207,7 @@ impl Storage {
         let Some(account_id) = self.account_id(account)? else {
             return Ok(());
         };
+        // shortcut: two games of an Account that ended in the same instant are one, though both are kept; store the address here too if players miss games
         let added = transaction.execute(
             "INSERT INTO game_gone_through (account_id, ended_at, speed) VALUES (?1, ?2, ?3)
              ON CONFLICT DO NOTHING",
@@ -1238,7 +1259,7 @@ impl Storage {
         )?;
         let games = query
             .query_map((), |row| {
-                let speed = read_speed(row, 3)?;
+                let speed = read_name(row, 3, "speed", Speed::from_name)?;
                 Ok(GoneThrough {
                     id: row.get(2)?,
                     account: read_account(row)?,
@@ -1341,15 +1362,54 @@ fn columns(score: Option<Score>) -> (Option<i32>, Option<i32>) {
     }
 }
 
-fn read_speed(row: &Row, column: usize) -> rusqlite::Result<Speed> {
+/// What is stored under the name of one of its `kind`, such as "speed".
+fn read_name<T>(
+    row: &Row,
+    column: usize,
+    kind: &str,
+    from_name: impl Fn(&str) -> Option<T>,
+) -> rusqlite::Result<T> {
     let name: String = row.get(column)?;
-    Speed::from_name(&name).ok_or_else(|| {
+    from_name(&name).ok_or_else(|| {
         rusqlite::Error::FromSqlConversionFailure(
             column,
             Type::Text,
-            format!("there is no speed {name}").into(),
+            format!("there is no {kind} {name}").into(),
         )
     })
+}
+
+/// Leaves out those that are kept already.
+fn add_games(
+    connection: &Connection,
+    account_id: i64,
+    month: Option<&str>,
+    games: &[FetchedGame],
+) -> rusqlite::Result<()> {
+    let mut insert = connection.prepare(
+        "INSERT INTO kept_game
+         (account_id, address, month, ended_at, speed, is_white, result, ending, rating,
+          opponent_rating, opening, moves)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+         ON CONFLICT DO NOTHING",
+    )?;
+    for game in games {
+        insert.execute((
+            account_id,
+            &game.address,
+            month,
+            game.ended_at.as_millisecond(),
+            game.speed.name(),
+            game.side == Side::White,
+            game.result.name(),
+            game.ending.name(),
+            game.rating,
+            game.opponent_rating,
+            &game.opening,
+            &game.moves,
+        ))?;
+    }
+    Ok(())
 }
 
 fn read_time(column: usize, millis: i64) -> rusqlite::Result<Timestamp> {
