@@ -1,6 +1,6 @@
 import { numbered, numberedLine, stepOf } from "./notation";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, AgainstE4, Amount, Change, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Motif, MotifSummary, Outlook, PackFailure, Piece, PlayedInGame, Progressed, RatingChange, RatingPoint, RegisterGroup, Score, Side, Site, Speed, Tactic, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlayedInGame, Progressed, RatingChange, RatingPoint, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -24,6 +24,19 @@ function daysAgo(days: number) {
 }
 
 const countOfGames = (games: number) => (games === 1 ? "1 game" : `${games} games`);
+
+/** "1 line" or "3 lines". */
+const counted = (count: number, name: string) => `${count} ${name}${count === 1 ? "" : "s"}`;
+
+const percentOf = ({ right, of }: Share) => `${Math.round((100 * right) / of)}%`;
+
+/** "2 h 10 min" */
+function duration(millis: number) {
+  if (millis > 0 && millis < 60_000) return "less than 1 min";
+  const minutes = Math.round(millis / 60_000);
+  const hours = Math.floor(minutes / 60);
+  return [hours > 0 && `${hours} h`, (minutes % 60 > 0 || hours === 0) && `${minutes % 60} min`].filter(Boolean).join(" ");
+}
 
 const inMinutes = (minutes: number) => (minutes === 1 ? "1 minute" : `${minutes} minutes`);
 
@@ -396,8 +409,11 @@ export const text = {
   account: "Account",
   speed: "Speed",
   accountChecked: (days: number) => `Checked ${daysAgo(days)}`,
-  sinceYouBegan: (day: string, answer: Progressed): string =>
-    `Since you began on ${dayName(day)}: ${answer.kind === "compared" ? text.changes[answer.change] : "too early to say"}`,
+  sinceYouBegan: (day: string, answer: Progressed | null): string => {
+    const began = `Since you began on ${dayName(day)}`;
+    if (!answer) return began;
+    return `${began}: ${answer.kind === "compared" ? text.changes[answer.change] : "too early to say"}`;
+  },
   changes: {
     better: "better",
     looksBetter: "looks better, but not certain yet",
@@ -423,6 +439,73 @@ export const text = {
   howDoWeKnow: "How do we know?",
   howWeKnow:
     'The word does not come from the rating, which goes up and down by itself. It compares your results against the ratings of your opponents, in up to 100 games before you began and up to 100 since. "Better" means that chance alone rarely gives so large a difference, about 1 time in 20. If you look every day, you will meet it by chance more often. A real gain often takes more than 60 games to show. It does not tell what made the difference.',
+  inWhatYouTrained: "In what you have trained",
+  trainedIn: (what: TrainedIn): string =>
+    what.kind === "opening"
+      ? `Stayed in the lines: ${what.name}, as ${sideName(what.side)}`
+      : `Right first time: ${text.motifNames[what.motif]}`,
+  beforeAndNow: (before: Share, now: Share) => `${percentOf(before)} before, ${percentOf(now)} now`,
+  onlyNow: (now: Share) => `${percentOf(now)} now`,
+  untilAnswer: (have: number, need: number, kind: TrainedIn["kind"]) =>
+    `${have} of ${need} ${kind === "opening" ? "games" : "exercises"}`,
+  before: "Before",
+  now: "Now",
+  showAll: "Show all",
+  showFewer: "Show fewer",
+  trainedHint:
+    "Openings count games from all your accounts and speeds. A change is named only when chance alone rarely gives it.",
+  sinceYouBeganShort: "Since you began",
+  allGames: "All games",
+  ofAllGames: (heading: string) => `${heading}, all games`,
+  yourOpenings: "Your openings",
+  otherOpenings: "Other openings",
+  resultNames: { won: "Won", drawn: "Drawn", lost: "Lost" } satisfies Record<keyof Results, string>,
+  scoreHint: "A draw is half a win in the score, shown from 20 games.",
+  howYouLose: "How you lose",
+  endings: {
+    checkmate: "Checkmated",
+    resignation: "Resigned",
+    time: "Out of time",
+    left: "Left the game",
+    other: "Other",
+  } satisfies Record<Ending, string>,
+  fewLosses: (losses: Loss[]): string => {
+    const lost = losses.reduce((sum, { games }) => sum + games, 0);
+    if (lost === 0) return "You lost no games.";
+    const endings = losses.map(({ ending, games }) => `${games} ${text.endings[ending].toLowerCase()}`);
+    return `You lost ${countOfGames(lost)}: ${endings.join(", ")}.`;
+  },
+  earlierWeeks: "Earlier weeks",
+  laterWeeks: "Later weeks",
+  daysFromTo: (from: string, to: string) => `${dayName(from)} to ${dayName(to)}`,
+  lines: "Lines",
+  daysTrained: "Days you trained",
+  trainedOnDays: (days: number) => `Trained on ${counted(days, "day")}`,
+  trainedOnDay: (day: string, trained: TrainedDay | undefined) => {
+    if (!trained) return `${dayName(day)}: no training`;
+    const { lines, snapshots, exercises } = trained;
+    const counts = [
+      lines > 0 && counted(lines, "line"),
+      snapshots > 0 && counted(snapshots, "snapshot"),
+      exercises > 0 && counted(exercises, "exercise"),
+    ];
+    return `${dayName(day)}: ${counts.filter(Boolean).join(", ")}`;
+  },
+  trained: "Trained",
+  notTrained: "No training",
+  daysPlayed: "Days you played",
+  playedOnDays: (days: number) => `Played on ${counted(days, "day")}`,
+  /** `null` when the games are not fetched. */
+  playedOnDay: (day: string, games: number | null) => {
+    if (games === null) return `${dayName(day)}: games not fetched`;
+    return `${dayName(day)}: ${games === 0 ? "no games" : countOfGames(games)}`;
+  },
+  played: "Played",
+  notPlayed: "No games",
+  gamesNotFetched: "Games not fetched",
+  howSplit: "How your training was split, last 30 days",
+  splitPart: (name: string, millis: number, total: number): string =>
+    `${name} ${duration(millis)}, ${millis === 0 ? "0%" : text.frequency(Math.round((100 * millis) / total))}`,
   focusOn: "Focus on",
   oftenLeft: (left: number, games: number, move: number) =>
     `You left the lines first in ${left} of ${countOfGames(games)}, most often at move ${move}.`,

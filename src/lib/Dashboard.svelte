@@ -1,8 +1,10 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import Calendars from "./Calendars.svelte";
   import CheckControls from "./CheckControls.svelte";
   import { isRunFetching } from "./engine.svelte";
   import FetchOlder from "./FetchOlder.svelte";
+  import GameCharts from "./GameCharts.svelte";
   import { checkOne, games, keyOf } from "./games.svelte";
   import RatingChart from "./RatingChart.svelte";
   import { text } from "./text";
@@ -37,6 +39,24 @@
   );
   /** What the page says is still about the Account before. */
   const isAnotherAccount = $derived(chosen !== null && shown !== null && keyOf(chosen.account) !== keyOf(shown.account));
+  /** What was trained most, until the player asks for the rest. */
+  const MOST_TRAINED = 3;
+  let showsAllTrained = $state(false);
+  const trained = $derived(dashboard?.trained ?? []);
+  const splitParts = $derived.by(() => {
+    if (!dashboard?.split) return [];
+    const { openings, exercises, yourGames } = dashboard.split;
+    return [
+      { name: text.openings, millis: openings, color: "var(--accent)" },
+      { name: text.exercises, millis: exercises, color: "var(--muted)" },
+      {
+        name: text.motifNames["your-games"],
+        millis: yourGames,
+        color: "color-mix(in srgb, var(--accent) 55%, var(--background))",
+      },
+    ];
+  });
+  const splitTotal = $derived(splitParts.reduce((sum, { millis }) => sum + millis, 0));
   const mayFetchOlder = $derived(!isAnotherAccount && kept?.canFetchOlder);
   const checkNote = $derived.by(() => {
     if (!kept) return "";
@@ -148,32 +168,95 @@
     {/if}
   </div>
 
-  {#if shown && answer}
-    <h2>{text.sinceYouBegan(dashboard.beganOn, answer)}</h2>
+  {#if answer || trained.length > 0}
+    <h2>{text.sinceYouBegan(dashboard.beganOn, answer ?? null)}</h2>
     <div class="columns">
-      <div class="box">
-        <h3>{text.inYourGames}</h3>
-        {#if answer.kind === "tooEarly"}
-          <p class="progress">
-            <progress aria-hidden="true" max={answer.of} value={answer.games}></progress>
-            {text.gamesSinceYouBegan(answer.games, answer.of)}
-          </p>
-        {:else if answer.kind === "nothingBefore"}
-          <p>
-            {text.nothingBefore(answer.games, answer.of)}
-            {#if mayFetchOlder}{text.olderMayHelp}{/if}
-          </p>
-          {#if kept && mayFetchOlder}<div class="older"><FetchOlder {kept} {onfail} /></div>{/if}
-        {/if}
-        {#if shown.rating}
-          <p class="rating">{text.ratingChange(shown.rating)}</p>
-          <RatingChart ratings={shown.ratings} from={shown.ratingsFrom} beganOn={dashboard.beganOn} />
-        {/if}
-        <details>
-          <summary>{text.howDoWeKnow}</summary>
-          <p>{text.howWeKnow}</p>
-        </details>
+      {#if shown && answer}
+        <div class="box">
+          <h3>{text.inYourGames}</h3>
+          {#if answer.kind === "tooEarly"}
+            <p class="progress">
+              <progress aria-hidden="true" max={answer.of} value={answer.games}></progress>
+              {text.gamesSinceYouBegan(answer.games, answer.of)}
+            </p>
+          {:else if answer.kind === "nothingBefore"}
+            <p>
+              {text.nothingBefore(answer.games, answer.of)}
+              {#if mayFetchOlder}{text.olderMayHelp}{/if}
+            </p>
+            {#if kept && mayFetchOlder}<div class="older"><FetchOlder {kept} {onfail} /></div>{/if}
+          {/if}
+          {#if shown.rating}
+            <p class="rating">{text.ratingChange(shown.rating)}</p>
+            <RatingChart ratings={shown.ratings} from={shown.ratingsFrom} beganOn={dashboard.beganOn} />
+          {/if}
+          <details>
+            <summary>{text.howDoWeKnow}</summary>
+            <p>{text.howWeKnow}</p>
+          </details>
+        </div>
+      {/if}
+      {#if trained.length > 0}
+        <div class="box">
+          <h3>{text.inWhatYouTrained}</h3>
+          {#if trained.some(({ standing }) => standing.kind === "compared")}
+            <div class="legend" aria-hidden="true">
+              <span><span class="dot"></span>{text.before}</span>
+              <span><span class="dot now"></span>{text.now}</span>
+            </div>
+          {/if}
+          <ul class="trained">
+            {#each showsAllTrained ? trained : trained.slice(0, MOST_TRAINED) as { what, standing } (what.kind === "opening" ? what.id : what.motif)}
+              <li>
+                <span class="what">{text.trainedIn(what)}</span>
+                {#if standing.kind === "waiting"}
+                  <progress aria-hidden="true" max={standing.need} value={standing.have}></progress>
+                  <span class="muted">{text.untilAnswer(standing.have, standing.need, what.kind)}</span>
+                {:else}
+                  <span class="line" aria-hidden="true">
+                    {#if standing.kind === "compared"}
+                      <span class="dot" style:left="{(100 * standing.before.right) / standing.before.of}%"></span>
+                    {/if}
+                    <span class="dot now" style:left="{(100 * standing.now.right) / standing.now.of}%"></span>
+                  </span>
+                  <span class="muted">
+                    {#if standing.kind === "compared"}
+                      {text.beforeAndNow(standing.before, standing.now)}: <strong>{text.changes[standing.change]}</strong>
+                    {:else}
+                      {text.onlyNow(standing.now)}
+                    {/if}
+                  </span>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+          {#if trained.length > MOST_TRAINED}
+            <button class="more" aria-expanded={showsAllTrained} onclick={() => (showsAllTrained = !showsAllTrained)}>
+              {showsAllTrained ? text.showFewer : text.showAll}
+            </button>
+          {/if}
+          <p class="hint">{text.trainedHint}</p>
+        </div>
+      {/if}
+    </div>
+  {/if}
+  {#if shown && shown.all.games > 0}<GameCharts since={shown.since} all={shown.all} />{/if}
+  {#if dashboard.trainedDays.length > 0 || dashboard.played}
+    <Calendars trainedDays={dashboard.trainedDays} played={dashboard.played} today={dashboard.today} />
+  {/if}
+  {#if splitParts.length > 0}
+    <div class="box split">
+      <h2>{text.howSplit}</h2>
+      <div class="parts" aria-hidden="true">
+        {#each splitParts.filter(({ millis }) => millis > 0) as { name, millis, color } (name)}
+          <span style:flex-grow={millis} style:background={color}></span>
+        {/each}
       </div>
+      <ul class="legend">
+        {#each splitParts as { name, millis, color } (name)}
+          <li><span class="swatch" style:background={color}></span>{text.splitPart(name, millis, splitTotal)}</li>
+        {/each}
+      </ul>
     </div>
   {/if}
 {/if}
@@ -254,6 +337,94 @@
 
   progress {
     accent-color: var(--accent);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .trained li {
+    display: grid;
+    /* Room for the longest text on one line. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 19em);
+    align-items: center;
+    gap: 4px 16px;
+    padding: 8px 0;
+  }
+
+  .what {
+    grid-column: 1 / -1;
+  }
+
+  .trained progress {
+    width: 100%;
+  }
+
+  /* From 0 to 100%, with room for half a dot at each end. */
+  .line {
+    position: relative;
+    height: 2px;
+    margin: 0 7px;
+    background: color-mix(in srgb, var(--surface), var(--text) 25%);
+  }
+
+  .dot {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+  }
+
+  /* Smaller, so that both are seen where they meet. */
+  .now {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+  }
+
+  .line .dot {
+    position: absolute;
+    top: 50%;
+    translate: -50% -50%;
+  }
+
+  .legend .dot {
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .more {
+    margin: 8px 0;
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+
+  .hint {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+
+  .split {
+    margin-top: 16px;
+  }
+
+  .split h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+  }
+
+  .split .legend {
+    margin-top: 10px;
+    font-size: 14px;
   }
 
   .older {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { timeOf } from "./days";
   import { text } from "./text";
   import type { RatingPoint } from "./trainer";
 
@@ -34,9 +35,6 @@
   const pointedAt = $derived(points.findIndex(({ day }) => day === pointed));
   /** The latest, until the player points at another. */
   const index = $derived(pointedAt < 0 ? last : pointedAt);
-
-  /** By UTC, so that summer time moves nothing. */
-  const timeOf = (day: string) => Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8)));
 
   const firstDay = $derived(points[0].day < beganOn ? points[0].day : beganOn);
   const lastDay = $derived(points[last].day > beganOn ? points[last].day : beganOn);
@@ -79,7 +77,7 @@
 </script>
 
 {#if hasChoice}
-  <div class="controls" role="group" aria-label={text.ratingPeriod}>
+  <div class="controls switch" role="group" aria-label={text.ratingPeriod}>
     <button aria-pressed={!showsAll} onclick={() => (showsAll = false)}>{text.ratingsFromBefore}</button>
     <button aria-pressed={showsAll} onclick={() => (showsAll = true)}>{text.allRatings}</button>
   </div>
@@ -127,7 +125,7 @@
 </div>
 <details>
   <summary>{text.asTable}</summary>
-  <table>
+  <table class="numbers">
     <thead>
       <tr>
         <th scope="col">{text.day}</th>
@@ -148,16 +146,6 @@
 <style>
   .controls {
     margin-bottom: 8px;
-  }
-
-  button {
-    padding: 6px 12px;
-    font-size: 14px;
-  }
-
-  button[aria-pressed="true"] {
-    background: var(--accent);
-    color: var(--background);
   }
 
   p {
@@ -210,22 +198,5 @@
 
   summary {
     cursor: pointer;
-  }
-
-  table {
-    margin-top: 8px;
-    border-collapse: collapse;
-  }
-
-  th,
-  td {
-    padding: 2px 24px 2px 0;
-    font-weight: 400;
-    text-align: left;
-  }
-
-  thead th {
-    font-size: 13px;
-    color: var(--muted);
   }
 </style>
