@@ -57,7 +57,7 @@ A position from outside the **Openings**, with a solution the player finds on th
 _Avoid_: Puzzle, problem, tactic
 
 **Motif**:
-What an **Exercise** trains: mate in one, mate in two, defending against mate, **Fork**, **Pin**, **Skewer**, **Discovered Attack**, or the player's own **Turning Points**, called From your games. The player chooses one to train, and sees two solved examples the first time, except for their own games. For tactics, a short introduction comes before them. A mixed session has all those started, and names the **Motif** only when the **Exercise** is solved.
+What an **Exercise** trains: mate in one, mate in two, defending against mate, **Fork**, **Pin**, **Skewer**, **Discovered Attack**, or the player's own **Turning Points**, called Turning points from your games. The player chooses one to train, and sees two solved examples the first time, except for their own games. For tactics, a short introduction comes before them. A mixed session has all those started, and names the **Motif** only when the **Exercise** is solved.
 _Avoid_: Theme, category, type
 
 **Fork**:

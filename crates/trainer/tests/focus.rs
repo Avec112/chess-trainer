@@ -642,9 +642,36 @@ fn what_comes_back_is_recommended() {
 }
 
 #[test]
+fn what_is_chosen_keeps_its_reason() {
+    let saved = Saved::new();
+    let mut trainer = saved.open();
+    play_two_often_left(&mut trainer);
+    miss(&mut trainer, &[Gain::Fork]);
+    try_shipped(&saved, Motif::Pin, 18, 20);
+    let why = [CARO, "fork"].map(|name| reason(&trainer, name));
+    assert!(why.iter().all(Option::is_some));
+
+    let reasons = |trainer: &Trainer| -> Vec<_> {
+        let chosen = in_focus(trainer).into_iter();
+        chosen.map(|it| it.reason).collect()
+    };
+    assert!(choose(&mut trainer, &opening(CARO)));
+    assert!(choose(&mut trainer, &motif(Motif::Fork)));
+    assert_eq!(reasons(&trainer), why);
+
+    // Not weak, but still what the training says. Nothing is said of the last.
+    trainer.forget_focus(&opening(CARO)).unwrap();
+    trainer.forget_focus(&motif(Motif::Fork)).unwrap();
+    assert!(choose(&mut trainer, &motif(Motif::Pin)));
+    assert!(choose(&mut trainer, &opening("italian-game")));
+    let share = Reason::RightFirstTime { right: 18, of: 20 };
+    assert_eq!(reasons(&trainer), [Some(share), None]);
+}
+
+#[test]
 fn a_motif_without_exercises_is_not_recommended() {
     let mut trainer = trainer_in_january();
-    // It is trained with From your games, and none of these is an Exercise.
+    // It is trained with Turning points from your games, and none of these is an Exercise.
     miss(&mut trainer, &[Gain::Piece, Gain::Pin]);
     let advice = trainer.turning_points().unwrap().advice;
     assert!(advice.iter().any(|it| it.train == Motif::YourGames));

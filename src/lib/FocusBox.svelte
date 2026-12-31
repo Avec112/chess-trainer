@@ -96,6 +96,15 @@
   }
 </script>
 
+{#snippet about(what: trainer.TrainedIn, reason: trainer.Reason | null)}
+  <strong>{text.focusName(what)}</strong>
+  <!-- The other names say what is trained. -->
+  {#if what.kind === "motif" && what.motif === "your-games"}
+    <span class="muted">{text.motifHintsShort[what.motif]}.</span>
+  {/if}
+  {#if reason}<span class="muted">{text.focusReason(what, reason)}</span>{/if}
+{/snippet}
+
 {#snippet train(what: trainer.TrainedIn, next: trainer.TrainNext)}
   {#if what.kind === "opening"}
     {#if next.kind === "learn"}
@@ -141,10 +150,10 @@
   <h3>{text.chosenByYou}</h3>
   {#if focus.chosen.length > 0}
     <ul>
-      {#each focus.chosen as { what, done, of, next } (keyOf(what))}
+      {#each focus.chosen as { what, done, of, next, reason } (keyOf(what))}
         <li data-focus-row="chosen">
           <div class="what">
-            <strong>{text.focusName(what)}</strong>
+            {@render about(what, reason)}
             <span class="numbers-done">
               {text.focusDone(what.kind, done, of)}
               {#if of > 0}<progress aria-hidden="true" max={of} value={done}></progress>{/if}
@@ -180,8 +189,7 @@
         {#if recommended}
           <li data-focus-row="recommended">
             <div class="what">
-              <strong>{text.focusName(what)}</strong>
-              <span class="muted">{text.focusReason(recommended.reason)}</span>
+              {@render about(what, recommended.reason)}
             </div>
             <div class="controls">
               {@render train(what, recommended.next)}
@@ -255,6 +263,10 @@
 
   .what {
     flex: 1 1 20em;
+  }
+
+  .what > .muted {
+    display: block;
   }
 
   strong {

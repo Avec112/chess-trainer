@@ -242,7 +242,7 @@ export const text = {
     pin: "Pin",
     skewer: "Skewer",
     "discovered-attack": "Discovered attack",
-    "your-games": "From your games",
+    "your-games": "Turning points from your games",
   } satisfies Record<Motif, string>,
   motifHintsShort: {
     "mate-in-one": "Checkmate in one move",
@@ -252,7 +252,7 @@ export const text = {
     pin: "Win a piece that shields its king",
     skewer: "Win the piece behind another",
     "discovered-attack": "Move away and open an attack",
-    "your-games": "Positions from your own games",
+    "your-games": "Positions where one move changed a lot",
   } satisfies Record<Motif, string>,
   motifHints: {
     "mate-in-one": "You move, and it is checkmate.",
@@ -528,14 +528,17 @@ export const text = {
   focusFull: "You have three. Remove one first.",
   noExercises: "No exercises yet",
   findTurningPoints: "Find turning points in your games first",
-  focusReason: (reason: Reason): string => {
+  focusReason: (what: TrainedIn, reason: Reason): string => {
     switch (reason.kind) {
       case "leftTheLines": {
         const { left, games, sinceBegan } = reason;
         return `You left the lines first in ${left} of ${sinceBegan ? `${games} games since you began` : `your ${games} games with it`}.`;
       }
       case "comesBack":
-        return `${text.adviceFound(reason)} In the games chosen for Turning Points.`;
+        // The name of the player's own Turning Points says it already.
+        return what.kind === "motif" && what.motif === "your-games"
+          ? text.adviceFound(reason)
+          : `${text.adviceFound(reason)} In the games chosen for Turning Points.`;
       case "rightFirstTime":
         return `Right first time in ${reason.right} of the latest ${reason.of}.`;
       case "course":

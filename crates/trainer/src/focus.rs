@@ -97,6 +97,9 @@ pub struct InFocus {
     pub done: usize,
     pub of: usize,
     pub next: TrainNext,
+    /// What the games or the training say about it now, as when it is
+    /// recommended.
+    pub reason: Option<Reason>,
 }
 
 /// What the button of something in Focus does.

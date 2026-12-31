@@ -211,6 +211,8 @@ export interface InFocus {
   done: number;
   of: number;
   next: TrainNext;
+  /** What the games or the training say about it now, as when it is recommended. */
+  reason: Reason | null;
 }
 
 export interface Recommended {
@@ -268,7 +270,7 @@ export interface PlayedDay {
 export interface Split {
   /** Lines and Snapshots. */
   openings: number;
-  /** Those of every Motif but From your games. */
+  /** Those of every Motif but Turning points from your games. */
   exercises: number;
   yourGames: number;
 }

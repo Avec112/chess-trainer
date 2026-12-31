@@ -1275,10 +1275,14 @@ pub mod tests {
                     done: 1,
                     of: 4,
                     next: next.clone(),
+                    reason: Some(Reason::Course),
                 };
                 assert_eq!(
                     serde_json::to_value(in_focus).unwrap(),
-                    json!({"what": what_json, "done": 1, "of": 4, "next": next_json})
+                    json!({
+                        "what": what_json, "done": 1, "of": 4, "next": next_json,
+                        "reason": {"kind": "course"}
+                    })
                 );
             }
             for (reason, reason_json) in &reasons {

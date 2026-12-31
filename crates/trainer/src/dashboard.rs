@@ -93,7 +93,7 @@ pub struct PlayedDay {
 pub struct Split {
     /// Lines and Snapshots.
     pub openings: u64,
-    /// Those of every Motif but From your games.
+    /// Those of every Motif but Turning points from your games.
     pub exercises: u64,
     pub your_games: u64,
 }
@@ -114,7 +114,7 @@ pub enum TrainedIn {
         name: String,
         side: Side,
     },
-    /// In what is trained, never From your games, since its Exercises are not
+    /// In what is trained, never Turning points from your games, since its Exercises are not
     /// of even difficulty.
     Motif { motif: Motif },
 }

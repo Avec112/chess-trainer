@@ -82,7 +82,7 @@ For this, the app contacts the two sites only when you choose **Find my level**.
 
 **In what you have trained** compares by the same limits, but only a clear difference gets a word: a smaller one is "no clear change", never "looks better" or "looks lower". For an opening: how often you did not leave its lines first, before and after you learned one of them, with at least 10 games each. These are the games of all your accounts and speeds. For exercises: how many you got right the first time you met them, among your first 20 and your latest 20 at your level, once you have met 40.
 
-**Focus on now** has up to three openings or motifs that you choose, there or with **Add to focus** where you train them. The app never chooses for you, but it recommends up to two more, or three when you have chosen nothing, each with its reason. It takes one of each kind before a second of any, in this order:
+**Focus on now** has up to three openings or motifs that you choose, there or with **Add to focus** where you train them. The app never chooses for you, but it recommends up to two more, or three when you have chosen nothing, each with its reason. What your games and your training say about something is shown after you have chosen it too. It takes one of each kind before a second of any, in this order:
 
 1. An opening whose lines you often leave first, the one you play most: with at least 5 games, where you left in at least a third. It takes at least 20 games in all, with the account and speed shown. Only games since you began count if there are 20 of them, otherwise all.
 2. A motif, or your own games, from what comes back in your [turning points](#turning-points).
@@ -135,7 +135,7 @@ The app comes with 20 exercises for each motif and level. On the page of each mo
 
 ### Turning points
 
-**Exercises > Turning points** goes through your own games and shows the positions where one move changed a lot: a move that cost you, or a chance you missed. It names what was there when the rules of chess can tell: mate, a fork, pin, skewer or discovered attack, or material that could be taken. What comes back in several games is listed first, with something to train for it. Where one move is clearly best, the position becomes an exercise under **From your games**, which returns after 1, 3 and 7 days if you miss it.
+**Exercises > Turning points** goes through your own games and shows the positions where one move changed a lot: a move that cost you, or a chance you missed. It names what was there when the rules of chess can tell: mate, a fork, pin, skewer or discovered attack, or material that could be taken. What comes back in several games is listed first, with something to train for it. Where one move is clearly best, the position becomes an exercise under **Turning points from your games**, which returns after 1, 3 and 7 days if you miss it.
 
 On the board of a turning point you can try moves for both sides, see what your first move was, and follow the engine's line move by move, while a bar beside the board shows how the engine judges the position for White against Black, with its score in pawns. Moves off the two lines that are stored are judged by Stockfish then and there, if it is on your computer, and nothing of what you try is stored. An exercise from your own games has the bar from the start, and the same board once you have found the move. Tick **Show the engine's move** before that and the move is pointed out, and the exercise counts as missed.
 

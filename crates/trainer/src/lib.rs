@@ -1146,7 +1146,18 @@ impl Trainer {
         let (shown, openings) =
             ShownGames::new(&self.openings, &kept, &sorted, chosen, began_on, &now).unzip();
         let often_left = focus::often_left(shown.as_ref(), &openings.unwrap_or_default());
+        let comes_back = self.comes_back(now.time_zone())?;
         let by_share = focus::by_share(&first_tries);
+        let reasoned = || {
+            let by_share = by_share.0.iter().chain(&by_share.1);
+            often_left.iter().chain(&comes_back).chain(by_share)
+        };
+        let in_focus = focus.chosen.iter().map(|what| {
+            let reason = reasoned().find(|(it, _)| it == what);
+            let reason = reason.map(|(_, reason)| reason.clone());
+            self.in_focus(&plan, what.clone(), reason)
+        });
+        let in_focus = in_focus.collect::<Result<_, _>>()?;
         let mut trained = dashboard::trained(
             &self.openings,
             plan.page_order(),
@@ -1161,7 +1172,6 @@ impl Trainer {
             let place = focus.chosen.iter().position(|it| *it == row.what);
             place.unwrap_or(focus.chosen.len())
         });
-        let zone = now.time_zone();
         Ok(Dashboard {
             began_on: began_on.to_string(),
             today: today.to_string(),
@@ -1171,26 +1181,16 @@ impl Trainer {
             split: Split::new(&log, today),
             accounts: kept.into_iter().map(|(account, _)| account).collect(),
             focus: Focus {
-                recommended: self.recommended(&plan, &focus, often_left, by_share, zone)?,
+                chosen: in_focus,
+                recommended: self.recommended(&plan, &focus, often_left, comes_back, by_share)?,
                 games_needed: GamesNeeded::new(shown.as_ref()),
-                chosen: focus
-                    .chosen
-                    .into_iter()
-                    .map(|what| self.in_focus(&plan, what))
-                    .collect::<Result<_, _>>()?,
             },
             shown,
         })
     }
 
-    fn recommended<'a>(
-        &'a self,
-        plan: &Plan<'a>,
-        choices: &FocusChoices,
-        often_left: Vec<Reasoned>,
-        by_share: (Vec<Reasoned>, Vec<Reasoned>),
-        zone: &TimeZone,
-    ) -> Result<Vec<Recommended>, TrainerError> {
+    /// The Motifs with Exercises for what returns in Turning Points.
+    fn comes_back(&self, zone: &TimeZone) -> Result<Vec<Reasoned>, TrainerError> {
         let (games, stored) = self.chosen(zone)?;
         let ids: Vec<_> = games.iter().map(|game| game.id).collect();
         let mut comes_back = vec![];
@@ -1199,6 +1199,17 @@ impl Trainer {
                 comes_back.push(focus::comes_back(advice));
             }
         }
+        Ok(comes_back)
+    }
+
+    fn recommended<'a>(
+        &'a self,
+        plan: &Plan<'a>,
+        choices: &FocusChoices,
+        often_left: Vec<Reasoned>,
+        comes_back: Vec<Reasoned>,
+        by_share: (Vec<Reasoned>, Vec<Reasoned>),
+    ) -> Result<Vec<Recommended>, TrainerError> {
         let next_line = |without: &[&str]| {
             let opening = self.opening(&plan.line_to_learn_without(without)?.opening)?;
             let reason = if plan.is_in_course(opening) {
@@ -1211,13 +1222,18 @@ impl Trainer {
         focus::recommend(choices, often_left, comes_back, by_share, next_line)
             .into_iter()
             .map(|(what, reason)| {
-                let InFocus { what, next, .. } = self.in_focus(plan, what)?;
+                let InFocus { what, next, .. } = self.in_focus(plan, what, None)?;
                 Ok(Recommended { what, next, reason })
             })
             .collect()
     }
 
-    fn in_focus<'a>(&'a self, plan: &Plan<'a>, what: TrainedIn) -> Result<InFocus, TrainerError> {
+    fn in_focus<'a>(
+        &'a self,
+        plan: &Plan<'a>,
+        what: TrainedIn,
+        reason: Option<Reason>,
+    ) -> Result<InFocus, TrainerError> {
         let (done, of, next) = match &what {
             TrainedIn::Opening { id, .. } => {
                 let opening = self
@@ -1250,11 +1266,12 @@ impl Trainer {
             done,
             of,
             next,
+            reason,
         })
     }
 
-    /// The `first_tries` at each Motif but From your games, whose Exercises are
-    /// not of even difficulty.
+    /// The `first_tries` at each Motif but Turning points from your games, whose
+    /// Exercises are not of even difficulty.
     fn first_tries(&self, log: &Log) -> Result<Vec<(Motif, Vec<bool>)>, TrainerError> {
         let motifs = Motif::ALL.into_iter().filter(|&it| it != Motif::YourGames);
         motifs
