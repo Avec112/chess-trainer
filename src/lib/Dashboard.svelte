@@ -102,7 +102,11 @@
         current.focus.chosen.length > 0;
       choice = null;
       await tick();
-      if (focused?.isConnected) return;
+      if (focused?.isConnected) {
+        // A row that moved to another place is still there, but has lost the keyboard focus.
+        if (document.activeElement !== focused) (focused as HTMLElement).focus();
+        return;
+      }
       if (moveFocus) moveFocus();
       // Such as Fetch older games, when there are no more.
       else controls?.focus();
