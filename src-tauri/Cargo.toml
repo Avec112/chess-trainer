@@ -32,5 +32,12 @@ trainer = { path = "../crates/trainer" }
 # See tar. It unpacks with flate2, which is here anyway.
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 
+# For the region of the operating system. Both are already brought by Tauri.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSLocale", "NSString"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Globalization", "Win32_System_SystemServices"] }
+
 [dev-dependencies]
 tempfile = "3"

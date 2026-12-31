@@ -158,13 +158,14 @@ Chess Trainer is not affiliated with Lichess, Chess.com or Stockfish.
 
 ## Development
 
-You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 22 or later, and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your operating system.
+You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 22.18 or later, and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your operating system.
 
 ```sh
 npm install
 npm run tauri dev     # run the app
 cargo test            # test the training rules, opening content, move counting, picking exercises and when to look for updates
 npm run check         # type-check the UI
+npm test              # test the formats of dates, times and numbers, and the weeks
 ```
 
 `npm run tauri dev` keeps its own progress, in `progress-dev.sqlite` next to the `progress.sqlite` of the installed app.

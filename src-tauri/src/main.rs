@@ -7,6 +7,7 @@ mod chess_com;
 mod engine;
 mod games;
 mod packs;
+mod region;
 mod sites;
 mod stockfish;
 mod turning_points;
@@ -440,6 +441,7 @@ fn main() {
             games::turn_down,
             games::forget_focus,
             games::cancel_fetching,
+            region::system_region,
             reset_progress,
             start_learning,
             start_practice,

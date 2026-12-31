@@ -5,3 +5,7 @@ export const timeOf = (day: string) =>
 export const DAY = 24 * 60 * 60 * 1000;
 
 export const dayAt = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+/** The first day of the week that `time` is in. A weekday is 1 for Monday to 7 for Sunday. */
+export const weekStart = (time: number, firstWeekday: number) =>
+  time - ((new Date(time).getUTCDay() - firstWeekday + 7) % 7) * DAY;

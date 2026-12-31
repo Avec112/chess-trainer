@@ -994,6 +994,8 @@ export const playExerciseMove = ({ from, to }: SquareMove, millis: number) =>
 export const playExerciseReply = () => invoke<ExerciseView>("play_exercise_reply");
 /** Points out the move to find at once. It counts as a Wrong Move, so the Exercise returns. */
 export const showExerciseMove = (millis: number) => invoke<ExerciseView>("show_exercise_move", { millis });
+/** The region of the operating system, such as `NO` or `150`. `null` if it has none. */
+export const systemRegion = () => invoke<string | null>("system_region");
 export const engine = () => invoke<EngineState>("engine");
 /** Fetches the Engine to the player's computer, and tells how many percent are done. Returns what went wrong, if anything did. */
 export const fetchEngine = (onProgress: (percent: number) => void) =>
