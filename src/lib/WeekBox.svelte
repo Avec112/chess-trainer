@@ -112,6 +112,11 @@
     font-size: 14px;
   }
 
+  /* Tight, so that all seven days and the buttons fit in the smallest window. */
+  dialog p {
+    margin-bottom: 12px;
+  }
+
   ul {
     margin: 0 0 12px;
     padding: 0;
@@ -123,7 +128,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 4px 0;
+    padding: 2px 0;
   }
 
   label {
@@ -139,6 +144,10 @@
     height: 18px;
     margin: 0;
     accent-color: var(--accent);
+  }
+
+  select {
+    padding-block: 4px;
   }
 
   select:disabled {
