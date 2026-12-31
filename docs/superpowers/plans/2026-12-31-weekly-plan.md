@@ -276,7 +276,7 @@ Texts:
 ## Known limits
 
 - The UI has no automatic tests, as before. Only `locale.ts` and `days.ts` have. Step 2 of Task 2, Step 4 of Task 3, Step 3 of Task 5 and Step 4 of Task 6 take their place.
-- The region on Windows and macOS is only checked to compile. It must be seen in the real app there before the next release.
+- The region on Windows and macOS was first only checked to compile. On 2026-12-31 it was seen in the real app on both (Windows Server 2025 and macOS 15): the right region, formats and first weekday, and a chosen region kept after a restart.
 - A new region in the system counts from the next time the app starts.
 - In a country with several languages, the numbers follow the most used one.
 - A page left open over midnight shows the old week until it is loaded again, as the calendars do.
