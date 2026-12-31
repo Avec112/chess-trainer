@@ -2,6 +2,16 @@
 
 The newest version comes first. The app, its update dialog and the page on GitHub Releases all show these points as plain text, so each one is a single line without formatting.
 
+## 0.7.0
+
+- Today: see whether you do better in your games since you began to train, with a chart of your rating, your openings, how you lose, and the days you trained and played
+- In what you have trained: see whether you leave the lines you learned less often, and get more exercises right the first time
+- Focus on now: choose up to three openings or motifs, and get recommendations from your games and your training
+- Your week: plan which days to train, and see how many sessions you have had. The app sends no reminders
+- Your games now counts all speeds, and you can choose accounts, speeds and period, and fetch older games. The games are kept on your computer, and must be fetched again after this update
+- The app can look for new games by itself when it opens, at most once a day for each account you tick. If you already have accounts, it asks you first
+- Dates, times, numbers and the first day of the week follow the region of your computer, or another you choose under Settings
+
 ## 0.6.0
 
 - Turning points: let Stockfish go through your own games from Lichess and Chess.com, and see the moves that cost you and the chances you missed. The app downloads Stockfish when you ask for it
