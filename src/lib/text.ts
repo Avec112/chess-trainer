@@ -457,6 +457,11 @@ export const text = {
   ratingPeriod: "Period of the chart",
   shortPeriod: (period: Period) => PERIODS[period].short,
   periodChange: (period: Period, change: number) => `${PERIODS[period].name}: ${signed(change)}`,
+  firstDay: "First day",
+  lastDay: "Last day",
+  chooseOwnPeriod: "Choose a period of your own",
+  ownPeriod: (from: string, to: string, change: number) =>
+    `${from === to ? dayName(from) : text.daysFromTo(from, to)}: ${signed(change)}`,
   signed,
   clockName,
   /** Below a chart, for `2026-12-31T12:30`. */

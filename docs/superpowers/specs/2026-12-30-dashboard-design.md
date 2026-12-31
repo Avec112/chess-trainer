@@ -125,7 +125,7 @@ A share before and a share now, for each thing trained:
 
 | Chart | Form | Rules |
 |---|---|---|
-| Rating | Line, with a mark at `began_on` | The last point of each day. From 6 months before `began_on`, or all, as the player chooses. The scale does not start at 0, and says so by its numbers |
+| Rating | Line, with a mark at `began_on` | See `2026-12-31-rating-chart-design.md`: every game, by period |
 | Before and now | Two dots on a line from 0 to 100% | |
 | Lines learned, games until an answer | Progress bar | Only where there is an end to reach |
 | Your openings | One bar for each, split into won, drawn, lost | The five most played, then "Other openings". Since `began_on`, or all kept games as the player chooses; if there are fewer than 20 since, all. The score in percent only from 20 games in the opening, as in Your Games |

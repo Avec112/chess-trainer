@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { clockTime, drawn, marks, periodsOf, type Period, type Rated } from "./ratingPeriods";
+  import { DAY, dayAt } from "./days";
+  import RangeTrack from "./RangeTrack.svelte";
+  import { changeIn, clockTime, drawn, marks, periodsOf, type Period, type Rated } from "./ratingPeriods";
   import { text } from "./text";
   import type { RatingPoint } from "./trainer";
 
@@ -17,12 +19,18 @@
   const RIGHT = 44;
   const TOP = 22;
   const BOTTOM = 24;
+  /** How high the strip below is. */
+  const STRIP = 28;
   /** Between two of the horizontal lines. */
   const STEPS = [10, 20, 50, 100, 200, 500, 1000, 2000];
+
+  const dayOf = (time: number) => Math.floor(time / DAY);
 
   let width = $state(0);
   /** `null` until the player chooses. */
   let chosenPeriod = $state<Period | null>(null);
+  /** The first and the last day of a period of the player's own, counted from 1970. */
+  let own = $state.raw<{ first: number; last: number } | null>(null);
   /** The game the pointer is at. */
   let hovered = $state.raw<Rated | null>(null);
   /** The game chosen with the keys, which is back when the pointer leaves. */
@@ -39,8 +47,14 @@
   const shown = $derived(
     periods.find(({ period }) => period === (chosenPeriod ?? "month")) ?? periods[periods.length - 1],
   );
-  const from = $derived(shown.from);
-  const to = $derived(now);
+  const from = $derived(own ? own.first * DAY : shown.from);
+  const to = $derived(own ? Math.min((own.last + 1) * DAY - 1, now) : now);
+
+  /** The strip goes from the day of the first game to today. */
+  const stripStart = $derived(dayOf(games[0].time));
+  const stripSpan = $derived(dayOf(now) - stripStart);
+  const firstAt = $derived(Math.max(dayOf(from) - stripStart, 0));
+  const lastAt = $derived(dayOf(to) - stripStart);
 
   const plot = $derived(Math.max(width - LEFT - RIGHT, 1));
   const chart = $derived(drawn(games, from, to, Math.max(Math.floor(plot / 2), 1)));
@@ -52,6 +66,18 @@
   const index = $derived(pointed ? points.indexOf(pointed) : last);
 
   const x = $derived((time: number) => LEFT + (to === from ? plot / 2 : ((time - from) / (to - from)) * plot));
+
+  /** All the games, as high as the strip whatever they are. */
+  const strip = $derived.by(() => {
+    const start = stripStart * DAY;
+    const { line } = drawn(games, start, now, Math.max(Math.floor(plot / 2), 1));
+    const ratings = line.map(({ rating }) => rating);
+    const [lowest, highest] = [Math.min(...ratings), Math.max(...ratings)];
+    const height = (rating: number) => (highest === lowest ? 0.5 : (highest - rating) / (highest - lowest));
+    return line
+      .map(({ time, rating }) => `${((time - start) / (now - start)) * plot},${2 + height(rating) * (STRIP - 4)}`)
+      .join(" ");
+  });
 
   /** Three to five round ratings around the whole line. */
   const lines = $derived.by(() => {
@@ -141,12 +167,39 @@
     {/if}
   {/if}
 </div>
+{#if stripSpan > 0 && width > 0}
+  <div class="strip" style:width="{plot}px" style:margin-left="{LEFT}px">
+    <svg width={plot} height={STRIP} aria-hidden="true">
+      <rect x={(firstAt / stripSpan) * plot} width={((lastAt - firstAt) / stripSpan) * plot} height={STRIP} />
+      <polyline points={strip} />
+    </svg>
+    <!-- As much wider as the handles need to stand right below the ends of the line. -->
+    <div class="handles">
+      <RangeTrack
+        span={stripSpan}
+        from={firstAt}
+        to={lastAt}
+        fromLabel={text.firstDay}
+        toLabel={text.lastDay}
+        valueText={(at) => text.dayName(dayAt((stripStart + at) * DAY))}
+        onfrom={(at) => (own = { first: stripStart + at, last: stripStart + lastAt })}
+        onto={(at) => (own = { first: stripStart + firstAt, last: stripStart + at })}
+      />
+    </div>
+    <p>
+      {own ? text.ownPeriod(dayAt(from), dayAt(to), changeIn(games, from, to)) : text.chooseOwnPeriod}
+    </p>
+  </div>
+{/if}
 <div class="periods" role="group" aria-label={text.ratingPeriod}>
   {#each periods as { period, change } (period)}
     <button
-      aria-pressed={period === shown.period}
+      aria-pressed={!own && period === shown.period}
       aria-label={text.periodChange(period, change)}
-      onclick={() => (chosenPeriod = period)}
+      onclick={() => {
+        chosenPeriod = period;
+        own = null;
+      }}
     >
       {text.shortPeriod(period)}
       <span>{text.signed(change)}</span>
@@ -241,6 +294,29 @@
   strong {
     display: block;
     color: var(--text);
+  }
+
+  .strip {
+    margin-top: 8px;
+  }
+
+  .strip rect {
+    fill: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .strip polyline {
+    stroke: var(--muted);
+    stroke-width: 1;
+  }
+
+  .handles {
+    margin: -4px -9px 0;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
   }
 
   .periods {
