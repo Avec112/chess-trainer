@@ -11,6 +11,8 @@
 
   let { onfail }: Props = $props();
 
+  const id = $props.id();
+
   async function choose(region: string) {
     try {
       await setChosenRegion(region);
@@ -22,9 +24,9 @@
 </script>
 
 <div class="box">
-  <h2 id="region">{text.region}</h2>
-  <p id="region-hint">{text.regionHint}</p>
-  <select aria-labelledby="region" aria-describedby="region-hint" bind:value={() => inUse.chosen, choose}>
+  <h2 id="{id}-region">{text.region}</h2>
+  <p id="{id}-hint">{text.regionHint}</p>
+  <select aria-labelledby="{id}-region" aria-describedby="{id}-hint" bind:value={() => inUse.chosen, choose}>
     <option value="">{text.regionOfComputer(inUse.system ? regionName(inUse.system) : undefined)}</option>
     {#each regions() as { code, name } (code)}
       <option value={code}>{name}</option>
