@@ -279,7 +279,7 @@ export interface Trained {
 
 export type TrainedIn =
   | { kind: "opening"; id: string; name: string; side: Side }
-  /** Never `your-games`. */
+  /** Never `your-games` in `Dashboard.trained`. */
   | { kind: "motif"; motif: Motif };
 
 export type TrainedStanding =

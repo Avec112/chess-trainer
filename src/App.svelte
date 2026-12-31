@@ -42,7 +42,7 @@
   /** What is shown when there is no session. An Opening is being browsed. */
   let place = $state.raw<Page | trainer.Opening>("start");
   /** The page that led to the Turning Points, and that they lead back to. */
-  let turningPointsFrom = $state<"yourGames" | "exercises">("exercises");
+  let turningPointsFrom = $state<"start" | "yourGames" | "exercises">("exercises");
   const opening = $derived(typeof place === "object" ? place : null);
   const leaveLabel = $derived(
     opening ? text.backToOpening : place === "yourGames" ? text.backToYourGames : text.backToStart,
@@ -349,7 +349,11 @@
       {/key}
     {:else if place === "turningPoints"}
       <TurningPoints
-        backLabel={turningPointsFrom === "yourGames" ? text.yourGames : text.allExercises}
+        backLabel={turningPointsFrom === "start"
+          ? text.startScreen
+          : turningPointsFrom === "yourGames"
+            ? text.yourGames
+            : text.allExercises}
         onback={() => open(turningPointsFrom)}
         onstart={(request) => (requestedExercises = request)}
         onaccounts={() => open("accounts")}
@@ -387,9 +391,12 @@
     {:else}
       <Start
         {screen}
+        {openings}
         onstart={startSession}
         onexercises={(request) => (requestedExercises = request)}
         onbasics={level === "beginner" ? () => open("basics") : undefined}
+        onturningpoints={() => openTurningPoints("start")}
+        onfocuschange={refreshProgress}
         onaccounts={() => open("accounts")}
         onfail={fail}
       />

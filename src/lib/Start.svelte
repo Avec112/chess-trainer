@@ -6,20 +6,34 @@
   import { takeLostFocus } from "./focus";
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
-  import { checkQuestion, type AskedAccount, type StartScreen } from "./trainer";
+  import { checkQuestion, type AskedAccount, type OpeningSummary, type StartScreen } from "./trainer";
 
   interface Props {
     screen: StartScreen;
+    openings: OpeningSummary[];
     onstart: (request: SessionRequest) => void;
     onexercises: (request: ExerciseRequest) => void;
     /** Opens the Basics. Only for beginners. */
     onbasics?: () => void;
+    onturningpoints: () => void;
+    /** Called when the Focus has changed, which can change the Line to learn. */
+    onfocuschange: () => void;
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { screen, onstart, onexercises, onbasics, onaccounts, onfail }: Props = $props();
+  let {
+    screen,
+    openings,
+    onstart,
+    onexercises,
+    onbasics,
+    onturningpoints,
+    onfocuschange,
+    onaccounts,
+    onfail,
+  }: Props = $props();
 
   let question = $state.raw<AskedAccount[] | null>(null);
   let heading = $state<HTMLElement>();
@@ -84,7 +98,17 @@
   </div>
   {#if suggestion}<p class="from">{text.suggestedFrom(suggestion.openingName)}</p>{/if}
   {#if onbasics}<button class="link basics" onclick={onbasics}>{text.readBasics}</button>{/if}
-  <Dashboard {screen} {onaccounts} onkept={() => (question = null)} {onfail} />
+  <Dashboard
+    {screen}
+    {openings}
+    {onstart}
+    {onexercises}
+    {onturningpoints}
+    {onfocuschange}
+    {onaccounts}
+    onkept={() => (question = null)}
+    {onfail}
+  />
 </section>
 
 <style>

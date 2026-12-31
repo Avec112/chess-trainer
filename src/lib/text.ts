@@ -1,6 +1,6 @@
 import { numbered, numberedLine, stepOf } from "./notation";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlayedInGame, Progressed, RatingChange, RatingPoint, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlayedInGame, Progressed, RatingChange, RatingPoint, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -443,7 +443,7 @@ export const text = {
   inWhatYouTrained: "In what you have trained",
   trainedIn: (what: TrainedIn): string =>
     what.kind === "opening"
-      ? `Stayed in the lines: ${what.name}, as ${sideName(what.side)}`
+      ? `Stayed in the lines: ${text.focusName(what)}`
       : `Right first time: ${text.motifNames[what.motif]}`,
   beforeAndNow: (before: Share, now: Share) => `${percentOf(before)} before, ${percentOf(now)} now`,
   onlyNow: (now: Share) => `${percentOf(now)} now`,
@@ -507,6 +507,46 @@ export const text = {
   howSplit: "How your training was split, last 30 days",
   splitPart: (name: string, millis: number, total: number): string =>
     `${name} ${duration(millis)}, ${millis === 0 ? "0%" : text.frequency(Math.round((100 * millis) / total))}`,
+  focusOnNow: "Focus on now",
+  chosenByYou: "Chosen by you",
+  recommended: "Recommended",
+  focusName: (what: TrainedIn): string =>
+    what.kind === "opening" ? `${what.name}, as ${sideName(what.side)}` : text.motifNames[what.motif],
+  focusDone: (kind: TrainedIn["kind"], done: number, of: number) =>
+    `${done} of ${of} ${kind === "opening" ? "lines learned" : "exercises done"}`,
+  /** For screen readers, since the same button is there for each. */
+  focusButton: (button: string, what: TrainedIn): string => `${button}: ${text.focusName(what)}`,
+  continueLearning: "Continue",
+  removeFromFocus: "Remove",
+  addToFocus: "Add",
+  notForMe: "Not for me",
+  undo: "Undo",
+  chooseYourself: "Choose something yourself",
+  focusFull: "You have three. Remove one first.",
+  noExercises: "No exercises yet",
+  findTurningPoints: "Find turning points in your games first",
+  focusReason: (reason: Reason): string => {
+    switch (reason.kind) {
+      case "leftTheLines": {
+        const { left, games, sinceBegan } = reason;
+        return `You left the lines first in ${left} of ${sinceBegan ? `${games} games since you began` : `your ${games} games with it`}.`;
+      }
+      case "comesBack":
+        return `${text.adviceFound(reason)} In the games chosen for Turning Points.`;
+      case "rightFirstTime":
+        return `Right first time in ${reason.right} of the latest ${reason.of}.`;
+      case "course":
+        return "Next in the starter course.";
+      case "nextOpening":
+        return "Next among the openings for your level.";
+    }
+  },
+  focusGamesNeeded: ({ have, need }: GamesNeeded) =>
+    `With ${need} games here, your games will steer this. You have ${have}.`,
+  willNotBeRecommended: (what: TrainedIn): string =>
+    `${what.kind === "opening" ? what.name : text.motifNames[what.motif]} will not be recommended.`,
+  notRecommended: "Not recommended to you",
+  recommendAgain: "Recommend again",
   focusOn: "Focus on",
   oftenLeft: (left: number, games: number, move: number) =>
     `You left the lines first in ${left} of ${countOfGames(games)}, most often at move ${move}.`,
@@ -622,7 +662,7 @@ export const text = {
   gamesGoneThrough: (games: number, firstDay: string, lastDay: string) =>
     `${countOfGames(games)} gone through, ${firstDay === lastDay ? dayName(firstDay) : `${dayName(firstDay)} to ${dayName(lastDay)}`}`,
   whatComesBack: "What comes back",
-  adviceFound: ({ gain, missed, games, ofGames }: Advice) => {
+  adviceFound: ({ gain, missed, games, ofGames }: Omit<Advice, "train">) => {
     const where = `in ${games} of ${countOfGames(ofGames)}`;
     if (gain === "piece") {
       return missed ? `You missed material you could take ${where}.` : `You left material that could be taken ${where}.`;

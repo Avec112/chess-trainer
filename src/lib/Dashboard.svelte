@@ -3,16 +3,25 @@
   import Calendars from "./Calendars.svelte";
   import CheckControls from "./CheckControls.svelte";
   import { isRunFetching } from "./engine.svelte";
+  import type { ExerciseRequest } from "./Exercise.svelte";
   import FetchOlder from "./FetchOlder.svelte";
+  import FocusBox from "./FocusBox.svelte";
   import GameCharts from "./GameCharts.svelte";
   import { checkOne, games, keyOf } from "./games.svelte";
   import RatingChart from "./RatingChart.svelte";
+  import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
   import * as trainer from "./trainer";
 
   interface Props {
     /** A new one each time something may have changed. */
     screen: trainer.StartScreen;
+    openings: trainer.OpeningSummary[];
+    onstart: (request: SessionRequest) => void;
+    onexercises: (request: ExerciseRequest) => void;
+    onturningpoints: () => void;
+    /** Called when the Focus has changed. Brings a new `screen`. */
+    onfocuschange: () => void;
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
     /** Called when the player has chosen whether an Account is kept up to date. */
@@ -20,12 +29,25 @@
     onfail: (error: unknown) => void;
   }
 
-  let { screen, onaccounts, onkept, onfail }: Props = $props();
+  let {
+    screen,
+    openings,
+    onstart,
+    onexercises,
+    onturningpoints,
+    onfocuschange,
+    onaccounts,
+    onkept,
+    onfail,
+  }: Props = $props();
 
   let dashboard = $state.raw<trainer.Dashboard | null>(null);
   /** What the player chose to see, until the answer about it is there. */
   let choice = $state.raw<{ account: trainer.Account; speed: trainer.Speed | null } | null>(null);
   let controls = $state<CheckControls>();
+  let focusBox = $state<FocusBox>();
+  /** Not for someone who is all new. Once shown it stays, also when the last thing chosen is removed. */
+  let showsFocus = $state(false);
   /** The question asked last, so that a slow answer cannot replace a newer one, or a newer choice. */
   let asked = 0;
 
@@ -71,11 +93,19 @@
       const current = await trainer.dashboard();
       if (question !== asked) return;
       const focused = document.activeElement;
+      const moveFocus = focusBox?.holdFocus();
       dashboard = current;
+      showsFocus ||=
+        screen.learnedLines > 0 ||
+        current.trainedDays.length > 0 ||
+        current.played !== null ||
+        current.focus.chosen.length > 0;
       choice = null;
       await tick();
+      if (focused?.isConnected) return;
+      if (moveFocus) moveFocus();
       // Such as Fetch older games, when there are no more.
-      if (!focused?.isConnected) controls?.focus();
+      else controls?.focus();
     } catch (error) {
       onfail(error);
     }
@@ -111,6 +141,18 @@
       onfail(error);
     }
     load();
+  }
+
+  async function changeFocus(change: () => Promise<unknown>) {
+    // An answer on its way is from before this.
+    asked++;
+    try {
+      await change();
+    } catch (error) {
+      onfail(error);
+    }
+    // The new screen loads the page again.
+    onfocuschange();
   }
 </script>
 
@@ -241,6 +283,18 @@
         </div>
       {/if}
     </div>
+  {/if}
+  {#if showsFocus}
+    <FocusBox
+      focus={dashboard.focus}
+      {openings}
+      onchange={changeFocus}
+      {onstart}
+      {onexercises}
+      {onturningpoints}
+      {onfail}
+      bind:this={focusBox}
+    />
   {/if}
   {#if shown && shown.all.games > 0}<GameCharts since={shown.since} all={shown.all} />{/if}
   {#if dashboard.trainedDays.length > 0 || dashboard.played}
