@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
+  import AddToFocus from "./AddToFocus.svelte";
   import Board from "./Board.svelte";
   import { takeLostFocus } from "./focus";
   import { games as fetched } from "./games.svelte";
@@ -9,7 +10,7 @@
   import type { SessionRequest } from "./Session.svelte";
   import { stepSound, type Sound } from "./sound";
   import { text } from "./text";
-  import { fromGames, openPage, type FromGames, type Guide, type LeftPosition, type Level, type Opening } from "./trainer";
+  import { fromGames, openPage, type FocusChoices, type FromGames, type Guide, type LeftPosition, type Level, type Opening } from "./trainer";
 
   interface Props {
     opening: Opening;
@@ -20,12 +21,14 @@
     /** Where in the Line to begin. The Opening's typical position if it is `null`. */
     startStep: number | null;
     onstart: (request: SessionRequest) => void;
+    focusChoices: FocusChoices;
+    onfocuschange: (change: () => Promise<unknown>) => void;
     /** Called when the player goes back to the page with all Openings. */
     onall: () => void;
     onsound: (sound: Sound) => void;
   }
 
-  let { opening, guide, suits, lineIndex = $bindable(), startStep, onstart, onall, onsound }: Props = $props();
+  let { opening, guide, suits, lineIndex = $bindable(), startStep, onstart, focusChoices, onfocuschange, onall, onsound }: Props = $props();
 
   // Starts at the Opening's typical position unless the player came from another one, also when the player comes back from a session.
   let step = $state(untrack(() => Math.min(startStep ?? opening.shows, opening.lines[lineIndex].path.length - 1)));
@@ -207,6 +210,7 @@
     {#if guide.lines.some(({ learned }) => learned)}
       <button onclick={() => onstart({ kind: "snapshots", openingId: opening.id })}>{text.snapshots}</button>
     {/if}
+    <AddToFocus item={{ kind: "opening", id: opening.id }} choices={focusChoices} onchange={onfocuschange} />
   </div>
   <p class="muted keys">{text.lineCount(opening.lines.length, guide.suggestedLines)} {text.keysHint}</p>
   <div class="tree scrolls" role="group" aria-label={text.moves}>

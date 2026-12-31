@@ -26,6 +26,9 @@
 
   let openings = $state.raw<trainer.OpeningSummary[]>([]);
   let screen = $state.raw<trainer.StartScreen | null>(null);
+  let focusChoices = $state.raw<trainer.FocusChoices>({ chosen: [], turnedDown: [] });
+  /** The number of the question or change asked last, so a slow answer cannot bring back an older Focus. */
+  let focusAsked = 0;
   let soundOn = $state(true);
   let level = $state<trainer.Level>("beginner");
   let amount = $state<trainer.Amount>("follow-level");
@@ -63,17 +66,30 @@
   async function refreshProgress() {
     try {
       const browsed = opening?.id;
-      const [summaries, startScreen, refreshedGuide] = await Promise.all([
+      const question = ++focusAsked;
+      const [summaries, startScreen, refreshedGuide, choices] = await Promise.all([
         trainer.openings(),
         trainer.startScreen(),
         browsed ? trainer.guide(browsed) : null,
+        trainer.focus(),
       ]);
+      if (question === focusAsked) focusChoices = choices;
       openings = summaries;
       screen = startScreen;
       if (refreshedGuide && opening?.id === browsed) guide = refreshedGuide;
     } catch (error) {
       fail(error);
     }
+  }
+
+  async function changeFocus(change: () => Promise<unknown>) {
+    focusAsked++;
+    try {
+      await change();
+    } catch (error) {
+      fail(error);
+    }
+    await refreshProgress();
   }
 
   /** The Line to learn next, or the first one when all are learned. */
@@ -310,6 +326,8 @@
           bind:lineIndex
           {startStep}
           onstart={startSession}
+          {focusChoices}
+          onfocuschange={changeFocus}
           onall={() => open("openings")}
           onsound={play}
         />
@@ -344,6 +362,8 @@
           bind:motif
           onstart={(request) => (requestedExercises = request)}
           onturningpoints={() => openTurningPoints("exercises")}
+          {focusChoices}
+          onfocuschange={changeFocus}
           onfail={fail}
         />
       {/key}
@@ -357,6 +377,8 @@
         onback={() => open(turningPointsFrom)}
         onstart={(request) => (requestedExercises = request)}
         onaccounts={() => open("accounts")}
+        {focusChoices}
+        onfocuschange={changeFocus}
         onfail={fail}
         onsound={play}
       />

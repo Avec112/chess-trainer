@@ -247,7 +247,7 @@ fn an_opening_the_app_has_for_the_other_side_is_not_called_missing() {
         &trainer,
         &[(20, game(Side::White, "d4 d6 f3 Nf6 e4", pirc))],
     )
-    .focus;
+    .advice;
     assert!(matches!(
         focus[..],
         [OpeningAdvice::Missing {
@@ -270,7 +270,7 @@ fn an_opening_the_app_has_is_listed_once_also_when_its_lines_are_not_reached() {
 
     let report = report(&trainer, &[(20, early)]);
     assert!(report.less_important.is_empty(), "it does occur");
-    assert!(report.focus.is_empty(), "nobody has left its lines");
+    assert!(report.advice.is_empty(), "nobody has left its lines");
 
     let french = game(Side::Black, "d4 e6 e4 d5", "French Defense");
     assert_eq!(only(&trainer, french).group, RegisterGroup::BlackVsE4);
@@ -330,7 +330,7 @@ fn an_opening_the_player_often_leaves_is_worth_focus() {
     let trainer = trainer();
     let focus = |followed, left| {
         let [a, b] = italian(followed, left);
-        report(&trainer, &[a, b, others(30)]).focus
+        report(&trainer, &[a, b, others(30)]).advice
     };
     assert_eq!(
         focus(4, 2),
@@ -360,7 +360,7 @@ fn an_opening_with_a_learned_line_can_be_practised() {
     let [a, b] = italian(4, 2);
     let report = report(&trainer, &[a, b, others(30)]);
     assert!(matches!(
-        &report.focus[..],
+        &report.advice[..],
         [OpeningAdvice::Taught {
             line_to_learn: None,
             ..
@@ -377,7 +377,7 @@ fn an_opening_the_app_lacks_is_worth_focus_when_it_is_common() {
             ..black("a3 a6")
         };
         let alekhine = game(Side::Black, "e4 Nf6 e5 Nd5", "Alekhine Defense");
-        report(&trainer, &[(times, alekhine), (others, other)]).focus
+        report(&trainer, &[(times, alekhine), (others, other)]).advice
     };
     assert_eq!(
         focus(5, 45),
@@ -397,8 +397,8 @@ fn an_opening_the_app_lacks_is_worth_focus_when_it_is_common() {
 fn there_is_no_advice_from_fewer_than_20_games() {
     let trainer = trainer();
     let [a, b] = italian(4, 2);
-    assert!(report(&trainer, &[a, b, others(13)]).focus.is_empty());
-    assert_eq!(report(&trainer, &[a, b, others(14)]).focus.len(), 1);
+    assert!(report(&trainer, &[a, b, others(13)]).advice.is_empty());
+    assert_eq!(report(&trainer, &[a, b, others(14)]).advice.len(), 1);
     assert!(report(&trainer, &[]).openings.is_empty());
 }
 
@@ -410,7 +410,7 @@ fn only_the_three_most_frequent_are_worth_focus() {
         .enumerate()
         .map(|(index, name)| (10 + index, game(Side::Black, "e4 Nf6 e5 Nd5", name)))
         .collect();
-    let focus = report(&trainer(), &games).focus;
+    let focus = report(&trainer(), &games).advice;
     let names: Vec<_> = focus
         .iter()
         .map(|focus| match focus {

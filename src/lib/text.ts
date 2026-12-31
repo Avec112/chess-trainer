@@ -519,6 +519,9 @@ export const text = {
   continueLearning: "Continue",
   removeFromFocus: "Remove",
   addToFocus: "Add",
+  addThisToFocus: "Add to focus",
+  inFocus: "In focus",
+  noRoomInFocus: "You have three in focus. Remove one on Today first.",
   notForMe: "Not for me",
   undo: "Undo",
   chooseYourself: "Choose something yourself",
@@ -547,7 +550,7 @@ export const text = {
     `${what.kind === "opening" ? what.name : text.motifNames[what.motif]} will not be recommended.`,
   notRecommended: "Not recommended to you",
   recommendAgain: "Recommend again",
-  focusOn: "Focus on",
+  whatToTrain: "What to train",
   oftenLeft: (left: number, games: number, move: number) =>
     `You left the lines first in ${left} of ${countOfGames(games)}, most often at move ${move}.`,
   oftenMet: (games: number, ofGames: number, side: Side) =>

@@ -110,7 +110,7 @@ export interface GameReport {
   games: number;
   /** Whether there are enough games to give advice. */
   hasAdvice: boolean;
-  focus: OpeningAdvice[];
+  advice: OpeningAdvice[];
   /** Openings the player has started to learn, but that never occur. */
   lessImportant: { id: string; name: string }[];
   openings: OpeningInGames[];

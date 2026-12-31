@@ -163,26 +163,26 @@
       {#if report && (report.games > 0 || chosen.some(({ keptFrom }) => keptFrom))}
         <div class="box">
           {#if report.hasAdvice}
-            <h2>{text.focusOn}</h2>
+            <h2>{text.whatToTrain}</h2>
             <ul class="advice">
-              {#each report.focus as focus (`${focus.kind} ${focus.name}`)}
+              {#each report.advice as advice (`${advice.kind} ${advice.name}`)}
                 <li>
-                  {#if focus.kind === "taught"}
+                  {#if advice.kind === "taught"}
                     <div>
-                      <h3>{focus.name}</h3>
-                      <p>{text.oftenLeft(focus.left, focus.games, focus.moveNumber)}</p>
+                      <h3>{advice.name}</h3>
+                      <p>{text.oftenLeft(advice.left, advice.games, advice.moveNumber)}</p>
                     </div>
                     <button
-                      aria-label={focus.lineToLearn ? text.learnOpening(focus.name) : text.practiceNamed(focus.name)}
-                      onclick={() => train(focus.id, focus.lineToLearn)}
-                      >{focus.lineToLearn ? text.learnShort : text.practiceShort}</button
+                      aria-label={advice.lineToLearn ? text.learnOpening(advice.name) : text.practiceNamed(advice.name)}
+                      onclick={() => train(advice.id, advice.lineToLearn)}
+                      >{advice.lineToLearn ? text.learnShort : text.practiceShort}</button
                     >
                   {:else}
                     <div>
-                      <h3>{focus.name}</h3>
-                      <p>{text.oftenMet(focus.games, focus.ofGames, focus.side)}</p>
+                      <h3>{advice.name}</h3>
+                      <p>{text.oftenMet(advice.games, advice.ofGames, advice.side)}</p>
                     </div>
-                    <span class="missing">{text.notInApp(focus.taughtFor)}</span>
+                    <span class="missing">{text.notInApp(advice.taughtFor)}</span>
                   {/if}
                 </li>
               {:else}

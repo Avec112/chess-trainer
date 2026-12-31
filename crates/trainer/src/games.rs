@@ -411,7 +411,7 @@ pub struct GameReport {
     /// Whether there are enough games to give advice.
     pub has_advice: bool,
     /// What to train, the most frequent first.
-    pub focus: Vec<OpeningAdvice>,
+    pub advice: Vec<OpeningAdvice>,
     /// Openings the player has started to learn, but that never occur.
     pub less_important: Vec<UnusedOpening>,
     /// Every opening in the games, the most frequent first.
@@ -622,10 +622,10 @@ impl GameReport {
         };
 
         let has_advice = games >= FEWEST_FOR_ADVICE;
-        let mut focus = vec![];
+        let mut advice = vec![];
         let mut less_important = vec![];
         if has_advice {
-            let advice = totals.iter().filter_map(|total| {
+            let worth_training = totals.iter().filter_map(|total| {
                 let opening = openings
                     .iter()
                     .find(|opening| Some(&opening.id) == total.shown.id.as_ref());
@@ -634,8 +634,8 @@ impl GameReport {
                     None => total.missing_focus(of_games(total.shown.side)),
                 }
             });
-            focus = advice.take(MOST_ADVICE).collect();
-            debug_assert!(focus.is_sorted_by_key(|focus| std::cmp::Reverse(focus.games())));
+            advice = worth_training.take(MOST_ADVICE).collect();
+            debug_assert!(advice.is_sorted_by_key(|one| std::cmp::Reverse(one.games())));
             let played: HashSet<_> = totals.iter().filter_map(|t| t.shown.id.as_ref()).collect();
             less_important = openings
                 .iter()
@@ -652,7 +652,7 @@ impl GameReport {
         Self {
             games,
             has_advice,
-            focus,
+            advice,
             less_important,
             openings: totals.into_iter().map(|total| total.shown).collect(),
         }

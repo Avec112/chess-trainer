@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, tick, untrack } from "svelte";
+  import AddToFocus from "./AddToFocus.svelte";
   import { cancelGoingThrough, engine, goThroughGames, refreshEngine, run } from "./engine.svelte";
   import EngineCores from "./EngineCores.svelte";
   import EngineDownload from "./EngineDownload.svelte";
@@ -23,11 +24,13 @@
     onstart: (request: ExerciseRequest) => void;
     /** Called when the player wants to add an Account. */
     onaccounts: () => void;
+    focusChoices: trainer.FocusChoices;
+    onfocuschange: (change: () => Promise<unknown>) => void;
     onfail: (error: unknown) => void;
     onsound: (sound: Sound) => void;
   }
 
-  let { backLabel, onback, onstart, onaccounts, onfail, onsound }: Props = $props();
+  let { backLabel, onback, onstart, onaccounts, focusChoices, onfocuschange, onfail, onsound }: Props = $props();
 
   let screen = $state.raw<trainer.TurningPointsScreen | null>(null);
   let accounts = $state.raw<trainer.Account[]>([]);
@@ -308,15 +311,18 @@
                 <h2>{text.motifNames["your-games"]}</h2>
                 <p>{text.ownExercises(screen.exercises)}</p>
               </div>
-              {#if screen.exercises.returnsInDays === null}
-                <button
-                  class="primary"
-                  aria-label={text.trainMotif(text.motifNames["your-games"])}
-                  onclick={() => train("your-games")}
-                >
-                  {text.trainExercises}
-                </button>
-              {/if}
+              <div class="controls">
+                {#if screen.exercises.returnsInDays === null}
+                  <button
+                    class="primary"
+                    aria-label={text.trainMotif(text.motifNames["your-games"])}
+                    onclick={() => train("your-games")}
+                  >
+                    {text.trainExercises}
+                  </button>
+                {/if}
+                <AddToFocus item={{ kind: "motif", motif: "your-games" }} choices={focusChoices} onchange={onfocuschange} />
+              </div>
             </div>
           {/if}
         </div>
@@ -438,6 +444,7 @@
   }
 
   .own {
+    flex-wrap: wrap;
     margin-top: 22px;
   }
 

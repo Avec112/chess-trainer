@@ -43,12 +43,14 @@
     motif: trainer.Motif | null;
     onstart: (request: ExerciseRequest) => void;
     onturningpoints: () => void;
+    focusChoices: trainer.FocusChoices;
+    onfocuschange: (change: () => Promise<unknown>) => void;
     onfail: (error: unknown) => void;
   }
 
   const REFRESH_MS = 60_000;
 
-  let { group, motif: opened = $bindable(), onstart, onturningpoints, onfail }: Props = $props();
+  let { group, motif: opened = $bindable(), onstart, onturningpoints, focusChoices, onfocuschange, onfail }: Props = $props();
 
   let screen = $state.raw<trainer.ExercisesScreen | null>(null);
 
@@ -100,6 +102,8 @@
     failure={failed?.motif === opened ? failed.failure : null}
     onfetch={() => fetchPack(summary.motif, onfail)}
     {onstart}
+    {focusChoices}
+    {onfocuschange}
     backLabel={group ? text[group] : text.allExercises}
     onall={() => (opened = null)}
     {onfail}

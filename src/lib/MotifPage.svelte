@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AddToFocus from "./AddToFocus.svelte";
   import Board from "./Board.svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
   import { takeLostFocus } from "./focus";
@@ -13,6 +14,8 @@
     failure: trainer.PackFailure | null;
     onfetch: () => void;
     onstart: (request: ExerciseRequest) => void;
+    focusChoices: trainer.FocusChoices;
+    onfocuschange: (change: () => Promise<unknown>) => void;
     /** The page this one was opened from. */
     backLabel: string;
     /** Called when the player goes back to it. */
@@ -20,7 +23,7 @@
     onfail: (error: unknown) => void;
   }
 
-  let { summary, fetchLabel, isClosed, failure, onfetch, onstart, backLabel, onall, onfail }: Props = $props();
+  let { summary, fetchLabel, isClosed, failure, onfetch, onstart, focusChoices, onfocuschange, backLabel, onall, onfail }: Props = $props();
 
   const { motif, solved, total, fetched, due, nextPack, returnsInDays, isStarted } = $derived(summary);
 
@@ -66,6 +69,7 @@
         {trainer.isTactic(motif) ? text.howItWorks : text.examples}
       </button>
     {/if}
+    <AddToFocus item={{ kind: "motif", motif }} choices={focusChoices} onchange={onfocuschange} />
   </div>
   <div class="more">
     <h2>{text.moreExercises}</h2>

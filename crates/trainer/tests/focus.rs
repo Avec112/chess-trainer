@@ -557,7 +557,7 @@ fn openings_the_app_lacks_are_not_recommended() {
     }
     play(&mut trainer, games);
     // Your Games gives advice about three of them, and has no room for more.
-    let advice = trainer.your_games().unwrap().report.focus;
+    let advice = trainer.your_games().unwrap().report.advice;
     assert!(advice.len() == 3 && !format!("{advice:?}").contains(CARO));
     assert_eq!(names(&trainer), [CARO, "italian-game"]);
 }
