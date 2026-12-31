@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { changeIn, clockTime, drawn, marks, periodsOf } from "./ratingPeriods.ts";
+import { changeIn, clockTime, drawn, marks, periodsOf, withChanges } from "./ratingPeriods.ts";
 
 const games = [
   ["2025-08-01T13:55", 549],
@@ -77,6 +77,18 @@ test("a period without games is a flat line", () => {
     ["2026-12-26T00:00", 645],
   ]);
   assert.equal(changeIn(games, from, to), 0);
+});
+
+test("each game has its change from the game before, also when not all are drawn", () => {
+  const changed = withChanges(games);
+  assert.deepEqual(
+    changed.map(({ change }) => change),
+    [null, 58, 38, -37, 33, 32, 31, -29],
+  );
+  assert.deepEqual(
+    drawn(changed, midnight, now, 2).points.map(({ change }) => change),
+    [-37, -29],
+  );
 });
 
 test("one game is enough", () => {

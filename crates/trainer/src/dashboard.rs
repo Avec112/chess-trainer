@@ -248,6 +248,7 @@ pub struct RatingPoint {
     /// When the game ended, where the player is: `2026-12-31T12:30`.
     pub at: String,
     pub rating: u32,
+    pub result: GameResult,
 }
 
 /// An Account and its games in the unbroken period, the newest first.
@@ -303,17 +304,18 @@ impl ShownGames {
         let since = games.clone().filter(|game| day(game) >= began_on).count();
         let answer = speed.map(|_| progressed(games.clone(), |game| day(game) >= began_on));
         let rated: Vec<_> = games
-            .filter_map(|game| Some((ended(game), game.rating?)))
+            .filter_map(|game| Some((ended(game), game.rating?, game.result)))
             .collect();
-        let before = rated.iter().find(|(ended, _)| ended.date() < began_on);
-        let rating = before.or(rated.last()).map(|(_, before)| RatingChange {
+        let before = rated.iter().find(|(ended, ..)| ended.date() < began_on);
+        let rating = before.or(rated.last()).map(|(_, before, _)| RatingChange {
             before: *before,
             now: rated[0].1,
             games: since,
         });
-        let point = |(ended, rating): (Zoned, u32)| RatingPoint {
+        let point = |(ended, rating, result): (Zoned, u32, GameResult)| RatingPoint {
             at: ended.strftime("%Y-%m-%dT%H:%M").to_string(),
             rating,
+            result,
         };
         let (all, openings_in_all) = GameCharts::new(openings, &read);
         let (since, openings_since) = (read_since.len() >= FEWEST_SINCE)

@@ -10,6 +10,8 @@ export interface Formats {
   monthAndYear: (month: string) => string;
   /** `30 Jan` */
   shortDay: (day: string) => string;
+  /** `30 Jan 2026` */
+  shortDayAndYear: (day: string) => string;
   /** `Jan 2026` */
   shortMonth: (month: string) => string;
   time: (time: string) => string;
@@ -49,6 +51,11 @@ export function formatsFor(region: string | null): Formats {
     // A day or a month alone is read as UTC.
     return (date: string) => format.format(new Date(date));
   };
+  /** Three letters for every month, where British English has "Sept". */
+  const short = (options: Intl.DateTimeFormatOptions) => {
+    const write = written(options);
+    return (date: string) => write(date).replace("Sept", "Sep");
+  };
   const time = written({
     hour: hour12 ? "numeric" : "2-digit",
     minute: "2-digit",
@@ -62,8 +69,9 @@ export function formatsFor(region: string | null): Formats {
     day: written({ day: "numeric", month: "long" }),
     dayAndYear: written({ day: "numeric", month: "long", year: "numeric" }),
     monthAndYear: written({ month: "long", year: "numeric" }),
-    shortDay: written({ day: "numeric", month: "short" }),
-    shortMonth: written({ month: "short", year: "numeric" }),
+    shortDay: short({ day: "numeric", month: "short" }),
+    shortDayAndYear: short({ day: "numeric", month: "short", year: "numeric" }),
+    shortMonth: short({ month: "short", year: "numeric" }),
     time: (clock) => time(`1970-01-01T${clock}Z`),
     number: (value, decimals = 0) =>
       (numbers[decimals] ??= new Intl.NumberFormat(locale, {

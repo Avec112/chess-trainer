@@ -111,6 +111,8 @@
   --won: #4f94ea;
   --drawn: #b0b0b0;
   --lost: #d68400;
+  /* A loss in words, beside --success for a win. The words tell them apart too. 4.5 to 1 as other text. */
+  --failure: #ff9d94;
   /* What is --surface inside a box, which has that color itself. */
   --raised: color-mix(in srgb, var(--surface), var(--text) 6%);
   /* A day without anything. --raised is too faint for it in the dark, and a lighter one is too close to --won. */
@@ -128,6 +130,7 @@
   --won: #1f62c8;
   --drawn: #6a6a6e;
   --lost: #b85c00;
+  --failure: #a3211a;
   /* A darker one would give the colored text too little contrast. */
   --raised: var(--background);
   --empty: var(--background);

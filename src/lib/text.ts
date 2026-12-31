@@ -2,7 +2,7 @@ import { inUse } from "./formats.svelte";
 import { numbered, numberedLine, stepOf } from "./notation";
 import type { Period, Unit } from "./ratingPeriods";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlannedDay, PlayedInGame, Progressed, RatingChange, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GameResult, GamesNeeded, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlannedDay, PlayedInGame, Progressed, RatingChange, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -57,9 +57,11 @@ const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Satur
 /** "March 2024" for `2024-03`. */
 const monthName = (month: string) => inUse.formats.monthAndYear(month);
 
+const weekdayOf = (day: string) => WEEKDAYS[(new Date(day).getUTCDay() + 6) % 7];
+
 /** "Thursday 31 December, 12:30" for `2026-12-31T12:30`. */
 const clockName = (at: string) =>
-  `${WEEKDAYS[(new Date(`${at}Z`).getUTCDay() + 6) % 7]} ${dayName(at.slice(0, 10))}, ${inUse.formats.time(at.slice(11))}`;
+  `${weekdayOf(at.slice(0, 10))} ${dayName(at.slice(0, 10))}, ${inUse.formats.time(at.slice(11))}`;
 
 /** "+30", or "−12" with a real minus. */
 const signed = (change: number) => (change > 0 ? `+${change}` : change < 0 ? `−${-change}` : "0");
@@ -452,7 +454,16 @@ export const text = {
   ratingChange: ({ before, now, games }: RatingChange) =>
     games === 0 ? `Rating ${now}` : `Rating ${before} → ${now}, ${countOfGames(games)}`,
   rating: "Rating",
-  ratingAt: (at: string, rating: number) => `${clockName(at)}: ${rating}`,
+  ratingAt: (at: string, rating: number, result: GameResult, change: number | null) =>
+    `${clockName(at)}: ${rating}, ${text.gameResult(result, change)}`,
+  /** "Win +31". Without a game before, there is no change to tell. */
+  gameResult: (result: GameResult, change: number | null) =>
+    [{ won: "Win", drawn: "Draw", lost: "Loss" }[result], change !== null && signed(change)].filter(Boolean).join(" "),
+  shortWeekday: (day: string) => weekdayOf(day).slice(0, 3),
+  shortDate: (day: string) => inUse.formats.shortDayAndYear(day),
+  timeName: (time: string) => inUse.formats.time(time),
+  time: "Time",
+  result: "Result",
   noRatingsInPeriod: "No games in this period",
   ratingPeriod: "Period of the chart",
   shortPeriod: (period: Period) => PERIODS[period].short,

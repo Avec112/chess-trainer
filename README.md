@@ -80,7 +80,7 @@ For this, the app contacts the two sites only when you choose **Find my level**.
 - It says "better" or "lower" only when chance alone rarely gives so large a difference, about 1 time in 20. A smaller one "looks better" or "looks lower, but not certain yet", or is "no clear change".
 - With fewer than 30 games in one of the groups, it is too early to say.
 
-The chart shows your rating after every game. Choose a period from today to all your games, or drag the handles below the chart to choose your own. Under each period is the change in rating points, from your last game before it. Over a long time there is not room for every game, so the chart shows the last one in each short part. After more than a week without a game, the line is flat until the next.
+The chart shows your rating after every game. Point at a game to see the result and the change. Choose a period from today to all your games, or drag the handles below the chart to choose your own. Under each period is the change in rating points, from your last game before it. Over a long time there is not room for every game, so the chart shows the last one in each short part. After more than a week without a game, the line is flat until the next.
 
 **In what you have trained** compares by the same limits, but only a clear difference gets a word: a smaller one is "no clear change", never "looks better" or "looks lower". For an opening: how often you did not leave its lines first, before and after you learned one of them, with at least 10 games each. These are the games of all your accounts and speeds. For exercises: how many you got right the first time you met them, among your first 20 and your latest 20 at your level, once you have met 40.
 

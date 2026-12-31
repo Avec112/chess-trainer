@@ -1,9 +1,9 @@
 <script lang="ts">
   import { DAY, dayAt } from "./days";
   import RangeTrack from "./RangeTrack.svelte";
-  import { changeIn, clockTime, drawn, marks, periodsOf, type Period, type Rated } from "./ratingPeriods";
+  import { changeIn, clockTime, drawn, marks, periodsOf, withChanges, type Period, type Rated } from "./ratingPeriods";
   import { text } from "./text";
-  import type { RatingPoint } from "./trainer";
+  import type { GameResult, RatingPoint } from "./trainer";
 
   interface Props {
     /** The oldest first, and at least one. */
@@ -12,6 +12,11 @@
   }
 
   let { ratings, beganOn }: Props = $props();
+
+  interface Game extends Rated {
+    result: GameResult;
+    change: number | null;
+  }
 
   const HEIGHT = 220;
   /** Room for a dot at the left, the ratings at the right, and "You began" and the days around the line. */
@@ -32,11 +37,13 @@
   /** The first and the last day of a period of the player's own, counted from 1970. */
   let own = $state.raw<{ first: number; last: number } | null>(null);
   /** The game the pointer is at. */
-  let hovered = $state.raw<Rated | null>(null);
+  let hovered = $state.raw<Game | null>(null);
   /** The game chosen with the keys, which is back when the pointer leaves. */
-  let chosen = $state.raw<Rated | null>(null);
+  let chosen = $state.raw<Game | null>(null);
 
-  const games = $derived(ratings.map(({ at, rating }) => ({ time: clockTime(at), rating })));
+  const games = $derived(
+    withChanges(ratings.map(({ at, rating, result }) => ({ time: clockTime(at), rating, result }))),
+  );
   /** By the clock when the games came, and never before the last of them. */
   const now = $derived.by(() => {
     const last = games[games.length - 1].time;
@@ -59,6 +66,9 @@
   const plot = $derived(Math.max(width - LEFT - RIGHT, 1));
   const chart = $derived(drawn(games, from, to, Math.max(Math.floor(plot / 2), 1)));
   const points = $derived(chart.points);
+  let showsTable = $state(false);
+  /** Every game in the period, the latest first. Only while they show, since they can be thousands. */
+  const listed = $derived(showsTable ? games.filter(({ time }) => time >= from && time <= to).reverse() : []);
   const last = $derived(points.length - 1);
   const hasDots = $derived(points.length * 12 <= plot);
   const pointed = $derived([hovered, chosen].find((game) => game && points.includes(game)) ?? null);
@@ -100,7 +110,8 @@
   const beganLabelFits = $derived(x(began) < width - RIGHT - 70);
 
   const atOf = (time: number) => new Date(time).toISOString().slice(0, 16);
-  const pointName = ({ time, rating }: Rated) => text.ratingAt(atOf(time), rating);
+  const pointName = ({ time, rating, result, change }: Game) =>
+    text.ratingAt(atOf(time), rating, result, change);
 
   /** Keeps a text below the chart inside it. */
   const anchorAt = (at: number) => (at < LEFT + 24 ? "start" : at > LEFT + plot - 10 ? "end" : "middle");
@@ -164,7 +175,10 @@
     {#if pointed}
       <div class={["label", { right: x(pointed.time) < LEFT + plot / 2 }]} style:--room="{RIGHT}px" aria-hidden="true">
         {text.clockName(atOf(pointed.time))}
-        <strong>{pointed.rating}</strong>
+        <div>
+          <strong>{pointed.rating}</strong>
+          <span class={pointed.result}>{text.gameResult(pointed.result, pointed.change)}</span>
+        </div>
       </div>
     {/if}
   {/if}
@@ -208,20 +222,27 @@
     </button>
   {/each}
 </div>
-<details>
+<details bind:open={showsTable}>
   <summary>{text.asTable}</summary>
   <table class="numbers">
     <thead>
       <tr>
         <th scope="col">{text.day}</th>
+        <th scope="col">{text.time}</th>
         <th scope="col">{text.rating}</th>
+        <th scope="col">{text.result}</th>
       </tr>
     </thead>
     <tbody>
-      {#each points as game (game)}
+      {#each listed as game (game)}
         <tr>
-          <th scope="row">{text.clockName(atOf(game.time))}</th>
+          <th scope="row">
+            <span class="weekday">{text.shortWeekday(atOf(game.time).slice(0, 10))}</span>
+            <span class="date">{text.shortDate(atOf(game.time).slice(0, 10))}</span>
+          </th>
+          <td>{text.timeName(atOf(game.time).slice(11))}</td>
           <td>{game.rating}</td>
+          <td class={game.result}>{text.gameResult(game.result, game.change)}</td>
         </tr>
       {/each}
     </tbody>
@@ -294,8 +315,35 @@
   }
 
   strong {
-    display: block;
+    margin-right: 6px;
     color: var(--text);
+  }
+
+  .won {
+    color: var(--success);
+  }
+
+  .lost {
+    color: var(--failure);
+  }
+
+  /* Every digit is as wide, and the parts of the day stand below each other. */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weekday,
+  .date {
+    display: inline-block;
+  }
+
+  .weekday {
+    width: 2.5em;
+  }
+
+  .date {
+    width: 6.5em;
+    text-align: right;
   }
 
   .strip {

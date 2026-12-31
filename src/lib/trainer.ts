@@ -358,10 +358,14 @@ export interface RatingChange {
   games: number;
 }
 
+/** How a game ended for the player. */
+export type GameResult = "won" | "drawn" | "lost";
+
 export interface RatingPoint {
   /** When the game ended, where the player is: `2026-12-31T12:30`. */
   at: string;
   rating: number;
+  result: GameResult;
 }
 
 /** A position where the player's games leave the Lines. */

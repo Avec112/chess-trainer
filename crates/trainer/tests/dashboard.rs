@@ -80,6 +80,7 @@ fn shown(trainer: &Trainer) -> (Account, Option<Speed>) {
 
 fn point(at: &str, rating: u32) -> RatingPoint {
     RatingPoint {
+        result: GameResult::Drawn,
         at: at.into(),
         rating,
     }
@@ -275,7 +276,10 @@ fn every_game_has_its_rating_and_local_time() {
     let games = vec![
         rated("2026-01-09T10:00:00Z", 800),
         // 23:30 and 00:30 in Oslo.
-        rated("2026-01-09T22:30:00Z", 810),
+        FetchedGame {
+            result: GameResult::Lost,
+            ..rated("2026-01-09T22:30:00Z", 810)
+        },
         rated("2026-01-09T23:30:00Z", 820),
         at_once("b", 830),
         at_once("a", 840),
@@ -284,7 +288,10 @@ fn every_game_has_its_rating_and_local_time() {
     let shown = shown_games(&trainer);
     let expected = [
         point("2026-01-09T11:00", 800),
-        point("2026-01-09T23:30", 810),
+        RatingPoint {
+            result: GameResult::Lost,
+            ..point("2026-01-09T23:30", 810)
+        },
         point("2026-01-10T00:30", 820),
         point("2026-01-12T11:00", 830),
         point("2026-01-12T11:00", 840),

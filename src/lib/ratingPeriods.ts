@@ -38,6 +38,10 @@ function monthsBefore(time: number, months: number) {
   return date.getTime();
 }
 
+/** Each game with its own change, `null` for the first. */
+export const withChanges = <Game extends Rated>(games: Game[]) =>
+  games.map((game, index) => ({ ...game, change: index === 0 ? null : game.rating - games[index - 1].rating }));
+
 /** The change in each period up to now. `games` has the oldest first, and at least one. */
 export function periodsOf(games: Rated[], now: number): { period: Period; from: number; change: number }[] {
   const first = games[0].time;
@@ -71,11 +75,16 @@ export function changeIn(games: Rated[], from: number, to: number) {
  * `points` are the games to point at: the last in each of `room` equal parts of the
  * period. `line` goes through them, from the rating before the period to its end.
  */
-export function drawn(games: Rated[], from: number, to: number, room: number): { points: Rated[]; line: Rated[] } {
+export function drawn<Game extends Rated>(
+  games: Game[],
+  from: number,
+  to: number,
+  room: number,
+): { points: Game[]; line: Rated[] } {
   const partOf = ({ time }: Rated) => Math.min(Math.floor(((time - from) / (to - from || 1)) * room), room - 1);
   const within = games.filter(({ time }) => time >= from && time <= to);
   let last = games.findLast(({ time }) => time < from);
-  const points: Rated[] = [];
+  const points: Game[] = [];
   const line: Rated[] = last ? [{ time: from, rating: last.rating }] : [];
   within.forEach((game, index) => {
     const isFirstInPart = index === 0 || partOf(within[index - 1]) !== partOf(game);

@@ -53,9 +53,20 @@ test("the hours after midnight are written as the clock has them", () => {
 });
 
 test("the marks on a scale are short", () => {
-  const short = (region) => [formatsFor(region).shortDay("2026-01-30"), formatsFor(region).shortMonth("2026-01")];
-  assert.deepEqual(short("NO"), ["30 Jan", "Jan 2026"]);
-  assert.deepEqual(short("US"), ["Jan 30", "Jan 2026"]);
+  const short = (region) => {
+    const { shortDay, shortDayAndYear, shortMonth } = formatsFor(region);
+    return [shortDay("2026-01-30"), shortDayAndYear("2026-01-30"), shortMonth("2026-01")];
+  };
+  assert.deepEqual(short("NO"), ["30 Jan", "30 Jan 2026", "Jan 2026"]);
+  assert.deepEqual(short("US"), ["Jan 30", "Jan 30, 2026", "Jan 2026"]);
+});
+
+test("every month has three letters when it is short", () => {
+  for (const region of ["NO", "US"])
+    for (let month = 1; month <= 12; month++) {
+      const written = formatsFor(region).shortMonth(`2026-${String(month).padStart(2, "0")}`);
+      assert.match(written, /^[A-Z][a-z]{2} 2026$/);
+    }
 });
 
 test("a number has no decimals unless they are asked for", () => {
