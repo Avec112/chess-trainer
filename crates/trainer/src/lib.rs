@@ -8,6 +8,7 @@ mod course;
 mod dashboard;
 mod exercise;
 mod fetching;
+mod focus;
 mod frequencies;
 mod from_games;
 mod games;
@@ -54,6 +55,7 @@ pub use exercise::{
 };
 pub use fetching::{Answer, Ask, FetchKind, Fetching};
 use fetching::{CHECK_WAIT, KeptMonth, OLDER_WAIT, is_over, month_of, opens_in, zone_of};
+pub use focus::{FocusChoices, FocusItem, MOST_CHOSEN};
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
@@ -1147,7 +1149,7 @@ impl Trainer {
             Ok((motif, exercises.map(|it| it.id.as_str()).collect()))
         };
         let motifs = Motif::ALL.into_iter().filter(|&it| it != Motif::YourGames);
-        Ok(dashboard::trained(
+        let mut trained = dashboard::trained(
             &self.openings,
             self.plan()?.page_order(),
             motifs.map(ids).collect::<Result<_, TrainerError>>()?,
@@ -1155,7 +1157,72 @@ impl Trainer {
             sorted,
             log,
             today,
-        ))
+        );
+        // Stable, so the rest stay as they were.
+        let chosen = self.focus()?.chosen;
+        trained.sort_by_key(|row| {
+            let place = chosen.iter().position(|it| *it == row.what);
+            place.unwrap_or(chosen.len())
+        });
+        Ok(trained)
+    }
+
+    pub fn focus(&self) -> Result<FocusChoices, TrainerError> {
+        let mut focus = FocusChoices {
+            chosen: vec![],
+            turned_down: vec![],
+        };
+        for (item, is_turned_down) in self.storage.focus()? {
+            // An Opening that the app no longer has.
+            let Ok(what) = self.trained_in(&item) else {
+                continue;
+            };
+            if is_turned_down {
+                focus.turned_down.push(what);
+            } else {
+                focus.chosen.push(what);
+            }
+        }
+        Ok(focus)
+    }
+
+    /// `false`, and nothing is changed, when three others are chosen.
+    pub fn choose_focus(&mut self, item: &FocusItem) -> Result<bool, TrainerError> {
+        let what = self.trained_in(item)?;
+        let chosen = self.focus()?.chosen;
+        if chosen.len() >= MOST_CHOSEN && !chosen.contains(&what) {
+            return Ok(false);
+        }
+        self.storage.set_focus(item, false)?;
+        Ok(true)
+    }
+
+    /// Also takes it out of what is chosen.
+    pub fn turn_down(&mut self, item: &FocusItem) -> Result<(), TrainerError> {
+        self.trained_in(item)?;
+        self.storage.set_focus(item, true)
+    }
+
+    /// Neither chosen nor turned down.
+    pub fn forget_focus(&mut self, item: &FocusItem) -> Result<(), TrainerError> {
+        self.trained_in(item)?;
+        self.storage.remove_focus(item)
+    }
+
+    fn trained_in(&self, item: &FocusItem) -> Result<TrainedIn, TrainerError> {
+        match item {
+            FocusItem::Opening { id } => {
+                let opening = self
+                    .opening(id)
+                    .ok_or_else(|| TrainerError::UnknownOpening(id.clone()))?;
+                Ok(TrainedIn::Opening {
+                    id: opening.id.clone(),
+                    name: opening.name.clone(),
+                    side: opening.side,
+                })
+            }
+            &FocusItem::Motif { motif } => Ok(TrainedIn::Motif { motif }),
+        }
     }
 
     /// Remembers what the player chose to see. Without a Speed, the one with the
@@ -1206,7 +1273,7 @@ impl Trainer {
 
     /// Forgets every Learned Line with its schedule and Wrong Moves, every
     /// Snapshot and Exercise tried and the log of Lines, and ends any session in
-    /// progress. The player begins again today. Settings are kept.
+    /// progress. The player begins again today. Settings and the focus are kept.
     pub fn reset_progress(&mut self) -> Result<(), TrainerError> {
         self.storage.remove_progress(self.today())?;
         self.end_session();

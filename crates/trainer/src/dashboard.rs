@@ -47,7 +47,8 @@ pub struct Dashboard {
     pub accounts: Vec<KeptAccount>,
     /// `None` without an Account.
     pub shown: Option<ShownGames>,
-    /// What was trained most in the last 30 days first.
+    /// What is chosen to focus on first, in that order, and then what was
+    /// trained most in the last 30 days.
     pub trained: Vec<Trained>,
     /// Those with training, the oldest first.
     pub trained_days: Vec<TrainedDay>,
@@ -112,7 +113,8 @@ pub enum TrainedIn {
         name: String,
         side: Side,
     },
-    /// Never From your games, since its Exercises are not of even difficulty.
+    /// In what is trained, never From your games, since its Exercises are not
+    /// of even difficulty.
     Motif { motif: Motif },
 }
 

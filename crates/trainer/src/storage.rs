@@ -10,8 +10,8 @@ use jiff::{Timestamp, civil::Date};
 use rusqlite::{Connection, OptionalExtension, Row, TransactionBehavior, types::Type};
 
 use crate::{
-    Account, AgainstE4, Amount, Ending, ExerciseKind, FetchedGame, Gain, GameResult, Level, Look,
-    Mode, Motif, Score, Selection, Side, Site, Speed, TrainerError, TurningPoint,
+    Account, AgainstE4, Amount, Ending, ExerciseKind, FetchedGame, FocusItem, Gain, GameResult,
+    Level, Look, Mode, Motif, Score, Selection, Side, Site, Speed, TrainerError, TurningPoint,
     exercise::{Exercise, Standing},
     fetching::{FetchKind, Fetching, KeptMonth, Known, Taken, TakenMonth, is_over},
     pack::{Fetched, LastFetch},
@@ -345,6 +345,15 @@ const MIGRATIONS: &[&str] = &[
     // until then. The mark goes away with the Account, since ids are used again.
     "ALTER TABLE account ADD COLUMN is_shown INTEGER NOT NULL DEFAULT 0;
      ALTER TABLE settings ADD COLUMN shown_speed TEXT",
+    // What the player has chosen to focus on and what is turned down, in that
+    // order. `name` is the Opening's id or the Motif's name.
+    "CREATE TABLE focus (
+        id INTEGER PRIMARY KEY,
+        kind TEXT NOT NULL,
+        name TEXT NOT NULL,
+        is_turned_down INTEGER NOT NULL,
+        UNIQUE (kind, name)
+     ) STRICT",
 ];
 
 pub(crate) struct Storage {
@@ -754,6 +763,55 @@ impl Storage {
         self.connection.execute(
             &format!("UPDATE settings SET {name}_asked_at = ?1, {name}_failures = ?2"),
             (last.asked_at.to_string(), last.failures),
+        )?;
+        Ok(())
+    }
+
+    /// Each with whether it is turned down, the rest being chosen. A row that
+    /// cannot be read is left out.
+    pub(crate) fn focus(&self) -> Result<Vec<(FocusItem, bool)>, TrainerError> {
+        let mut query = self
+            .connection
+            .prepare("SELECT kind, name, is_turned_down FROM focus ORDER BY id")?;
+        let rows = query
+            .query_map((), |row| {
+                let (kind, name): (String, String) = (row.get(0)?, row.get(1)?);
+                let item = match kind.as_str() {
+                    "opening" => Some(FocusItem::Opening { id: name }),
+                    "motif" => Motif::from_name(&name).map(|motif| FocusItem::Motif { motif }),
+                    _ => None,
+                };
+                Ok(item.zip(Some(row.get(2)?)))
+            })?
+            .filter_map(Result::transpose)
+            .collect::<Result<_, _>>()?;
+        Ok(rows)
+    }
+
+    /// Keeps the place of what has this state already. Otherwise it goes last.
+    pub(crate) fn set_focus(
+        &self,
+        item: &FocusItem,
+        is_turned_down: bool,
+    ) -> Result<(), TrainerError> {
+        let (kind, name) = focus_key(item);
+        let transaction = self.connection.unchecked_transaction()?;
+        transaction.execute(
+            "DELETE FROM focus WHERE kind = ?1 AND name = ?2 AND is_turned_down <> ?3",
+            (kind, name, is_turned_down),
+        )?;
+        transaction.execute(
+            "INSERT OR IGNORE INTO focus (kind, name, is_turned_down) VALUES (?1, ?2, ?3)",
+            (kind, name, is_turned_down),
+        )?;
+        transaction.commit()?;
+        Ok(())
+    }
+
+    pub(crate) fn remove_focus(&self, item: &FocusItem) -> Result<(), TrainerError> {
+        self.connection.execute(
+            "DELETE FROM focus WHERE kind = ?1 AND name = ?2",
+            focus_key(item),
         )?;
         Ok(())
     }
@@ -1560,4 +1618,12 @@ fn read_date(column: usize, day: &str) -> rusqlite::Result<Date> {
     day.parse().map_err(|error| {
         rusqlite::Error::FromSqlConversionFailure(column, Type::Text, Box::new(error))
     })
+}
+
+/// The `kind` and `name` it is stored under.
+fn focus_key(item: &FocusItem) -> (&str, &str) {
+    match item {
+        FocusItem::Opening { id } => ("opening", id),
+        FocusItem::Motif { motif } => ("motif", motif.name()),
+    }
 }
