@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RangeTrack from "./RangeTrack.svelte";
   import { text } from "./text";
 
   interface Props {
@@ -29,46 +30,21 @@
   const positionOf = (month: string) => Math.min(Math.max(count(month) - count(first), 0), span);
   const fromAt = $derived(positionOf(chosenFrom ?? first));
   const toAt = $derived(positionOf(chosenTo ?? last));
-
-  /** Where the handle is, once it is kept from passing the other one. */
-  function held(input: HTMLInputElement, least: number, most: number) {
-    const at = Math.min(Math.max(input.valueAsNumber, least), most);
-    input.value = String(at);
-    return at;
-  }
 </script>
 
 <div class="period">
-  <div class="track">
-    <!-- On top when both handles are near the right end, where only this one can move. -->
-    <input
-      type="range"
-      aria-label={text.periodFrom}
-      aria-valuetext={text.monthName(monthAt(fromAt))}
-      class={{ above: fromAt > span / 2 }}
-      max={span}
-      value={fromAt}
-      {disabled}
-      oninput={({ currentTarget }) => {
-        const at = held(currentTarget, 0, toAt);
-        chosenFrom = at === 0 ? null : monthAt(at);
-      }}
-      onchange={() => onchange(chosenFrom, chosenTo)}
-    />
-    <input
-      type="range"
-      aria-label={text.periodTo}
-      aria-valuetext={text.monthName(monthAt(toAt))}
-      max={span}
-      value={toAt}
-      {disabled}
-      oninput={({ currentTarget }) => {
-        const at = held(currentTarget, fromAt, span);
-        chosenTo = at === span ? null : monthAt(at);
-      }}
-      onchange={() => onchange(chosenFrom, chosenTo)}
-    />
-  </div>
+  <RangeTrack
+    {span}
+    from={fromAt}
+    to={toAt}
+    {disabled}
+    fromLabel={text.periodFrom}
+    toLabel={text.periodTo}
+    valueText={(at) => text.monthName(monthAt(at))}
+    onfrom={(at) => (chosenFrom = at === 0 ? null : monthAt(at))}
+    onto={(at) => (chosenTo = at === span ? null : monthAt(at))}
+    onchange={() => onchange(chosenFrom, chosenTo)}
+  />
   <!-- A stored month before the first, or after the last, limits nothing on its own side. -->
   <span>
     {text.period(
@@ -83,59 +59,5 @@
   .period {
     display: grid;
     gap: 4px;
-  }
-
-  /* The two inputs lie on top of each other, on one line. */
-  .track {
-    position: relative;
-    height: 24px;
-  }
-
-  .track::before {
-    content: "";
-    position: absolute;
-    inset: 10px 0;
-    border-radius: 2px;
-    background: var(--surface);
-  }
-
-  input {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    appearance: none;
-    background: none;
-    /* Only the handles take the pointer, or the upper input would take all of it. */
-    pointer-events: none;
-  }
-
-  .above {
-    z-index: 1;
-  }
-
-  input::-webkit-slider-thumb {
-    width: 18px;
-    height: 18px;
-    appearance: none;
-    border-radius: 50%;
-    background: var(--accent);
-    cursor: pointer;
-    pointer-events: auto;
-  }
-
-  input:disabled::-webkit-slider-thumb {
-    opacity: 0.45;
-    cursor: default;
-  }
-
-  /* Around the handle that the keys move, not around the whole track. */
-  input:focus-visible {
-    outline: none;
-  }
-
-  input:focus-visible::-webkit-slider-thumb {
-    outline: 2px solid var(--text);
-    outline-offset: 1px;
   }
 </style>
