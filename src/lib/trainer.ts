@@ -996,6 +996,9 @@ export const playExerciseReply = () => invoke<ExerciseView>("play_exercise_reply
 export const showExerciseMove = (millis: number) => invoke<ExerciseView>("show_exercise_move", { millis });
 /** The region of the operating system, such as `NO` or `150`. `null` if it has none. */
 export const systemRegion = () => invoke<string | null>("system_region");
+/** The region the player chose instead. Empty if they follow the computer. */
+export const chosenRegion = () => invoke<string>("chosen_region");
+export const setChosenRegion = (region: string) => invoke<void>("set_chosen_region", { region });
 export const engine = () => invoke<EngineState>("engine");
 /** Fetches the Engine to the player's computer, and tells how many percent are done. Returns what went wrong, if anything did. */
 export const fetchEngine = (onProgress: (percent: number) => void) =>

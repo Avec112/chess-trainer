@@ -11,6 +11,7 @@
   import LevelPicker from "./LevelPicker.svelte";
   import { BOARDS, look, PIECE_SETS, shownMode, THEMES } from "./look.svelte";
   import PageLink from "./PageLink.svelte";
+  import RegionPicker from "./RegionPicker.svelte";
   import { text } from "./text";
   import type { Amount, Level, Look, Piece, Position } from "./trainer";
 
@@ -241,6 +242,7 @@
           {text.updateChecks}
         </label>
       </div>
+      <RegionPicker {onfail} />
       <div class="box">
         <h2>{text.progress}</h2>
         <p>{text.resetHint}</p>
@@ -353,7 +355,7 @@
     }
 
     .engine {
-      grid-row: span 2;
+      grid-row: span 3;
     }
   }
 

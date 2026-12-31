@@ -588,6 +588,15 @@ impl Trainer {
         self.storage.set_look(look)
     }
 
+    /// Such as `NO`. Empty until the player chooses one, and then again if they follow the computer.
+    pub fn chosen_region(&self) -> Result<String, TrainerError> {
+        self.storage.chosen_region()
+    }
+
+    pub fn set_chosen_region(&mut self, region: &str) -> Result<(), TrainerError> {
+        self.storage.set_chosen_region(region)
+    }
+
     /// The version whose news the player read last. Empty if they have read none.
     pub fn news_read(&self) -> Result<String, TrainerError> {
         self.storage.news_read()

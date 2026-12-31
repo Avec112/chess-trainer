@@ -50,6 +50,9 @@ const wait = (minutes: number) => (minutes < 60 ? `${minutes} min` : `${Math.cei
 const dayName = (day: string) =>
   day.startsWith(`${new Date().getFullYear()}-`) ? inUse.formats.day(day) : inUse.formats.dayAndYear(day);
 
+/** In the order of their numbers, from 1 for Monday. */
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
 /** "March 2024" for `2024-03`. */
 const monthName = (month: string) => inUse.formats.monthAndYear(month);
 
@@ -888,6 +891,13 @@ export const text = {
     `The app asks GitHub when it starts and every day at ${inUse.formats.time("20:00")}. You decide whether to update.`,
   currentVersion: (version: string) => `You have version ${version}.`,
   updateChecks: "Look for new versions",
+  region: "Region",
+  regionHint: "Decides how dates, times and numbers are written, and which day a week begins on.",
+  regionOfComputer: (name: string | undefined) => `As on this computer${name ? ` (${name})` : ""}`,
+  regionGives: () => {
+    const { day, time, number, firstWeekday } = inUse.formats;
+    return `${day("2026-01-30")}, ${time("18:30")} and ${number(12345.6, 1)}. The week begins on ${WEEKDAYS[firstWeekday - 1]}.`;
+  },
   updateFound: (version: string) => `Chess Trainer ${version} is available`,
   updateHint: "The app restarts when the update is done. Your progress and settings are kept.",
   updateNow: "Update now",

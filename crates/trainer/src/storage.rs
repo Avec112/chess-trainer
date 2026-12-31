@@ -354,6 +354,8 @@ const MIGRATIONS: &[&str] = &[
         is_turned_down INTEGER NOT NULL,
         UNIQUE (kind, name)
      ) STRICT",
+    // Empty while the player follows the computer.
+    "ALTER TABLE settings ADD COLUMN region TEXT NOT NULL DEFAULT ''",
 ];
 
 pub(crate) struct Storage {
@@ -857,6 +859,19 @@ impl Storage {
                 &look.mode,
             ),
         )?;
+        Ok(())
+    }
+
+    pub(crate) fn chosen_region(&self) -> Result<String, TrainerError> {
+        let region = self
+            .connection
+            .query_row("SELECT region FROM settings", (), |row| row.get(0))?;
+        Ok(region)
+    }
+
+    pub(crate) fn set_chosen_region(&self, region: &str) -> Result<(), TrainerError> {
+        self.connection
+            .execute("UPDATE settings SET region = ?1", [region])?;
         Ok(())
     }
 

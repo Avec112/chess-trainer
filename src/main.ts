@@ -2,8 +2,8 @@ import { mount } from "svelte";
 import App from "./App.svelte";
 import "./app.css";
 import { useRegion } from "./lib/formats.svelte";
-import { systemRegion } from "./lib/trainer";
+import { chosenRegion, systemRegion } from "./lib/trainer";
 
-// The app starts without a region if it cannot be read.
-useRegion(await systemRegion().catch(() => null));
+// Before the app is shown, so that nothing changes form. If one cannot be read, the other still counts.
+useRegion(...(await Promise.all([systemRegion().catch(() => null), chosenRegion().catch(() => "")])));
 mount(App, { target: document.getElementById("app")! });

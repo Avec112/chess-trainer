@@ -68,3 +68,24 @@ export function formatsFor(region: string | null): Formats {
     firstWeekday: (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1,
   };
 }
+
+const names = new Intl.DisplayNames("en", { type: "region", fallback: "none" });
+
+/** `undefined` if the region has no name. */
+export const regionName = (code: string) => names.of(code);
+
+/** Retired codes, which WebKitGTK names too and would show Germany twice, and then those that are no countries. */
+const LEFT_OUT = "AN BU CS DD DY FX HV NH RH SU TP UK VD YD YU ZR EU EZ QO UN XA XB ZZ".split(" ");
+
+/** The regions to choose from, by name. */
+export function regions(): { code: string; name: string }[] {
+  const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  return letters
+    .flatMap((first) => letters.map((second) => first + second))
+    .filter((code) => !LEFT_OUT.includes(code))
+    .flatMap((code) => {
+      const name = regionName(code);
+      return name ? { code, name } : [];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, "en"));
+}

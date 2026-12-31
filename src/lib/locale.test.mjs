@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatsFor } from "./locale.ts";
+import { formatsFor, regions } from "./locale.ts";
 
 const written = (region) => {
   const formats = formatsFor(region);
@@ -53,6 +53,26 @@ test("the hours after midnight are written as the clock has them", () => {
 });
 
 test("a number has no decimals unless they are asked for", () => {
-  assert.equal(formatsFor("US").number(12345.6), "12,346");
-  assert.equal(formatsFor("US").number(3, 1), "3.0");
+  const { number } = formatsFor("US");
+  assert.equal(number(12345.6), "12,346");
+  assert.equal(number(3, 1), "3.0");
+  assert.equal(number(3), "3");
+});
+
+test("the regions to choose from are the countries, each of them once", () => {
+  const all = regions();
+  const codes = all.map(({ code }) => code);
+  const names = all.map(({ name }) => name);
+  for (const country of [
+    { code: "NO", name: "Norway" },
+    { code: "US", name: "United States" },
+    { code: "EG", name: "Egypt" },
+  ]) {
+    assert.deepEqual(all.find(({ code }) => code === country.code), country);
+  }
+  assert.equal(new Set(names).size, names.length);
+  assert.deepEqual(names, names.toSorted(new Intl.Collator("en").compare));
+  const leftOut = "AN BU CS DD DY FX HV NH RH SU TP UK VD YD YU ZR EU EZ QO UN XA XB ZZ".split(" ");
+  assert.deepEqual(leftOut.filter((code) => codes.includes(code)), []);
+  for (const code of codes) assert.doesNotThrow(() => written(code), code);
 });

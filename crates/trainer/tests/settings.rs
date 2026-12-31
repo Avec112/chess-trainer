@@ -104,6 +104,27 @@ fn the_news_stay_read_until_there_is_a_newer_version() {
 }
 
 #[test]
+fn the_region_is_not_chosen_until_the_player_does_it() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let open = || Trainer::open(environment(&database)).unwrap();
+    drop(open());
+    back_to_0_6_0(&rusqlite::Connection::open(&database).unwrap());
+
+    let mut first = open();
+    assert_eq!(first.chosen_region().unwrap(), "");
+    first.set_chosen_region("NO").unwrap();
+    drop(first);
+
+    let mut second = open();
+    assert_eq!(second.chosen_region().unwrap(), "NO", "remembered");
+    second.reset_progress().unwrap();
+    assert_eq!(second.chosen_region().unwrap(), "NO", "kept by the reset");
+    second.set_chosen_region("").unwrap();
+    assert_eq!(second.chosen_region().unwrap(), "");
+}
+
+#[test]
 fn a_reset_and_the_sound_setting_survive_a_restart() {
     let folder = tempfile::tempdir().unwrap();
     let database = folder.path().join("progress.sqlite");

@@ -183,6 +183,16 @@ fn set_look(trainer: SharedTrainer, look: Look) -> Result<(), Failure> {
 }
 
 #[tauri::command]
+fn chosen_region(trainer: SharedTrainer) -> Result<String, Failure> {
+    with_trainer(&trainer, |trainer| trainer.chosen_region())
+}
+
+#[tauri::command]
+fn set_chosen_region(trainer: SharedTrainer, region: &str) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_chosen_region(region))
+}
+
+#[tauri::command]
 fn news_read(trainer: SharedTrainer) -> Result<String, Failure> {
     with_trainer(&trainer, |trainer| trainer.news_read())
 }
@@ -413,6 +423,8 @@ fn main() {
             set_sound_on,
             look,
             set_look,
+            chosen_region,
+            set_chosen_region,
             news_read,
             set_news_read,
             update_checks_on,
