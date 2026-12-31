@@ -1207,6 +1207,7 @@ fn a_plan_that_cannot_be_right_changes_nothing() {
         planned(0, None),
         planned(8, None),
         planned(2, None),
+        planned(3, Some("24:00")),
         planned(3, Some("29:00")),
         planned(3, Some("8:00")),
         planned(3, Some("")),
