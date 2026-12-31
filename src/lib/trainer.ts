@@ -178,6 +178,16 @@ export interface Dashboard {
   /** `null` if nothing was timed in the last 30 days. */
   split: Split | null;
   focus: Focus;
+  /** From Monday to Sunday. Empty without a plan. */
+  plannedDays: PlannedDay[];
+}
+
+/** A day of the week the player plans to train. */
+export interface PlannedDay {
+  /** 1 is Monday, and 7 is Sunday, in every region. */
+  weekday: number;
+  /** `18:30`, where the player is. `null` if they chose no time. */
+  time: string | null;
 }
 
 export const MOST_CHOSEN = 3;
@@ -951,6 +961,8 @@ export const chooseFocus = (item: FocusItem) => invoke<boolean>("choose_focus", 
 export const turnDown = (item: FocusItem) => invoke<void>("turn_down", { item });
 /** Neither chosen nor turned down. */
 export const forgetFocus = (item: FocusItem) => invoke<void>("forget_focus", { item });
+/** Replaces the whole plan. No days is no plan. */
+export const setPlannedDays = (days: PlannedDay[]) => invoke<void>("set_planned_days", { days });
 /** Removes all training progress and ends any session. Settings are kept. */
 export const resetProgress = () => invoke<void>("reset_progress");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });

@@ -13,7 +13,7 @@ use tauri::{AppHandle, State, ipc::Channel};
 use tokio::{pin, select, sync::Notify};
 use trainer::{
     Account, Answer, Ask, Dashboard, Ending, FetchKind, FetchedGame, FocusChoices, FocusItem,
-    GameResult, LichessAsk, Side, Site, Speed, Trainer, YourGames,
+    GameResult, LichessAsk, PlannedDay, Side, Site, Speed, Trainer, YourGames,
 };
 
 use crate::{
@@ -398,6 +398,12 @@ pub fn turn_down(trainer: SharedTrainer, item: FocusItem) -> Result<(), Failure>
 #[tauri::command]
 pub fn forget_focus(trainer: SharedTrainer, item: FocusItem) -> Result<(), Failure> {
     with_trainer(&trainer, |trainer| trainer.forget_focus(&item))
+}
+
+/// Replaces the whole plan. No days is no plan.
+#[tauri::command]
+pub fn set_planned_days(trainer: SharedTrainer, days: Vec<PlannedDay>) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_planned_days(&days))
 }
 
 /// The client that games and the Engine are fetched with. It gives up when a
@@ -1204,6 +1210,19 @@ pub mod tests {
         assert_eq!(
             json["shown"]["answer"],
             serde_json::json!({"kind": "tooEarly", "games": 6, "of": 30})
+        );
+    }
+
+    #[test]
+    fn the_ui_gets_the_plan_as_it_expects() {
+        let (trainer, _) = with_account(Site::Lichess);
+        let json = json!([{"weekday": 1, "time": "18:30"}, {"weekday": 3, "time": null}]);
+        let days: Vec<PlannedDay> = serde_json::from_value(json.clone()).unwrap();
+        with_trainer(&trainer, |trainer| trainer.set_planned_days(&days)).unwrap();
+        let dashboard = with_trainer(&trainer, |trainer| trainer.dashboard()).unwrap();
+        assert_eq!(
+            serde_json::to_value(dashboard).unwrap()["plannedDays"],
+            json
         );
     }
 

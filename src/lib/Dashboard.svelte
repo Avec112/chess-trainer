@@ -12,6 +12,7 @@
   import type { SessionRequest } from "./Session.svelte";
   import { text } from "./text";
   import * as trainer from "./trainer";
+  import WeekBox from "./WeekBox.svelte";
 
   interface Props {
     /** A new one each time something may have changed. */
@@ -48,6 +49,8 @@
   let focusBox = $state<FocusBox>();
   /** Not for someone who is all new. Once shown it stays, also when the last thing chosen is removed. */
   let showsFocus = $state(false);
+  /** As the Focus, and also with a plan. */
+  let showsWeek = $state(false);
   /** The question asked last, so that a slow answer cannot replace a newer one, or a newer choice. */
   let asked = 0;
 
@@ -100,6 +103,7 @@
         current.trainedDays.length > 0 ||
         current.played !== null ||
         current.focus.chosen.length > 0;
+      showsWeek ||= showsFocus || current.plannedDays.length > 0;
       choice = null;
       await tick();
       if (focused?.isConnected) {
@@ -141,6 +145,17 @@
     try {
       await trainer.setKeptUpToDate(account, on);
       onkept();
+    } catch (error) {
+      onfail(error);
+    }
+    load();
+  }
+
+  async function savePlan(days: trainer.PlannedDay[]) {
+    // An answer on its way is from before this.
+    asked++;
+    try {
+      await trainer.setPlannedDays(days);
     } catch (error) {
       onfail(error);
     }
@@ -301,6 +316,14 @@
     />
   {/if}
   {#if shown && shown.all.games > 0}<GameCharts since={shown.since} all={shown.all} />{/if}
+  {#if showsWeek}
+    <WeekBox
+      plannedDays={dashboard.plannedDays}
+      trainedDays={dashboard.trainedDays}
+      today={dashboard.today}
+      onsave={savePlan}
+    />
+  {/if}
   {#if dashboard.trainedDays.length > 0 || dashboard.played}
     <Calendars trainedDays={dashboard.trainedDays} played={dashboard.played} today={dashboard.today} />
   {/if}

@@ -452,6 +452,7 @@ fn main() {
             games::choose_focus,
             games::turn_down,
             games::forget_focus,
+            games::set_planned_days,
             games::cancel_fetching,
             region::system_region,
             reset_progress,

@@ -1,7 +1,7 @@
 import { inUse } from "./formats.svelte";
 import { numbered, numberedLine, stepOf } from "./notation";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlayedInGame, Progressed, RatingChange, RatingPoint, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlannedDay, PlayedInGame, Progressed, RatingChange, RatingPoint, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -556,6 +556,30 @@ export const text = {
   willNotBeRecommended: (what: TrainedIn): string =>
     `${what.kind === "opening" ? what.name : text.motifNames[what.motif]} will not be recommended.`,
   notRecommended: "Not recommended to you",
+  yourWeek: "Your week",
+  noPlan: "Choose which days you want to train.",
+  makePlan: "Make a weekly plan",
+  changePlan: "Change the plan",
+  sessionsThisWeek: (sessions: number, planned: number) =>
+    sessions > planned
+      ? `${counted(sessions, "session")} this week, ${grouped(planned)} planned`
+      : `${grouped(sessions)} of ${counted(planned, "session")} this week`,
+  /** In the order given. */
+  planned: (days: PlannedDay[]) => {
+    const written = days.map(
+      ({ weekday, time }) => `${WEEKDAYS[weekday - 1]}${time === null ? "" : ` at ${inUse.formats.time(time)}`}`,
+    );
+    // British, so that there is no comma before "and".
+    return `Planned: ${new Intl.ListFormat("en-GB").format(written)}`;
+  },
+  whatIsASession: "A day with any training is a session, also when it is not a planned day.",
+  yourWeeklyPlan: "Your weekly plan",
+  planHint: "Start small, with two or three days. Choose a time too if you like. The app does not remind you.",
+  weekday: (weekday: number) => WEEKDAYS[weekday - 1],
+  noTime: "No time",
+  /** For screen readers, since the same list is there for each day. */
+  timeOn: (weekday: number) => `Time on ${WEEKDAYS[weekday - 1]}`,
+  noDaysNoPlan: "With no days, there is no plan.",
   recommendAgain: "Recommend again",
   whatToTrain: "What to train",
   oftenLeft: (left: number, games: number, move: number) =>
