@@ -191,7 +191,10 @@ export interface TrainedDay {
 export interface Played {
   /** The oldest first. */
   days: PlayedDay[];
-  /** Days outside of `from` to `to` may have games that are not fetched. */
+  /**
+   * Days outside of `from` to `to` may have games that are not fetched, and so
+   * may those two days.
+   */
   from: string;
   to: string;
 }

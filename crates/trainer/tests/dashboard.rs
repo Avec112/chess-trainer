@@ -1045,9 +1045,34 @@ fn days_before_the_games_were_fetched_are_not_known() {
     setup.calendar.advance(5);
     // An Account without games says nothing.
     check(&mut trainer, &bob, vec![]);
-    assert_eq!(known(&trainer), days("2025-02-04", "2026-02-04"));
+    // Only zoe is kept up to date, as the first Account is.
+    assert_eq!(known(&trainer), days("2025-02-04", "2026-01-30"));
     check(&mut trainer, &zoe, vec![]);
     assert_eq!(known(&trainer), days("2025-02-04", "2026-02-09"));
+}
+
+#[test]
+fn days_are_known_up_to_the_check_that_waited_longest() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let (zoe, adam, bob) = (lichess("zoe"), lichess("adam"), lichess("bob"));
+    for account in [&zoe, &adam, &bob] {
+        trainer.add_account(account).unwrap();
+    }
+    let game = || hourly(Speed::Rapid, 1, "2026-01-20T10:00:00Z");
+    let to = |trainer: &Trainer| trainer.dashboard().unwrap().played.unwrap().to;
+    check(&mut trainer, &bob, game());
+    setup.calendar.advance(2);
+    check(&mut trainer, &zoe, game());
+    setup.calendar.advance(3);
+    check(&mut trainer, &adam, game());
+    trainer.set_kept_up_to_date(&adam, true).unwrap();
+    // zoe and adam are kept up to date. bob, checked before them, is not.
+    assert_eq!(to(&trainer), "2026-02-01");
+    for account in [&zoe, &adam] {
+        trainer.set_kept_up_to_date(account, false).unwrap();
+    }
+    assert_eq!(to(&trainer), "2026-02-04");
 }
 
 #[test]

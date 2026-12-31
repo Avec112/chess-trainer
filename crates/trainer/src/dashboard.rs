@@ -71,9 +71,10 @@ pub struct TrainedDay {
 pub struct Played {
     /// The oldest first.
     pub days: Vec<PlayedDay>,
-    /// The day `from`, and days before it or after `to`, may have games that
-    /// are not fetched: the latest `kept_from` of the Accounts with games kept,
-    /// and the latest day one of them was checked.
+    /// The days `from` and `to`, and days before `from` or after `to`, may have
+    /// games that are not fetched. Of the Accounts with games kept, `from` is
+    /// the latest `kept_from`, and `to` the earliest of the last checks of
+    /// those kept up to date, or the latest check of all if none is.
     pub from: String,
     pub to: String,
 }
@@ -539,7 +540,12 @@ impl Played {
             .filter_map(|it| it.kept_from.clone())
             .max()?;
         // Without a day, the clock has been set back since the check.
-        let days_ago = accounts.map(|it| it.checked_days_ago.unwrap_or(0)).min()?;
+        let days_ago = |it: &KeptAccount| it.checked_days_ago.unwrap_or(0);
+        let up_to_date = accounts.clone().filter(|it| it.is_kept_up_to_date);
+        let days_ago = match up_to_date.map(days_ago).max() {
+            Some(longest) => longest,
+            None => accounts.map(days_ago).min()?,
+        };
 
         let mut days = BTreeMap::<Date, u32>::new();
         for game in with_games.flat_map(|(_, games)| games) {

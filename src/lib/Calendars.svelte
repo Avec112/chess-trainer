@@ -33,8 +33,9 @@
   const playedNow = $derived(played?.days.filter(isShown) ?? []);
   const trainedOn = $derived(new Map(trainedNow.map((trained) => [trained.day, trained])));
   const gamesOn = $derived(new Map(playedNow.map(({ day, games }) => [day, games])));
-  /** Also the first day, which is only partly fetched. */
-  const isUnfetched = (day: string) => played !== null && !gamesOn.has(day) && (day <= played.from || day > played.to);
+  /** Also the first day and, once it is past, the last: they are only partly fetched. */
+  const isUnfetched = (day: string) =>
+    played !== null && !gamesOn.has(day) && (day <= played.from || (day >= played.to && played.to < today));
 </script>
 
 <div class="controls">
