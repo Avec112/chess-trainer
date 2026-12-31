@@ -118,4 +118,11 @@ test("the marks are round and few", () => {
     [2018, 2020, 2022, 2024, 2026].map((year) => [`${year}-01-01T00:00`, "year"]),
   );
   assert.deepEqual(marks(now, now, 6), []);
+  // Over more days than one, midnight tells which day it is.
+  assert.deepEqual(marked(clockTime("2026-12-30T00:00"), now, 6), [
+    ["2026-12-30T00:00", "day"],
+    ["2026-12-30T12:00", "hour"],
+    ["2026-12-31T00:00", "day"],
+    ["2026-12-31T12:00", "hour"],
+  ]);
 });

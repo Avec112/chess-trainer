@@ -108,8 +108,10 @@ function marksEvery(unit: Unit, step: number, from: number, to: number, most: nu
     month: (at: number) => Date.UTC(year, Math.floor(monthOf(from) / step) * step + at * step),
     year: (at: number) => Date.UTC((Math.floor(year / step) + at) * step, 0),
   }[unit];
+  // Over more than a day, midnight is written as the day it begins.
+  const unitOf = (time: number) => (unit === "hour" && to - from > DAY && time % DAY === 0 ? "day" : unit);
   const marks = [];
-  for (let at = 0; timeOf(at) <= to && marks.length <= most; at++) if (timeOf(at) >= from) marks.push({ time: timeOf(at), unit });
+  for (let at = 0; timeOf(at) <= to && marks.length <= most; at++) if (timeOf(at) >= from) marks.push({ time: timeOf(at), unit: unitOf(timeOf(at)) });
   return marks;
 }
 

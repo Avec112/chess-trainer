@@ -67,15 +67,17 @@
 
   const x = $derived((time: number) => LEFT + (to === from ? plot / 2 : ((time - from) / (to - from)) * plot));
 
+  const onStrip = $derived((time: number) => ((time - stripStart * DAY) / (now - stripStart * DAY)) * plot);
+  /** This year may begin before the first game. */
+  const shownStart = $derived(onStrip(Math.max(from, stripStart * DAY)));
   /** All the games, as high as the strip whatever they are. */
   const strip = $derived.by(() => {
-    const start = stripStart * DAY;
-    const { line } = drawn(games, start, now, Math.max(Math.floor(plot / 2), 1));
+    const { line } = drawn(games, stripStart * DAY, now, Math.max(Math.floor(plot / 2), 1));
     const ratings = line.map(({ rating }) => rating);
     const [lowest, highest] = [Math.min(...ratings), Math.max(...ratings)];
     const height = (rating: number) => (highest === lowest ? 0.5 : (highest - rating) / (highest - lowest));
     return line
-      .map(({ time, rating }) => `${((time - start) / (now - start)) * plot},${2 + height(rating) * (STRIP - 4)}`)
+      .map(({ time, rating }) => `${onStrip(time)},${2 + height(rating) * (STRIP - 4)}`)
       .join(" ");
   });
 
@@ -168,9 +170,9 @@
   {/if}
 </div>
 {#if stripSpan > 0 && width > 0}
-  <div class="strip" style:width="{plot}px" style:margin-left="{LEFT}px">
+  <div class="strip" role="group" aria-label={text.chooseOwnPeriod} style:width="{plot}px" style:margin-left="{LEFT}px">
     <svg width={plot} height={STRIP} aria-hidden="true">
-      <rect x={(firstAt / stripSpan) * plot} width={((lastAt - firstAt) / stripSpan) * plot} height={STRIP} />
+      <rect x={shownStart} width={onStrip(to) - shownStart} height={STRIP} />
       <polyline points={strip} />
     </svg>
     <!-- As much wider as the handles need to stand right below the ends of the line. -->
@@ -186,7 +188,7 @@
         onto={(at) => (own = { first: stripStart + firstAt, last: stripStart + at })}
       />
     </div>
-    <p>
+    <p aria-live="polite">
       {own ? text.ownPeriod(dayAt(from), dayAt(to), changeIn(games, from, to)) : text.chooseOwnPeriod}
     </p>
   </div>
