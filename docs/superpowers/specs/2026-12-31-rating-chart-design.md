@@ -10,7 +10,7 @@ The chart keeps one point for each day. The owner played five rapid games in a d
 
 ## What the player sees
 
-    ┌ Thursday 31 December, 12:30 ┐
+    ┌ Thu 31 Dec 2026, 12:30 ─────┐
     │ ● 704                       │        ┊            700
     └─────────────────────────────┘ - - - -●- - - - - -
                                       /\  /┊\           650

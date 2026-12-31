@@ -315,12 +315,10 @@
   }
 
   strong {
-    margin-right: 6px;
     color: var(--text);
   }
 
   .change {
-    margin-left: 4px;
     color: var(--muted);
   }
 
