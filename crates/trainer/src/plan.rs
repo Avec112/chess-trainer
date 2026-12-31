@@ -241,13 +241,15 @@ impl<'a> Plan<'a> {
     /// What the player should learn next. The places in the course take turns:
     /// the one with the fewest finished Lines comes first. After the course, an
     /// Opening the player has started on is preferred, and then those that suit
-    /// the Level.
-    pub(crate) fn line_to_learn(&self) -> Option<LineToLearn> {
+    /// the Level. Never a Line of the Openings in `without`.
+    pub(crate) fn line_to_learn_without(&self, without: &[&str]) -> Option<LineToLearn> {
+        let is_wanted = |opening: &Opening| !without.contains(&&opening.id[..]);
         let in_place = |place: Vec<&'a Opening>| {
             let lines = self.suggested_lines(&place);
             let (finished, unfinished): (Vec<_>, Vec<_>) =
                 lines.partition(|l| self.is_finished(l.line));
-            Some((finished.len(), self.to_learn(*unfinished.first()?)))
+            let next = unfinished.into_iter().find(|l| is_wanted(l.opening))?;
+            Some((finished.len(), self.to_learn(next)))
         };
         self.course
             .places(self.register)
@@ -257,7 +259,8 @@ impl<'a> Plan<'a> {
             .or_else(|| {
                 let mut openings = self.page_order();
                 openings.sort_by_key(|o| (!self.is_started(o), is_for_later(o, self.level)));
-                openings.into_iter().find_map(|o| self.next_line(o))
+                let mut openings = openings.into_iter().filter(|&o| is_wanted(o));
+                openings.find_map(|o| self.next_line(o))
             })
     }
 }

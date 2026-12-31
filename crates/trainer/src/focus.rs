@@ -22,3 +22,41 @@ pub struct FocusChoices {
 }
 
 pub const MOST_CHOSEN: usize = 3;
+
+/// The Focus as Today shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Focus {
+    pub chosen: Vec<InFocus>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct InFocus {
+    pub what: TrainedIn,
+    /// Lines learned of those the Amount suggests, or Exercises solved of all at
+    /// the Level.
+    pub done: usize,
+    pub of: usize,
+    pub next: TrainNext,
+}
+
+/// What the button of something in Focus does.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum TrainNext {
+    Learn {
+        line_id: String,
+    },
+    Practice,
+    Exercises {
+        is_started: bool,
+    },
+    /// Nothing to ask before then.
+    Returns {
+        in_days: u32,
+    },
+    NoExercises,
+}

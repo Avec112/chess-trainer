@@ -10,8 +10,8 @@ use jiff::{Timestamp, ToSpan, Zoned, civil::Date};
 use serde::Serialize;
 
 use crate::{
-    Account, Change, Ending, FetchedGame, GameCounts, GameReport, GameResult, KeptAccount, Motif,
-    Opening, OpeningInGames, Results, Side, Speed,
+    Account, Change, Ending, FetchedGame, Focus, GameCounts, GameReport, GameResult, KeptAccount,
+    Motif, Opening, OpeningInGames, Results, Side, Speed,
     comparison::{share_z, strength_z},
     games::{Sorted, Training},
     storage::{ExerciseTry, LineTry, SnapshotTry},
@@ -56,6 +56,7 @@ pub struct Dashboard {
     pub played: Option<Played>,
     /// `None` if nothing was timed in the last 30 days.
     pub split: Option<Split>,
+    pub focus: Focus,
 }
 
 /// What was completed on a day, each time it was.
@@ -116,6 +117,15 @@ pub enum TrainedIn {
     /// In what is trained, never From your games, since its Exercises are not
     /// of even difficulty.
     Motif { motif: Motif },
+}
+
+impl TrainedIn {
+    pub(crate) fn opening_id(&self) -> Option<&str> {
+        match self {
+            Self::Opening { id, .. } => Some(id),
+            Self::Motif { .. } => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

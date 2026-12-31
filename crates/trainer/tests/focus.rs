@@ -4,9 +4,13 @@ mod common;
 
 use std::path::PathBuf;
 
-use common::{Calendar, back_to_0_6_0, learn, trainer};
+use common::{
+    Calendar, back_to_0_6_0, environment, learn, trainer, trainer_with_shared_place,
+    trainer_with_unsuggested_opening,
+};
 use trainer::{
-    FocusChoices, FocusItem, MOST_CHOSEN, Motif, Side, TrainedIn, Trainer, TrainerError,
+    Amount, Content, ExerciseFile, FocusChoices, FocusItem, InFocus, Level, MOST_CHOSEN, Motif,
+    Side, TrainNext, TrainedIn, Trainer, TrainerError,
 };
 
 fn opening(id: &str) -> FocusItem {
@@ -213,4 +217,156 @@ fn a_database_from_0_6_0_gets_an_empty_focus() {
     };
     assert_eq!(trainer.focus().unwrap(), empty);
     assert!(choose(&mut trainer, &motif(Motif::Fork)));
+}
+
+fn in_focus(trainer: &Trainer) -> Vec<InFocus> {
+    trainer.dashboard().unwrap().focus.chosen
+}
+
+/// Done, of, and what comes next for the only one chosen.
+fn progress(trainer: &Trainer) -> (usize, usize, TrainNext) {
+    let [it] = <[InFocus; 1]>::try_from(in_focus(trainer)).unwrap();
+    (it.done, it.of, it.next)
+}
+
+fn learn_next(line: &str) -> TrainNext {
+    TrainNext::Learn {
+        line_id: line.into(),
+    }
+}
+
+fn suggestion(trainer: &Trainer) -> Option<String> {
+    let line = trainer.start_screen().unwrap().line_to_learn;
+    line.map(|line| line.line)
+}
+
+const SCANDINAVIAN: [&str; 5] = [
+    "scandinavian-main-line",
+    "scandinavian-e5",
+    "scandinavian-nc3-nd5-nf3",
+    "scandinavian-nf3-ne5-castles",
+    "scandinavian-bd2-bc4",
+];
+
+#[test]
+fn an_opening_in_focus_shows_its_lines() {
+    let mut trainer = trainer();
+    assert!(choose(&mut trainer, &opening("scandinavian-defense")));
+    assert_eq!(progress(&trainer), (0, 5, learn_next(SCANDINAVIAN[0])));
+
+    learn(&mut trainer, SCANDINAVIAN[0]);
+    learn(&mut trainer, SCANDINAVIAN[1]);
+    assert_eq!(progress(&trainer), (2, 5, learn_next(SCANDINAVIAN[2])));
+
+    for line in &SCANDINAVIAN[2..] {
+        learn(&mut trainer, line);
+    }
+    assert_eq!(progress(&trainer), (5, 5, TrainNext::Practice));
+}
+
+#[test]
+fn the_amount_decides_how_many_lines() {
+    let mut trainer = trainer();
+    assert!(choose(&mut trainer, &opening("scandinavian-defense")));
+    trainer.set_amount(Amount::Everything).unwrap();
+    let lines = trainer.opening("scandinavian-defense").unwrap().lines.len();
+    assert!(lines > 5);
+    assert_eq!(progress(&trainer).1, lines);
+}
+
+#[test]
+fn an_opening_without_suggested_lines_can_be_trained() {
+    let mut trainer = trainer_with_unsuggested_opening();
+    assert!(choose(&mut trainer, &opening("e4 a5 d4")));
+    assert_eq!(progress(&trainer), (0, 0, TrainNext::Practice));
+}
+
+/// One Fork Exercise per id, all the same.
+fn trainer_with_forks(ids: &[&str]) -> Trainer {
+    let rows: String = ids
+        .iter()
+        .map(|id| {
+            format!("{id},r3k3/pp3ppp/3b4/3N4/8/8/PP3PPP/5RK1 b - - 0 1,d6c5 d5c7 e8d7 c7a8\n")
+        })
+        .collect();
+    let content = Content {
+        exercises: &[ExerciseFile {
+            motif: Motif::Fork,
+            level: Level::Beginner,
+            rows: &rows,
+        }],
+        ..Content::default()
+    };
+    Trainer::with_content(environment(":memory:"), content).unwrap()
+}
+
+fn solve_fork(trainer: &mut Trainer, is_missed: bool) {
+    trainer.start_exercises(Some(Motif::Fork)).unwrap().unwrap();
+    if is_missed {
+        trainer.play_exercise_move("f1", "e1", 0).unwrap();
+    }
+    trainer.play_exercise_move("d5", "c7", 0).unwrap();
+    trainer.play_exercise_reply().unwrap();
+    trainer.play_exercise_move("c7", "a8", 0).unwrap();
+}
+
+#[test]
+fn a_motif_in_focus_shows_its_exercises() {
+    let mut trainer = trainer_with_forks(&["a", "b"]);
+    assert!(choose(&mut trainer, &motif(Motif::Fork)));
+    let next = |is_started| TrainNext::Exercises { is_started };
+    assert_eq!(progress(&trainer), (0, 2, next(false)));
+
+    solve_fork(&mut trainer, false);
+    assert_eq!(progress(&trainer), (1, 2, next(true)));
+}
+
+#[test]
+fn a_motif_with_nothing_to_ask_says_when() {
+    let mut trainer = trainer_with_forks(&["a"]);
+    assert!(choose(&mut trainer, &motif(Motif::Fork)));
+    solve_fork(&mut trainer, true);
+    assert_eq!(
+        progress(&trainer),
+        (0, 1, TrainNext::Returns { in_days: 1 })
+    );
+}
+
+#[test]
+fn from_your_games_without_exercises_says_so() {
+    let mut trainer = trainer();
+    assert!(choose(&mut trainer, &motif(Motif::YourGames)));
+    assert_eq!(progress(&trainer), (0, 0, TrainNext::NoExercises));
+}
+
+#[test]
+fn learn_follows_the_focus() {
+    let mut trainer = trainer();
+    let course = suggestion(&trainer);
+    assert!(choose(&mut trainer, &motif(Motif::Fork)));
+    assert_eq!(suggestion(&trainer), course);
+
+    assert!(choose(&mut trainer, &opening("scandinavian-defense")));
+    assert!(choose(&mut trainer, &opening("london-system")));
+    assert_eq!(suggestion(&trainer).as_deref(), Some(SCANDINAVIAN[0]));
+
+    for line in SCANDINAVIAN {
+        learn(&mut trainer, line);
+    }
+    let next = suggestion(&trainer).unwrap();
+    assert!(next.starts_with("london-"), "{next}");
+}
+
+#[test]
+fn learn_skips_what_is_turned_down() {
+    let mut trainer = trainer_with_shared_place();
+    assert_eq!(suggestion(&trainer).as_deref(), Some("knight"));
+    // The other Opening in the same place is still suggested.
+    let down = |trainer: &mut Trainer, id| trainer.turn_down(&opening(id)).unwrap();
+    down(&mut trainer, "e4 e5 Nf3 Nc6 Bc4");
+    assert_eq!(suggestion(&trainer).as_deref(), Some("queen-side"));
+    down(&mut trainer, "e4 c5 Nf3");
+    assert_eq!(suggestion(&trainer).as_deref(), Some("reply"));
+    down(&mut trainer, "d4 d5");
+    assert_eq!(suggestion(&trainer), None);
 }

@@ -1,6 +1,9 @@
 mod common;
 
-use common::{environment, learn, opening, trainer, trainer_with, trainer_with_frequencies};
+use common::{
+    environment, learn, opening, trainer, trainer_with, trainer_with_frequencies,
+    trainer_with_shared_place, trainer_with_unsuggested_opening,
+};
 use trainer::{AgainstE4, Amount, Content, LineToLearn, Trainer};
 
 #[test]
@@ -226,42 +229,6 @@ fn the_most_common_of_equal_lines_is_suggested() {
     assert_eq!(suggestion(&trainer).unwrap().line, "common");
 }
 
-/// Two Openings for White that share a place in the course, and one for Black.
-fn trainer_with_shared_place() -> Trainer {
-    let open = opening(
-        "white",
-        &[
-            ("knight", "e4 e5 Nf3 Nc6 Bc4"),
-            ("philidor", "e4 e5 Nf3 d6 d4"),
-        ],
-    );
-    let others = opening(
-        "white",
-        &[
-            ("sicilian", "e4 c5 Nf3"),
-            ("queen-back", "e4 d5 exd5 Qxd5 Nc3 Qd8 d4"),
-            ("queen-side", "e4 d5 exd5 Qxd5 Nc3 Qa5 d4"),
-            ("french", "e4 e6 d4"),
-        ],
-    );
-    let black = opening("black", &[("reply", "d4 d5")]);
-    let frequencies = "
-        [positions.e4]
-        beginner = { games = 1000, moves = { e5 = 600, d5 = 130, c5 = 90, e6 = 80 } }
-        [positions.\"e4 e5 Nf3\"]
-        beginner = { games = 1000, moves = { Nc6 = 600, d6 = 200 } }
-        [positions.\"e4 d5 exd5 Qxd5 Nc3\"]
-        beginner = { games = 1000, moves = { Qd8 = 300, Qa5 = 500 } }";
-    let course = "openings = [['e4 e5 Nf3 Nc6 Bc4', 'e4 c5 Nf3'], ['d4 d5']]";
-    let content = Content {
-        openings: &[&open, &others, &black],
-        frequencies: Some(frequencies),
-        course: Some(course),
-        ..Content::default()
-    };
-    Trainer::with_content(environment(":memory:"), content).unwrap()
-}
-
 #[test]
 fn openings_that_share_a_place_have_the_same_number() {
     let openings = trainer_with_shared_place().openings().unwrap();
@@ -302,25 +269,7 @@ fn openings_that_share_a_place_share_the_number_of_lines() {
 
 #[test]
 fn an_opening_whose_lines_are_not_suggested_can_still_be_practised() {
-    let open = opening(
-        "white",
-        &["Nc6", "d6", "Nf6", "Bc5", "Qe7"]
-            .map(|reply| (reply, format!("e4 e5 Nf3 {reply} d4")))
-            .each_ref()
-            .map(|(id, moves)| (*id, moves.as_str())),
-    );
-    let other = opening("white", &[("rare", "e4 a5 d4")]);
-    let content = Content {
-        openings: &[&open, &other],
-        frequencies: Some(
-            "[positions.e4]\nbeginner = { games = 1000, moves = { e5 = 900, a5 = 0 } }
-            [positions.\"e4 e5 Nf3\"]
-            beginner = { games = 1000, moves = { Nc6 = 5, d6 = 4, Nf6 = 3, Bc5 = 2, Qe7 = 1 } }",
-        ),
-        course: Some("openings = [['e4 e5 Nf3 Nc6 d4', 'e4 a5 d4']]"),
-        ..Content::default()
-    };
-    let mut trainer = Trainer::with_content(environment(":memory:"), content).unwrap();
+    let mut trainer = trainer_with_unsuggested_opening();
     let suggested = learn_suggestions(&mut trainer, 5);
     assert!(!suggested.contains(&"rare".to_owned()));
     assert_eq!(suggestion(&trainer), None);

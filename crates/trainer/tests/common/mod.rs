@@ -135,6 +135,66 @@ pub fn opening_with(fields: &str) -> String {
     opening("white", &[("a", "e4")]).replacen("[[lines]]", &format!("{fields}\n[[lines]]"), 1)
 }
 
+/// Two Openings for White that share a place in the course, and one for Black.
+pub fn trainer_with_shared_place() -> Trainer {
+    let open = opening(
+        "white",
+        &[
+            ("knight", "e4 e5 Nf3 Nc6 Bc4"),
+            ("philidor", "e4 e5 Nf3 d6 d4"),
+        ],
+    );
+    let others = opening(
+        "white",
+        &[
+            ("sicilian", "e4 c5 Nf3"),
+            ("queen-back", "e4 d5 exd5 Qxd5 Nc3 Qd8 d4"),
+            ("queen-side", "e4 d5 exd5 Qxd5 Nc3 Qa5 d4"),
+            ("french", "e4 e6 d4"),
+        ],
+    );
+    let black = opening("black", &[("reply", "d4 d5")]);
+    let frequencies = "
+        [positions.e4]
+        beginner = { games = 1000, moves = { e5 = 600, d5 = 130, c5 = 90, e6 = 80 } }
+        [positions.\"e4 e5 Nf3\"]
+        beginner = { games = 1000, moves = { Nc6 = 600, d6 = 200 } }
+        [positions.\"e4 d5 exd5 Qxd5 Nc3\"]
+        beginner = { games = 1000, moves = { Qd8 = 300, Qa5 = 500 } }";
+    let course = "openings = [['e4 e5 Nf3 Nc6 Bc4', 'e4 c5 Nf3'], ['d4 d5']]";
+    let content = Content {
+        openings: &[&open, &others, &black],
+        frequencies: Some(frequencies),
+        course: Some(course),
+        ..Content::default()
+    };
+    Trainer::with_content(environment(":memory:"), content).unwrap()
+}
+
+/// The Lines of the Opening `e4 a5 d4` share a place with five more common ones,
+/// so none of them is suggested.
+pub fn trainer_with_unsuggested_opening() -> Trainer {
+    let open = opening(
+        "white",
+        &["Nc6", "d6", "Nf6", "Bc5", "Qe7"]
+            .map(|reply| (reply, format!("e4 e5 Nf3 {reply} d4")))
+            .each_ref()
+            .map(|(id, moves)| (*id, moves.as_str())),
+    );
+    let other = opening("white", &[("rare", "e4 a5 d4")]);
+    let content = Content {
+        openings: &[&open, &other],
+        frequencies: Some(
+            "[positions.e4]\nbeginner = { games = 1000, moves = { e5 = 900, a5 = 0 } }
+            [positions.\"e4 e5 Nf3\"]
+            beginner = { games = 1000, moves = { Nc6 = 5, d6 = 4, Nf6 = 3, Bc5 = 2, Qe7 = 1 } }",
+        ),
+        course: Some("openings = [['e4 e5 Nf3 Nc6 d4', 'e4 a5 d4']]"),
+        ..Content::default()
+    };
+    Trainer::with_content(environment(":memory:"), content).unwrap()
+}
+
 /// Plays the move the arrow points out, whoever is to move.
 pub fn follow_arrow(trainer: &mut Trainer, view: &SessionView) -> SessionView {
     let next = view.next_move.as_ref().unwrap();

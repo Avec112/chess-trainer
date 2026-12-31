@@ -55,7 +55,7 @@ pub use exercise::{
 };
 pub use fetching::{Answer, Ask, FetchKind, Fetching};
 use fetching::{CHECK_WAIT, KeptMonth, OLDER_WAIT, is_over, month_of, opens_in, zone_of};
-pub use focus::{FocusChoices, FocusItem, MOST_CHOSEN};
+pub use focus::{Focus, FocusChoices, FocusItem, InFocus, MOST_CHOSEN, TrainNext};
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
@@ -534,8 +534,19 @@ impl Trainer {
             due_exercises: self.due_exercises()?.iter().map(Vec::len).sum(),
             learned_lines: days_left.len(),
             next_due_in_days: next_due.filter(|_| due_lines == 0),
-            line_to_learn: plan.line_to_learn(),
+            line_to_learn: self.line_to_learn(&plan)?,
         })
+    }
+
+    /// From the Focus first, and never from what is turned down.
+    fn line_to_learn(&self, plan: &Plan<'_>) -> Result<Option<LineToLearn>, TrainerError> {
+        let focus = self.focus()?;
+        let mut chosen = focus.chosen.iter().filter_map(TrainedIn::opening_id);
+        let in_focus = chosen.find_map(|id| plan.next_line(self.opening(id)?));
+        Ok(in_focus.or_else(|| {
+            let turned_down = focus.turned_down.iter().filter_map(TrainedIn::opening_id);
+            plan.line_to_learn_without(&turned_down.collect::<Vec<_>>())
+        }))
     }
 
     /// Every Learned Line with the days until it is Due.
@@ -1125,20 +1136,66 @@ impl Trainer {
         };
         let learned_on = self.storage.learned_on()?;
         let today = now.date();
+        let plan = self.plan()?;
+        let focus = self.focus()?.chosen;
         Ok(Dashboard {
             began_on: began_on.to_string(),
             today: today.to_string(),
             shown: ShownGames::new(&self.openings, &kept, &sorted, chosen, began_on, &now),
-            trained: self.trained(&sorted, &log, &learned_on, today)?,
+            trained: self.trained(&plan, &focus, &sorted, &log, &learned_on, today)?,
             trained_days: dashboard::trained_days(&log, &learned_on),
             played: Played::new(&kept, &now),
             split: Split::new(&log, today),
             accounts: kept.into_iter().map(|(account, _)| account).collect(),
+            focus: Focus {
+                chosen: focus
+                    .into_iter()
+                    .map(|what| self.in_focus(&plan, what))
+                    .collect::<Result<_, _>>()?,
+            },
+        })
+    }
+
+    fn in_focus<'a>(&'a self, plan: &Plan<'a>, what: TrainedIn) -> Result<InFocus, TrainerError> {
+        let (done, of, next) = match &what {
+            TrainedIn::Opening { id, .. } => {
+                let opening = self
+                    .opening(id)
+                    .ok_or_else(|| TrainerError::UnknownOpening(id.clone()))?;
+                let (of, done) = plan.suggested(opening);
+                let next = match plan.next_line(opening) {
+                    Some(line) => TrainNext::Learn { line_id: line.line },
+                    None => TrainNext::Practice,
+                };
+                (done, of, next)
+            }
+            &TrainedIn::Motif { motif } => {
+                let summary = self.motif_summary(motif)?;
+                let next = if summary.total == 0 {
+                    TrainNext::NoExercises
+                } else if let Some(days) = summary.returns_in_days {
+                    let in_days = days.unsigned_abs();
+                    TrainNext::Returns { in_days }
+                } else {
+                    TrainNext::Exercises {
+                        is_started: summary.is_started,
+                    }
+                };
+                (summary.solved, summary.total, next)
+            }
+        };
+        Ok(InFocus {
+            what,
+            done,
+            of,
+            next,
         })
     }
 
     fn trained(
         &self,
+        plan: &Plan<'_>,
+        chosen: &[TrainedIn],
         sorted: &[Option<Sorted>],
         log: &Log,
         learned_on: &HashMap<String, Date>,
@@ -1151,7 +1208,7 @@ impl Trainer {
         let motifs = Motif::ALL.into_iter().filter(|&it| it != Motif::YourGames);
         let mut trained = dashboard::trained(
             &self.openings,
-            self.plan()?.page_order(),
+            plan.page_order(),
             motifs.map(ids).collect::<Result<_, TrainerError>>()?,
             learned_on,
             sorted,
@@ -1159,7 +1216,6 @@ impl Trainer {
             today,
         );
         // Stable, so the rest stay as they were.
-        let chosen = self.focus()?.chosen;
         trained.sort_by_key(|row| {
             let place = chosen.iter().position(|it| *it == row.what);
             place.unwrap_or(chosen.len())
