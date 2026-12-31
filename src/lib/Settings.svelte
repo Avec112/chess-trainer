@@ -62,6 +62,7 @@
   };
 
   let confirmation: HTMLDialogElement;
+  let engineConfirmation: HTMLDialogElement;
   let wasReset = $state(false);
   let version = $state("");
 
@@ -77,6 +78,11 @@
     confirmation.close();
     await onreset();
     wasReset = true;
+  }
+
+  function confirmRemoveEngine() {
+    engineConfirmation.close();
+    removeEngine(onfail);
   }
 </script>
 
@@ -228,7 +234,7 @@
           {#if engine.state.installed}
             <EngineCores {onfail} />
             <!-- Not disabled, so it keeps the focus. -->
-            <button aria-disabled={run.progress !== null} onclick={() => removeEngine(onfail)}>{text.removeEngine}</button>
+            <button aria-disabled={run.progress !== null} onclick={() => run.progress || engineConfirmation.showModal()}>{text.removeEngine}</button>
           {:else}
             <EngineDownload {onfail} />
           {/if}
@@ -260,6 +266,16 @@
     <!-- The first button gets the focus, so Enter does not reset by accident. -->
     <button onclick={() => confirmation.close()}>{text.cancel}</button>
     <button class="primary" onclick={reset}>{text.resetConfirm}</button>
+  </div>
+</dialog>
+
+<dialog bind:this={engineConfirmation} aria-labelledby="remove-engine-question">
+  <h2 id="remove-engine-question">{text.removeEngineQuestion}</h2>
+  <p>{engine.state && text.removeEngineWarning(engine.state.megabytes)}</p>
+  <div class="controls">
+    <!-- The first button gets the focus, so Enter does not remove it by accident. -->
+    <button onclick={() => engineConfirmation.close()}>{text.cancel}</button>
+    <button class="primary" onclick={confirmRemoveEngine}>{text.removeEngineConfirm}</button>
   </div>
 </dialog>
 

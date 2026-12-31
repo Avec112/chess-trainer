@@ -686,7 +686,11 @@ export const text = {
   downloadEngine: (megabytes: number) => `Download Stockfish, about ${megabytes} MB`,
   downloadingEngine: "Downloading Stockfish",
   unpackingEngine: "Unpacking Stockfish",
-  removeEngine: "Remove Stockfish",
+  removeEngine: "Remove Stockfish…",
+  removeEngineQuestion: "Remove Stockfish?",
+  removeEngineWarning: (megabytes: number) =>
+    `Turning points cannot go through more games until you download it again, about ${megabytes} MB. The turning points you have are kept.`,
+  removeEngineConfirm: "Remove Stockfish",
   engineFailures: {
     "no-connection": "GitHub could not be reached, so Stockfish was not downloaded.",
     site: "GitHub did not have the file, so Stockfish was not downloaded.",
