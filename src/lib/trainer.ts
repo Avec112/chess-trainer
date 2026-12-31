@@ -321,10 +321,8 @@ export interface ShownGames {
   answer: Progressed | null;
   /** `null` if no game has a rating. */
   rating: RatingChange | null;
-  /** The last of each day, the oldest first. */
+  /** After each game with a rating, the oldest first. */
   ratings: RatingPoint[];
-  /** Where the chart starts until the player asks for all. */
-  ratingsFrom: string;
   /** Since `beganOn`. `null` with fewer than 20 games. */
   since: GameCharts | null;
   all: GameCharts;
@@ -361,7 +359,8 @@ export interface RatingChange {
 }
 
 export interface RatingPoint {
-  day: string;
+  /** When the game ended, where the player is: `2026-12-31T12:30`. */
+  at: string;
   rating: number;
 }
 

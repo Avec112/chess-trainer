@@ -1,7 +1,8 @@
 import { inUse } from "./formats.svelte";
 import { numbered, numberedLine, stepOf } from "./notation";
+import type { Period, Unit } from "./ratingPeriods";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlannedDay, PlayedInGame, Progressed, RatingChange, RatingPoint, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlannedDay, PlayedInGame, Progressed, RatingChange, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -55,6 +56,26 @@ const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Satur
 
 /** "March 2024" for `2024-03`. */
 const monthName = (month: string) => inUse.formats.monthAndYear(month);
+
+/** "Thursday 31 December, 12:30" for `2026-12-31T12:30`. */
+const clockName = (at: string) =>
+  `${WEEKDAYS[(new Date(`${at}Z`).getUTCDay() + 6) % 7]} ${dayName(at.slice(0, 10))}, ${inUse.formats.time(at.slice(11))}`;
+
+/** "+30", or "−12" with a real minus. */
+const signed = (change: number) => (change > 0 ? `+${change}` : change < 0 ? `−${-change}` : "0");
+
+const PERIODS: Record<Period, { short: string; name: string }> = {
+  today: { short: "Today", name: "Today" },
+  week: { short: "1w", name: "1 week" },
+  month: { short: "1m", name: "1 month" },
+  threeMonths: { short: "3m", name: "3 months" },
+  sixMonths: { short: "6m", name: "6 months" },
+  thisYear: { short: "This year", name: "This year" },
+  year: { short: "1y", name: "1 year" },
+  threeYears: { short: "3y", name: "3 years" },
+  fiveYears: { short: "5y", name: "5 years" },
+  max: { short: "Max", name: "All games" },
+};
 
 const sideName = (side: Side) => (side === "white" ? "White" : "Black");
 
@@ -431,10 +452,21 @@ export const text = {
   ratingChange: ({ before, now, games }: RatingChange) =>
     games === 0 ? `Rating ${now}` : `Rating ${before} → ${now}, ${countOfGames(games)}`,
   rating: "Rating",
-  ratingOnDay: ({ day, rating }: RatingPoint) => `${dayName(day)}: ${rating}`,
+  ratingAt: (at: string, rating: number) => `${clockName(at)}: ${rating}`,
+  noRatingsInPeriod: "No games in this period",
   ratingPeriod: "Period of the chart",
-  ratingsFromBefore: "From 6 months before",
-  allRatings: "All",
+  shortPeriod: (period: Period) => PERIODS[period].short,
+  periodChange: (period: Period, change: number) => `${PERIODS[period].name}: ${signed(change)}`,
+  signed,
+  clockName,
+  /** Below a chart, for `2026-12-31T12:30`. */
+  markName: (at: string, unit: Unit) =>
+    ({
+      hour: () => inUse.formats.time(at.slice(11)),
+      day: () => inUse.formats.shortDay(at.slice(0, 10)),
+      month: () => inUse.formats.shortMonth(at.slice(0, 7)),
+      year: () => at.slice(0, 4),
+    })[unit](),
   youBegan: "You began",
   asTable: "The numbers as a table",
   day: "Day",

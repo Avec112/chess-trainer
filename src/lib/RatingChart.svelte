@@ -1,58 +1,63 @@
 <script lang="ts">
-  import { timeOf } from "./days";
+  import { clockTime, drawn, marks, periodsOf, type Period, type Rated } from "./ratingPeriods";
   import { text } from "./text";
   import type { RatingPoint } from "./trainer";
 
   interface Props {
     /** The oldest first, and at least one. */
     ratings: RatingPoint[];
-    /** The day the chart starts until the player asks for all. */
-    from: string;
     beganOn: string;
   }
 
-  let { ratings, from, beganOn }: Props = $props();
+  let { ratings, beganOn }: Props = $props();
 
-  const HEIGHT = 180;
-  /** Room for the ratings, the days and "You began" around the lines. */
-  const LEFT = 40;
-  const RIGHT = 8;
+  const HEIGHT = 220;
+  /** Room for a dot at the left, the ratings at the right, and "You began" and the days around the line. */
+  const LEFT = 6;
+  const RIGHT = 44;
   const TOP = 22;
-  const BOTTOM = 22;
-  /** Between two of the lines. */
+  const BOTTOM = 24;
+  /** Between two of the horizontal lines. */
   const STEPS = [10, 20, 50, 100, 200, 500, 1000, 2000];
 
   let width = $state(0);
-  let showsAll = $state(false);
-  /** The day the player points at. */
-  let hovered = $state<string | null>(null);
-  /** The day chosen with the keys, which is back when the pointer leaves. */
-  let chosen = $state<string | null>(null);
-  const pointed = $derived(hovered ?? chosen);
+  /** `null` until the player chooses. */
+  let chosenPeriod = $state<Period | null>(null);
+  /** The game the pointer is at. */
+  let hovered = $state.raw<Rated | null>(null);
+  /** The game chosen with the keys, which is back when the pointer leaves. */
+  let chosen = $state.raw<Rated | null>(null);
 
-  const recent = $derived(ratings.filter(({ day }) => day >= from));
-  /** Without games in the last months, there is only one chart to show. */
-  const hasChoice = $derived(recent.length > 0 && recent.length < ratings.length);
-  const points = $derived(hasChoice && !showsAll ? recent : ratings);
-  const last = $derived(points.length - 1);
-  const pointedAt = $derived(points.findIndex(({ day }) => day === pointed));
-  /** The latest, until the player points at another. */
-  const index = $derived(pointedAt < 0 ? last : pointedAt);
-
-  const firstDay = $derived(points[0].day < beganOn ? points[0].day : beganOn);
-  const lastDay = $derived(points[last].day > beganOn ? points[last].day : beganOn);
-  const x = $derived.by(() => {
-    const start = timeOf(firstDay);
-    const span = timeOf(lastDay) - start;
-    const room = width - LEFT - RIGHT;
-    return (day: string) => LEFT + (span === 0 ? room / 2 : ((timeOf(day) - start) / span) * room);
+  const games = $derived(ratings.map(({ at, rating }) => ({ time: clockTime(at), rating })));
+  /** By the clock when the games came, and never before the last of them. */
+  const now = $derived.by(() => {
+    const last = games[games.length - 1].time;
+    const clock = new Date();
+    return Math.max(clock.getTime() - clock.getTimezoneOffset() * 60_000, last);
   });
+  const periods = $derived(periodsOf(games, now));
+  const shown = $derived(
+    periods.find(({ period }) => period === (chosenPeriod ?? "month")) ?? periods[periods.length - 1],
+  );
+  const from = $derived(shown.from);
+  const to = $derived(now);
 
-  /** Three or four round ratings around all the points. */
+  const plot = $derived(Math.max(width - LEFT - RIGHT, 1));
+  const chart = $derived(drawn(games, from, to, Math.max(Math.floor(plot / 2), 1)));
+  const points = $derived(chart.points);
+  const last = $derived(points.length - 1);
+  const hasDots = $derived(points.length * 12 <= plot);
+  const pointed = $derived([hovered, chosen].find((game) => game && points.includes(game)) ?? null);
+  /** The latest, until the player points at another. */
+  const index = $derived(pointed ? points.indexOf(pointed) : last);
+
+  const x = $derived((time: number) => LEFT + (to === from ? plot / 2 : ((time - from) / (to - from)) * plot));
+
+  /** Three to five round ratings around the whole line. */
   const lines = $derived.by(() => {
-    const lowest = Math.min(...points.map(({ rating }) => rating));
-    const highest = Math.max(...points.map(({ rating }) => rating));
-    const step = STEPS.find((step) => Math.ceil(highest / step) - Math.floor(lowest / step) <= 3)!;
+    const lowest = Math.min(...chart.line.map(({ rating }) => rating));
+    const highest = Math.max(...chart.line.map(({ rating }) => rating));
+    const step = STEPS.find((step) => Math.ceil(highest / step) - Math.floor(lowest / step) <= 4)!;
     let first = Math.floor(lowest / step);
     let end = Math.ceil(highest / step);
     if (first === end) first--;
@@ -63,39 +68,40 @@
     const [bottom, top] = [lines[0], lines[lines.length - 1]];
     return (rating: number) => TOP + ((top - rating) / (top - bottom)) * (HEIGHT - TOP - BOTTOM);
   });
-  const beganLabelFits = $derived(x(beganOn) < width - 80);
+  const began = $derived(clockTime(`${beganOn}T00:00`));
+  const beganLabelFits = $derived(x(began) < width - RIGHT - 70);
+
+  const atOf = (time: number) => new Date(time).toISOString().slice(0, 16);
+  const pointName = ({ time, rating }: Rated) => text.ratingAt(atOf(time), rating);
+
+  /** Keeps a text below the chart inside it. */
+  const anchorAt = (at: number) => (at < LEFT + 24 ? "start" : at > LEFT + plot - 10 ? "end" : "middle");
 
   function point(event: PointerEvent & { currentTarget: HTMLElement }) {
+    if (points.length === 0) return;
     const at = event.clientX - event.currentTarget.getBoundingClientRect().left;
-    const distance = ({ day }: RatingPoint) => Math.abs(x(day) - at);
-    hovered = points.reduce((nearest, other) => (distance(other) < distance(nearest) ? other : nearest)).day;
+    const distance = ({ time }: Rated) => Math.abs(x(time) - at);
+    hovered = points.reduce((nearest, other) => (distance(other) < distance(nearest) ? other : nearest));
   }
 
   function step(event: KeyboardEvent) {
     const to = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: last }[event.key];
-    if (to === undefined) return;
+    if (to === undefined || points.length === 0) return;
     event.preventDefault();
     hovered = null;
-    chosen = points[Math.min(Math.max(to, 0), last)].day;
+    chosen = points[Math.min(Math.max(to, 0), last)];
   }
 </script>
 
-{#if hasChoice}
-  <div class="controls switch" role="group" aria-label={text.ratingPeriod}>
-    <button aria-pressed={!showsAll} onclick={() => (showsAll = false)}>{text.ratingsFromBefore}</button>
-    <button aria-pressed={showsAll} onclick={() => (showsAll = true)}>{text.allRatings}</button>
-  </div>
-{/if}
-<p aria-hidden="true">{text.ratingOnDay(points[index])}</p>
 <div
   class="chart"
   role="slider"
   tabindex="0"
   aria-label={text.rating}
   aria-valuemin={0}
-  aria-valuemax={last}
-  aria-valuenow={index}
-  aria-valuetext={text.ratingOnDay(points[index])}
+  aria-valuemax={Math.max(last, 0)}
+  aria-valuenow={Math.max(index, 0)}
+  aria-valuetext={points.length > 0 ? pointName(points[index]) : text.noRatingsInPeriod}
   bind:clientWidth={width}
   onpointermove={point}
   onpointerleave={() => (hovered = null)}
@@ -105,24 +111,47 @@
   {#if width > 0}
     <svg {width} height={HEIGHT} aria-hidden="true">
       {#each lines as rating (rating)}
-        <line class="round" x1={LEFT} x2={width - RIGHT} y1={y(rating)} y2={y(rating)} />
-        <text x={LEFT - 8} y={y(rating)} dy="0.35em" text-anchor="end">{rating}</text>
+        <line class="round" x1={LEFT} x2={LEFT + plot} y1={y(rating)} y2={y(rating)} />
+        <text x={LEFT + plot + 10} y={y(rating)} dy="0.35em">{rating}</text>
       {/each}
-      {#if firstDay !== lastDay}
-        <text x={LEFT} y={HEIGHT - 4}>{text.dayName(firstDay)}</text>
-        <text x={width - RIGHT} y={HEIGHT - 4} text-anchor="end">{text.dayName(lastDay)}</text>
+      {#each marks(from, to, Math.min(Math.floor(plot / 80), 8)) as { time, unit } (time)}
+        <text x={x(time)} y={HEIGHT - 4} text-anchor={anchorAt(x(time))}>{text.markName(atOf(time), unit)}</text>
+      {/each}
+      {#if began >= from && began <= to}
+        <line class="began" x1={x(began)} x2={x(began)} y1={4} y2={HEIGHT - BOTTOM} />
+        <text x={x(began) + (beganLabelFits ? 6 : -6)} y={14} text-anchor={beganLabelFits ? "start" : "end"}>
+          {text.youBegan}
+        </text>
       {/if}
-      <line class="began" x1={x(beganOn)} x2={x(beganOn)} y1={4} y2={HEIGHT - BOTTOM} />
-      <text x={x(beganOn) + (beganLabelFits ? 6 : -6)} y={14} text-anchor={beganLabelFits ? "start" : "end"}>
-        {text.youBegan}
-      </text>
-      <polyline points={points.map(({ day, rating }) => `${x(day)},${y(rating)}`).join(" ")} />
-      {#if pointedAt >= 0}
-        <line class="pointed" x1={x(points[index].day)} x2={x(points[index].day)} y1={TOP} y2={HEIGHT - BOTTOM} />
+      <polyline points={chart.line.map(({ time, rating }) => `${x(time)},${y(rating)}`).join(" ")} />
+      {#each hasDots ? points : points.slice(-1) as game (game)}
+        <circle cx={x(game.time)} cy={y(game.rating)} r="3" />
+      {/each}
+      {#if pointed}
+        <line class="pointed" x1={x(pointed.time)} x2={x(pointed.time)} y1={TOP} y2={HEIGHT - BOTTOM} />
+        <line class="pointed" x1={LEFT} x2={LEFT + plot} y1={y(pointed.rating)} y2={y(pointed.rating)} />
+        <circle class="at" cx={x(pointed.time)} cy={y(pointed.rating)} r="5" />
       {/if}
-      <circle cx={x(points[last].day)} cy={y(points[last].rating)} r="4" />
     </svg>
+    {#if pointed}
+      <div class={["label", { right: x(pointed.time) < LEFT + plot / 2 }]} style:--room="{RIGHT}px" aria-hidden="true">
+        {text.clockName(atOf(pointed.time))}
+        <strong>{pointed.rating}</strong>
+      </div>
+    {/if}
   {/if}
+</div>
+<div class="periods" role="group" aria-label={text.ratingPeriod}>
+  {#each periods as { period, change } (period)}
+    <button
+      aria-pressed={period === shown.period}
+      aria-label={text.periodChange(period, change)}
+      onclick={() => (chosenPeriod = period)}
+    >
+      {text.shortPeriod(period)}
+      <span>{text.signed(change)}</span>
+    </button>
+  {/each}
 </div>
 <details>
   <summary>{text.asTable}</summary>
@@ -134,10 +163,10 @@
       </tr>
     </thead>
     <tbody>
-      {#each points as { day, rating } (day)}
+      {#each points as game (game)}
         <tr>
-          <th scope="row">{text.dayName(day)}</th>
-          <td>{rating}</td>
+          <th scope="row">{text.clockName(atOf(game.time))}</th>
+          <td>{game.rating}</td>
         </tr>
       {/each}
     </tbody>
@@ -145,19 +174,9 @@
 </details>
 
 <style>
-  .controls {
-    margin-bottom: 8px;
-  }
-
-  p {
-    /* Room for the outline of the chart. */
-    margin: 0 0 4px;
-    font-size: 14px;
-    color: var(--muted);
-  }
-
   .chart {
-    height: 180px;
+    position: relative;
+    height: 220px;
   }
 
   svg {
@@ -180,6 +199,12 @@
     fill: var(--accent);
   }
 
+  .at {
+    fill: var(--background);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
   .round {
     stroke: color-mix(in srgb, var(--surface), var(--text) 15%);
   }
@@ -191,6 +216,57 @@
 
   .pointed {
     stroke: var(--text);
+    stroke-dasharray: 3 3;
+  }
+
+  /* On the side away from the pointer, which it must not take. */
+  .label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 4px 8px;
+    border: 1px solid var(--faded);
+    border-radius: 6px;
+    background: var(--background);
+    font-size: 13px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .label.right {
+    right: var(--room);
+    left: auto;
+  }
+
+  strong {
+    display: block;
+    color: var(--text);
+  }
+
+  .periods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .periods button {
+    display: grid;
+    flex: 1 0 auto;
+    justify-items: center;
+    padding: 4px 8px;
+    background: none;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .periods button[aria-pressed="true"] {
+    background: var(--background);
+    color: var(--text);
+  }
+
+  .periods span {
+    font-size: 12px;
   }
 
   details {

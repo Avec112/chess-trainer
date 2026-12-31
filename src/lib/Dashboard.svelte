@@ -251,7 +251,9 @@
           {/if}
           {#if shown.rating}
             <p class="rating">{text.ratingChange(shown.rating)}</p>
-            <RatingChart ratings={shown.ratings} from={shown.ratingsFrom} beganOn={dashboard.beganOn} />
+            {#key `${keyOf(shown.account)} ${shown.speed}`}
+              <RatingChart ratings={shown.ratings} beganOn={dashboard.beganOn} />
+            {/key}
           {/if}
           <details>
             <summary>{text.howDoWeKnow}</summary>

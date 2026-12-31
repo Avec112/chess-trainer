@@ -78,9 +78,9 @@ fn shown(trainer: &Trainer) -> (Account, Option<Speed>) {
     (shown.account, shown.speed)
 }
 
-fn point(day: &str, rating: u32) -> RatingPoint {
+fn point(at: &str, rating: u32) -> RatingPoint {
     RatingPoint {
-        day: day.into(),
+        at: at.into(),
         rating,
     }
 }
@@ -111,7 +111,6 @@ fn without_games_the_first_account_is_shown() {
         answer: None,
         rating: None,
         ratings: vec![],
-        ratings_from: "2025-07-30".into(),
         since: None,
         all: GameCharts {
             games: 0,
@@ -260,12 +259,11 @@ fn the_rating_is_from_before_the_player_began_and_now() {
     check(&mut trainer, &zoe, before);
     let shown = shown_games(&trainer);
     assert_eq!(shown.rating, Some(change(864)));
-    assert_eq!(shown.ratings_from, "2025-07-30");
-    assert_eq!(shown.ratings[0], point("2026-01-20", 900));
+    assert_eq!(shown.ratings[0], point("2026-01-20T10:00", 900));
 }
 
 #[test]
-fn a_day_has_its_last_rating() {
+fn every_game_has_its_rating_and_local_time() {
     let setup = Setup::new();
     let mut trainer = setup.open_in_oslo();
     let zoe = lichess("zoe");
@@ -285,9 +283,11 @@ fn a_day_has_its_last_rating() {
     check(&mut trainer, &zoe, games);
     let shown = shown_games(&trainer);
     let expected = [
-        point("2026-01-09", 810),
-        point("2026-01-10", 820),
-        point("2026-01-12", 840),
+        point("2026-01-09T11:00", 800),
+        point("2026-01-09T23:30", 810),
+        point("2026-01-10T00:30", 820),
+        point("2026-01-12T11:00", 830),
+        point("2026-01-12T11:00", 840),
     ];
     assert_eq!(shown.ratings, expected);
     assert_eq!(shown.rating.unwrap().now, 840);

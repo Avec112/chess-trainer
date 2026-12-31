@@ -185,11 +185,8 @@ pub struct ShownGames {
     pub answer: Option<Progressed>,
     /// `None` if no game has a rating.
     pub rating: Option<RatingChange>,
-    /// The last of each day, the oldest first.
+    /// After each game with a rating, the oldest first.
     pub ratings: Vec<RatingPoint>,
-    /// Where the chart starts until the player asks for all: 6 months before
-    /// `began_on`.
-    pub ratings_from: String,
     /// Since `began_on`. `None` with fewer than 20 games.
     pub since: Option<GameCharts>,
     pub all: GameCharts,
@@ -248,7 +245,8 @@ pub struct RatingChange {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RatingPoint {
-    pub day: String,
+    /// When the game ended, where the player is: `2026-12-31T12:30`.
+    pub at: String,
     pub rating: u32,
 }
 
@@ -299,22 +297,22 @@ impl ShownGames {
             .filter(|(_, sorted)| sorted.game.played_on >= Some(began_on))
             .collect();
 
-        let day = |game: &FetchedGame| game.ended_at.to_zoned(now.time_zone().clone()).date();
+        let ended = |game: &FetchedGame| game.ended_at.to_zoned(now.time_zone().clone());
+        let day = |game: &FetchedGame| ended(game).date();
         let games = games.iter().filter(|game| Some(game.speed) == speed);
         let since = games.clone().filter(|game| day(game) >= began_on).count();
         let answer = speed.map(|_| progressed(games.clone(), |game| day(game) >= began_on));
-        let mut rated: Vec<_> = games
-            .filter_map(|game| Some((day(game), game.rating?)))
+        let rated: Vec<_> = games
+            .filter_map(|game| Some((ended(game), game.rating?)))
             .collect();
-        let before = rated.iter().find(|(day, _)| *day < began_on);
-        let rating = before.or(rated.last()).map(|&(_, before)| RatingChange {
-            before,
+        let before = rated.iter().find(|(ended, _)| ended.date() < began_on);
+        let rating = before.or(rated.last()).map(|(_, before)| RatingChange {
+            before: *before,
             now: rated[0].1,
             games: since,
         });
-        rated.dedup_by_key(|(day, _)| *day);
-        let point = |(day, rating): (Date, u32)| RatingPoint {
-            day: day.to_string(),
+        let point = |(ended, rating): (Zoned, u32)| RatingPoint {
+            at: ended.strftime("%Y-%m-%dT%H:%M").to_string(),
             rating,
         };
         let (all, openings_in_all) = GameCharts::new(openings, &read);
@@ -331,7 +329,6 @@ impl ShownGames {
             answer,
             rating,
             ratings: rated.into_iter().rev().map(point).collect(),
-            ratings_from: began_on.saturating_sub(6.months()).to_string(),
             since,
             all,
         };
