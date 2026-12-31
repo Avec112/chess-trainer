@@ -202,6 +202,8 @@ button.link:hover {
 .scrolls,
 .page {
   overflow-y: auto;
+  /* Holds what is only for screen readers, which would make the window scroll. */
+  position: relative;
   /* WebKitGTK sometimes shows old content through a part that scrolls. `local` paints behind the content itself, and covers it. */
   background: var(--background) local;
   margin-right: -14px;

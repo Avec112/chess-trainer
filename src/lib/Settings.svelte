@@ -113,7 +113,7 @@
           onchange={() => onlookchange({ ...look, [`${mode}Theme`]: theme })}
         />
         <!-- Shows the theme's own colors, whichever theme the page has. -->
-        <span class="swatch" data-theme="{theme}-{mode}">
+        <span class="sample" data-theme="{theme}-{mode}">
           <b aria-hidden="true">Aa</b>
           <span><i></i><i></i><i></i></span>
         </span>
@@ -400,7 +400,7 @@
     flex-direction: column;
     gap: 4px;
     font-size: 14px;
-    /* The page's colors, also around a swatch that shows another theme. */
+    /* The page's colors, also around a sample that shows another theme. */
     --chosen: var(--accent);
     --focused: var(--text);
   }
@@ -464,7 +464,7 @@
   }
 
   /* A small page in the theme: text, a muted line, a surface and the accent. */
-  .swatch {
+  .sample {
     align-self: stretch;
     display: flex;
     align-items: center;
@@ -478,24 +478,24 @@
     background: var(--background);
   }
 
-  .swatch span {
+  .sample span {
     flex: 1;
     display: flex;
     flex-direction: column;
     gap: 5px;
   }
 
-  .swatch i {
+  .sample i {
     height: 6px;
     border-radius: 3px;
     background: var(--muted);
   }
 
-  .swatch i:nth-child(2) {
+  .sample i:nth-child(2) {
     background: var(--surface);
   }
 
-  .swatch i:last-child {
+  .sample i:last-child {
     width: 60%;
     height: 10px;
     border-radius: 5px;
