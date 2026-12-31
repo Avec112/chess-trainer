@@ -16,8 +16,8 @@ use crate::{
 /// The fewest games to give advice from, and to show results from.
 pub(crate) const FEWEST_FOR_ADVICE: u32 = 20;
 
-/// The fewest games in an opening to say that it is worth focus.
-const FEWEST_FOR_FOCUS: u32 = 5;
+/// The fewest games in an opening to give advice about it.
+const FEWEST_IN_OPENING_FOR_ADVICE: u32 = 5;
 
 /// The most pieces of advice of each kind.
 const MOST_ADVICE: usize = 3;
@@ -630,8 +630,8 @@ impl GameReport {
                     .iter()
                     .find(|opening| Some(&opening.id) == total.shown.id.as_ref());
                 match opening {
-                    Some(opening) => total.taught_focus(&training(opening)),
-                    None => total.missing_focus(of_games(total.shown.side)),
+                    Some(opening) => total.taught_advice(&training(opening)),
+                    None => total.missing_advice(of_games(total.shown.side)),
                 }
             });
             advice = worth_training.take(MOST_ADVICE).collect();
@@ -668,7 +668,7 @@ impl OpeningInGames {
     /// Whether the player leaves its Lines first so often that it is worth
     /// training.
     pub(crate) fn is_often_left(&self) -> bool {
-        self.games >= FEWEST_FOR_FOCUS && self.left_by_player * 3 >= self.games
+        self.games >= FEWEST_IN_OPENING_FOR_ADVICE && self.left_by_player * 3 >= self.games
     }
 
     fn new(id: Option<String>, name: String, side: Side, group: RegisterGroup) -> Self {
@@ -701,7 +701,7 @@ impl Total {
         }
     }
 
-    fn taught_focus(&self, training: &Training) -> Option<OpeningAdvice> {
+    fn taught_advice(&self, training: &Training) -> Option<OpeningAdvice> {
         let OpeningInGames {
             id,
             name,
@@ -727,14 +727,16 @@ impl Total {
         })
     }
 
-    fn missing_focus(&self, of_games: u32) -> Option<OpeningAdvice> {
+    fn missing_advice(&self, of_games: u32) -> Option<OpeningAdvice> {
         let games = self.shown.games;
-        (games >= FEWEST_FOR_FOCUS && games * 10 >= of_games).then(|| OpeningAdvice::Missing {
-            name: self.shown.name.clone(),
-            side: self.shown.side,
-            games,
-            of_games,
-            taught_for: self.shown.taught_for,
+        (games >= FEWEST_IN_OPENING_FOR_ADVICE && games * 10 >= of_games).then(|| {
+            OpeningAdvice::Missing {
+                name: self.shown.name.clone(),
+                side: self.shown.side,
+                games,
+                of_games,
+                taught_for: self.shown.taught_for,
+            }
         })
     }
 }

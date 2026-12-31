@@ -180,6 +180,8 @@ export interface Dashboard {
   focus: Focus;
 }
 
+export const MOST_CHOSEN = 3;
+
 /** What the player can choose to focus on. */
 export type FocusItem = { kind: "opening"; id: string } | { kind: "motif"; motif: Motif };
 

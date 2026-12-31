@@ -321,7 +321,7 @@
                     {text.trainExercises}
                   </button>
                 {/if}
-                <AddToFocus item={{ kind: "motif", motif: "your-games" }} choices={focusChoices} onchange={onfocuschange} />
+                <AddToFocus what={{ kind: "motif", motif: "your-games" }} choices={focusChoices} onchange={onfocuschange} />
               </div>
             </div>
           {/if}

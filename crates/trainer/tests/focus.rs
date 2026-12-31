@@ -128,6 +128,24 @@ fn turning_down_takes_it_out_of_focus() {
 }
 
 #[test]
+fn what_is_turned_down_is_in_the_order_turned_down() {
+    let mut trainer = trainer();
+    assert!(choose(&mut trainer, &motif(Motif::Fork)));
+    let down = |trainer: &mut Trainer, it| trainer.turn_down(&motif(it)).unwrap();
+    let turned_down = |trainer: &Trainer| trainer.focus().unwrap().turned_down;
+    down(&mut trainer, Motif::Pin);
+    down(&mut trainer, Motif::Skewer);
+    down(&mut trainer, Motif::Pin);
+    assert_eq!(turned_down(&trainer), [Motif::Pin, Motif::Skewer].map(row));
+    // Chosen before the others were turned down.
+    down(&mut trainer, Motif::Fork);
+    assert_eq!(
+        turned_down(&trainer),
+        [Motif::Pin, Motif::Skewer, Motif::Fork].map(row)
+    );
+}
+
+#[test]
 fn choosing_what_is_turned_down_makes_it_chosen() {
     let mut trainer = trainer();
     trainer.turn_down(&motif(Motif::Fork)).unwrap();
@@ -203,6 +221,10 @@ fn what_is_chosen_comes_first_among_what_is_trained() {
     // A chosen Motif that is not trained gets no row.
     assert!(choose(&mut trainer, &motif(Motif::Fork)));
     assert!(choose(&mut trainer, &opening("london-system")));
+    assert_eq!(rows(&trainer), [before[1].clone(), italian()]);
+
+    // In the order chosen, not the order of the rows.
+    assert!(choose(&mut trainer, &opening("italian-game")));
     assert_eq!(rows(&trainer), [before[1].clone(), italian()]);
 }
 
@@ -720,6 +742,40 @@ fn the_same_from_two_rules_counts_once() {
     assert_eq!(names(&trainer), ["pin", "fork", "italian-game"]);
     let first = reason(&trainer, "pin");
     assert!(matches!(first, Some(Reason::ComesBack { .. })));
+}
+
+#[test]
+fn a_second_round_follows_when_the_course_gives_nothing() {
+    let mut trainer = trainer_in_january();
+    play_two_often_left(&mut trainer);
+    miss(&mut trainer, &[Gain::Pin, Gain::Skewer]);
+    // Nothing left to learn: the French is learned, and the rest is turned down.
+    for it in trainer.openings().unwrap() {
+        if it.id != CARO && it.id != FRENCH {
+            trainer.turn_down(&opening(&it.id)).unwrap();
+        }
+    }
+    for line in trainer.opening(FRENCH).unwrap().lines.clone() {
+        learn(&mut trainer, &line.id);
+    }
+    assert_eq!(names(&trainer), [CARO, "pin", FRENCH]);
+    let second = reason(&trainer, FRENCH);
+    assert!(matches!(second, Some(Reason::LeftTheLines { .. })));
+
+    // Without a second Opening, the second that comes back is there.
+    trainer.turn_down(&opening(FRENCH)).unwrap();
+    assert_eq!(names(&trainer), [CARO, "pin", "skewer"]);
+}
+
+#[test]
+fn a_motif_that_is_not_weak_stands_in_for_what_is_decided_on() {
+    let saved = Saved::new();
+    let mut trainer = saved.open();
+    miss(&mut trainer, &[Gain::Pin, Gain::Skewer]);
+    try_shipped(&saved, Motif::Fork, 18, 20);
+    assert!(choose(&mut trainer, &motif(Motif::Pin)));
+    trainer.turn_down(&motif(Motif::Skewer)).unwrap();
+    assert_eq!(names(&trainer), ["fork", "italian-game"]);
 }
 
 #[test]

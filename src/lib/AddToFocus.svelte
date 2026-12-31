@@ -1,27 +1,29 @@
 <script lang="ts">
   import { text } from "./text";
-  import { chooseFocus, forgetFocus, type FocusChoices, type FocusItem } from "./trainer";
+  import { chooseFocus, forgetFocus, MOST_CHOSEN, type FocusChoices, type FocusItem, type TrainedIn } from "./trainer";
 
   interface Props {
-    item: FocusItem;
+    what: TrainedIn;
     choices: FocusChoices;
     /** Makes a change, and then asks for the Focus again. */
     onchange: (change: () => Promise<unknown>) => void;
   }
 
-  let { item, choices, onchange }: Props = $props();
+  let { what, choices, onchange }: Props = $props();
 
   const id = $props.id();
-  const MOST_CHOSEN = 3;
+  const item = $derived<FocusItem>(what.kind === "opening" ? { kind: "opening", id: what.id } : what);
 
   const isChosen = $derived(
-    choices.chosen.some((what) =>
-      what.kind === "opening"
-        ? item.kind === "opening" && what.id === item.id
-        : item.kind === "motif" && what.motif === item.motif,
+    choices.chosen.some((other) =>
+      other.kind === "opening"
+        ? what.kind === "opening" && other.id === what.id
+        : what.kind === "motif" && other.motif === what.motif,
     ),
   );
   const isFull = $derived(!isChosen && choices.chosen.length >= MOST_CHOSEN);
+
+  const label = $derived(isChosen ? text.removeFromFocus : text.addThisToFocus);
 
   function press() {
     if (isFull) return;
@@ -32,8 +34,8 @@
 
 <span class="focus">
   <!-- One button for both, and not disabled, so it keeps the focus. -->
-  <button aria-disabled={isFull} aria-describedby={id} onclick={press}>
-    {isChosen ? text.removeFromFocus : text.addThisToFocus}
+  <button aria-label={text.focusButton(label, what)} aria-disabled={isFull} aria-describedby={id} onclick={press}>
+    {label}
   </button>
   <span {id} class={["state", { first: isChosen }]} role="status">
     {isChosen ? text.inFocus : isFull ? text.noRoomInFocus : ""}

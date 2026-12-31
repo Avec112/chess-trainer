@@ -210,7 +210,7 @@
     {#if guide.lines.some(({ learned }) => learned)}
       <button onclick={() => onstart({ kind: "snapshots", openingId: opening.id })}>{text.snapshots}</button>
     {/if}
-    <AddToFocus item={{ kind: "opening", id: opening.id }} choices={focusChoices} onchange={onfocuschange} />
+    <AddToFocus what={{ kind: "opening", id: opening.id, name: opening.name, side: opening.side }} choices={focusChoices} onchange={onfocuschange} />
   </div>
   <p class="muted keys">{text.lineCount(opening.lines.length, guide.suggestedLines)} {text.keysHint}</p>
   <div class="tree scrolls" role="group" aria-label={text.moves}>

@@ -69,7 +69,7 @@
         {trainer.isTactic(motif) ? text.howItWorks : text.examples}
       </button>
     {/if}
-    <AddToFocus item={{ kind: "motif", motif }} choices={focusChoices} onchange={onfocuschange} />
+    <AddToFocus what={{ kind: "motif", motif }} choices={focusChoices} onchange={onfocuschange} />
   </div>
   <div class="more">
     <h2>{text.moreExercises}</h2>

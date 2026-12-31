@@ -20,7 +20,6 @@
   let { focus, openings, onchange, onstart, onexercises, onturningpoints, onfail }: Props = $props();
 
   const id = $props.id();
-  const MOST_CHOSEN = 3;
 
   /** What was turned down since the page opened, at its place in the list. */
   let turnedDown = $state.raw<{ what: trainer.TrainedIn; place: number }[]>([]);
@@ -29,7 +28,7 @@
   let chooseButton = $state<HTMLButtonElement>();
   let dialog = $state<ChooseFocus>();
 
-  const isFull = $derived(focus.chosen.length >= MOST_CHOSEN);
+  const isFull = $derived(focus.chosen.length >= trainer.MOST_CHOSEN);
   /** What is recommended, and a line with Undo where something was turned down. */
   const rows = $derived.by(() => {
     const gone = new Set(turnedDown.map(({ what }) => keyOf(what)));
