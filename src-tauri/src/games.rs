@@ -12,8 +12,8 @@ use serde::{Deserialize, Deserializer, Serialize, de::Error};
 use tauri::{AppHandle, State, ipc::Channel};
 use tokio::{pin, select, sync::Notify};
 use trainer::{
-    Account, Answer, Ask, Dashboard, Ending, FetchKind, FetchedGame, GameResult, LichessAsk, Side,
-    Site, Speed, Trainer, YourGames,
+    Account, Answer, Ask, Dashboard, Ending, FetchKind, FetchedGame, FocusChoices, FocusItem,
+    GameResult, LichessAsk, Side, Site, Speed, Trainer, YourGames,
 };
 
 use crate::{
@@ -378,6 +378,28 @@ pub fn set_shown(
     with_trainer(&trainer, |trainer| trainer.set_shown(&account, speed))
 }
 
+#[tauri::command]
+pub fn focus(trainer: SharedTrainer) -> Result<FocusChoices, Failure> {
+    with_trainer(&trainer, |trainer| trainer.focus())
+}
+
+/// `false`, and nothing is changed, when three others are chosen.
+#[tauri::command]
+pub fn choose_focus(trainer: SharedTrainer, item: FocusItem) -> Result<bool, Failure> {
+    with_trainer(&trainer, |trainer| trainer.choose_focus(&item))
+}
+
+#[tauri::command]
+pub fn turn_down(trainer: SharedTrainer, item: FocusItem) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.turn_down(&item))
+}
+
+/// Neither chosen nor turned down.
+#[tauri::command]
+pub fn forget_focus(trainer: SharedTrainer, item: FocusItem) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.forget_focus(&item))
+}
+
 /// The client that games and the Engine are fetched with. It gives up when a
 /// site is silent.
 pub fn client(app: &AppHandle) -> Result<Client, Failure> {
@@ -656,8 +678,12 @@ pub mod tests {
         future::{pending, ready},
     };
 
+    use serde_json::json;
     use tauri::async_runtime::block_on;
-    use trainer::{Environment, Progressed};
+    use trainer::{
+        Environment, Focus, Gain, GamesNeeded, InFocus, Motif, Progressed, Reason, Recommended,
+        TrainNext, TrainedIn,
+    };
 
     use super::*;
 
@@ -1178,6 +1204,126 @@ pub mod tests {
         assert_eq!(
             json["shown"]["answer"],
             serde_json::json!({"kind": "tooEarly", "games": 6, "of": 30})
+        );
+    }
+
+    #[test]
+    fn the_ui_gets_the_focus_as_it_expects() {
+        let opening = || TrainedIn::Opening {
+            id: "kings-gambit".into(),
+            name: "King's Gambit".into(),
+            side: Side::White,
+        };
+        let motif = || TrainedIn::Motif {
+            motif: Motif::YourGames,
+        };
+        let opening_json = json!({
+            "kind": "opening", "id": "kings-gambit", "name": "King's Gambit", "side": "white"
+        });
+        let motif_json = json!({"kind": "motif", "motif": "your-games"});
+
+        let next = [
+            (
+                TrainNext::Learn {
+                    line_id: "a".into(),
+                },
+                json!({"kind": "learn", "lineId": "a"}),
+            ),
+            (TrainNext::Practice, json!({"kind": "practice"})),
+            (
+                TrainNext::Exercises { is_started: true },
+                json!({"kind": "exercises", "isStarted": true}),
+            ),
+            (
+                TrainNext::Returns { in_days: 2 },
+                json!({"kind": "returns", "inDays": 2}),
+            ),
+            (TrainNext::NoExercises, json!({"kind": "noExercises"})),
+        ];
+        let reasons = [
+            (
+                Reason::LeftTheLines {
+                    left: 2,
+                    games: 5,
+                    since_began: true,
+                },
+                json!({"kind": "leftTheLines", "left": 2, "games": 5, "sinceBegan": true}),
+            ),
+            (
+                Reason::ComesBack {
+                    gain: Gain::MateInOne,
+                    missed: false,
+                    games: 3,
+                    of_games: 20,
+                },
+                json!({
+                    "kind": "comesBack", "gain": "mate-in-one", "missed": false,
+                    "games": 3, "ofGames": 20
+                }),
+            ),
+            (
+                Reason::RightFirstTime { right: 12, of: 20 },
+                json!({"kind": "rightFirstTime", "right": 12, "of": 20}),
+            ),
+            (Reason::Course, json!({"kind": "course"})),
+            (Reason::NextOpening, json!({"kind": "nextOpening"})),
+        ];
+        for (what, what_json) in [(opening(), opening_json), (motif(), motif_json)] {
+            for (next, next_json) in &next {
+                let in_focus = InFocus {
+                    what: what.clone(),
+                    done: 1,
+                    of: 4,
+                    next: next.clone(),
+                };
+                assert_eq!(
+                    serde_json::to_value(in_focus).unwrap(),
+                    json!({"what": what_json, "done": 1, "of": 4, "next": next_json})
+                );
+            }
+            for (reason, reason_json) in &reasons {
+                let recommended = Recommended {
+                    what: what.clone(),
+                    next: TrainNext::Practice,
+                    reason: reason.clone(),
+                };
+                assert_eq!(
+                    serde_json::to_value(recommended).unwrap(),
+                    json!({"what": what_json, "next": {"kind": "practice"}, "reason": reason_json})
+                );
+            }
+        }
+
+        let focus = Focus {
+            chosen: vec![],
+            recommended: vec![],
+            games_needed: Some(GamesNeeded { have: 6, need: 20 }),
+        };
+        assert_eq!(
+            serde_json::to_value(focus).unwrap(),
+            json!({"chosen": [], "recommended": [], "gamesNeeded": {"have": 6, "need": 20}})
+        );
+        let choices = FocusChoices {
+            chosen: vec![opening()],
+            turned_down: vec![],
+        };
+        assert_eq!(
+            serde_json::to_value(choices).unwrap(),
+            json!({"chosen": [opening().clone()], "turnedDown": []})
+        );
+
+        let item = |json| serde_json::from_str::<FocusItem>(json).unwrap();
+        assert_eq!(
+            item(r#"{"kind":"opening","id":"kings-gambit"}"#),
+            FocusItem::Opening {
+                id: "kings-gambit".into()
+            }
+        );
+        assert_eq!(
+            item(r#"{"kind":"motif","motif":"your-games"}"#),
+            FocusItem::Motif {
+                motif: Motif::YourGames
+            }
         );
     }
 

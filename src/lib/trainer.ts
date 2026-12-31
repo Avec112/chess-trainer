@@ -169,7 +169,7 @@ export interface Dashboard {
   accounts: KeptAccount[];
   /** `null` without an Account. */
   shown: ShownGames | null;
-  /** What was trained most in the last 30 days first. */
+  /** What is chosen to focus on first, in that order, and then what was trained most in the last 30 days. */
   trained: Trained[];
   /** Those with training, the oldest first. */
   trainedDays: TrainedDay[];
@@ -177,7 +177,65 @@ export interface Dashboard {
   played: Played | null;
   /** `null` if nothing was timed in the last 30 days. */
   split: Split | null;
+  focus: Focus;
 }
+
+/** What the player can choose to focus on. */
+export type FocusItem = { kind: "opening"; id: string } | { kind: "motif"; motif: Motif };
+
+/** In the order chosen or turned down. */
+export interface FocusChoices {
+  chosen: TrainedIn[];
+  turnedDown: TrainedIn[];
+}
+
+/** The Focus as Today shows it. */
+export interface Focus {
+  chosen: InFocus[];
+  /** At most two, or three when nothing is chosen. The first matters most. */
+  recommended: Recommended[];
+  /** Until the shown Account and Speed have enough games to steer this. Also without an Account. */
+  gamesNeeded: GamesNeeded | null;
+}
+
+export interface GamesNeeded {
+  have: number;
+  need: number;
+}
+
+export interface InFocus {
+  what: TrainedIn;
+  /** Lines learned of those the Amount suggests, or Exercises solved of all at the Level. */
+  done: number;
+  of: number;
+  next: TrainNext;
+}
+
+export interface Recommended {
+  what: TrainedIn;
+  next: TrainNext;
+  reason: Reason;
+}
+
+/** What the button of something in Focus does. */
+export type TrainNext =
+  | { kind: "learn"; lineId: string }
+  | { kind: "practice" }
+  | { kind: "exercises"; isStarted: boolean }
+  /** Nothing to ask before then. */
+  | { kind: "returns"; inDays: number }
+  | { kind: "noExercises" };
+
+export type Reason =
+  /** The player often leaves the Lines of the Opening first. `sinceBegan`: only games since then are counted. */
+  | { kind: "leftTheLines"; left: number; games: number; sinceBegan: boolean }
+  /** It returns in Turning Points. If not `missed`, the player allowed it. */
+  | { kind: "comesBack"; gain: Gain; missed: boolean; games: number; ofGames: number }
+  /** Of the latest Exercises with the Motif. */
+  | { kind: "rightFirstTime"; right: number; of: number }
+  | { kind: "course" }
+  /** After the course. */
+  | { kind: "nextOpening" };
 
 /** What was completed on a day, each time it was. */
 export interface TrainedDay {
@@ -882,6 +940,13 @@ export const cancelFetching = () => invoke<void>("cancel_fetching");
 export const dashboard = () => invoke<Dashboard>("dashboard");
 /** Remembers what the player chose to see. Without a Speed, the one with the most games. */
 export const setShown = (account: Account, speed: Speed | null) => invoke<void>("set_shown", { account, speed });
+export const focus = () => invoke<FocusChoices>("focus");
+/** `false`, and nothing is changed, when three others are chosen. */
+export const chooseFocus = (item: FocusItem) => invoke<boolean>("choose_focus", { item });
+/** Also takes it out of what is chosen. */
+export const turnDown = (item: FocusItem) => invoke<void>("turn_down", { item });
+/** Neither chosen nor turned down. */
+export const forgetFocus = (item: FocusItem) => invoke<void>("forget_focus", { item });
 /** Removes all training progress and ends any session. Settings are kept. */
 export const resetProgress = () => invoke<void>("reset_progress");
 export const startLearning = (lineId: string) => invoke<SessionView>("start_learning", { lineId });
