@@ -24,6 +24,8 @@
 
   /** What was turned down since the page opened, at its place in the list. */
   let turnedDown = $state.raw<{ what: trainer.TrainedIn; place: number }[]>([]);
+  /** Says what was turned down last, since the keyboard focus moves past its line. */
+  let announcement = $state("");
   let chooseButton = $state<HTMLButtonElement>();
   let dialog = $state<ChooseFocus>();
 
@@ -65,8 +67,10 @@
   }
 
   /** What is decided about something replaces what the page said about it. */
-  const forgetLine = (item: trainer.FocusItem) =>
-    (turnedDown = turnedDown.filter(({ what }) => keyOf(what) !== keyOf(item)));
+  function forgetLine(item: trainer.FocusItem) {
+    turnedDown = turnedDown.filter(({ what }) => keyOf(what) !== keyOf(item));
+    announcement = "";
+  }
 
   function choose(item: trainer.FocusItem) {
     forgetLine(item);
@@ -77,6 +81,7 @@
   async function turnDown(what: trainer.TrainedIn, place: number) {
     const moveFocus = holdFocus();
     turnedDown = [...turnedDown, { what, place }];
+    announcement = text.willNotBeRecommended(what);
     onchange(() => trainer.turnDown(itemOf(what)));
     await tick();
     moveFocus?.();
@@ -133,6 +138,7 @@
 
 <section class="box" aria-labelledby="{id}-focus">
   <h2 id="{id}-focus">{text.focusOnNow}</h2>
+  <div class="visually-hidden" role="status">{announcement}</div>
   <h3>{text.chosenByYou}</h3>
   {#if focus.chosen.length > 0}
     <ul>
@@ -195,7 +201,7 @@
           </li>
         {:else}
           <li data-focus-row="undo">
-            <span class="what muted" role="status">{text.willNotBeRecommended(what)}</span>
+            <span class="what muted">{text.willNotBeRecommended(what)}</span>
             <button aria-label={text.focusButton(text.undo, what)} onclick={() => forget(itemOf(what))}>
               {text.undo}
             </button>
@@ -203,8 +209,8 @@
         {/if}
       {/each}
     </ul>
-    {#if focus.gamesNeeded}<p>{text.focusGamesNeeded(focus.gamesNeeded)}</p>{/if}
   {/if}
+  {#if focus.gamesNeeded}<p>{text.focusGamesNeeded(focus.gamesNeeded)}</p>{/if}
 </section>
 
 <!-- Outside the box, which changes the color of the buttons in it. -->
@@ -212,6 +218,8 @@
 
 <style>
   .box {
+    /* Keeps the hidden status inside, so it does not make the page taller than the window. */
+    position: relative;
     margin-top: 32px;
   }
 
