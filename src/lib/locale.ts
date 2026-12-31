@@ -8,6 +8,10 @@ export interface Formats {
   dayAndYear: (day: string) => string;
   /** `January 2026` */
   monthAndYear: (month: string) => string;
+  /** `30 Jan` */
+  shortDay: (day: string) => string;
+  /** `Jan 2026` */
+  shortMonth: (month: string) => string;
   time: (time: string) => string;
   /** Without decimals unless they are asked for. */
   number: (value: number, decimals?: number) => string;
@@ -58,6 +62,8 @@ export function formatsFor(region: string | null): Formats {
     day: written({ day: "numeric", month: "long" }),
     dayAndYear: written({ day: "numeric", month: "long", year: "numeric" }),
     monthAndYear: written({ month: "long", year: "numeric" }),
+    shortDay: written({ day: "numeric", month: "short" }),
+    shortMonth: written({ month: "short", year: "numeric" }),
     time: (clock) => time(`1970-01-01T${clock}Z`),
     number: (value, decimals = 0) =>
       (numbers[decimals] ??= new Intl.NumberFormat(locale, {

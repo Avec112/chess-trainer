@@ -52,6 +52,12 @@ test("the hours after midnight are written as the clock has them", () => {
   assert.equal(formatsFor("US").time("00:30"), "12:30 AM");
 });
 
+test("the marks on a scale are short", () => {
+  const short = (region) => [formatsFor(region).shortDay("2026-01-30"), formatsFor(region).shortMonth("2026-01")];
+  assert.deepEqual(short("NO"), ["30 Jan", "Jan 2026"]);
+  assert.deepEqual(short("US"), ["Jan 30", "Jan 2026"]);
+});
+
 test("a number has no decimals unless they are asked for", () => {
   const { number } = formatsFor("US");
   assert.equal(number(12345.6), "12,346");
