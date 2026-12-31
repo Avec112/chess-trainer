@@ -936,7 +936,7 @@ export const text = {
     "Your browser could not be opened. The address is https://github.com/Avec112/chess-trainer/releases/latest",
   close: "Close",
   progress: "Progress",
-  resetHint: "Start over with no learned lines or solved exercises. Your settings and what you have in focus are kept.",
+  resetHint: "Start over with no learned lines or solved exercises. Your settings, your weekly plan and what you have in focus are kept.",
   reset: "Reset progress…",
   resetQuestion: "Reset all progress?",
   resetWarning: "All learned lines, their schedule, your snapshots and your tries at the exercises will be removed. This cannot be undone.",

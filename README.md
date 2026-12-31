@@ -91,11 +91,15 @@ For this, the app contacts the two sites only when you choose **Find my level**.
 
 The limits, such as 70% and 20, are our own choices and do not come from research. **Not for me** stops the app from recommending something, until you choose **Recommend again** under **Choose something yourself**.
 
+**Your week** is for a weekly plan, if you want one: the days you want to train, with a time for each if you like. It then shows how many sessions you have had this week, such as "2 of 3 sessions this week". A session is a day with any training in the app, also when it is not a planned day. The app sends no reminders, and never says that you missed a day. Planning when to act has helped people reach their goals, according to [a summary of 94 studies](https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions). It is not about chess, and the advice to start with two or three days is our own choice.
+
 The rest of the page shows your openings and how you lose, the days you trained and played, and how your training was split over the last 30 days. The app never says that training was the cause of a change.
 
 ### Your progress
 
-Your progress is stored only on your computer. That includes the day you began and, for each line you complete, the day, whether you learned or practiced it, your wrong moves and how long it took. [Today](#today) is made from this. **Settings > Reset progress** removes it, and you begin again that day. What you have in focus, and what you have turned down, is also stored only on your computer. **Reset progress** keeps it.
+Your progress is stored only on your computer. That includes the day you began and, for each line you complete, the day, whether you learned or practiced it, your wrong moves and how long it took. [Today](#today) is made from this. **Settings > Reset progress** removes it, and you begin again that day. What you have in focus, what you have turned down, and your weekly plan are also stored only on your computer. **Reset progress** keeps them.
+
+Dates, times, numbers and the first day of the week follow the region of your computer. The app reads it when it starts, and neither stores nor sends it. You can choose another under **Settings > Region**, which is stored only on your computer.
 
 ### Basics
 

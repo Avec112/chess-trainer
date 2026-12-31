@@ -117,12 +117,16 @@ The report on which openings the player plays and meets, made from the games in 
 _Avoid_: Statistics, analysis, game review
 
 **Dashboard**:
-The page called Today: what is **Due**, whether the player does better since they began, and what to focus on. It shows one **Account** and one **Speed** at a time, and never says that training was the cause.
+The page called Today: what is **Due**, whether the player does better since they began, what to focus on, and the **Weekly Plan**. It shows one **Account** and one **Speed** at a time, and never says that training was the cause.
 _Avoid_: Statistics, home, profile
 
 **Focus**:
 Up to three **Openings** or **Motifs** the player has chosen to train now. The app never puts anything in it by itself. All other training stays open.
 _Avoid_: Goal, plan, favorites
+
+**Weekly Plan**:
+The days of the week the player has chosen to train, with a time for each if they like. It counts the days with any training this week, planned or not, and never says that one was missed.
+_Avoid_: Schedule, streak, goal
 
 **Recommendation**:
 An **Opening** or a **Motif** the app suggests for the **Focus**, with the reason in one sentence. The player can add it, or turn it down with Not for me until they want it recommended again.
