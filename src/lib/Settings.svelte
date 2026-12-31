@@ -235,7 +235,7 @@
       </div>
       <div class="box">
         <h2>{text.updates}</h2>
-        <p>{version && text.currentVersion(version)} {text.updateChecksHint}</p>
+        <p>{version && text.currentVersion(version)} {text.updateChecksHint()}</p>
         <label>
           <input type="checkbox" bind:checked={() => updateChecksOn, onupdatecheckschange} />
           {text.updateChecks}

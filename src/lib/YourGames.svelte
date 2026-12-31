@@ -137,7 +137,7 @@
             disabled={run.progress !== null}
             onchange={choose}
           />
-          <p>{text.yourGamesHint}</p>
+          <p>{text.yourGamesHint()}</p>
           <ul class="accounts">
             {#each yours.accounts as kept (keyOf(kept.account))}
               <li>
@@ -229,9 +229,9 @@
                         {name}<span class="missing">{text.notInApp(taughtFor)}</span>
                       {/if}
                     </th>
-                    <td>{games}</td>
-                    <td>{id ? leftByPlayer : "–"}</td>
-                    <td class="results">{results.won}–{results.drawn}–{results.lost}</td>
+                    <td>{text.count(games)}</td>
+                    <td>{id ? text.count(leftByPlayer) : "–"}</td>
+                    <td class="results">{text.resultCounts(results)}</td>
                     <td>{scorePercent === null ? "–" : `${scorePercent}%`}</td>
                   </tr>
                 {/each}

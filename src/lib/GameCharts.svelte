@@ -35,7 +35,7 @@
         {/each}
       </div>
     </td>
-    <td class="results">{results.won}–{results.drawn}–{results.lost}</td>
+    <td class="results">{text.resultCounts(results)}</td>
     <td>{score}</td>
   </tr>
 {/snippet}
@@ -84,7 +84,7 @@
             <span class="track" aria-hidden="true">
               <span style:width="{(100 * games) / charts.losses[0].games}%"></span>
             </span>
-            <span class="games">{games}</span>
+            <span class="games">{text.count(games)}</span>
           </li>
         {/each}
       </ul>

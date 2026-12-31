@@ -51,17 +51,20 @@ export function formatsFor(region: string | null): Formats {
     hourCycle: hour12 ? "h12" : "h23",
   });
 
+  // Kept by their decimals, since long lists write many numbers.
+  const numbers: Intl.NumberFormat[] = [];
+
   return {
     day: written({ day: "numeric", month: "long" }),
     dayAndYear: written({ day: "numeric", month: "long", year: "numeric" }),
     monthAndYear: written({ month: "long", year: "numeric" }),
     time: (clock) => time(`1970-01-01T${clock}Z`),
     number: (value, decimals = 0) =>
-      new Intl.NumberFormat(locale, {
+      (numbers[decimals] ??= new Intl.NumberFormat(locale, {
         numberingSystem: "latn",
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals,
-      }).format(value),
+      })).format(value),
     firstWeekday: (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1,
   };
 }

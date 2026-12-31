@@ -1,3 +1,4 @@
+import { inUse } from "./formats.svelte";
 import { numbered, numberedLine, stepOf } from "./notation";
 import { leaderOf } from "./trainer";
 import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlayedInGame, Progressed, RatingChange, RatingPoint, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
@@ -13,20 +14,23 @@ const PIECE_KINDS: Record<string, string> = {
 
 const opponentOf = (side: Side) => (side === "white" ? "Black" : "White");
 
+/** "1,200" for 1200, as the region writes it. Not for ratings, years and move numbers. */
+const grouped = (count: number) => inUse.formats.number(count);
+
 function inDays(days: number) {
   if (days <= 0) return "today";
-  return days === 1 ? "tomorrow" : `in ${days} days`;
+  return days === 1 ? "tomorrow" : `in ${grouped(days)} days`;
 }
 
 function daysAgo(days: number) {
   if (days <= 0) return "today";
-  return days === 1 ? "yesterday" : `${days} days ago`;
+  return days === 1 ? "yesterday" : `${grouped(days)} days ago`;
 }
 
-const countOfGames = (games: number) => (games === 1 ? "1 game" : `${games} games`);
-
 /** "1 line" or "3 lines". */
-const counted = (count: number, name: string) => `${count} ${name}${count === 1 ? "" : "s"}`;
+const counted = (count: number, name: string) => `${grouped(count)} ${name}${count === 1 ? "" : "s"}`;
+
+const countOfGames = (games: number) => counted(games, "game");
 
 const percentOf = ({ right, of }: Share) => `${Math.round((100 * right) / of)}%`;
 
@@ -42,17 +46,12 @@ const inMinutes = (minutes: number) => (minutes === 1 ? "1 minute" : `${minutes}
 
 const wait = (minutes: number) => (minutes < 60 ? `${minutes} min` : `${Math.ceil(minutes / 60)} h`);
 
-const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
-const DAY_AND_YEAR = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
-
 /** "27 December" for `2026-12-27`, and "27 December 2025" for a day in another year than this one. */
 const dayName = (day: string) =>
-  (day.startsWith(`${new Date().getFullYear()}-`) ? DAY : DAY_AND_YEAR).format(new Date(`${day}T00:00`));
-
-const MONTH_AND_YEAR = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
+  day.startsWith(`${new Date().getFullYear()}-`) ? inUse.formats.day(day) : inUse.formats.dayAndYear(day);
 
 /** "March 2024" for `2024-03`. */
-const monthName = (month: string) => MONTH_AND_YEAR.format(new Date(`${month}-01T00:00`));
+const monthName = (month: string) => inUse.formats.monthAndYear(month);
 
 const sideName = (side: Side) => (side === "white" ? "White" : "Black");
 
@@ -69,13 +68,13 @@ export const text = {
   allOpenings: "All openings",
   search: "Search openings",
   searchHint: "Name, ECO code or moves",
-  searchCount: (openings: number) => (openings === 1 ? "1 opening found" : `${openings} openings found`),
+  searchCount: (openings: number) => `${counted(openings, "opening")} found`,
   nothingFound: "No openings found",
   startScreen: "Today",
   dueCount: (lines: number, exercises: number) => {
     const counts = [];
-    if (lines > 0) counts.push(lines === 1 ? "1 line" : `${lines} lines`);
-    if (exercises > 0) counts.push(exercises === 1 ? "1 exercise" : `${exercises} exercises`);
+    if (lines > 0) counts.push(counted(lines, "line"));
+    if (exercises > 0) counts.push(counted(exercises, "exercise"));
     return `${counts.join(" and ")} ${lines + exercises === 1 ? "is" : "are"} due today`;
   },
   dueHint: (lines: number, exercises: number) => {
@@ -142,7 +141,7 @@ export const text = {
   treeStartHint: "Choose a move in the tree or on the board.",
   treeKeysHint: "Arrow keys: up and down to step, left and right to change move. You can also move the pieces.",
   moreMoves: (count: number) => `+${count} more`,
-  openingCount: (openings: number) => (openings === 1 ? "1 opening" : `${openings} openings`),
+  openingCount: (openings: number) => counted(openings, "opening"),
   /** Without the last word that says what it is, since there is little room under a move. */
   shortOpeningName: (name: string) => name.replace(/ \(.*\)$/, "").replace(/ (Opening|Defense|Game|Variation)$/, ""),
   howOften: (side: Side) => `How often ${sideName(side)} plays it, by rating`,
@@ -158,7 +157,7 @@ export const text = {
     part >= 0.1
       ? `You get here in about ${Math.round(100 * part)} of 100 games, if you play these moves.`
       : part >= 0.001
-        ? `You get here in about 1 of ${Math.round(1 / part)} games, if you play these moves.`
+        ? `You get here in about 1 of ${grouped(Math.round(1 / part))} games, if you play these moves.`
         : "Hardly any games get here.",
   leadsTo: (openings: string[]) => `Leads to ${openings.join(", ")}.`,
   goToOpening: (opening: string) => `Go to ${opening}`,
@@ -189,12 +188,12 @@ export const text = {
   browserFailed: (address: string) => `Your browser could not be opened. The address is ${address}`,
   learned: "Learned",
   due: "Due",
-  dueShort: (lines: number) => `${lines} due`,
+  dueShort: (lines: number) => `${grouped(lines)} due`,
   /** `more` are Lines learned beyond those the app suggests. */
   learnedCount: (learned: number, suggested: number, more: number) =>
-    `${learned} of ${suggested} learned${more > 0 ? `, ${more} more` : ""}`,
+    `${grouped(learned)} of ${grouped(suggested)} learned${more > 0 ? `, ${grouped(more)} more` : ""}`,
   lineCount: (lines: number, suggested: number) =>
-    `${lines} lines.${suggested < lines ? ` The app suggests ${suggested} of them for you.` : ""}`,
+    `${grouped(lines)} lines.${suggested < lines ? ` The app suggests ${grouped(suggested)} of them for you.` : ""}`,
   learn: "Learn this line",
   learnAgain: "Learn this line again",
   learnRest: "Learn the rest of this line",
@@ -224,13 +223,13 @@ export const text = {
   snapshots: "Snapshots",
   mixedSnapshots: "Mixed snapshots",
   snapshotNumber: (number: number | null, total: number) =>
-    number === null ? "Once more" : `Snapshot ${number} of ${total}`,
+    number === null ? "Once more" : `Snapshot ${grouped(number)} of ${grouped(total)}`,
   snapshotQuestion: "What do you play here?",
   snapshotHint: "Play the move from one of the lines you have learned.",
   moveIsRight: (move: string) => `${move} is right`,
   positionReturns: "This position comes back later in the session.",
   next: "Next",
-  rightOnFirstTry: (right: number, total: number) => `${right} of ${total} right on the first try`,
+  rightOnFirstTry: (right: number, total: number) => `${grouped(right)} of ${grouped(total)} right on the first try`,
   exercises: "Exercises",
   mate: "Mate",
   tactics: "Tactics",
@@ -297,11 +296,11 @@ export const text = {
     skewer: "A skewer: you attack a valuable piece, it moves away, and you take the one behind it.",
     "discovered-attack": "A discovered attack: a piece moves out of the way, and the one behind it gets something to attack.",
   } satisfies Record<Tactic, string>,
-  solvedCount: (solved: number, total: number) => `${solved} of ${total} solved`,
-  exercisesFetched: (fetched: number) => (fetched > 0 ? `${fetched} are fetched.` : ""),
-  fetchPack: (exercises: number, bytes: number) => `Fetch ${exercises} more, about ${Math.round(bytes / 1000)} kB`,
+  solvedCount: (solved: number, total: number) => `${grouped(solved)} of ${grouped(total)} solved`,
+  exercisesFetched: (fetched: number) => (fetched > 0 ? `${grouped(fetched)} are fetched.` : ""),
+  fetchPack: (exercises: number, bytes: number) => `Fetch ${grouped(exercises)} more, about ${grouped(Math.round(bytes / 1000))} kB`,
   fetchingPack: "Fetching…",
-  fetchOpens: (exercises: number, minutes: number) => `Fetch ${exercises} more in ${wait(minutes)}`,
+  fetchOpens: (exercises: number, minutes: number) => `Fetch ${grouped(exercises)} more in ${wait(minutes)}`,
   packFailures: {
     noConnection: "GitHub could not be reached, so nothing was fetched. Try again when the wait is over.",
     site: "GitHub did not have the right file, so nothing was fetched. Try again when the wait is over.",
@@ -326,7 +325,7 @@ export const text = {
   nextExample: "Next example",
   startExercises: "Start training",
   exerciseNumber: (number: number | null, total: number) =>
-    number === null ? "Once more" : `Exercise ${number} of ${total}`,
+    number === null ? "Once more" : `Exercise ${grouped(number)} of ${grouped(total)}`,
   exerciseQuestions: {
     "mate-in-one": (side) => `Find mate in one for ${side === "white" ? "White" : "Black"}`,
     "mate-in-two": (side, movesLeft) =>
@@ -372,20 +371,20 @@ export const text = {
   returnsThisSession: (days: number) => `It comes back later in this session, and again ${inDays(days)}.`,
   /** Apart, so the first number goes down for each line, also after a wrong move. */
   nextDueLine: (left: number, toRepeat: number) => {
-    const counts = [left > toRepeat && `${left - toRepeat} left`, toRepeat > 0 && `${toRepeat} to repeat`];
+    const counts = [left > toRepeat && `${grouped(left - toRepeat)} left`, toRepeat > 0 && `${grouped(toRepeat)} to repeat`];
     return `Next line (${counts.filter(Boolean).join(", ")})`;
   },
   allDueDone: "That was the last line due today. Well done!",
   lineLearned: "Line learned",
   lineLearnedHint: "You have played it to the end. It is one of your learned lines.",
   yourGames: "Your games",
-  yourGamesHint:
-    "See which openings you play and meet, from the games you choose here. The first time, the app fetches the last 12 months, up to 1000 games for each account. That can take a few minutes.",
-  fromGames: (positions: number) => `From your games: ${positions} ${positions === 1 ? "position" : "positions"}`,
+  yourGamesHint: () =>
+    `See which openings you play and meet, from the games you choose here. The first time, the app fetches the last 12 months, up to ${grouped(1000)} games for each account. That can take a few minutes.`,
+  fromGames: (positions: number) => `From your games: ${counted(positions, "position")}`,
   gamesChecked: (days: number) => `checked ${daysAgo(days)}`,
   atMove: (move: number, before?: string) => (before ? `Move ${move}, after ${before}:` : `Move ${move}:`),
   playedInstead: (played: { san: string; games: number }[]) =>
-    `you played ${new Intl.ListFormat("en").format(played.map(({ san, games }) => `${san} (${games})`))}`,
+    `you played ${new Intl.ListFormat("en").format(played.map(({ san, games }) => `${san} (${grouped(games)})`))}`,
   linePlays: (move: string) => `the line plays ${move}`,
   notLearnedYet: "not learned yet",
   practicePositions: "Practice these positions",
@@ -422,9 +421,9 @@ export const text = {
     lower: "lower",
   } satisfies Record<Change, string>,
   inYourGames: "In your games",
-  gamesSinceYouBegan: (games: number, of: number) => `${games} of ${of} games since you began`,
+  gamesSinceYouBegan: (games: number, of: number) => `${grouped(games)} of ${grouped(of)} games since you began`,
   nothingBefore: (games: number, of: number) =>
-    `There ${games === 1 ? "is" : "are"} ${countOfGames(games)} from before you began, and it takes ${of}. So there is nothing to compare with.`,
+    `There ${games === 1 ? "is" : "are"} ${countOfGames(games)} from before you began, and it takes ${grouped(of)}. So there is nothing to compare with.`,
   olderMayHelp: "Older games may help.",
   ratingChange: ({ before, now, games }: RatingChange) =>
     games === 0 ? `Rating ${now}` : `Rating ${before} → ${now}, ${countOfGames(games)}`,
@@ -437,6 +436,8 @@ export const text = {
   asTable: "The numbers as a table",
   day: "Day",
   dayName,
+  /** A count alone, such as in a table. */
+  count: grouped,
   howDoWeKnow: "How do we know?",
   howWeKnow:
     'The word does not come from the rating, which goes up and down by itself. It compares your results against the ratings of your opponents, in up to 100 games before you began and up to 100 since. "Better" means that chance alone rarely gives so large a difference, about 1 time in 20. If you look every day, you will meet it by chance more often. A real gain often takes more than 60 games to show. It does not tell what made the difference.',
@@ -448,7 +449,7 @@ export const text = {
   beforeAndNow: (before: Share, now: Share) => `${percentOf(before)} before, ${percentOf(now)} now`,
   onlyNow: (now: Share) => `${percentOf(now)} now`,
   untilAnswer: (have: number, need: number, kind: TrainedIn["kind"]) =>
-    `${have} of ${need} ${kind === "opening" ? "games" : "exercises"}`,
+    `${grouped(have)} of ${grouped(need)} ${kind === "opening" ? "games" : "exercises"}`,
   before: "Before",
   now: "Now",
   showAll: "Show all",
@@ -513,7 +514,7 @@ export const text = {
   focusName: (what: TrainedIn): string =>
     what.kind === "opening" ? `${what.name}, as ${sideName(what.side)}` : text.motifNames[what.motif],
   focusDone: (kind: TrainedIn["kind"], done: number, of: number) =>
-    `${done} of ${of} ${kind === "opening" ? "lines learned" : "exercises done"}`,
+    `${grouped(done)} of ${grouped(of)} ${kind === "opening" ? "lines learned" : "exercises done"}`,
   /** For screen readers, since the same button is there for each. */
   focusButton: (button: string, what: TrainedIn): string => `${button}: ${text.focusName(what)}`,
   continueLearning: "Continue",
@@ -532,7 +533,7 @@ export const text = {
     switch (reason.kind) {
       case "leftTheLines": {
         const { left, games, sinceBegan } = reason;
-        return `You left the lines first in ${left} of ${sinceBegan ? `${games} games since you began` : `your ${games} games with it`}.`;
+        return `You left the lines first in ${grouped(left)} of ${sinceBegan ? `${countOfGames(games)} since you began` : `your ${countOfGames(games)} with it`}.`;
       }
       case "comesBack":
         // The name of the player's own Turning Points says it already.
@@ -540,7 +541,7 @@ export const text = {
           ? text.adviceFound(reason)
           : `${text.adviceFound(reason)} In the games chosen for Turning Points.`;
       case "rightFirstTime":
-        return `Right first time in ${reason.right} of the latest ${reason.of}.`;
+        return `Right first time in ${grouped(reason.right)} of the latest ${grouped(reason.of)}.`;
       case "course":
         return "Next in the starter course.";
       case "nextOpening":
@@ -548,16 +549,16 @@ export const text = {
     }
   },
   focusGamesNeeded: ({ have, need }: GamesNeeded) =>
-    `With ${need} games here, your games will steer this. You have ${have}.`,
+    `With ${countOfGames(need)} here, your games will steer this. You have ${grouped(have)}.`,
   willNotBeRecommended: (what: TrainedIn): string =>
     `${what.kind === "opening" ? what.name : text.motifNames[what.motif]} will not be recommended.`,
   notRecommended: "Not recommended to you",
   recommendAgain: "Recommend again",
   whatToTrain: "What to train",
   oftenLeft: (left: number, games: number, move: number) =>
-    `You left the lines first in ${left} of ${countOfGames(games)}, most often at move ${move}.`,
+    `You left the lines first in ${grouped(left)} of ${countOfGames(games)}, most often at move ${move}.`,
   oftenMet: (games: number, ofGames: number, side: Side) =>
-    `In ${games} of your ${countOfGames(ofGames)} as ${side === "white" ? "White" : "Black"}.`,
+    `In ${grouped(games)} of your ${countOfGames(ofGames)} as ${side === "white" ? "White" : "Black"}.`,
   notInApp: (taughtFor: Side | null) =>
     taughtFor ? `In the app for ${taughtFor === "white" ? "White" : "Black"}` : "Not in the app yet",
   practiceShort: "Practice",
@@ -574,6 +575,7 @@ export const text = {
   games: "Games",
   leftByYou: "You left first",
   results: "Won–drawn–lost",
+  resultCounts: ({ won, drawn, lost }: Results) => [won, drawn, lost].map(grouped).join("–"),
   score: "Score",
   fairPlay: "Fair play: use Chess Trainer between your games, never for help during one.",
   gamesPrivacy:
@@ -649,14 +651,14 @@ export const text = {
   /** With the Account when the player has several. */
   gameNumber: (game: number, games: number, account: Account | null): string =>
     account
-      ? `${account.username} on ${text.sites[account.site]}: game ${game} of ${games}`
-      : `Game ${game} of ${games}`,
+      ? `${account.username} on ${text.sites[account.site]}: game ${grouped(game)} of ${grouped(games)}`
+      : `Game ${grouped(game)} of ${grouped(games)}`,
   timeLeft: (seconds: number) =>
     seconds < 90 ? "about a minute left" : `about ${Math.round(seconds / 60)} minutes left`,
   /** In the menu, under Exercises. */
   menuGoingThrough: (game: number, games: number) =>
-    games > 0 ? `going through games, ${game} of ${games}` : "going through games",
-  menuNewTurningPoints: (count: number) => (count === 1 ? "1 new turning point" : `${count} new turning points`),
+    games > 0 ? `going through games, ${grouped(game)} of ${grouped(games)}` : "going through games",
+  menuNewTurningPoints: (count: number) => counted(count, "new turning point"),
   menuGamesGoneThrough: "games gone through",
   wentThrough: (games: number) => `Went through ${countOfGames(games)}.`,
   noNewGames: "All games that fit your choice are gone through.",
@@ -669,7 +671,7 @@ export const text = {
     `${countOfGames(games)} gone through, ${firstDay === lastDay ? dayName(firstDay) : `${dayName(firstDay)} to ${dayName(lastDay)}`}`,
   whatComesBack: "What comes back",
   adviceFound: ({ gain, missed, games, ofGames }: Omit<Advice, "train">) => {
-    const where = `in ${games} of ${countOfGames(ofGames)}`;
+    const where = `in ${grouped(games)} of ${countOfGames(ofGames)}`;
     if (gain === "piece") {
       return missed ? `You missed material you could take ${where}.` : `You left material that could be taken ${where}.`;
     }
@@ -689,7 +691,7 @@ export const text = {
       : "Before you move, look at what your opponent can attack.";
   },
   nothingComesBack: "Nothing comes back in several games yet.",
-  turningPointCount: (count: number) => (count === 1 ? "1 turning point" : `${count} turning points`),
+  turningPointCount: (count: number) => counted(count, "turning point"),
   turningPointTitle: ({ day, side, moveNumber }: TurningPointView) =>
     `${dayName(day)}, as ${sideName(side)}, move ${moveNumber}`,
   costYou: "A move that cost you",
@@ -749,7 +751,7 @@ export const text = {
   toEngineOffer: "See how to get it",
   /** The number in the bar beside the board: how far ahead the leader is, in pawns or in moves until mate. */
   lead: (score: Score) =>
-    "mate" in score ? `M${Math.abs(score.mate)}` : (Math.round(Math.abs(score.pawns) / 10) / 10).toFixed(1),
+    "mate" in score ? `M${Math.abs(score.mate)}` : inUse.formats.number(Math.round(Math.abs(score.pawns) / 10) / 10, 1),
   /** What the bar says, in words. */
   leadInWords: (score: Score): string => {
     const leader = leaderOf(score);
@@ -764,7 +766,7 @@ export const text = {
   turningPointKeys: "Arrow keys: up and down to change position, right for the engine's move, left to go back.",
   /** `more`: whether others are shown above it. */
   unnamedHidden: (count: number, more: boolean) =>
-    `${count}${more ? " more" : ""} where the engine prefers another move, for reasons we cannot name.`,
+    `${grouped(count)}${more ? " more" : ""} where the engine prefers another move, for reasons we cannot name.`,
   showUnnamed: "Show them",
   turningPointsPrivacy:
     "The games are those the app keeps for Your games, where you can read what it stores of each. When you go through games, it first looks for new ones on Lichess and Chess.com, unless it just did, and asks for older ones if your choice needs them. The older ones are kept if they come from Chess.com, and thrown away afterwards if they come from Lichess. The app also stores which games are gone through, and the positions of the turning points with the moves, the day of the game and how Stockfish judged them. All of it is on your computer until you remove the account.",
@@ -882,7 +884,8 @@ export const text = {
     "caro-kann-defense": "Caro-Kann Defense",
   } satisfies Record<AgainstE4, string>,
   updates: "Updates",
-  updateChecksHint: "The app asks GitHub when it starts and every day at 20:00. You decide whether to update.",
+  updateChecksHint: () =>
+    `The app asks GitHub when it starts and every day at ${inUse.formats.time("20:00")}. You decide whether to update.`,
   currentVersion: (version: string) => `You have version ${version}.`,
   updateChecks: "Look for new versions",
   updateFound: (version: string) => `Chess Trainer ${version} is available`,

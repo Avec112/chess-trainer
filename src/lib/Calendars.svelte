@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { DAY, dayAt, timeOf } from "./days";
+  import { DAY, dayAt, timeOf, weekStart } from "./days";
+  import { inUse } from "./formats.svelte";
   import { text } from "./text";
   import type { Played, TrainedDay } from "./trainer";
 
@@ -20,9 +21,7 @@
   let back = $state(0);
 
   const now = $derived(timeOf(today));
-  /** The Monday of the week with today. */
-  const monday = $derived(now - ((new Date(now).getUTCDay() + 6) % 7) * DAY);
-  const start = $derived(monday + 7 * DAY - (back + 1) * PERIOD);
+  const start = $derived(weekStart(now, inUse.formats.firstWeekday) + 7 * DAY - (back + 1) * PERIOD);
   const end = $derived(Math.min(start + PERIOD - DAY, now));
   const days = $derived(Array.from({ length: (end - start) / DAY + 1 }, (_, at) => dayAt(start + at * DAY)));
   const firstDay = $derived([trainedDays[0]?.day, played?.days[0]?.day].filter((day) => day !== undefined).sort()[0]);
@@ -78,9 +77,9 @@
             {#each trainedNow as { day, lines, snapshots, exercises } (day)}
               <tr>
                 <th scope="row">{text.dayName(day)}</th>
-                <td>{lines}</td>
-                <td>{snapshots}</td>
-                <td>{exercises}</td>
+                <td>{text.count(lines)}</td>
+                <td>{text.count(snapshots)}</td>
+                <td>{text.count(exercises)}</td>
               </tr>
             {/each}
           </tbody>
@@ -119,7 +118,7 @@
             {#each playedNow as { day, games } (day)}
               <tr>
                 <th scope="row">{text.dayName(day)}</th>
-                <td>{games}</td>
+                <td>{text.count(games)}</td>
               </tr>
             {/each}
           </tbody>
