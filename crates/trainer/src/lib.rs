@@ -31,7 +31,7 @@ mod tactics;
 mod turning_point;
 
 use std::{
-    collections::{HashMap, HashSet, VecDeque},
+    collections::{HashSet, VecDeque},
     path::PathBuf,
 };
 
@@ -55,15 +55,19 @@ pub use exercise::{
 };
 pub use fetching::{Answer, Ask, FetchKind, Fetching};
 use fetching::{CHECK_WAIT, KeptMonth, OLDER_WAIT, is_over, month_of, opens_in, zone_of};
-pub use focus::{Focus, FocusChoices, FocusItem, InFocus, MOST_CHOSEN, TrainNext};
+use focus::Reasoned;
+pub use focus::{
+    Focus, FocusChoices, FocusItem, GamesNeeded, InFocus, MOST_CHOSEN, Reason, Recommended,
+    TrainNext,
+};
 use frequencies::Frequencies;
 pub use frequencies::{Level, moves_key};
 pub use from_games::{FromGames, LeftPosition, PlayedInstead};
+use games::Training;
 pub use games::{
     Game, GameCounts, GameReport, GameResult, KeptAccount, OpeningAdvice, OpeningInGames, Results,
     UnusedOpening, YourGames,
 };
-use games::{Sorted, Training};
 pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 pub use names::opening_name;
@@ -1137,23 +1141,80 @@ impl Trainer {
         let learned_on = self.storage.learned_on()?;
         let today = now.date();
         let plan = self.plan()?;
-        let focus = self.focus()?.chosen;
+        let focus = self.focus()?;
+        let first_tries = self.first_tries(&log)?;
+        let (shown, openings) =
+            ShownGames::new(&self.openings, &kept, &sorted, chosen, began_on, &now).unzip();
+        let often_left = focus::often_left(shown.as_ref(), &openings.unwrap_or_default());
+        let by_share = focus::by_share(&first_tries);
+        let mut trained = dashboard::trained(
+            &self.openings,
+            plan.page_order(),
+            &first_tries,
+            &learned_on,
+            &sorted,
+            &log,
+            today,
+        );
+        // Stable, so the rest stay as they were.
+        trained.sort_by_key(|row| {
+            let place = focus.chosen.iter().position(|it| *it == row.what);
+            place.unwrap_or(focus.chosen.len())
+        });
+        let zone = now.time_zone();
         Ok(Dashboard {
             began_on: began_on.to_string(),
             today: today.to_string(),
-            shown: ShownGames::new(&self.openings, &kept, &sorted, chosen, began_on, &now),
-            trained: self.trained(&plan, &focus, &sorted, &log, &learned_on, today)?,
+            trained,
             trained_days: dashboard::trained_days(&log, &learned_on),
             played: Played::new(&kept, &now),
             split: Split::new(&log, today),
             accounts: kept.into_iter().map(|(account, _)| account).collect(),
             focus: Focus {
+                recommended: self.recommended(&plan, &focus, often_left, by_share, zone)?,
+                games_needed: GamesNeeded::new(shown.as_ref()),
                 chosen: focus
+                    .chosen
                     .into_iter()
                     .map(|what| self.in_focus(&plan, what))
                     .collect::<Result<_, _>>()?,
             },
+            shown,
         })
+    }
+
+    fn recommended<'a>(
+        &'a self,
+        plan: &Plan<'a>,
+        choices: &FocusChoices,
+        often_left: Vec<Reasoned>,
+        by_share: (Vec<Reasoned>, Vec<Reasoned>),
+        zone: &TimeZone,
+    ) -> Result<Vec<Recommended>, TrainerError> {
+        let (games, stored) = self.chosen(zone)?;
+        let ids: Vec<_> = games.iter().map(|game| game.id).collect();
+        let mut comes_back = vec![];
+        for advice in turning_point::advice(&ids, &stored) {
+            if !self.exercises(advice.train)?.is_empty() {
+                comes_back.push(focus::comes_back(advice));
+            }
+        }
+        let next_line = |without: &[&str]| {
+            let opening = self.opening(&plan.line_to_learn_without(without)?.opening)?;
+            let reason = if plan.is_in_course(opening) {
+                Reason::Course
+            } else {
+                Reason::NextOpening
+            };
+            Some((TrainedIn::opening(opening), reason))
+        };
+        focus::recommend(choices, often_left, comes_back, by_share, next_line)
+            .into_iter()
+            .map(|(what, reason)| {
+                let InFocus { what, next, .. } = self.in_focus(plan, what)?;
+                Ok(Recommended { what, next, reason })
+            })
+            .collect()
     }
 
     fn in_focus<'a>(&'a self, plan: &Plan<'a>, what: TrainedIn) -> Result<InFocus, TrainerError> {
@@ -1192,35 +1253,17 @@ impl Trainer {
         })
     }
 
-    fn trained(
-        &self,
-        plan: &Plan<'_>,
-        chosen: &[TrainedIn],
-        sorted: &[Option<Sorted>],
-        log: &Log,
-        learned_on: &HashMap<String, Date>,
-        today: Date,
-    ) -> Result<Vec<Trained>, TrainerError> {
-        let ids = |motif| {
-            let exercises = self.exercises(motif)?.into_iter();
-            Ok((motif, exercises.map(|it| it.id.as_str()).collect()))
-        };
+    /// The `first_tries` at each Motif but From your games, whose Exercises are
+    /// not of even difficulty.
+    fn first_tries(&self, log: &Log) -> Result<Vec<(Motif, Vec<bool>)>, TrainerError> {
         let motifs = Motif::ALL.into_iter().filter(|&it| it != Motif::YourGames);
-        let mut trained = dashboard::trained(
-            &self.openings,
-            plan.page_order(),
-            motifs.map(ids).collect::<Result<_, TrainerError>>()?,
-            learned_on,
-            sorted,
-            log,
-            today,
-        );
-        // Stable, so the rest stay as they were.
-        trained.sort_by_key(|row| {
-            let place = chosen.iter().position(|it| *it == row.what);
-            place.unwrap_or(chosen.len())
-        });
-        Ok(trained)
+        motifs
+            .map(|motif| {
+                let exercises = self.exercises(motif)?.into_iter();
+                let at_level = exercises.map(|it| it.id.as_str()).collect();
+                Ok((motif, dashboard::first_tries(log, motif, &at_level)))
+            })
+            .collect()
     }
 
     pub fn focus(&self) -> Result<FocusChoices, TrainerError> {
@@ -1271,11 +1314,7 @@ impl Trainer {
                 let opening = self
                     .opening(id)
                     .ok_or_else(|| TrainerError::UnknownOpening(id.clone()))?;
-                Ok(TrainedIn::Opening {
-                    id: opening.id.clone(),
-                    name: opening.name.clone(),
-                    side: opening.side,
-                })
+                Ok(TrainedIn::opening(opening))
             }
             &FocusItem::Motif { motif } => Ok(TrainedIn::Motif { motif }),
         }

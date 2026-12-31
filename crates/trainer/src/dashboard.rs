@@ -31,7 +31,7 @@ const FEWEST_IN_OPENING: usize = 10;
 
 /// How many of the first Exercises with a Motif are compared with as many of the
 /// latest.
-const EXERCISES: usize = 20;
+pub(crate) const EXERCISES: usize = 20;
 
 /// The days, today included, that decide what was trained most and how the
 /// training was split.
@@ -120,6 +120,14 @@ pub enum TrainedIn {
 }
 
 impl TrainedIn {
+    pub(crate) fn opening(opening: &Opening) -> Self {
+        Self::Opening {
+            id: opening.id.clone(),
+            name: opening.name.clone(),
+            side: opening.side,
+        }
+    }
+
     pub(crate) fn opening_id(&self) -> Option<&str> {
         match self {
             Self::Opening { id, .. } => Some(id),
@@ -237,8 +245,8 @@ pub(crate) type AccountGames = (KeptAccount, Vec<FetchedGame>);
 
 impl ShownGames {
     /// `sorted` has the games of all the Accounts in `kept`, in the same order.
-    /// `chosen` is what the player chose to see, if they have. `None` without an
-    /// Account.
+    /// `chosen` is what the player chose to see, if they have. Also every opening
+    /// in the games that the charts start with. `None` without an Account.
     pub(crate) fn new(
         openings: &[Opening],
         kept: &[AccountGames],
@@ -246,7 +254,7 @@ impl ShownGames {
         chosen: Option<(Account, Option<Speed>)>,
         began_on: Date,
         now: &Zoned,
-    ) -> Option<Self> {
+    ) -> Option<(Self, Vec<OpeningInGames>)> {
         let year_ago = now.saturating_sub(12.months()).timestamp();
         let chosen = chosen.and_then(|(account, speed)| {
             let chosen = kept.iter().find(|(it, _)| it.account == account)?;
@@ -297,7 +305,11 @@ impl ShownGames {
             day: day.to_string(),
             rating,
         };
-        Some(Self {
+        let (all, openings_in_all) = GameCharts::new(openings, &read);
+        let (since, openings_since) = (read_since.len() >= FEWEST_SINCE)
+            .then(|| GameCharts::new(openings, &read_since))
+            .unzip();
+        let shown = Self {
             account: account.account.clone(),
             speed,
             speeds: Speed::ALL
@@ -308,23 +320,24 @@ impl ShownGames {
             rating,
             ratings: rated.into_iter().rev().map(point).collect(),
             ratings_from: began_on.saturating_sub(6.months()).to_string(),
-            since: (read_since.len() >= FEWEST_SINCE)
-                .then(|| GameCharts::new(openings, &read_since)),
-            all: GameCharts::new(openings, &read),
-        })
+            since,
+            all,
+        };
+        Some((shown, openings_since.unwrap_or(openings_in_all)))
     }
 }
 
 impl GameCharts {
-    fn new(openings: &[Opening], games: &[(&FetchedGame, &Sorted)]) -> Self {
+    /// Also every opening in the games, not only the most played.
+    fn new(openings: &[Opening], games: &[(&FetchedGame, &Sorted)]) -> (Self, Vec<OpeningInGames>) {
         let counts = GameCounts::of(games.iter().map(|&(_, sorted)| sorted));
         // Only the advice depends on the training, and it is not shown here.
         let training = |_: &Opening| Training {
             is_started: false,
             first_line: String::new(),
         };
-        let mut openings = GameReport::new(openings, &counts, training).openings;
-        openings.truncate(MOST_OPENINGS);
+        let all_openings = GameReport::new(openings, &counts, training).openings;
+        let openings: Vec<_> = all_openings.iter().take(MOST_OPENINGS).cloned().collect();
         let mut other = Results::default();
         for (game, _) in games {
             other.add(game.result.into());
@@ -346,12 +359,13 @@ impl GameCharts {
             .filter(|loss| loss.games > 0)
             .collect();
         losses.sort_by_key(|loss| Reverse(loss.games));
-        Self {
+        let charts = Self {
             games: games.len(),
             openings,
             other: (other.games() > 0).then_some(other),
             losses,
-        }
+        };
+        (charts, all_openings)
     }
 }
 
@@ -432,13 +446,24 @@ struct GameIn<'a> {
     left_by_player: bool,
 }
 
+/// Whether each different Exercise with a Motif was right the first time, in
+/// order. `at_level` has the ids of those at the player's Level.
+pub(crate) fn first_tries(log: &Log, motif: Motif, at_level: &HashSet<&str>) -> Vec<bool> {
+    let tries = log.exercises.iter().filter(|it| it.motif == motif);
+    let mut met = HashSet::new();
+    tries
+        .filter(|it| at_level.contains(it.exercise_id.as_str()) && met.insert(&it.exercise_id))
+        .map(|it| it.is_right)
+        .collect()
+}
+
 /// `openings` are in the order of the Register, and `motifs` in that of
-/// `Motif::ALL`, each with the ids of its Exercises at the player's Level. The
-/// time of a Motif includes tries at other Levels, while its share does not.
+/// `Motif::ALL`, each with its `first_tries`. The time of a Motif includes tries
+/// at other Levels, while its share does not.
 pub(crate) fn trained(
     all_openings: &[Opening],
     openings: Vec<&Opening>,
-    motifs: Vec<(Motif, HashSet<&str>)>,
+    motifs: &[(Motif, Vec<bool>)],
     learned_on: &HashMap<String, Date>,
     sorted: &[Option<Sorted>],
     log: &Log,
@@ -472,29 +497,19 @@ pub(crate) fn trained(
                 .chain(snapshots.map(|it| (it.tried_on, it.millis))),
             today,
         );
-        let what = TrainedIn::Opening {
-            id: opening.id.clone(),
-            name: opening.name.clone(),
-            side: opening.side,
-        };
+        let what = TrainedIn::opening(opening);
         let games = games.iter().filter(|game| game.opening_id == opening.id);
         let standing = TrainedStanding::of_opening(games, learned_on);
         trained.push((millis, Trained { what, standing }));
     }
-    for (motif, at_level) in motifs {
-        let tries = log.exercises.iter().filter(|it| it.motif == motif);
-        let mut met = HashSet::new();
-        let first_tries: Vec<_> = tries
-            .clone()
-            .filter(|it| at_level.contains(it.exercise_id.as_str()) && met.insert(&it.exercise_id))
-            .map(|it| it.is_right)
-            .collect();
+    for &(motif, ref first_tries) in motifs {
         if first_tries.is_empty() {
             continue;
         }
+        let tries = log.exercises.iter().filter(|it| it.motif == motif);
         let millis = time_lately(tries.map(|it| (it.tried_on, it.millis)), today);
         let what = TrainedIn::Motif { motif };
-        let standing = TrainedStanding::of_motif(&first_tries);
+        let standing = TrainedStanding::of_motif(first_tries);
         trained.push((millis, Trained { what, standing }));
     }
     trained.sort_by_key(|&(millis, _)| Reverse(millis));
@@ -642,7 +657,7 @@ impl TrainedStanding {
 }
 
 impl Share {
-    fn new(tries: &[bool]) -> Self {
+    pub(crate) fn new(tries: &[bool]) -> Self {
         Self {
             right: tries.iter().filter(|&&is_right| is_right).count() as u32,
             of: tries.len() as u32,

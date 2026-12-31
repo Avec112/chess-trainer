@@ -14,7 +14,7 @@ use crate::{
 };
 
 /// The fewest games to give advice from, and to show results from.
-const FEWEST_FOR_ADVICE: u32 = 20;
+pub(crate) const FEWEST_FOR_ADVICE: u32 = 20;
 
 /// The fewest games in an opening to say that it is worth focus.
 const FEWEST_FOR_FOCUS: u32 = 5;
@@ -665,6 +665,12 @@ impl OpeningInGames {
         Self::new(id, opening.name.clone(), opening.side, opening.group)
     }
 
+    /// Whether the player leaves its Lines first so often that it is worth
+    /// training.
+    pub(crate) fn is_often_left(&self) -> bool {
+        self.games >= FEWEST_FOR_FOCUS && self.left_by_player * 3 >= self.games
+    }
+
     fn new(id: Option<String>, name: String, side: Side, group: RegisterGroup) -> Self {
         Self {
             id,
@@ -703,7 +709,7 @@ impl Total {
             left_by_player: left,
             ..
         } = &self.shown;
-        if *games < FEWEST_FOR_FOCUS || left * 3 < *games {
+        if !self.shown.is_often_left() {
             return None;
         }
         // The earliest of those that are equally common.

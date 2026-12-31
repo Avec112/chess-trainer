@@ -131,11 +131,15 @@ impl<'a> Plan<'a> {
         openings
     }
 
+    pub(crate) fn is_in_course(&self, opening: &Opening) -> bool {
+        self.course.number(&opening.id).is_some()
+    }
+
     /// Whether an Opening is left for later: it is for a higher Level, and the
     /// player has neither started it nor has it in the course.
     pub(crate) fn is_folded(&self, opening: &Opening) -> bool {
         is_for_later(opening, self.level)
-            && self.course.number(&opening.id).is_none()
+            && !self.is_in_course(opening)
             && !self.is_started(opening)
     }
 
