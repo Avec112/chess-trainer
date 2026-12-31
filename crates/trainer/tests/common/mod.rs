@@ -319,7 +319,8 @@ pub fn check(trainer: &mut Trainer, account: &Account, mut games: Vec<FetchedGam
 pub fn back_to_0_6_0(connection: &rusqlite::Connection) {
     connection
         .execute_batch(
-            "ALTER TABLE settings DROP COLUMN region;
+            "DROP TABLE planned_day;
+             ALTER TABLE settings DROP COLUMN region;
              DROP TABLE focus;
              DROP TABLE kept_month;
              DROP TABLE kept_game;

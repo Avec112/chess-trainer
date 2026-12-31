@@ -45,8 +45,8 @@ pub use course::AgainstE4;
 use course::Course;
 use dashboard::{AccountGames, Log};
 pub use dashboard::{
-    Dashboard, GameCharts, Loss, Played, PlayedDay, Progressed, RatingChange, RatingPoint, Share,
-    ShownGames, Split, Trained, TrainedDay, TrainedIn, TrainedStanding,
+    Dashboard, GameCharts, Loss, PlannedDay, Played, PlayedDay, Progressed, RatingChange,
+    RatingPoint, Share, ShownGames, Split, Trained, TrainedDay, TrainedIn, TrainedStanding,
 };
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
@@ -1195,7 +1195,13 @@ impl Trainer {
                 games_needed: GamesNeeded::new(shown.as_ref()),
             },
             shown,
+            planned_days: self.storage.planned_days()?,
         })
+    }
+
+    /// Replaces the whole plan. No days is no plan.
+    pub fn set_planned_days(&mut self, days: &[PlannedDay]) -> Result<(), TrainerError> {
+        self.storage.set_planned_days(days)
     }
 
     /// The Motifs with Exercises for what returns in Turning Points.
@@ -1394,7 +1400,8 @@ impl Trainer {
 
     /// Forgets every Learned Line with its schedule and Wrong Moves, every
     /// Snapshot and Exercise tried and the log of Lines, and ends any session in
-    /// progress. The player begins again today. Settings and the focus are kept.
+    /// progress. The player begins again today. Settings, the focus and the plan
+    /// are kept.
     pub fn reset_progress(&mut self) -> Result<(), TrainerError> {
         self.storage.remove_progress(self.today())?;
         self.end_session();

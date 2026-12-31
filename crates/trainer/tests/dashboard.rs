@@ -8,9 +8,9 @@ use common::{Calendar, back_to_0_6_0, check, environment, fetched_game, learn, p
 use jiff::{SignedDuration, Timestamp, tz::TimeZone};
 use trainer::{
     Account, Change, Content, Ending, Environment, ExerciseFile, FetchedGame, GameCharts,
-    GameResult, Level, Loss, Motif, Played, PlayedDay, Progressed, RatingChange, RatingPoint,
-    Results, Share, ShownGames, Side, Site, Speed, Split, Trained, TrainedDay, TrainedIn,
-    TrainedStanding, Trainer,
+    GameResult, Level, Loss, Motif, PlannedDay, Played, PlayedDay, Progressed, RatingChange,
+    RatingPoint, Results, Share, ShownGames, Side, Site, Speed, Split, Trained, TrainedDay,
+    TrainedIn, TrainedStanding, Trainer,
 };
 
 fn lichess(username: &str) -> Account {
@@ -1152,4 +1152,92 @@ fn reset_progress_starts_the_page_again() {
     assert_eq!(after.split, None);
     assert!(after.played.is_some());
     assert_eq!(after.played, before.played);
+}
+
+fn planned(weekday: u8, time: Option<&str>) -> PlannedDay {
+    PlannedDay {
+        weekday,
+        time: time.map(String::from),
+    }
+}
+
+fn plan_of(trainer: &Trainer) -> Vec<PlannedDay> {
+    trainer.dashboard().unwrap().planned_days
+}
+
+#[test]
+fn there_is_no_plan_until_the_player_makes_one() {
+    let setup = Setup::new();
+    assert_eq!(plan_of(&setup.open()), []);
+}
+
+#[test]
+fn the_plan_is_remembered_from_monday() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let monday = planned(1, Some("18:30"));
+    let (wednesday, saturday) = (planned(3, None), planned(6, None));
+    let days = [saturday.clone(), monday.clone(), wednesday.clone()];
+    trainer.set_planned_days(&days).unwrap();
+    drop(trainer);
+
+    assert_eq!(plan_of(&setup.open()), [monday, wednesday, saturday]);
+}
+
+#[test]
+fn a_new_plan_replaces_the_old() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let old = [planned(1, None), planned(2, None)];
+    trainer.set_planned_days(&old).unwrap();
+    let new = [planned(2, Some("08:00")), planned(7, None)];
+    trainer.set_planned_days(&new).unwrap();
+    assert_eq!(plan_of(&trainer), new);
+    trainer.set_planned_days(&[]).unwrap();
+    assert_eq!(plan_of(&trainer), []);
+}
+
+#[test]
+fn a_plan_that_cannot_be_right_changes_nothing() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let old = [planned(1, Some("18:30"))];
+    trainer.set_planned_days(&old).unwrap();
+    let wrong = [
+        planned(0, None),
+        planned(8, None),
+        planned(2, None),
+        planned(3, Some("29:00")),
+        planned(3, Some("8:00")),
+        planned(3, Some("")),
+    ];
+    for day in wrong {
+        // After a good day, which must not be saved either. Tuesday is twice.
+        let days = [planned(2, None), day.clone()];
+        assert!(trainer.set_planned_days(&days).is_err(), "{day:?}");
+        assert_eq!(plan_of(&trainer), old, "{day:?}");
+    }
+}
+
+#[test]
+fn reset_progress_keeps_the_plan() {
+    let setup = Setup::new();
+    let mut trainer = setup.open();
+    let days = [planned(4, Some("07:30"))];
+    trainer.set_planned_days(&days).unwrap();
+    trainer.reset_progress().unwrap();
+    assert_eq!(plan_of(&trainer), days);
+}
+
+#[test]
+fn a_database_from_0_6_0_gets_no_plan() {
+    let setup = Setup::new();
+    drop(setup.open());
+    back_to_0_6_0(&rusqlite::Connection::open(&setup.database).unwrap());
+
+    let mut trainer = setup.open();
+    assert_eq!(plan_of(&trainer), []);
+    let days = [planned(5, None)];
+    trainer.set_planned_days(&days).unwrap();
+    assert_eq!(plan_of(&trainer), days);
 }

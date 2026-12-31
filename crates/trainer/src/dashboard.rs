@@ -7,7 +7,7 @@ use std::{
 };
 
 use jiff::{Timestamp, ToSpan, Zoned, civil::Date};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::{
     Account, Change, Ending, FetchedGame, Focus, GameCounts, GameReport, GameResult, KeptAccount,
@@ -57,6 +57,18 @@ pub struct Dashboard {
     /// `None` if nothing was timed in the last 30 days.
     pub split: Option<Split>,
     pub focus: Focus,
+    /// From Monday to Sunday. Empty without a plan.
+    pub planned_days: Vec<PlannedDay>,
+}
+
+/// A day of the week the player plans to train. Both ways through JSON.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlannedDay {
+    /// 1 is Monday, and 7 is Sunday, in every region.
+    pub weekday: u8,
+    /// `18:30`, where the player is. `None` if they chose no time.
+    pub time: Option<String>,
 }
 
 /// What was completed on a day, each time it was.

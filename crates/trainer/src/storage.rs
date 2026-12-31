@@ -11,7 +11,8 @@ use rusqlite::{Connection, OptionalExtension, Row, TransactionBehavior, types::T
 
 use crate::{
     Account, AgainstE4, Amount, Ending, ExerciseKind, FetchedGame, FocusItem, Gain, GameResult,
-    Level, Look, Mode, Motif, Score, Selection, Side, Site, Speed, TrainerError, TurningPoint,
+    Level, Look, Mode, Motif, PlannedDay, Score, Selection, Side, Site, Speed, TrainerError,
+    TurningPoint,
     exercise::{Exercise, Standing},
     fetching::{FetchKind, Fetching, KeptMonth, Known, Taken, TakenMonth, is_over},
     pack::{Fetched, LastFetch},
@@ -356,6 +357,11 @@ const MIGRATIONS: &[&str] = &[
      ) STRICT",
     // Empty while the player follows the computer.
     "ALTER TABLE settings ADD COLUMN region TEXT NOT NULL DEFAULT ''",
+    // The days of the week the player plans to train, 1 for Monday.
+    "CREATE TABLE planned_day (
+        weekday INTEGER PRIMARY KEY CHECK (weekday BETWEEN 1 AND 7),
+        time TEXT CHECK (time IS NULL OR time IS strftime('%H:%M', time))
+     ) STRICT",
 ];
 
 pub(crate) struct Storage {
@@ -872,6 +878,34 @@ impl Storage {
     pub(crate) fn set_chosen_region(&self, region: &str) -> Result<(), TrainerError> {
         self.connection
             .execute("UPDATE settings SET region = ?1", [region])?;
+        Ok(())
+    }
+
+    /// From Monday to Sunday.
+    pub(crate) fn planned_days(&self) -> Result<Vec<PlannedDay>, TrainerError> {
+        let days = self
+            .connection
+            .prepare("SELECT weekday, time FROM planned_day ORDER BY weekday")?
+            .query_map((), |row| {
+                Ok(PlannedDay {
+                    weekday: row.get(0)?,
+                    time: row.get(1)?,
+                })
+            })?
+            .collect::<Result<_, _>>()?;
+        Ok(days)
+    }
+
+    pub(crate) fn set_planned_days(&self, days: &[PlannedDay]) -> Result<(), TrainerError> {
+        let transaction = self.connection.unchecked_transaction()?;
+        transaction.execute("DELETE FROM planned_day", ())?;
+        for day in days {
+            transaction.execute(
+                "INSERT INTO planned_day (weekday, time) VALUES (?1, ?2)",
+                (day.weekday, &day.time),
+            )?;
+        }
+        transaction.commit()?;
         Ok(())
     }
 
