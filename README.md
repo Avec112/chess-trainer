@@ -71,7 +71,7 @@ For this, the app contacts the two sites only when you choose **Find my level**.
 
 ### Today
 
-**Today**, the first page, tells what is due, and whether you do better since you began to train. For your games it needs an account on Lichess or Chess.com, added as above. Everything is worked out on your computer, from your training and the games the app keeps.
+**Today**, the first page, tells what is due, whether you do better since you began to train, and what to focus on. For your games it needs an account on Lichess or Chess.com, added as above. Everything is worked out on your computer, from your training and the games the app keeps.
 
 **In your games** is about one account and one speed at a time, since ratings of different sites and speeds cannot be added together. You choose which at the top. Your rating is shown, but the word in the heading does not come from it, since a rating goes up and down by itself:
 
@@ -82,11 +82,20 @@ For this, the app contacts the two sites only when you choose **Find my level**.
 
 **In what you have trained** compares by the same limits, but only a clear difference gets a word: a smaller one is "no clear change", never "looks better" or "looks lower". For an opening: how often you did not leave its lines first, before and after you learned one of them, with at least 10 games each. These are the games of all your accounts and speeds. For exercises: how many you got right the first time you met them, among your first 20 and your latest 20 at your level, once you have met 40.
 
+**Focus on now** has up to three openings or motifs that you choose, there or with **Add to focus** where you train them. The app never chooses for you, but it recommends up to two more, or three when you have chosen nothing, each with its reason. It takes one of each kind before a second of any, in this order:
+
+1. An opening whose lines you often leave first, the one you play most: with at least 5 games, where you left in at least a third. It takes at least 20 games in all, with the account and speed shown. Only games since you began count if there are 20 of them, otherwise all.
+2. A motif, or your own games, from what comes back in your [turning points](#turning-points).
+3. The motif you get right on the first try least often, if you have tried at least 20 at your level and got fewer than 70% of the latest 20. If neither this nor your turning points give one, it can also be a motif at 70% or more.
+4. The opening of the next line in the starter course, or after that, among the openings for your level.
+
+The limits, such as 70% and 20, are our own choices and do not come from research. **Not for me** stops the app from recommending something, until you choose **Recommend again** under **Choose something yourself**.
+
 The rest of the page shows your openings and how you lose, the days you trained and played, and how your training was split over the last 30 days. The app never says that training was the cause of a change.
 
 ### Your progress
 
-Your progress is stored only on your computer. That includes the day you began and, for each line you complete, the day, whether you learned or practiced it, your wrong moves and how long it took. [Today](#today) is made from this. **Settings > Reset progress** removes it, and you begin again that day.
+Your progress is stored only on your computer. That includes the day you began and, for each line you complete, the day, whether you learned or practiced it, your wrong moves and how long it took. [Today](#today) is made from this. **Settings > Reset progress** removes it, and you begin again that day. What you have in focus, and what you have turned down, is also stored only on your computer. **Reset progress** keeps it.
 
 ### Basics
 

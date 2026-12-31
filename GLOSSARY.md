@@ -102,7 +102,7 @@ _Avoid_: Time control, game type
 
 **Selection**:
 The games the player has chosen for **Your Games** and **Turning Points**: which **Accounts**, which **Speeds**, and which period.
-_Avoid_: Filter, focus
+_Avoid_: Filter
 
 **Engine**:
 The chess program Stockfish, which the player may download from inside the app. The app runs it as a program of its own to judge the positions of the player's games. Nothing else needs it, and it is never used during a game.
@@ -117,8 +117,16 @@ The report on which openings the player plays and meets, made from the games in 
 _Avoid_: Statistics, analysis, game review
 
 **Dashboard**:
-The page called Today: what is **Due**, and whether the player does better since they began. It shows one **Account** and one **Speed** at a time, and never says that training was the cause.
+The page called Today: what is **Due**, whether the player does better since they began, and what to focus on. It shows one **Account** and one **Speed** at a time, and never says that training was the cause.
 _Avoid_: Statistics, home, profile
+
+**Focus**:
+Up to three **Openings** or **Motifs** the player has chosen to train now. The app never puts anything in it by itself. All other training stays open.
+_Avoid_: Goal, plan, favorites
+
+**Recommendation**:
+An **Opening** or a **Motif** the app suggests for the **Focus**, with the reason in one sentence. The player can add it, or turn it down with Not for me until they want it recommended again.
+_Avoid_: Advice, tip, task
 
 **Amount**:
 How much the player wants to learn: how many **Lines** the app suggests in each **Opening**. Every **Line** is taught to its end. **Openings** that share a place in the **Course** share that number too. The page counts what is learned against it. It follows the **Level** unless the player chooses otherwise.
