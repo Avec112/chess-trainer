@@ -49,8 +49,7 @@ impl<'a> Game<'a> {
 }
 
 /// How the game ended for the player.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GameResult {
     Won,
     Drawn,

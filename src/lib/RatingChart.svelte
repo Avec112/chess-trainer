@@ -3,7 +3,7 @@
   import RangeTrack from "./RangeTrack.svelte";
   import { changeIn, clockTime, drawn, marks, periodsOf, withChanges, type Period, type Rated } from "./ratingPeriods";
   import { text } from "./text";
-  import type { GameResult, RatingPoint } from "./trainer";
+  import type { RatingPoint } from "./trainer";
 
   interface Props {
     /** The oldest first, and at least one. */
@@ -14,7 +14,6 @@
   let { ratings, beganOn }: Props = $props();
 
   interface Game extends Rated {
-    result: GameResult;
     change: number | null;
   }
 
@@ -42,7 +41,7 @@
   let chosen = $state.raw<Game | null>(null);
 
   const games = $derived(
-    withChanges(ratings.map(({ at, rating, result }) => ({ time: clockTime(at), rating, result }))),
+    withChanges(ratings.map(({ at, rating }) => ({ time: clockTime(at), rating }))),
   );
   /** By the clock when the games came, and never before the last of them. */
   const now = $derived.by(() => {
@@ -110,8 +109,7 @@
   const beganLabelFits = $derived(x(began) < width - RIGHT - 70);
 
   const atOf = (time: number) => new Date(time).toISOString().slice(0, 16);
-  const pointName = ({ time, rating, result, change }: Game) =>
-    text.ratingAt(atOf(time), rating, result, change);
+  const pointName = ({ time, rating, change }: Game) => text.ratingAt(atOf(time), rating, change);
 
   /** Keeps a text below the chart inside it. */
   const anchorAt = (at: number) => (at < LEFT + 24 ? "start" : at > LEFT + plot - 10 ? "end" : "middle");
@@ -131,6 +129,10 @@
     chosen = points[Math.min(Math.max(to, 0), last)];
   }
 </script>
+
+{#snippet changeOf({ change }: Game)}
+  {#if change !== null}<span class={["change", { up: change > 0, down: change < 0 }]}>{text.signed(change)}</span>{/if}
+{/snippet}
 
 <div
   class="chart"
@@ -177,7 +179,7 @@
         {text.clockName(atOf(pointed.time))}
         <div>
           <strong>{pointed.rating}</strong>
-          <span class={pointed.result}>{text.gameResult(pointed.result, pointed.change)}</span>
+          {@render changeOf(pointed)}
         </div>
       </div>
     {/if}
@@ -230,7 +232,6 @@
         <th scope="col">{text.day}</th>
         <th scope="col">{text.time}</th>
         <th scope="col">{text.rating}</th>
-        <th scope="col">{text.result}</th>
       </tr>
     </thead>
     <tbody>
@@ -241,8 +242,7 @@
             <span class="date">{text.shortDate(atOf(game.time).slice(0, 10))}</span>
           </th>
           <td>{text.timeName(atOf(game.time).slice(11))}</td>
-          <td>{game.rating}</td>
-          <td class={game.result}>{text.gameResult(game.result, game.change)}</td>
+          <td>{game.rating} {@render changeOf(game)}</td>
         </tr>
       {/each}
     </tbody>
@@ -319,11 +319,16 @@
     color: var(--text);
   }
 
-  .won {
+  .change {
+    margin-left: 4px;
+    color: var(--muted);
+  }
+
+  .up {
     color: var(--success);
   }
 
-  .lost {
+  .down {
     color: var(--failure);
   }
 

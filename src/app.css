@@ -111,7 +111,7 @@
   --won: #4f94ea;
   --drawn: #b0b0b0;
   --lost: #d68400;
-  /* A loss in words, beside --success for a win. The words tell them apart too. 4.5 to 1 as other text. */
+  /* A rating that fell, beside --success for one that rose. The sign tells them apart too. 4.5 to 1 as other text. */
   --failure: #ff9d94;
   /* What is --surface inside a box, which has that color itself. */
   --raised: color-mix(in srgb, var(--surface), var(--text) 6%);

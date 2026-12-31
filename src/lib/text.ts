@@ -2,7 +2,7 @@ import { inUse } from "./formats.svelte";
 import { numbered, numberedLine, stepOf } from "./notation";
 import type { Period, Unit } from "./ratingPeriods";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GameResult, GamesNeeded, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlannedDay, PlayedInGame, Progressed, RatingChange, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlannedDay, PlayedInGame, Progressed, RatingChange, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -454,16 +454,13 @@ export const text = {
   ratingChange: ({ before, now, games }: RatingChange) =>
     games === 0 ? `Rating ${now}` : `Rating ${before} → ${now}, ${countOfGames(games)}`,
   rating: "Rating",
-  ratingAt: (at: string, rating: number, result: GameResult, change: number | null) =>
-    `${clockName(at)}: ${rating}, ${text.gameResult(result, change)}`,
-  /** "Win +31". Without a game before, there is no change to tell. */
-  gameResult: (result: GameResult, change: number | null) =>
-    [{ won: "Win", drawn: "Draw", lost: "Loss" }[result], change !== null && signed(change)].filter(Boolean).join(" "),
+  /** `change` is `null` without a game before. */
+  ratingAt: (at: string, rating: number, change: number | null) =>
+    `${clockName(at)}: ${rating}${change === null ? "" : `, ${signed(change)}`}`,
   shortWeekday: (day: string) => weekdayOf(day).slice(0, 3),
   shortDate: (day: string) => inUse.formats.shortDayAndYear(day),
   timeName: (time: string) => inUse.formats.time(time),
   time: "Time",
-  result: "Result",
   noRatingsInPeriod: "No games in this period",
   ratingPeriod: "Period of the chart",
   shortPeriod: (period: Period) => PERIODS[period].short,

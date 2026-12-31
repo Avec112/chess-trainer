@@ -24,10 +24,10 @@ The chart keeps one point for each day. The owner played five rapid games in a d
 - **The change under each:** the rating now, less the rating when the period began: that of the last game before it, or of the first game in it if there is none before. In points with a sign, such as `+30`, not in percent.
 - **The line:** every game is a point. Where there are more games than room, the last game in every two pixels is drawn, as the closing price of a share. The rating from before the period comes in from the left edge, so a period without games is a flat line and not an empty chart.
 - **Breaks:** after more than 7 days without a game the line stays flat until the next game, since the rating did.
-- **Pointing:** a dashed vertical line goes to the nearest game and a dashed horizontal one to its rating, with a dot where they meet. A box in the chart has the day, the time, the rating, and the result with the change of that game, such as `Win +31`. A win is green and a loss red (asked for by the owner), and the words say the same. The arrow keys, Home and End do the same.
+- **Pointing:** a dashed vertical line goes to the nearest game and a dashed horizontal one to its rating, with a dot where they meet. A box in the chart has the day, the time, the rating and the change of that game, such as `704 +31`. The change is green when the rating rose and red when it fell (asked for by the owner), and the sign says the same. The arrow keys, Home and End do the same.
 - **A period of one's own:** a strip below shows all kept games, with a handle at each end of the period. Drag them, or move them with the arrow keys. No button is then chosen, and the change is shown for that period too.
 - **The scales:** ratings to the right. Below, times, days, months or years, by the length of the period, written as the region does.
-- "You began" keeps its mark when it is in the period. "The numbers as a table" has every game in the period, the latest first, with its result and change.
+- "You began" keeps its mark when it is in the period. "The numbers as a table" has every game in the period, the latest first, with its change.
 
 ## Approaches
 
