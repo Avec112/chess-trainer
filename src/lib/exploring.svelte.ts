@@ -1,8 +1,8 @@
 /**
- * The moves a player tries from the position of a Turning Point, for both Sides in turn, and what the Trainer says about them.
- * Nothing of it is stored. One for each Turning Point that is shown.
+ * The moves a player tries from a position, for both Sides in turn, and what the Trainer says about them: a Turning Point,
+ * or where a Line, a Snapshot or an Exercise is complete. Nothing of it is stored. One for each position that is shown.
  */
-import { numbered, stepOf } from "./notation";
+import { nextStep, numbered, stepOf } from "./notation";
 import { stepSound, type Sound } from "./sound";
 import { text } from "./text";
 import * as trainer from "./trainer";
@@ -12,6 +12,34 @@ const JUDGING_AFTER_MS = 200;
 
 export type View = keyof typeof text.turningPointViews;
 export const VIEWS = Object.keys(text.turningPointViews) as View[];
+
+/** Where the player starts to try moves. */
+export interface Start {
+  position: trainer.Position;
+  /** The player's. */
+  side: trainer.Side;
+  /** The step of the first move tried, counted from the start of the game. */
+  firstStep: number;
+  ask: (moves: string[], judges: boolean) => Promise<trainer.Explored | null>;
+  /** The moves that a button plays from the position of a Turning Point. */
+  views?: Record<View, string[]>;
+}
+
+export const fromTurningPoint = (point: trainer.TurningPointView): Start => ({
+  position: point.position,
+  side: point.side,
+  firstStep: stepOf(point.moveNumber, point.side),
+  ask: (moves, judges) => trainer.exploreTurningPoint(point.id, moves, judges),
+  views: { position: [], played: [point.playedUci], better: [point.bestUci] },
+});
+
+/** From the end of a Line, a Snapshot or an Exercise, which is also given in FEN. Nothing is judged. */
+export const fromEnd = (position: trainer.Position, side: trainer.Side, fen: string): Start => ({
+  position,
+  side,
+  firstStep: nextStep(fen),
+  ask: (moves) => trainer.playOn(fen, moves),
+});
 
 /** The last question to the Engine. One at a time: a second one would find it busy. */
 let asking: Promise<unknown> = Promise.resolve();
@@ -34,7 +62,7 @@ const moved = ({ pieces }: trainer.Position, { from, to }: trainer.SquareMove): 
 });
 
 export class Exploring {
-  readonly point: trainer.TurningPointView;
+  readonly start: Start;
   readonly #onfail: (error: unknown) => void;
   readonly #onsound: (sound: Sound) => void;
   /** The moves tried, as the Trainer takes them. */
@@ -82,32 +110,27 @@ export class Exploring {
     if (this.explored.ended) return text.lineEnded(this.steps.at(-1)?.move.san.endsWith("#") ?? false);
     const { shownNext } = this;
     return shownNext
-      ? text.engineExpects(numbered(shownNext.move.san, this.firstStep + this.steps.length), this.isOwnTurn)
+      ? text.engineExpects(numbered(shownNext.move.san, this.start.firstStep + this.steps.length), this.isOwnTurn)
       : "";
   });
 
-  constructor(point: trainer.TurningPointView, onfail: (error: unknown) => void, onsound: (sound: Sound) => void) {
-    this.point = point;
+  constructor(start: Start, onfail: (error: unknown) => void, onsound: (sound: Sound) => void) {
+    this.start = start;
     this.#onfail = onfail;
     this.#onsound = onsound;
   }
 
   get position() {
-    return this.#ahead ?? this.steps.at(-1)?.position ?? this.point.position;
-  }
-
-  /** The step of the first move tried, counted from the start of the game. */
-  get firstStep() {
-    return stepOf(this.point.moveNumber, this.point.side);
+    return this.#ahead ?? this.steps.at(-1)?.position ?? this.start.position;
   }
 
   get isOwnTurn() {
-    return this.explored?.turn === this.point.side;
+    return this.explored?.turn === this.start.side;
   }
 
-  /** The moves that a button plays from the position of the Turning Point. */
+  /** The moves that a button plays from the position of a Turning Point. */
   movesOf(view: View) {
-    return view === "position" ? [] : [view === "played" ? this.point.playedUci : this.point.bestUci];
+    return this.start.views?.[view] ?? [];
   }
 
   /** `null`: the Trainer knows no such line, so the board stays as it was. */
@@ -115,7 +138,7 @@ export class Exploring {
     const line = (explored: trainer.Explored | null) => explored?.steps.map(({ uci }) => uci).join() ?? "";
     // Not when the board stays as it was.
     if (isHeard && answer && line(answer) !== line(this.explored)) {
-      this.#onsound(stepSound(answer.steps.at(-1)?.position ?? this.point.position, this.point.side));
+      this.#onsound(stepSound(answer.steps.at(-1)?.position ?? this.start.position, this.start.side));
     }
     this.explored = answer;
     // As the Trainer writes the moves, which is how it writes the two that are stored.
@@ -142,10 +165,10 @@ export class Exploring {
     this.#ahead = position;
     this.isWaiting = true;
     try {
-      const answer = await trainer.exploreTurningPoint(this.point.id, moves, false);
+      const answer = await this.start.ask(moves, false);
       // Not if the player has gone on to another line in the meantime.
       if (this.tried !== moves || this.#isLeft) return;
-      if (!answer || answer.judging === "stored") {
+      if (!answer || answer.judging === "stored" || answer.judging === "not-asked") {
         if (answer) this.#remember(answer);
         return this.#show(answer ?? this.explored, isHeard);
       }
@@ -173,7 +196,7 @@ export class Exploring {
     try {
       while (this.#isUnjudged && !this.#isLeft) {
         const asked = this.tried;
-        const answer = await inTurn(() => trainer.exploreTurningPoint(this.point.id, asked, true));
+        const answer = await inTurn(() => this.start.ask(asked, true));
         // Where the Engine could not judge, it may the next time.
         if (answer?.judging === "engine") this.#remember(answer);
         if (this.tried === asked) this.#show(answer ?? this.explored);

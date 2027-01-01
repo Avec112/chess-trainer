@@ -6,7 +6,7 @@
   import EngineDownload from "./EngineDownload.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
   import ExploreTools from "./ExploreTools.svelte";
-  import { Exploring, quitEngine } from "./exploring.svelte";
+  import { Exploring, fromTurningPoint, quitEngine } from "./exploring.svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
   import { takeLostFocus } from "./focus";
   import { games } from "./games.svelte";
@@ -103,7 +103,7 @@
   // Another Turning Point starts with its position, and the player thinks before the Engine's move is shown.
   $effect(() => {
     if (shownId === undefined) return void (exploring = null);
-    const board = untrack(() => new Exploring(selected!, onfail, onsound));
+    const board = untrack(() => new Exploring(fromTurningPoint(selected!), onfail, onsound));
     exploring = board;
     untrack(() => board.explore([]));
     return () => board.leave();

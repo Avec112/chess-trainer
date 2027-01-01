@@ -13,7 +13,7 @@
     children?: Snippet;
   }
 
-  let { exploring, side = exploring.point.side, children }: Props = $props();
+  let { exploring, side = exploring.start.side, children }: Props = $props();
 </script>
 
 <!-- The board of a Turning Point where the player tries moves for both Sides, with the bar that tells who is ahead. -->

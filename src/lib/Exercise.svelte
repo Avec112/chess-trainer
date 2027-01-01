@@ -17,7 +17,7 @@
   import Board from "./Board.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
   import ExploreTools from "./ExploreTools.svelte";
-  import { Exploring, quitEngine } from "./exploring.svelte";
+  import { Exploring, fromTurningPoint, quitEngine } from "./exploring.svelte";
   import { afterLastMove, moveSound, stepSound, type Sound } from "./sound";
   import { text } from "./text";
   import * as trainer from "./trainer";
@@ -97,7 +97,7 @@
     // shortcut: reads every Turning Point to find one; give the Trainer a command for one if that gets slow
     ask(trainer.turningPoints(), ({ turningPoints }) => {
       const point = turningPoints.find(({ id }) => id === turningPoint);
-      use(point ? new Exploring(point, onfail, onsound) : null);
+      use(point ? new Exploring(fromTurningPoint(point), onfail, onsound) : null);
     });
 
   /** Takes the board of the Turning Point to where the Exercise is: its start, or the move that solved it. The Exercise has its own sounds for both. */

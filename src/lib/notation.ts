@@ -11,6 +11,12 @@ export function numbered(san: string, step: number) {
 /** The step of the move with a number that a Side plays. */
 export const stepOf = (moveNumber: number, side: Side) => 2 * moveNumber - (side === "white" ? 1 : 0);
 
+/** The step of the next move in a position in FEN. */
+export function nextStep(fen: string) {
+  const fields = fen.split(" ");
+  return stepOf(Number(fields[5]), fields[1] === "w" ? "white" : "black");
+}
+
 /** "3... Bc5 4. c3 Nf6" for moves that follow each other. `step` is that of the first. */
 export function numberedLine(sans: string[], step: number) {
   return sans.map((san, index) => (index === 0 || (step + index) % 2 === 1 ? numbered(san, step + index) : san)).join(" ");

@@ -40,7 +40,7 @@
   <div class="says">
     <p aria-live="polite">
       {exploring.tried.length === 0
-        ? text.whatWouldYouPlay(exploring.point.side)
+        ? text.whatWouldYouPlay(exploring.start.side)
         : exploring.verdict
           ? text.verdicts[exploring.verdict]
           : ""}
@@ -50,7 +50,7 @@
         <span class="moves">
           {text.movesTried(
             exploring.steps.map(({ move }) => move.san),
-            exploring.firstStep,
+            exploring.start.firstStep,
           )}
         </span>
         {exploring.follows}
