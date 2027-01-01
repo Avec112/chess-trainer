@@ -131,20 +131,49 @@ pub(crate) fn consider(
         Some((worth(line.score), considered))
     });
     let legal: Vec<_> = legal.collect();
-    let least = legal.iter().map(|(worth, _)| worth).max()? - margin(level);
-    let mut possible: Vec<_> = legal
-        .into_iter()
-        .filter(|(worth, _)| *worth >= least)
-        .map(|(_, considered)| considered)
-        .collect();
+    let best = legal.iter().map(|(worth, _)| *worth).max()?;
     // A pawn that can become a queen or a rook is one move on the board.
     let mut seen = HashSet::new();
-    possible.retain(|it: &ExploredMove| seen.insert((it.shown.from.clone(), it.shown.to.clone())));
-    while possible.len() > MOST_CONSIDERED {
-        possible.remove(random.usize(..possible.len()));
-    }
+    let possible = legal
+        .into_iter()
+        .filter(|(worth, _)| best - worth <= margin(level))
+        .filter(|(_, it)| seen.insert((it.shown.from.clone(), it.shown.to.clone())));
+    let (chances, mut moves): (Vec<_>, Vec<_>) = possible
+        .map(|(worth, considered)| (chance(best - worth, level), considered))
+        .unzip();
+    let mut left = chances.clone();
+    let mut places: Vec<_> = (0..moves.len().min(MOST_CONSIDERED))
+        .map(|_| {
+            let place = pick(&left, random);
+            left[place] = 0.0;
+            place
+        })
+        .collect();
+    places.sort_unstable();
+    let considered: Vec<_> = places.iter().map(|&place| chances[place]).collect();
+    let mut place = 0..;
+    moves.retain(|_| places.contains(&place.next().expect("there is no last number")));
     Some(Considered {
-        plays: random.usize(..possible.len()),
-        moves: possible,
+        plays: pick(&considered, random),
+        moves,
     })
+}
+
+/// How likely a move is against the best one, by how much worse it is. Without
+/// this, a move that only wastes time is played as often as a good one.
+fn chance(worse: i32, level: Level) -> f64 {
+    (-4.0 * f64::from(worse) / f64::from(margin(level))).exp()
+}
+
+/// A place, by the chances of them all. Never one without a chance.
+fn pick(chances: &[f64], random: &mut Rng) -> usize {
+    let mut left = random.f64() * chances.iter().sum::<f64>();
+    let place = chances.iter().position(|chance| {
+        left -= chance;
+        left < 0.0
+    });
+    // Rounding can leave a little.
+    place
+        .or_else(|| chances.iter().rposition(|&chance| chance > 0.0))
+        .unwrap_or(0)
 }

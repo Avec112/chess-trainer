@@ -65,6 +65,18 @@ The box:
 - The limits are a first guess that the owner must try. Whether it suits Beginner is not known. `UCI_Elo` goes no lower than 1320 and is not Lichess ratings. Do not use a negative `Skill Level` (see #46).
 - The bar is judged at full strength, as at a Turning Point.
 
+- Good moves are far more likely than bad ones. At first all within the limit were equally likely, and as a Beginner the opponent played 10. Rc1 and then 11. Rb1 in the Scandinavian Defense, which the owner found unrealistic: Rb1 costs only 0.9 pawns, but no plan leads to it.
+
+### Next: measure it
+
+Agreed with the owner on 2027-01-01, after this is in `main`.
+
+1. Measure real games from the Lichess database at each Level, in moves after the opening: how much a move loses, how often a piece or a mate in one is missed. Some of the games have Stockfish's judgement already. Measure the opponent in the same positions, and tune it. Check on games that were not used to tune it.
+2. Measure also how often the opponent picks the move that was really played. The size of the mistakes does not tell whether a person would make them.
+3. Measure Maia-3 in the same way, in a prototype outside the app (#47). It is an extra download, so it must be clearly better.
+
+Not decided: whether the opponent may give pieces away as often as players at the Level do.
+
 ## Must not happen
 
 - Anything played after the end is stored, or changes the result or when it returns.

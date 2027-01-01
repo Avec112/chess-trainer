@@ -149,7 +149,7 @@ You can play on from many positions: when a line, a snapshot or an exercise is c
 
 **Back** takes back a move, or goes to your last turn when your opponent moves by itself. The app remembers your choices, with one set for turning points and one for all else. Without Stockfish, you move for both sides.
 
-At **My level**, Stockfish only thinks briefly, and the app picks at random among its moves that are at most 1.5 pawns worse than the best for **Beginner**, 1 for **Improving** and half a pawn for **Experienced**. The limits are our own choices. Stockfish is fetched as described under [Turning points](#turning-points).
+At **My level**, Stockfish only thinks briefly, and the app picks at random, good moves far more often than bad ones, among its moves that are at most 1.5 pawns worse than the best for **Beginner**, 1 for **Improving** and half a pawn for **Experienced**. The limits are our own choices. Stockfish is fetched as described under [Turning points](#turning-points).
 
 ### Turning points
 

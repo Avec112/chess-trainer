@@ -7,7 +7,7 @@ use trainer::{JudgedLine, Level, Score, Trainer, Unjudged};
 
 const START: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const MOVES: [&str; 5] = ["e2e4", "d2d4", "g1f3", "c2c4", "b1c3"];
-const CHOICES: usize = 200;
+const CHOICES: usize = 3000;
 
 fn trainer(level: Level) -> Trainer {
     let mut trainer = trainer_with(&[&opening("white", &[("a", "e4")])]).unwrap();
@@ -52,6 +52,23 @@ fn how_much_worse_follows_the_level() {
     ] {
         assert_eq!(played(level, &scores), first(count), "{level:?}");
     }
+}
+
+#[test]
+fn a_much_worse_move_is_rare() {
+    let scores = [0, -4, -26, -88].map(Score::Pawns);
+    let (mut trainer, start, lines) = (trainer(Level::Beginner), start(), lines(&scores));
+    let mut times = [0; 4];
+    for _ in 0..CHOICES {
+        let considered = trainer.opponent_moves(&start, &lines).unwrap().unwrap();
+        let played = &considered.moves[considered.plays].uci;
+        times[MOVES.iter().position(|uci| uci == played).unwrap()] += 1;
+    }
+    assert!(
+        times.is_sorted_by(|better, worse| better > worse),
+        "{times:?}"
+    );
+    assert!(times[3] > 0 && times[3] * 10 < times[0], "{times:?}");
 }
 
 #[test]
