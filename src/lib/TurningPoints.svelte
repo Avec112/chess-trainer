@@ -335,7 +335,7 @@
         <div class="shown" bind:this={shown}>
           <!-- Pieces do not slide from one Turning Point to the next, and neither does the bar. -->
           {#key exploring}
-            <ExploreBoard {exploring} />
+            <ExploreBoard {exploring} side={exploring.start.side} />
           {/key}
           <ExploreTools {exploring} onengineoffer={offer ? () => offer?.querySelector("button")?.focus() : undefined} />
         </div>

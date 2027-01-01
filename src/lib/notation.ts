@@ -17,6 +17,13 @@ export function nextStep(fen: string) {
   return stepOf(Number(fields[5]), fields[1] === "w" ? "white" : "black");
 }
 
+/** How many of the moves tried are left when the player goes back to the last time they were to move. `firstStep` is that of the first. */
+export function backToOwnTurn(tried: number, firstStep: number, side: Side) {
+  const isOwn = (moves: number) => ((firstStep + moves) % 2 === 1) === (side === "white");
+  const left = tried - 1;
+  return Math.max(0, isOwn(left) ? left : left - 1);
+}
+
 /** "3... Bc5 4. c3 Nf6" for moves that follow each other. `step` is that of the first. */
 export function numberedLine(sans: string[], step: number) {
   return sans.map((san, index) => (index === 0 || (step + index) % 2 === 1 ? numbered(san, step + index) : san)).join(" ");

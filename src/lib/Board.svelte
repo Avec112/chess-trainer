@@ -10,8 +10,8 @@
     side: Side;
     /** Whose pieces can be moved, where the player moves for both. Their own if it is left out. */
     turn?: Side;
-    /** A move to point out, and who is to play it. */
-    arrow?: { move: SquareMove; by: "player" | "opponent" };
+    /** Moves to point out, and who is to play them. */
+    arrows?: { move: SquareMove; by: "player" | "opponent" }[];
     /** The square of a piece to point out. */
     highlight?: string;
     /** Flashes the square the last move ended on, to show that it is a Wrong Move. */
@@ -21,7 +21,7 @@
     onmove?: (move: SquareMove) => void;
   }
 
-  let { position, side, turn, arrow, highlight, wrong = false, legalMoves = [], onmove }: Props = $props();
+  let { position, side, turn, arrows = [], highlight, wrong = false, legalMoves = [], onmove }: Props = $props();
 
   const FILES = [..."abcdefgh"];
   const RANKS = [..."87654321"];
@@ -208,9 +208,11 @@
       {/if}
     </div>
   {/each}
-  {#if arrow}
+  {#if arrows.length > 0}
     <svg viewBox="0 0 8 8" aria-hidden="true">
-      <path class={arrow.by} d={arrowPath(place(arrow.move.from), place(arrow.move.to))} />
+      {#each arrows as { move, by } (move.from + move.to)}
+        <path class={by} d={arrowPath(place(move.from), place(move.to))} />
+      {/each}
     </svg>
   {/if}
 </div>

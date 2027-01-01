@@ -309,7 +309,7 @@
         position={pointed === null ? node.position : tree[node.parent!].position}
         {side}
         turn={path.length % 2 === 1 ? "white" : "black"}
-        arrow={pointed !== null && move ? { move, by: isOwn(step) ? "player" : "opponent" } : undefined}
+        arrows={pointed !== null && move ? [{ move, by: isOwn(step) ? "player" : "opponent" }] : []}
         legalMoves={pointed === null ? node.children.map((child) => tree![child].position.lastMove!) : []}
         onmove={pointed === null && node.children.length > 0 ? play : undefined}
       />

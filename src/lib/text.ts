@@ -665,7 +665,7 @@ export const text = {
   enginePrivacy:
     "From the Stockfish project on GitHub, which sees your IP address, and only when you press the button.",
   engineHint:
-    "Turning points uses Stockfish to judge the positions of your games. Nothing else needs it, and it is never used during a game.",
+    "Stockfish finds the turning points in your games, and can play against you when a line or an exercise is complete. All else works without it. It is never used during a game on Lichess or Chess.com.",
   engineUnavailable: "Stockfish is not available for this kind of computer, so turning points cannot be found here.",
   engineInstalled: "Stockfish is on your computer.",
   engineNotInstalled: "Stockfish is not on your computer.",
@@ -803,6 +803,15 @@ export const text = {
   playOn: "Play on from here for both sides, or see what the engine would play.",
   /** When a Line, a Snapshot or an Exercise is complete. */
   canPlayOn: "You can play on from here, for both sides.",
+  /** The same when Stockfish plays the opponent. */
+  canPlayAgainst: "You can play on from here. Stockfish plays your opponent.",
+  /** When the player has gone all the way back, and the opponent is to move. */
+  opponentWaits: "Move for your opponent, or start again.",
+  opponentMissing: {
+    "no-engine": "Stockfish is not on your computer, so move for both sides.",
+    busy: "Stockfish is busy, so move for both sides for now.",
+  },
+  playStockfish: "Play against Stockfish",
   startAgain: "Start again",
   whatWouldYouPlay: (side: Side) => `Your move as ${sideName(side)}. What would you play?`,
   engineMove: "The engine's move",
@@ -866,7 +875,7 @@ export const text = {
   pieceSet: "Pieces",
   level: "Level",
   levelHint:
-    "Shows how opponents at this level usually reply, and teaches and practices the most common replies first. Also decides which openings are shown first.",
+    "Shows how opponents at this level usually reply, and teaches and practices the most common replies first. Also decides which openings are shown first, and how well Stockfish plays against you.",
   findLevel: "Which level am I?",
   ratingHint: "Or find it from a rating you know. Lichess is a free chess site. New to chess? Choose Beginner.",
   accountsHint: "Add your accounts on Lichess and Chess.com, and the app finds your level from your ratings.",
@@ -1103,7 +1112,7 @@ export const text = {
       url: "https://database.lichess.org/#puzzles",
     },
     {
-      what: "Chess engine for turning points",
+      what: "Chess engine",
       credit:
         "Stockfish, free software under the GPL-3.0. It is not part of the app: your computer fetches it from the Stockfish project when you ask for it.",
       url: "https://stockfishchess.org/",

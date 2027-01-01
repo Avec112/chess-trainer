@@ -3,39 +3,48 @@
   import Board from "./Board.svelte";
   import ChanceBar from "./ChanceBar.svelte";
   import type { Exploring } from "./exploring.svelte";
-  import type { Side } from "./trainer";
+  import type { Position, Side } from "./trainer";
 
   interface Props {
-    exploring: Exploring;
+    /** `null` until there are moves to try. The bar is empty then. */
+    exploring: Exploring | null;
     /** The Side at the bottom. The player's in the game, unless an Exercise was solved from the other. */
-    side?: Side;
-    /** The board of an Exercise that is not solved yet, in the place of this one beside the bar. */
+    side: Side;
+    /** Where the Line or the Exercise was complete. The bar tells if it was with mate, where there are no moves to try. */
+    end?: Position;
+    /** Another board in the place of this one beside the bar, as before an Exercise is solved. */
     children?: Snippet;
   }
 
-  let { exploring, side = exploring.start.side, children }: Props = $props();
+  let { exploring, side, end, children }: Props = $props();
+
+  /** White's chance where the game ended with mate. */
+  const mated = $derived.by(() => {
+    const last = end?.lastMove;
+    if (!last?.san.endsWith("#")) return null;
+    const winner = end?.pieces.find(({ square }) => square === last.to)?.piece[0];
+    return winner === "w" ? 100 : 0;
+  });
 </script>
 
-<!-- The board of a Turning Point where the player tries moves for both Sides, with the bar that tells who is ahead. -->
+<!-- A board where the player tries moves, with the bar that tells who is ahead. -->
 <div class="judged">
   <ChanceBar
-    white={exploring.explored?.white ?? null}
-    score={exploring.explored?.score ?? null}
+    white={exploring ? (exploring.explored?.white ?? null) : mated}
+    score={exploring?.explored?.score ?? null}
     {side}
   />
   <div>
     {#if children}
       {@render children()}
-    {:else}
+    {:else if exploring}
       <Board
         position={exploring.position}
         {side}
         turn={exploring.explored?.turn}
-        arrow={exploring.shownNext
-          ? { move: exploring.shownNext.move, by: exploring.isOwnTurn ? "player" : "opponent" }
-          : undefined}
+        arrows={exploring.arrows}
         legalMoves={exploring.explored?.legalMoves}
-        onmove={exploring.isWaiting ? undefined : exploring.play}
+        onmove={exploring.canMove ? exploring.play : undefined}
       />
     {/if}
   </div>

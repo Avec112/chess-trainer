@@ -105,8 +105,12 @@ The games the player has chosen for **Your Games** and **Turning Points**: which
 _Avoid_: Filter
 
 **Engine**:
-The chess program Stockfish, which the player may download from inside the app. The app runs it as a program of its own to judge the positions of the player's games. Nothing else needs it, and it is never used during a game.
+The chess program Stockfish, which the player may download from inside the app. The app runs it as a program of its own to judge the positions of the player's games, and to play the **Opponent** when the player plays on. Nothing else needs it, and it is never used during a game on a chess site.
 _Avoid_: Computer, AI, analysis
+
+**Opponent**:
+Who the player meets when they play on after a **Line**, a **Snapshot** or an **Exercise** is complete. The **Engine** finds its best moves, and the app chooses one that may be somewhat worse, more so at a lower **Level**. Nothing that is played is stored. Without the **Engine**, or if they like, the player moves for both **Sides**.
+_Avoid_: Bot, computer
 
 **Turning Point**:
 A position in one of the player's own games where the move they played left them a much lower chance of winning than the best move, as judged by the **Engine**. Either the move cost something, or the player missed a chance the opponent had given them. It names what was there when the rules of chess can tell: mate, a **Motif**, or material that could be taken. When one move is clearly best, it is also an **Exercise**. Small differences are never **Turning Points**. Only games in the **Selection** are gone through and shown.

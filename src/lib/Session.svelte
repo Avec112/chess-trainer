@@ -16,9 +16,11 @@
 </script>
 
 <script lang="ts">
-  import { onDestroy, onMount, untrack } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import Board from "./Board.svelte";
-  import { Exploring, fromEnd } from "./exploring.svelte";
+  import { playsOpponent, refreshEngine } from "./engine.svelte";
+  import ExploreBoard from "./ExploreBoard.svelte";
+  import { Exploring, fromEnd, quitEngine } from "./exploring.svelte";
   import { numbered } from "./notation";
   import PlayOn from "./PlayOn.svelte";
   import { keepVisible } from "./scroll";
@@ -119,7 +121,8 @@
   }
 
   async function begin() {
-    const started = await startRequested();
+    // Whether there is a bar is known before the board is shown, so that it does not change size.
+    const [started] = await Promise.all([startRequested(), refreshEngine(onfail)]);
     if (!started) return null;
     const [opening, guide] = await Promise.all([trainer.opening(started.opening), trainer.guide(started.opening)]);
     return { started, opening, guide };
@@ -194,7 +197,6 @@
     if (!session?.playOnFrom || !opening) return;
     const board = new Exploring(fromEnd(session.position, opening.side, session.playOnFrom), onfail, onsound);
     playingOn = board;
-    untrack(() => board.explore([], null, false));
     return () => board.leave();
   });
 
@@ -209,7 +211,10 @@
     if (session?.turn === "complete" && !session.dueLinesLeft && !session.snapshot?.left) return afterLastMove(onsound);
   });
 
-  onDestroy(() => (left = true));
+  onDestroy(() => {
+    left = true;
+    quitEngine(onfail);
+  });
 
   onMount(() => {
     ask(begin(), (begun) => {
@@ -245,20 +250,36 @@
   {/if}
 {/snippet}
 
+{#snippet board(session: trainer.SessionView, side: trainer.Side)}
+  <Board
+    position={playingOn?.position ?? attempted ?? session.position}
+    {side}
+    turn={playingOn?.explored?.turn}
+    arrows={playingOn
+      ? playingOn.arrows
+      : next && !attempted
+        ? [{ move: next, by: session.turn === "player" ? "player" : "opponent" }]
+        : []}
+    highlight={attempted ? undefined : (session.highlight ?? undefined)}
+    wrong={attempted !== null && session.mode !== "learn"}
+    legalMoves={playingOn ? playingOn.explored?.legalMoves : session.legalMoves}
+    onmove={playingOn ? (playingOn.canMove ? playingOn.play : undefined) : canMove ? play : undefined}
+  />
+{/snippet}
+
 <div>
   {#if session && opening}
-    <Board
-      position={playingOn?.position ?? attempted ?? session.position}
-      side={opening.side}
-      turn={playingOn?.explored?.turn}
-      arrow={next && !attempted
-        ? { move: next, by: session.turn === "player" ? "player" : "opponent" }
-        : undefined}
-      highlight={attempted ? undefined : (session.highlight ?? undefined)}
-      wrong={attempted !== null && session.mode !== "learn"}
-      legalMoves={playingOn ? playingOn.explored?.legalMoves : session.legalMoves}
-      onmove={playingOn ? (playingOn.isWaiting ? undefined : playingOn.play) : canMove ? play : undefined}
-    />
+    {#if playsOpponent()}
+      <ExploreBoard
+        exploring={playingOn}
+        side={opening.side}
+        end={session.turn === "complete" ? session.position : undefined}
+      >
+        {@render board(session, opening.side)}
+      </ExploreBoard>
+    {:else}
+      {@render board(session, opening.side)}
+    {/if}
   {/if}
 </div>
 <section class="details scrolls">
@@ -335,7 +356,7 @@
         {#if objection}<p class="objection">{objection}</p>{/if}
       {/if}
     </div>
-    {#if playingOn}<PlayOn exploring={playingOn} />{/if}
+    {#if playingOn}<PlayOn exploring={playingOn} {onfail} />{/if}
     <div class="controls">
       {#if session.turn === "complete"}
         {#if snapshot?.left}
@@ -450,7 +471,7 @@
 
   /* PlayOn.svelte comes right under it, in the room it leaves. */
   .moves.short {
-    min-height: calc(17em - 88px);
+    min-height: calc(17em - 116px);
   }
 
   .moves .muted {

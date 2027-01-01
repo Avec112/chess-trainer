@@ -15,6 +15,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import Board from "./Board.svelte";
+  import { playsOpponent, refreshEngine } from "./engine.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
   import ExploreTools from "./ExploreTools.svelte";
   import { Exploring, fromEnd, fromTurningPoint, quitEngine } from "./exploring.svelte";
@@ -117,7 +118,6 @@
   function playOn({ position, side, playOnFrom }: trainer.ExerciseView) {
     if (!playOnFrom) return;
     playingOn = new Exploring(fromEnd(position, side, playOnFrom), onfail, onsound);
-    playingOn.explore([], null, false);
   }
 
   /** Shows an Exercise from the start. There is none if nothing is to be asked today. */
@@ -261,7 +261,10 @@
     quitEngine(onfail);
   });
 
-  onMount(() => {
+  onMount(async () => {
+    // Whether there is a bar is known before the board is shown, so that it does not change size.
+    await refreshEngine(onfail);
+    if (left) return;
     if (request.motif && request.showsExamples) ask(trainer.examples(request.motif), (found) => (examples = found));
     else start();
   });
@@ -269,39 +272,50 @@
 
 <svelte:window {onkeydown} />
 
-<div>
+{#snippet board()}
   {#if intro}
     <Board position={intro.position} side={intro.side} />
   {:else if example && step}
     {#key example}
-      <Board position={step.position} side={example.side} arrow={{ move: step.nextMove, by: step.kind === "player" ? "player" : "opponent" }} />
+      <Board
+        position={step.position}
+        side={example.side}
+        arrows={[{ move: step.nextMove, by: step.kind === "player" ? "player" : "opponent" }]}
+      />
     {/key}
-  {:else if exploring && exercise && isSolved}
-    <ExploreBoard {exploring} side={exercise.side} />
   {:else if exercise}
-    {#snippet board(exercise: trainer.ExerciseView)}
-      <!-- Pieces do not slide from one Exercise to the next. -->
-      {#key shown}
-        <Board
-          position={playingOn?.position ?? attempted ?? exercise.position}
-          side={exercise.side}
-          turn={playingOn?.explored?.turn}
-          arrow={hint ? { move: hint, by: "player" } : undefined}
-          highlight={attempted ? undefined : (exercise.highlight ?? undefined)}
-          wrong={attempted !== null && attempted !== allowedMate}
-          legalMoves={playingOn ? playingOn.explored?.legalMoves : exercise.legalMoves}
-          onmove={playingOn
-            ? playingOn.isWaiting ? undefined : playingOn.play
-            : exercise.turn === "player" && !waiting ? play : undefined}
-        />
-      {/key}
-    {/snippet}
-    {#if exploring}
-      <!-- The bar tells how much there is to find, not which move. -->
-      <ExploreBoard {exploring} side={exercise.side}>{@render board(exercise)}</ExploreBoard>
-    {:else}
-      {@render board(exercise)}
-    {/if}
+    <!-- Pieces do not slide from one Exercise to the next. -->
+    {#key shown}
+      <Board
+        position={playingOn?.position ?? attempted ?? exercise.position}
+        side={exercise.side}
+        turn={playingOn?.explored?.turn}
+        arrows={playingOn ? playingOn.arrows : hint ? [{ move: hint, by: "player" }] : []}
+        highlight={attempted ? undefined : (exercise.highlight ?? undefined)}
+        wrong={attempted !== null && attempted !== allowedMate}
+        legalMoves={playingOn ? playingOn.explored?.legalMoves : exercise.legalMoves}
+        onmove={playingOn
+          ? playingOn.canMove ? playingOn.play : undefined
+          : exercise.turn === "player" && !waiting ? play : undefined}
+      />
+    {/key}
+  {/if}
+{/snippet}
+
+<div>
+  {#if exploring && exercise && isSolved}
+    <ExploreBoard {exploring} side={exercise.side} />
+  {:else if exploring || playsOpponent()}
+    <!-- In an Exercise from the player's own game, the bar tells how much there is to find, not which move. -->
+    <ExploreBoard
+      exploring={exploring ?? playingOn}
+      side={exercise?.side ?? example?.side ?? "white"}
+      end={isSolved ? exercise?.position : undefined}
+    >
+      {@render board()}
+    </ExploreBoard>
+  {:else}
+    {@render board()}
   {/if}
 </div>
 <section class="details scrolls">
@@ -352,7 +366,7 @@
       <p>{text.playOn}</p>
       <ExploreTools {exploring} />
     {:else if playingOn}
-      <PlayOn exploring={playingOn} />
+      <PlayOn exploring={playingOn} {onfail} />
     {/if}
   {/if}
   <div class="controls">
@@ -387,7 +401,7 @@
 
   /* PlayOn.svelte comes in the room it leaves. */
   .moves.shorter {
-    min-height: calc(16em - 88px);
+    min-height: calc(16em - 116px);
   }
 
   .success {
