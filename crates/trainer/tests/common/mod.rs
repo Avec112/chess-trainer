@@ -346,6 +346,7 @@ pub fn back_to_0_6_0(connection: &rusqlite::Connection) {
              ALTER TABLE account DROP COLUMN daily_at;
              ALTER TABLE account DROP COLUMN kept_from;
              ALTER TABLE settings DROP COLUMN checks_answered;
+             ALTER TABLE settings DROP COLUMN engine_plays;
              ALTER TABLE account DROP COLUMN is_shown;
              ALTER TABLE settings DROP COLUMN shown_speed;
              CREATE TABLE game_count (

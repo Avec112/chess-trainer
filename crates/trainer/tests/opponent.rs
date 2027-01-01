@@ -1,0 +1,107 @@
+mod common;
+
+use std::collections::BTreeSet;
+
+use common::{opening, trainer_with};
+use trainer::{JudgedLine, Level, Score, Trainer, Unjudged};
+
+const START: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const MOVES: [&str; 5] = ["e2e4", "d2d4", "g1f3", "c2c4", "b1c3"];
+const CHOICES: usize = 200;
+
+fn trainer(level: Level) -> Trainer {
+    let mut trainer = trainer_with(&[&opening("white", &[("a", "e4")])]).unwrap();
+    trainer.set_level(level).unwrap();
+    trainer
+}
+
+fn start() -> Unjudged {
+    trainer::play_on(START, &[]).unwrap().1.unwrap()
+}
+
+fn lines(scores: &[Score]) -> Vec<JudgedLine> {
+    let lines = MOVES.iter().zip(scores);
+    let line = lines.map(|(&uci, &score)| JudgedLine {
+        score,
+        moves: vec![uci.to_owned()],
+    });
+    line.collect()
+}
+
+/// The moves that are played when the same choice is made many times.
+fn played(level: Level, scores: &[Score]) -> BTreeSet<String> {
+    let (mut trainer, start, lines) = (trainer(level), start(), lines(scores));
+    let choices = (0..CHOICES).map(|_| {
+        let considered = trainer.opponent_moves(&start, &lines).unwrap().unwrap();
+        considered.moves[considered.plays].uci.clone()
+    });
+    choices.collect()
+}
+
+fn first(count: usize) -> BTreeSet<String> {
+    MOVES[..count].iter().map(|&uci| uci.to_owned()).collect()
+}
+
+#[test]
+fn how_much_worse_follows_the_level() {
+    let scores = [0, -50, -100, -150, -200].map(Score::Pawns);
+    for (level, count) in [
+        (Level::Experienced, 2),
+        (Level::Improving, 3),
+        (Level::Beginner, 4),
+    ] {
+        assert_eq!(played(level, &scores), first(count), "{level:?}");
+    }
+}
+
+#[test]
+fn at_most_three_are_considered() {
+    let scores = [Score::Pawns(20); 5];
+    let (mut trainer, start, lines) = (trainer(Level::Beginner), start(), lines(&scores));
+    for _ in 0..CHOICES {
+        let considered = trainer.opponent_moves(&start, &lines).unwrap().unwrap();
+        let places = considered.moves.iter().map(|considered| {
+            let mut moves = MOVES.iter();
+            moves.position(|&uci| uci == considered.uci).unwrap()
+        });
+        let places: Vec<_> = places.collect();
+        assert_eq!(places.len(), 3);
+        assert!(places.is_sorted_by(|one, next| one < next), "{places:?}");
+    }
+    assert_eq!(played(Level::Beginner, &scores), first(5));
+}
+
+#[test]
+fn a_mate_is_not_let_go() {
+    let scores = [Score::Mate(2), Score::Mate(4), Score::Pawns(900)];
+    assert_eq!(played(Level::Beginner, &scores), first(2));
+}
+
+#[test]
+fn it_is_not_mated_when_it_can_avoid_it() {
+    let scores = [Score::Pawns(-900), Score::Mate(-3)];
+    assert_eq!(played(Level::Beginner, &scores), first(1));
+}
+
+#[test]
+fn it_moves_when_every_move_loses() {
+    let scores = [Score::Mate(-1); 2];
+    assert_eq!(played(Level::Experienced, &scores), first(2));
+}
+
+#[test]
+fn an_illegal_line_is_left_out() {
+    let (mut trainer, start) = (trainer(Level::Beginner), start());
+    let illegal = |moves: &[&str]| JudgedLine {
+        score: Score::Pawns(30),
+        moves: moves.iter().map(|&uci| uci.to_owned()).collect(),
+    };
+    let broken = [illegal(&["e2e5"]), illegal(&[])];
+    assert_eq!(trainer.opponent_moves(&start, &broken).unwrap(), None);
+    assert_eq!(trainer.opponent_moves(&start, &[]).unwrap(), None);
+
+    let lines = [&broken[..], &lines(&[Score::Pawns(0)])].concat();
+    let considered = trainer.opponent_moves(&start, &lines).unwrap().unwrap();
+    assert_eq!(considered.moves.len(), 1);
+    assert_eq!(considered.moves[0].shown.san, "e4");
+}

@@ -1,13 +1,13 @@
 mod common;
 
 use common::{learn, opening, play_from_memory, trainer_with, trainer_with_whole_lines};
-use trainer::{Explored, Judging, SessionView, Side, Trainer, Turn};
+use trainer::{Explored, JudgedLine, Judging, Score, SessionView, Side, Trainer, Turn};
 
 const START: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 fn play(fen: &str, moves: &str) -> Option<Explored> {
     let moves: Vec<_> = moves.split_whitespace().map(str::to_owned).collect();
-    trainer::play_on(fen, &moves)
+    trainer::play_on(fen, &moves).map(|(explored, _)| explored)
 }
 
 fn sans(explored: &Explored) -> Vec<&str> {
@@ -137,5 +137,35 @@ fn every_shipped_line_can_be_gone_on_from() {
             let fields: Vec<_> = from.split(' ').collect();
             assert_eq!((fields[1], fields[5]), (side, number.as_str()), "{line}");
         }
+    }
+}
+
+#[test]
+fn a_position_can_be_judged_for_the_bar() {
+    let moves = ["e2e4".to_owned()];
+    let (explored, unjudged) = trainer::play_on(START, &moves).unwrap();
+    // Black is to move, and is ahead.
+    let lines = [JudgedLine {
+        score: Score::Pawns(200),
+        moves: vec!["e7e5".into()],
+    }];
+    let judged = explored.judged(&unjudged.unwrap(), &lines);
+    assert_eq!(judged.judging, Judging::Engine);
+    assert_eq!(judged.score, Some(Score::Pawns(-200)));
+    assert_eq!(judged.white, Some(32));
+    assert_eq!(judged.verdict, None);
+}
+
+#[test]
+fn nothing_is_left_to_judge_when_the_game_is_over() {
+    for (fen, uci, white) in [
+        ("6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", "a1a8", 100),
+        ("r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1", "a8a1", 0),
+        ("7k/8/8/6Q1/8/8/8/K7 w - - 0 1", "g5g6", 50),
+    ] {
+        let (explored, unjudged) = trainer::play_on(fen, &[uci.to_owned()]).unwrap();
+        assert_eq!(explored.white, Some(white), "{fen}");
+        assert_eq!(explored.judging, Judging::Stored);
+        assert_eq!(unjudged, None);
     }
 }

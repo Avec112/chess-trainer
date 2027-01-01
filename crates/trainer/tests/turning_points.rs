@@ -189,6 +189,7 @@ fn the_engine_is_told_how_much_to_work() {
         (Care::Careful.nodes(), Care::Careful.lines()),
         (1_500_000, 2)
     );
+    assert_eq!((Care::Shallow.nodes(), Care::Shallow.lines()), (50_000, 10));
 }
 
 #[test]

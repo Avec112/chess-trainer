@@ -4,28 +4,38 @@
 use cozy_chess::{Board, GameStatus};
 
 use crate::{
-    Explored, ExploredStep, Judging, Position, Side, SquareMove,
+    Explored, ExploredStep, Judging, Position, Side, SquareMove, Unjudged,
     position::{legal_moves, play_uci},
-    turning_point::ExploredMove,
+    turning_point::{ExploredMove, chance_at_end, for_white},
 };
 
 /// Where the player comes by playing `moves` from `start`, which is in FEN. The
 /// moves are written as `e2e4`, and a pawn that reaches the last rank becomes a
-/// queen unless the move says otherwise. `None` if the position or a move is
-/// not legal.
-pub fn play_on(start: &str, moves: &[String]) -> Option<Explored> {
+/// queen unless the move says otherwise. With it comes what is left for the
+/// Engine to judge: nothing when the game is over. `None` if the position or a
+/// move is not legal.
+pub fn play_on(start: &str, moves: &[String]) -> Option<(Explored, Option<Unjudged>)> {
     let (steps, board) = try_moves(Board::from_fen(start, false).ok()?, moves)?;
-    Some(Explored {
+    let at_end = chance_at_end(&board);
+    let explored = Explored {
         steps,
         turn: Side::to_move(&board),
         legal_moves: moves_left(&board),
-        ended: board.status() != GameStatus::Ongoing,
-        white: None,
+        ended: at_end.is_some(),
+        white: at_end.map(|chance| for_white(chance, board.side_to_move())),
         score: None,
         next: None,
         verdict: None,
-        judging: Judging::NotAsked,
-    })
+        judging: match at_end {
+            Some(_) => Judging::Stored,
+            None => Judging::NotAsked,
+        },
+    };
+    let unjudged = at_end.is_none().then_some(Unjudged {
+        board,
+        chance_before: None,
+    });
+    Some((explored, unjudged))
 }
 
 /// Each move with the position after it, and the board after them all. `None`

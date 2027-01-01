@@ -373,7 +373,7 @@ fn play_exercise_reply(trainer: SharedTrainer) -> Result<ExerciseView, Failure> 
 /// a move is not legal.
 #[tauri::command]
 fn play_on(start: &str, moves: Vec<String>) -> Option<Explored> {
-    trainer::play_on(start, &moves)
+    trainer::play_on(start, &moves).map(|(explored, _)| explored)
 }
 
 #[tauri::command]

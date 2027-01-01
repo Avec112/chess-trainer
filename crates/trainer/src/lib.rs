@@ -16,6 +16,7 @@ mod guidance;
 mod guide;
 mod names;
 mod opening_tree;
+mod opponent;
 mod order;
 mod pack;
 mod plan;
@@ -73,6 +74,7 @@ pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 pub use names::opening_name;
 pub use opening_tree::MoveNode;
+pub use opponent::Considered;
 use pack::{FEW_UNSOLVED, Fetched, LastFetch};
 pub use pack::{NextPack, Pack};
 use plan::Plan;
@@ -637,6 +639,16 @@ impl Trainer {
         self.storage.set_engine_cores(cores)
     }
 
+    /// Whether the Engine plays the opponent when the player plays on. It does
+    /// until they say no, if it is on the computer.
+    pub fn engine_plays(&self) -> Result<bool, TrainerError> {
+        self.storage.engine_plays()
+    }
+
+    pub fn set_engine_plays(&mut self, plays: bool) -> Result<(), TrainerError> {
+        self.storage.set_engine_plays(plays)
+    }
+
     /// A beginner is shown only the Turning Points that name what was there.
     fn shows_unnamed(&self) -> Result<bool, TrainerError> {
         Ok(self.level()? != Level::Beginner)
@@ -1063,6 +1075,23 @@ impl Trainer {
         let stored = self.storage.turning_points()?;
         let stored = stored.iter().find(|stored| stored.id == id);
         Ok(stored.and_then(|stored| turning_point::explore(&stored.point, moves)))
+    }
+
+    /// The moves an opponent at the player's Level considers in a position that
+    /// `play_on` leads to, and the one it plays. `lines` are the Engine's, for
+    /// `Care::Shallow`. Nothing is stored. `None` if none of them is legal.
+    pub fn opponent_moves(
+        &mut self,
+        unjudged: &Unjudged,
+        lines: &[JudgedLine],
+    ) -> Result<Option<Considered>, TrainerError> {
+        let level = self.level()?;
+        Ok(opponent::consider(
+            &unjudged.board,
+            lines,
+            level,
+            &mut self.random,
+        ))
     }
 
     /// Counts how games relate to the Openings. Games that cannot be read are

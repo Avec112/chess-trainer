@@ -34,6 +34,9 @@ const EXERCISE_MARGIN: f64 = 35.0;
 /// How many positions the Engine may search. To be tuned when it is measured.
 const QUICK_NODES: u32 = 150_000;
 const CAREFUL_NODES: u32 = 1_500_000;
+/// For the opponent's moves: few positions, and many moves to choose from.
+const SHALLOW_NODES: u32 = 50_000;
+const SHALLOW_LINES: u32 = 10;
 /// How many pawns better off a side must end by taking, for a piece that could
 /// be taken to be what was there.
 const PAWNS_FOR_A_PIECE: i32 = 2;
@@ -111,6 +114,8 @@ pub struct JudgedLine {
 pub enum Care {
     Quick,
     Careful,
+    /// Not to judge a position, but to find moves for an opponent.
+    Shallow,
 }
 
 impl Care {
@@ -119,6 +124,7 @@ impl Care {
         match self {
             Self::Quick => QUICK_NODES,
             Self::Careful => CAREFUL_NODES,
+            Self::Shallow => SHALLOW_NODES,
         }
     }
 
@@ -127,6 +133,7 @@ impl Care {
         match self {
             Self::Quick => 1,
             Self::Careful => 2,
+            Self::Shallow => SHALLOW_LINES,
         }
     }
 }
@@ -311,7 +318,7 @@ fn follow(board: &Board, line: &[String]) -> Vec<(PlayedMove, Board)> {
 
 /// The chance of winning for the side to move where the rules have ended the
 /// game, which the Engine is not asked about. `None` while it goes on.
-fn chance_at_end(board: &Board) -> Option<f64> {
+pub(crate) fn chance_at_end(board: &Board) -> Option<f64> {
     match board.status() {
         GameStatus::Ongoing => None,
         GameStatus::Drawn => Some(50.0),
@@ -699,7 +706,7 @@ impl ExploredMove {
     }
 
     /// `None` if the move is not legal.
-    fn read(board: &Board, uci: &str) -> Option<Self> {
+    pub(crate) fn read(board: &Board, uci: &str) -> Option<Self> {
         play_uci(board, uci).map(|(played, _)| Self::new(board, played))
     }
 }
@@ -772,14 +779,14 @@ impl Explored {
     }
 }
 
-/// A position the player has come to from a Turning Point that only the Engine
-/// can judge: neither what is stored nor the rules tell.
+/// A position the player has come to by trying moves that only the Engine can
+/// judge: neither what is stored nor the rules tell.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Unjudged {
-    board: Board,
+    pub(crate) board: Board,
     /// The player's chance with the best move, when what the one move tried is
     /// waits for the judgement.
-    chance_before: Option<i32>,
+    pub(crate) chance_before: Option<i32>,
 }
 
 impl Unjudged {
@@ -790,7 +797,7 @@ impl Unjudged {
 }
 
 /// White's chance of winning, from the chance of `side`.
-fn for_white(chance: f64, side: Color) -> i32 {
+pub(crate) fn for_white(chance: f64, side: Color) -> i32 {
     let chance = match side {
         Color::White => chance,
         Color::Black => 100.0 - chance,

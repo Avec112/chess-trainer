@@ -91,6 +91,19 @@ fn the_cores_of_the_engine_are_not_chosen_until_the_player_does() {
 }
 
 #[test]
+fn the_engine_plays_the_opponent_until_the_player_says_no() {
+    let folder = tempfile::tempdir().unwrap();
+    let database = folder.path().join("progress.sqlite");
+    let open = || Trainer::open(environment(&database)).unwrap();
+    let mut first = open();
+    assert!(first.engine_plays().unwrap());
+    first.set_engine_plays(false).unwrap();
+    drop(first);
+
+    assert!(!open().engine_plays().unwrap(), "remembered");
+}
+
+#[test]
 fn the_news_stay_read_until_there_is_a_newer_version() {
     let folder = tempfile::tempdir().unwrap();
     let database = folder.path().join("progress.sqlite");

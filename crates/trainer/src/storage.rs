@@ -362,6 +362,7 @@ const MIGRATIONS: &[&str] = &[
         weekday INTEGER PRIMARY KEY CHECK (weekday BETWEEN 1 AND 7),
         time TEXT CHECK (time IS NULL OR time IS strftime('%H:%M', time))
      ) STRICT",
+    "ALTER TABLE settings ADD COLUMN engine_plays INTEGER NOT NULL DEFAULT 1",
 ];
 
 pub(crate) struct Storage {
@@ -947,6 +948,19 @@ impl Storage {
     pub(crate) fn set_engine_cores(&self, cores: u32) -> Result<(), TrainerError> {
         self.connection
             .execute("UPDATE settings SET engine_cores = ?1", [cores])?;
+        Ok(())
+    }
+
+    pub(crate) fn engine_plays(&self) -> Result<bool, TrainerError> {
+        let plays = self
+            .connection
+            .query_row("SELECT engine_plays FROM settings", (), |row| row.get(0))?;
+        Ok(plays)
+    }
+
+    pub(crate) fn set_engine_plays(&self, plays: bool) -> Result<(), TrainerError> {
+        self.connection
+            .execute("UPDATE settings SET engine_plays = ?1", [plays])?;
         Ok(())
     }
 
