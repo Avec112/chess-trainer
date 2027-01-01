@@ -161,7 +161,7 @@ impl Maia {
             self.add_layer(layer, &mut squares);
         }
         let [scale, bias] = LAST_NORM.map(|place| self.at(place));
-        for square in squares.chunks_exact_mut(WIDTH) {
+        for square in squares.as_chunks_mut::<WIDTH>().0 {
             normalize(square, scale, bias);
         }
         squares
@@ -170,10 +170,11 @@ impl Maia {
     fn add_layer(&self, layer: usize, squares: &mut [f32]) {
         let at = |Place(start, count)| self.at(Place(start + layer * LAYER_BYTES, count));
         let add = |squares: &mut [f32], more: &[f32], norm| {
-            for (square, more) in squares
-                .chunks_exact_mut(WIDTH)
-                .zip(more.chunks_exact(WIDTH))
-            {
+            let (squares, more) = (
+                squares.as_chunks_mut::<WIDTH>().0,
+                more.as_chunks::<WIDTH>().0,
+            );
+            for (square, more) in squares.iter_mut().zip(more) {
                 square
                     .iter_mut()
                     .zip(more)
@@ -208,7 +209,7 @@ impl Maia {
         at: &impl Fn(Place) -> &'a [f32],
     ) -> Vec<f32> {
         let mut average = vec![0.0; WIDTH];
-        for square in squares.chunks_exact(WIDTH) {
+        for square in squares.as_chunks::<WIDTH>().0 {
             let sums = average.iter_mut().zip(square);
             sums.for_each(|(sum, one)| *sum += one / SQUARES as f32);
         }
