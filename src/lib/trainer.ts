@@ -594,6 +594,8 @@ export interface SessionView {
   highlight: string | null;
   /** Empty unless it is the player's turn. */
   legalMoves: SquareMove[];
+  /** The position in FEN, for the player who goes on from it. `null` until the Line is complete, and if the game is over. */
+  playOnFrom: string | null;
   /** When the Line is complete in Learn: what to learn next in the Opening, if anything is left. */
   nextLine: LineToLearn | null;
   /** Only in a session with Snapshots. */
@@ -699,6 +701,8 @@ export interface ExerciseView {
   highlight: string | null;
   /** Empty unless it is the player's turn. */
   legalMoves: SquareMove[];
+  /** The position in FEN, for the player who goes on from it. `null` until the Exercise is complete, and if the game is over. */
+  playOnFrom: string | null;
   /** In the whole Exercise. */
   wrongMoves: number;
   /** How many moves the player has left to find. */
@@ -801,8 +805,8 @@ export interface Explored {
   next: { move: PlayedMove; uci: string } | null;
   /** About the first move, while it is the only one. `null` also when it could not be judged. */
   verdict: Verdict | null;
-  /** Where the judgement comes from, or why there is none: the Engine is not on the computer, or it is in use. */
-  judging: "stored" | "engine" | "no-engine" | "busy";
+  /** Where the judgement comes from, or why there is none: the Engine is not on the computer, it is in use, or nobody asked. */
+  judging: "stored" | "engine" | "no-engine" | "busy" | "not-asked";
 }
 
 /** Something that returns in the player's games, and what to train for it. */
@@ -1036,3 +1040,5 @@ export const exploreTurningPoint = (id: number, moves: string[], judges: boolean
 export const quitEngine = () => invoke<void>("quit_engine");
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");
+/** Plays `moves` from a position in FEN, written as `exploreTurningPoint` takes them. Nothing is stored or judged. `null` if it or a move is not legal. */
+export const playOn = (start: string, moves: string[]) => invoke<Explored | null>("play_on", { start, moves });

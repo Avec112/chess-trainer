@@ -987,6 +987,29 @@ fn a_tactic_is_solved_with_both_moves_and_is_stored() {
 }
 
 #[test]
+fn an_exercise_goes_on_unless_it_ends_in_mate() {
+    let solve = |motif, rows, moves: &[(&str, &str)]| {
+        let mut trainer = trainer_for(motif, rows).unwrap();
+        let start = trainer.start_exercises(Some(motif)).unwrap().unwrap();
+        assert_eq!(start.play_on_from, None);
+        let mut view = start;
+        for (from, to) in moves {
+            trainer.play_exercise_reply().unwrap();
+            view = trainer.play_exercise_move(from, to, 0).unwrap().exercise;
+        }
+        assert_eq!(view.turn, Turn::Complete);
+        view.play_on_from
+    };
+    let defended = "3r4/Rb3ppk/8/8/7p/2P4P/PP3PP1/7K b - - 0 1";
+    let after = solve(DEFEND, BACK_RANK, &[("h2", "h3")]);
+    assert_eq!(after.as_deref(), Some(defended));
+    let fork = solve(FORK, KNIGHT_FORK, &[("d5", "c7"), ("c7", "a8")]);
+    assert!(fork.is_some());
+    let mate = solve(MATE_IN_TWO, TWO_ROOKS, &[("a1", "a7"), ("b6", "b8")]);
+    assert_eq!(mate, None);
+}
+
+#[test]
 fn a_mate_solves_a_tactic_too() {
     // The stored moves win a rook and a knight, but Qd8# is there. No pack has this row.
     let rows = "a,6k1/p4ppp/8/r6n/8/8/3Q4/3R2K1 b - - 0 1,a7a6 d2a5 g7g6 a5h5";

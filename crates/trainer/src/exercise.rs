@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     ContentError, ExerciseKind, Level, MoveOutcome, NextPack, PlayedMove, Position, Progress, Side,
     SquareMove, Turn,
+    play_on::play_on_from,
     position::{legal_moves, play_uci},
     round::{LastTry, MOST_TASKS, Round},
     schedule::{Schedule, is_due},
@@ -449,6 +450,9 @@ pub struct ExerciseView {
     pub highlight: Option<String>,
     /// Empty unless it is the player's turn.
     pub legal_moves: Vec<SquareMove>,
+    /// The position in FEN, as `play_on` takes it, for the player who goes on
+    /// from it. `None` until the Exercise is complete, and if the game is over.
+    pub play_on_from: Option<String>,
     /// In the whole Exercise.
     pub wrong_moves: u32,
     /// How many moves the player has left to find.
@@ -525,6 +529,9 @@ impl ExerciseSession {
                 .into_iter()
                 .map(|(squares, _)| squares)
                 .collect(),
+            play_on_from: (turn == Turn::Complete)
+                .then(|| play_on_from(&self.board))
+                .flatten(),
             wrong_moves: self.wrong_moves,
             moves_left: (exercise.solution.len() - self.step).div_ceil(2),
             in_game: exercise

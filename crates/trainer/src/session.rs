@@ -7,6 +7,7 @@ use serde::Serialize;
 
 use crate::{
     Line, LineToLearn, Opening, PlayedMove, Position, Side,
+    play_on::play_on_from,
     position::{SquareMove, legal_moves},
 };
 
@@ -32,6 +33,9 @@ pub struct SessionView {
     pub highlight: Option<String>,
     /// Empty unless it is the player's turn.
     pub legal_moves: Vec<SquareMove>,
+    /// The position in FEN, as `play_on` takes it, for the player who goes on
+    /// from it. `None` until the Line is complete, and if the game is over.
+    pub play_on_from: Option<String>,
     /// When the Line is complete in Learn: what to learn next in the Opening,
     /// if anything is left.
     pub next_line: Option<LineToLearn>,
@@ -218,6 +222,9 @@ impl Session {
                     .collect(),
                 Turn::Opponent | Turn::Complete => vec![],
             },
+            play_on_from: (turn == Turn::Complete)
+                .then(|| play_on_from(&self.board))
+                .flatten(),
             next_line: None,
             snapshot: None,
             wrong_moves: self.wrong_moves,

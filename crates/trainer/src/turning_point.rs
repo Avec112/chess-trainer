@@ -15,7 +15,8 @@ use serde::Serialize;
 use crate::{
     Game, Motif, MotifSummary, PlayedMove, Position, Selection, Side, SquareMove,
     exercise::{Exercise, PlayedInGame, describe},
-    position::{legal_moves, play_uci},
+    play_on::{moves_left, try_moves},
+    position::play_uci,
     tactics,
 };
 
@@ -674,6 +675,8 @@ pub enum Judging {
     NoEngine,
     /// The Engine is in use, or gave up.
     Busy,
+    /// Nobody asked for one, as when the player plays on after an Exercise.
+    NotAsked,
 }
 
 /// A move as the board shows it, and as it is written to try it: `e2e4`,
@@ -688,7 +691,7 @@ pub struct ExploredMove {
 
 impl ExploredMove {
     /// `board` is the position before the legal move.
-    fn new(board: &Board, played: Move) -> Self {
+    pub(crate) fn new(board: &Board, played: Move) -> Self {
         Self {
             shown: describe(board, played),
             uci: util::display_uci_move(board, played).to_string(),
@@ -711,8 +714,8 @@ pub struct ExploredStep {
     pub position: Position,
 }
 
-/// Where the player has come by trying moves from a Turning Point, as the UI
-/// shows it. Nothing of it is stored.
+/// Where the player has come by trying moves from a Turning Point, or from
+/// another position with `play_on`, as the UI shows it. Nothing of it is stored.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Explored {
@@ -805,20 +808,7 @@ pub(crate) fn explore(
 ) -> Option<(Explored, Option<Unjudged>)> {
     let scene = Scene::read(point)?;
     let player = scene.before.side_to_move();
-    let mut board = scene.before;
-    let mut steps = vec![];
-    for uci in moves {
-        // The board in the UI does not say what a pawn becomes.
-        let (played, after) =
-            play_uci(&board, uci).or_else(|| play_uci(&board, &format!("{uci}q")))?;
-        let ExploredMove { shown, uci } = ExploredMove::new(&board, played);
-        steps.push(ExploredStep {
-            position: Position::new(&after, Some(shown.clone())),
-            shown,
-            uci,
-        });
-        board = after;
-    }
+    let (steps, board) = try_moves(scene.before, moves)?;
     let tried: Vec<_> = steps.iter().map(|step| step.uci.clone()).collect();
     let played = iter::once(&point.played).chain(&point.answer_line);
     let played: Vec<_> = played.cloned().collect();
@@ -858,12 +848,10 @@ pub(crate) fn explore(
         [_] => at_end.map(|chance| Verdict::of(point.chance_before, 100.0 - chance)),
         _ => None,
     };
-    // A game that is drawn after fifty moves has legal moves all the same.
-    let legal = legal_moves(&board).into_iter().map(|(legal, _)| legal);
     let explored = Explored {
         steps,
         turn: Side::to_move(&board),
-        legal_moves: legal.filter(|_| at_end.is_none()).collect(),
+        legal_moves: moves_left(&board),
         ended: at_end.is_some(),
         white,
         score,

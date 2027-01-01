@@ -24,7 +24,7 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
     AgainstE4, Amount, Environment, Example, ExerciseResult, ExerciseView, ExercisesScreen,
-    FromGames, Guide, Level, Look, Motif, MoveNode, MoveResult, Opening, OpeningSummary,
+    Explored, FromGames, Guide, Level, Look, Motif, MoveNode, MoveResult, Opening, OpeningSummary,
     SearchResult, SessionView, Side, StartScreen, Trainer, TrainerError,
 };
 
@@ -369,6 +369,13 @@ fn play_exercise_reply(trainer: SharedTrainer) -> Result<ExerciseView, Failure> 
     with_trainer(&trainer, |trainer| trainer.play_exercise_reply())
 }
 
+/// Plays `moves` from a position in FEN, for both sides in turn. `None` if it or
+/// a move is not legal.
+#[tauri::command]
+fn play_on(start: &str, moves: Vec<String>) -> Option<Explored> {
+    trainer::play_on(start, &moves)
+}
+
 #[tauri::command]
 fn play_move(trainer: SharedTrainer, from: &str, to: &str) -> Result<MoveResult, Failure> {
     with_trainer(&trainer, |trainer| trainer.play_move(from, to))
@@ -487,6 +494,7 @@ fn main() {
             show_exercise_move,
             play_move,
             play_opponent_move,
+            play_on,
             updates::check_for_update,
             updates::install_update,
             updates::open_download_page,
