@@ -38,10 +38,14 @@
   let wasOffered = $state(false);
 
   // At first, and when what the opponent does is changed.
-  const played = $derived(`${isHelped} ${help.opponent} ${help.strength}`);
+  let before: unknown[] = [];
   $effect(() => {
-    void played;
-    untrack(exploring.goOn);
+    const now = [exploring, isHelped, help.opponent];
+    void help.strength;
+    // An opponent that waits goes on waiting when only its strength is changed.
+    const isSame = now.every((value, index) => value === before[index]);
+    before = now;
+    untrack(() => exploring.goOn(isSame && exploring.opponentWaits));
   });
 
   $effect(() => {
@@ -84,7 +88,7 @@
           </span>
         {/if}
         {exploring.follows}
-        {exploring.isWaitedFor ? text.opponentWaits : ""}
+        {exploring.isWaitedFor && !exploring.opponentMissing && !exploring.unjudged ? text.opponentWaits : ""}
       </span>
       <span role="status">{status}</span>
       {#if isMissing && onengineoffer}

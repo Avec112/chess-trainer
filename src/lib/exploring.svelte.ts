@@ -280,7 +280,8 @@ export class Exploring {
     if (strength === "level") {
       const answer = await inTurn(async () => (isGone() ? null : this.start.askOpponent(line)));
       if (isGone()) return;
-      this.#considered = answer?.considered ?? null;
+      // Without the Engine, a Turning Point still has the lines that are stored.
+      this.#considered = answer?.considered ?? (this.next && { moves: [this.next], plays: 0 });
       if (!this.#considered) this.opponentMissing = answer?.judging === "no-engine" ? "no-engine" : "busy";
     }
     // Where there is no best move, it is said that the position is not judged.
@@ -310,7 +311,8 @@ export class Exploring {
         if (this.#isLeft) return;
         // Where the Engine could not judge, it may the next time.
         if (answer?.judging === "engine") this.#remember(answer);
-        if (this.tried === asked) {
+        // The same line may have been gone to again, as when the player changes a switch.
+        if (!this.isWaiting && this.tried.join() === asked.join()) {
           this.#show(answer ?? this.explored);
           if (this.start.help().strength === "best") this.#letOpponentMove(this.#asked);
         }
@@ -357,5 +359,5 @@ export class Exploring {
   startAgain = () => this.explore([]);
 
   /** Shows the line on the board again, as when it is new, or the player has changed what the opponent does. */
-  goOn = () => this.explore(this.tried, this.#ahead, false);
+  goOn = (opponentWaits = false) => this.explore(this.tried, this.#ahead, false, opponentWaits);
 }

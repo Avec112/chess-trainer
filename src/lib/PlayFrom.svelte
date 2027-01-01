@@ -31,7 +31,8 @@
   });
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.key !== "Escape") return;
+    // A dialog takes the key for itself.
+    if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
     event.preventDefault();
     onback();
   }

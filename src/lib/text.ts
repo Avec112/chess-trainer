@@ -665,7 +665,7 @@ export const text = {
   enginePrivacy:
     "From the Stockfish project on GitHub, which sees your IP address, and only when you press the button.",
   engineHint:
-    "Stockfish finds the turning points in your games, and can play against you when a line or an exercise is complete. All else works without it. It is never used during a game on Lichess or Chess.com.",
+    "Stockfish finds the turning points in your games, and can play against you wherever you can play on. All else works without it. It is never used during a game on Lichess or Chess.com.",
   engineUnavailable: "Stockfish is not available for this kind of computer, so turning points cannot be found here.",
   engineInstalled: "Stockfish is on your computer.",
   engineNotInstalled: "Stockfish is not on your computer.",

@@ -7,6 +7,7 @@
   import Exercise, { type ExerciseRequest } from "./lib/Exercise.svelte";
   import Exercises, { leaveForTurningPoints } from "./lib/Exercises.svelte";
   import { shownTheme, useLook } from "./lib/look.svelte";
+  import { refreshEngine } from "./lib/engine.svelte";
   import { loadHelp } from "./lib/help.svelte";
   import Menu from "./lib/Menu.svelte";
   import { news } from "./lib/news";
@@ -264,6 +265,8 @@
     document.documentElement.dataset.theme = shownTheme();
   });
   loadHelp(fail);
+  // Before a board is shown, so that it has room for the bar at once.
+  refreshEngine(fail);
   trainer.level().then((current) => (level = current), fail);
   trainer.amount().then((current) => (amount = current), fail);
   trainer.againstE4().then((current) => (againstE4 = current), fail);
