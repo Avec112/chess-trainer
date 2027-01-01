@@ -4,6 +4,7 @@
  * and both go on when the player leaves the page.
  */
 import { games, keyOf } from "./games.svelte";
+import { whenFree } from "./inTurn";
 import * as trainer from "./trainer";
 
 type OnFail = (error: unknown) => void;
@@ -91,6 +92,12 @@ export async function goThroughGames(onfail: OnFail) {
   run.wasCancelled = false;
   let isOver = false;
   try {
+    // It may still judge a position on a board the player has just left, and a run cannot start then.
+    await whenFree();
+    if (run.wasCancelled) {
+      run.progress = null;
+      return;
+    }
     const result = await trainer.goThroughGames((current) => {
       // A message that comes after the answer must not make the run look as if it still goes.
       if (!isOver) run.progress = current;

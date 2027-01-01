@@ -3,6 +3,7 @@
  * or where a Line, a Snapshot or an Exercise is complete. Nothing of it is stored. One for each position that is shown.
  */
 import { playsOpponent } from "./engine.svelte";
+import { inTurn } from "./inTurn";
 import { backToOwnTurn, nextStep, numbered, stepOf } from "./notation";
 import { stepSound, type Sound } from "./sound";
 import { text } from "./text";
@@ -52,15 +53,6 @@ export const fromEnd = (position: trainer.Position, side: trainer.Side, fen: str
   ask: (moves, judges) => trainer.playOn(fen, moves, judges),
   opponent: { isOn: playsOpponent, ask: (moves) => trainer.opponentMoves(fen, moves) },
 });
-
-/** The last question to the Engine. One at a time: a second one would find it busy. */
-let asking: Promise<unknown> = Promise.resolve();
-
-function inTurn<T>(ask: () => Promise<T>): Promise<T> {
-  const answer = asking.then(ask, ask);
-  asking = answer.catch(() => {});
-  return answer;
-}
 
 /** For when the player leaves the boards: the Engine runs on between moves, and takes much memory. */
 export const quitEngine = (onfail: (error: unknown) => void) => inTurn(trainer.quitEngine).catch(onfail);
