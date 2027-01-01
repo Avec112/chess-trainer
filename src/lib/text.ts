@@ -718,7 +718,13 @@ export const text = {
     "Maia-3 has learned from games on Lichess how people play. At My level, it then chooses your opponent's moves, and makes mistakes as often as players at your level. It needs Stockfish too, which judges the moves.",
   maiaInstalled: "Maia-3 is on your computer.",
   maiaNotInstalled: "Maia-3 is not on your computer, so Stockfish chooses the moves at My level, and seldom makes a mistake.",
-  removeMaia: "Remove Maia-3",
+  removeMaia: "Remove Maia-3…",
+  removeMaiaQuestion: "Remove Maia-3?",
+  removeMaiaWarning: (megabytes: number) =>
+    `Stockfish chooses your opponent's moves at My level, and seldom makes a mistake, until you download Maia-3 again, about ${megabytes} MB.`,
+  removeMaiaConfirm: "Remove Maia-3",
+  /** Said before something is removed, when there is a wait. */
+  cannotDownloadYet: (minutes: number) => `You cannot download it again for another ${wait(minutes)}.`,
   playLikePeople: "Meet an opponent that plays like people",
   engineOpens: (minutes: number) => `You can try again in ${wait(minutes)}.`,
   whichGames: "Which games",

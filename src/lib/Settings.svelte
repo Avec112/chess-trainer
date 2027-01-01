@@ -63,6 +63,7 @@
 
   let confirmation: HTMLDialogElement;
   let engineConfirmation: HTMLDialogElement;
+  let maiaConfirmation: HTMLDialogElement;
   let wasReset = $state(false);
   let version = $state("");
 
@@ -84,6 +85,22 @@
   function confirmRemoveEngine() {
     engineConfirmation.close();
     removeEngine(onfail);
+  }
+
+  /** The wait is shorter than when the page was opened. */
+  async function askToRemoveEngine() {
+    await refreshEngine(onfail);
+    engineConfirmation.showModal();
+  }
+
+  async function askToRemoveMaia() {
+    await refreshMaia(onfail);
+    maiaConfirmation.showModal();
+  }
+
+  function confirmRemoveMaia() {
+    maiaConfirmation.close();
+    removeMaia(onfail);
   }
 </script>
 
@@ -235,7 +252,7 @@
           {#if engine.state.installed}
             <EngineCores {onfail} />
             <!-- Not disabled, so it keeps the focus. -->
-            <button aria-disabled={run.progress !== null} onclick={() => run.progress || engineConfirmation.showModal()}>{text.removeEngine}</button>
+            <button aria-disabled={run.progress !== null} onclick={() => run.progress || askToRemoveEngine()}>{text.removeEngine}</button>
           {:else}
             <EngineDownload {onfail} />
           {/if}
@@ -249,8 +266,7 @@
             <p tabindex="-1" {@attach takeLostFocus}>{maia.state.installed ? text.maiaInstalled : text.maiaNotInstalled}</p>
           {/key}
           {#if maia.state.installed}
-            <!-- It is small, and fetched again in a moment, so nothing is asked first. -->
-            <button onclick={() => removeMaia(onfail)}>{text.removeMaia}</button>
+            <button onclick={askToRemoveMaia}>{text.removeMaia}</button>
           {:else}
             <EngineDownload program="maia" {onfail} />
           {/if}
@@ -287,11 +303,26 @@
 
 <dialog bind:this={engineConfirmation} aria-labelledby="remove-engine-question">
   <h2 id="remove-engine-question">{text.removeEngineQuestion}</h2>
-  <p>{engine.state && text.removeEngineWarning(engine.state.megabytes)}</p>
+  <p>
+    {engine.state && text.removeEngineWarning(engine.state.megabytes)}
+    {engine.state?.opensInMinutes ? text.cannotDownloadYet(engine.state.opensInMinutes) : ""}
+  </p>
   <div class="controls">
     <!-- The first button gets the focus, so Enter does not remove it by accident. -->
     <button onclick={() => engineConfirmation.close()}>{text.cancel}</button>
     <button class="primary" onclick={confirmRemoveEngine}>{text.removeEngineConfirm}</button>
+  </div>
+</dialog>
+
+<dialog bind:this={maiaConfirmation} aria-labelledby="remove-maia-question">
+  <h2 id="remove-maia-question">{text.removeMaiaQuestion}</h2>
+  <p>
+    {maia.state && text.removeMaiaWarning(maia.state.megabytes)}
+    {maia.state?.opensInMinutes ? text.cannotDownloadYet(maia.state.opensInMinutes) : ""}
+  </p>
+  <div class="controls">
+    <button onclick={() => maiaConfirmation.close()}>{text.cancel}</button>
+    <button class="primary" onclick={confirmRemoveMaia}>{text.removeMaiaConfirm}</button>
   </div>
 </dialog>
 
