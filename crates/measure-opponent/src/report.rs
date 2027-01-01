@@ -78,6 +78,31 @@ pub fn opponent(judged: &Judged, weakness: Weakness, random: &mut Rng) -> Moves 
         .collect()
 }
 
+/// Reads the moves another program would play, from rows with the Level, the
+/// position in FEN and the chance of each legal move, such as `e2e4:0.25`. They
+/// are in the same order as `judged`.
+pub fn read_moves(rows: &str, judged: &[Judged]) -> Result<Vec<Moves>, String> {
+    if rows.lines().count() != judged.len() {
+        return Err("it does not have a row for every position".to_owned());
+    }
+    let read = |(row, judged): (&str, &Judged)| {
+        let (level, rest) = row.split_once('\t')?;
+        let (fen, chances) = rest.split_once('\t')?;
+        if level != judged.sampled.level.name() || fen != judged.sampled.fen {
+            return None;
+        }
+        let chances = chances.split(' ').map(|one| {
+            let (uci, chance) = one.split_once(':')?;
+            let place = judged.moves.iter().position(|(other, _)| other == uci)?;
+            Some((place, chance.parse().ok()?))
+        });
+        chances.collect::<Option<Moves>>()
+    };
+    let both = rows.lines().zip(judged);
+    both.map(|both| read(both).ok_or_else(|| format!("not the moves in a position: {}", both.0)))
+        .collect()
+}
+
 /// Measures somebody who plays `moves[n]` in `positions[n]`. Neither is empty.
 pub fn measure(positions: &[&Judged], moves: &[Moves]) -> Measured {
     let both = || positions.iter().zip(moves);

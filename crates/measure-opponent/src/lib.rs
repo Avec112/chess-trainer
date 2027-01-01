@@ -8,7 +8,9 @@ use std::{fmt, str::FromStr};
 
 use trainer::{JudgedLine, Level, Score};
 
-pub use report::{Average, Measured, Moves, best, measure, opponent, played, random};
+pub use report::{
+    Average, Measured, Moves, best, measure, opponent, played, random, read_moves as read_chances,
+};
 pub use sample::{PER_LEVEL, TO_TUNE, sample};
 
 /// A position from a game, where a player is to move.

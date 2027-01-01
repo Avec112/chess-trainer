@@ -1,5 +1,7 @@
 use fastrand::Rng;
-use measure_opponent::{Judged, Sampled, best, measure, opponent, played, random, sample};
+use measure_opponent::{
+    Judged, Sampled, best, measure, opponent, played, random, read_chances, sample,
+};
 use trainer::{Level, Weakness};
 
 const START: &str = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -192,4 +194,22 @@ fn the_opponent_plays_as_in_the_app() {
     let places: Vec<_> = moves.iter().map(|(place, _)| *place).collect();
     assert_eq!(places, [0, 1]);
     assert!((moves.iter().map(|(_, chance)| chance).sum::<f64>() - 1.0).abs() < 1e-9);
+}
+
+#[test]
+fn the_moves_of_another_program_must_fit_the_positions() {
+    let positions = [judged("e2e4", "e2e4:20 d2d4:10", "e2e4:20")];
+    let read = |rows: &str| read_chances(rows, &positions);
+    let row = format!("beginner\t{START}\td2d4:0.75 e2e4:0.25\n");
+    assert_eq!(read(&row).unwrap(), [vec![(1, 0.75), (0, 0.25)]]);
+    for wrong in [
+        String::new(),
+        row.repeat(2),
+        row.replace("beginner", "improving"),
+        row.replace("KQkq", "-"),
+        row.replace("d2d4", "a2a3"),
+        row.replace("0.75", ""),
+    ] {
+        assert!(read(&wrong).is_err(), "{wrong}");
+    }
 }

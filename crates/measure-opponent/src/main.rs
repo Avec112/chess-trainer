@@ -20,7 +20,7 @@ use engine::{Engine, Line};
 use fastrand::Rng;
 use measure_opponent::{
     Judged, Measured, Moves, PER_LEVEL, Sampled, TO_TUNE, best, measure, opponent, played, random,
-    sample,
+    read_chances, sample,
 };
 use trainer::{Care, JudgedLine, Level, Score, Weakness};
 
@@ -43,15 +43,21 @@ fn main() -> Result<ExitCode, Box<dyn Error>> {
                 println!("{judged}");
             }
         }
-        ["report", file] => {
+        ["report", part @ ("tune" | "check"), file, ref others @ ..] => {
             let rows = fs::read_to_string(file)?;
             let judged: Result<Vec<Judged>, _> = rows.lines().map(str::parse).collect();
-            report(&judged?);
+            let judged = judged?;
+            let mut read = vec![];
+            for &other in others {
+                let moves = read_chances(&fs::read_to_string(other)?, &judged);
+                read.push((other, moves.map_err(|why| format!("{other}: {why}"))?));
+            }
+            report(&judged, part == "tune", &read);
         }
         _ => {
             eprintln!(
                 "Usage: zstd -dc <dump> | measure-opponent judge <Stockfish> > <file>\n       \
-                 measure-opponent report <file>"
+                 measure-opponent report tune|check <file> [<moves of another program>...]"
             );
             return Ok(ExitCode::FAILURE);
         }
@@ -118,14 +124,14 @@ fn first(mut line: Line) -> (String, Score) {
     (line.moves.swap_remove(0), score)
 }
 
-/// Writes a table for each Level, of the positions to tune on.
-fn report(judged: &[Judged]) {
+/// Writes a table for each Level, of the positions to tune on or those to check.
+/// `others` are files, with what is played in each position.
+fn report(judged: &[Judged], to_tune: bool, others: &[(&str, Vec<Moves>)]) {
     let mut chooser = Rng::with_seed(SEED);
     for level in Level::ALL {
-        let positions: Vec<_> = judged
-            .iter()
-            .filter(|judged| judged.sampled.level == level && judged.sampled.to_tune)
-            .collect();
+        let suits =
+            |judged: &Judged| judged.sampled.level == level && judged.sampled.to_tune == to_tune;
+        let positions: Vec<_> = judged.iter().filter(|judged| suits(judged)).collect();
         if positions.is_empty() {
             continue;
         }
@@ -134,16 +140,27 @@ fn report(judged: &[Judged]) {
             "| | Loss | ≥ 5 | ≥ 10 | ≥ 20 | Loses a piece | Misses mate in 1 | Allows mate in 1 | Same move |"
         );
         println!("|---|---|---|---|---|---|---|---|---|");
-        let row = |name, plays: &mut dyn FnMut(&Judged) -> Moves| {
-            let moves: Vec<_> = positions.iter().map(|judged| plays(judged)).collect();
-            println!("| {name} |{}", cells(&measure(&positions, &moves)));
+        let row = |name: &str, moves: &[Moves]| {
+            println!("| {name} |{}", cells(&measure(&positions, moves)));
         };
-        row("Players", &mut played);
-        row("Opponent", &mut |judged| {
-            opponent(judged, Weakness::of(level), &mut chooser)
-        });
-        row("Best move", &mut best);
-        row("Random move", &mut random);
+        let all = |plays: &mut dyn FnMut(&Judged) -> Moves| -> Vec<_> {
+            positions.iter().map(|judged| plays(judged)).collect()
+        };
+        row("Players", &all(&mut played));
+        row(
+            "Opponent",
+            &all(&mut |judged| opponent(judged, Weakness::of(level), &mut chooser)),
+        );
+        for (name, moves) in others {
+            let both = judged.iter().zip(moves);
+            let moves = both.filter(|(judged, _)| suits(judged));
+            row(
+                name,
+                &moves.map(|(_, moves)| moves.clone()).collect::<Vec<_>>(),
+            );
+        }
+        row("Best move", &all(&mut best));
+        row("Random move", &all(&mut random));
     }
 }
 
