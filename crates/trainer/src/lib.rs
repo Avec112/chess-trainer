@@ -74,7 +74,7 @@ pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 pub use names::opening_name;
 pub use opening_tree::MoveNode;
-pub use opponent::{Considered, Help, OpponentHelp, PlayOnHelp, Strength};
+pub use opponent::{Considered, Help, OpponentHelp, PlayOnHelp, Strength, Weakness, consider};
 use pack::{FEW_UNSOLVED, Fetched, LastFetch};
 pub use pack::{NextPack, Pack};
 use plan::Plan;
@@ -1086,9 +1086,9 @@ impl Trainer {
     ) -> Result<Option<Considered>, TrainerError> {
         let level = self.level()?;
         Ok(opponent::consider(
-            &unjudged.board,
+            unjudged,
             lines,
-            level,
+            Weakness::of(level),
             &mut self.random,
         ))
     }

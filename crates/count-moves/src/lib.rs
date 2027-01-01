@@ -59,15 +59,19 @@ pub fn count(mut pgn: impl BufRead, openings: &[Opening]) -> io::Result<Counts> 
 
 /// What the tags of a game tell about it.
 #[derive(Default)]
-struct Tags {
+pub struct Tags {
     is_bullet: bool,
+    /// Whether it is Rapid or Classical.
+    pub is_slow: bool,
+    /// Whether a program plays it.
+    pub has_bot: bool,
     white: Option<u32>,
     black: Option<u32>,
 }
 
 impl Tags {
     /// Reads a line such as `[WhiteElo "1500"]`.
-    fn read(&mut self, line: &str) {
+    pub fn read(&mut self, line: &str) {
         let Some((name, value)) = line.split_once(' ') else {
             return;
         };
@@ -77,17 +81,19 @@ impl Tags {
             "[Event" => {
                 *self = Self {
                     is_bullet: value.contains("Bullet"),
+                    is_slow: value.contains("Rapid") || value.contains("Classical"),
                     ..Self::default()
                 }
             }
             "[WhiteElo" => self.white = value.parse().ok(),
             "[BlackElo" => self.black = value.parse().ok(),
+            "[WhiteTitle" | "[BlackTitle" => self.has_bot |= value == "BOT",
             _ => {}
         }
     }
 
     /// The Level of the game. `None` if it does not count.
-    fn level(&self) -> Option<Level> {
+    pub fn level(&self) -> Option<Level> {
         let white = level_of(self.white?)?;
         let black = level_of(self.black?)?;
         (!self.is_bullet && white == black).then_some(white)
@@ -105,13 +111,13 @@ fn level_of(rating: u32) -> Option<Level> {
 
 /// Whether the moves of a game are there to the end. Lichess writes them on one
 /// line, with the result last.
-fn is_complete(moves: &str) -> bool {
+pub fn is_complete(moves: &str) -> bool {
     let result = moves.rsplit(' ').next();
     result.is_some_and(|result| matches!(result, "1-0" | "0-1" | "1/2-1/2" | "*"))
 }
 
 /// The moves of a game without comments, move numbers, signs and the result.
-fn moves(text: &str) -> impl Iterator<Item = &str> {
+pub fn moves(text: &str) -> impl Iterator<Item = &str> {
     let mut in_comment = false;
     text.split_whitespace().filter_map(move |word| {
         if in_comment || word.starts_with('{') {

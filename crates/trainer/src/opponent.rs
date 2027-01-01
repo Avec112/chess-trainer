@@ -4,11 +4,10 @@
 
 use std::collections::HashSet;
 
-use cozy_chess::Board;
 use fastrand::Rng;
 use serde::{Deserialize, Serialize};
 
-use crate::{ExploredMove, JudgedLine, Level, Score};
+use crate::{ExploredMove, JudgedLine, Level, Score, Unjudged};
 
 /// How many moves the player sees that the opponent considers.
 const MOST_CONSIDERED: usize = 3;
@@ -97,13 +96,34 @@ pub struct Considered {
     pub plays: usize,
 }
 
-/// How much worse than the best a move may be, in hundredths of a pawn. Less
-/// than a piece. A first guess, to be tuned when it is tried.
-fn margin(level: Level) -> i32 {
-    match level {
-        Level::Beginner => 150,
-        Level::Improving => 100,
-        Level::Experienced => 50,
+/// How much worse than the best the opponent's moves may be.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Weakness {
+    /// The most a move may be worse, in hundredths of a pawn. Less than a piece.
+    pub margin: i32,
+    /// How fast a move gets rarer as it gets worse. At 0, all within the margin
+    /// are equally likely.
+    pub steepness: f64,
+}
+
+impl Weakness {
+    /// A first guess, to be tuned when it is measured.
+    pub fn of(level: Level) -> Self {
+        let margin = match level {
+            Level::Beginner => 150,
+            Level::Improving => 100,
+            Level::Experienced => 50,
+        };
+        Self {
+            margin,
+            steepness: 4.0,
+        }
+    }
+
+    /// How likely a move is against the best one, by how much worse it is. Without
+    /// this, a move that only wastes time is played as often as a good one.
+    fn chance(self, worse: i32) -> f64 {
+        (-self.steepness * f64::from(worse) / f64::from(self.margin)).exp()
     }
 }
 
@@ -119,12 +139,13 @@ fn worth(score: Score) -> i32 {
 
 /// `lines` are the Engine's best in the position, the best first. `None` if none
 /// of them starts with a legal move.
-pub(crate) fn consider(
-    board: &Board,
+pub fn consider(
+    unjudged: &Unjudged,
     lines: &[JudgedLine],
-    level: Level,
+    weakness: Weakness,
     random: &mut Rng,
 ) -> Option<Considered> {
+    let board = &unjudged.board;
     // The Engine is another program, so what it says is checked.
     let legal = lines.iter().filter_map(|line| {
         let considered = ExploredMove::read(board, line.moves.first()?)?;
@@ -136,10 +157,10 @@ pub(crate) fn consider(
     let mut seen = HashSet::new();
     let possible = legal
         .into_iter()
-        .filter(|(worth, _)| best - worth <= margin(level))
+        .filter(|(worth, _)| best - worth <= weakness.margin)
         .filter(|(_, it)| seen.insert((it.shown.from.clone(), it.shown.to.clone())));
     let (chances, mut moves): (Vec<_>, Vec<_>) = possible
-        .map(|(worth, considered)| (chance(best - worth, level), considered))
+        .map(|(worth, considered)| (weakness.chance(best - worth), considered))
         .unzip();
     let mut left = chances.clone();
     let mut places: Vec<_> = (0..moves.len().min(MOST_CONSIDERED))
@@ -157,12 +178,6 @@ pub(crate) fn consider(
         plays: pick(&considered, random),
         moves,
     })
-}
-
-/// How likely a move is against the best one, by how much worse it is. Without
-/// this, a move that only wastes time is played as often as a good one.
-fn chance(worse: i32, level: Level) -> f64 {
-    (-4.0 * f64::from(worse) / f64::from(margin(level))).exp()
 }
 
 /// A place, by the chances of them all. Never one without a chance.

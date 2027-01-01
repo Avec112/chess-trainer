@@ -192,6 +192,7 @@ npm test              # test the formats of dates, times and numbers, and the we
 - `content`: the openings, the starter course, how often moves are played, and the exercises, as readable text files built into the app
 - `crates/count-moves`: the tool that [counts how often moves are played](#counting-moves), not part of the app
 - `crates/make-packs`: the tool that [makes packs of exercises](#making-packs-of-exercises), not part of the app
+- `crates/measure-opponent`: the tool that [measures the opponent](#measuring-the-opponent), not part of the app
 - `src`: the Svelte UI
 - `src-tauri`: the desktop shell connecting the two, which also updates the app
 
@@ -223,6 +224,17 @@ zstd -dc ~/puzzles.csv.zst | cargo run --release -p make-packs -- content/exerci
 ```
 
 It takes about 1.5 hours on a computer with 24 threads, and uses half of them. Almost all of it is Stockfish, which checks that the solutions of the four motifs for tactics (fork, pin, skewer and discovered attack) are the only good moves. Each row has the Lichess id, a position and the moves from there: the opponent's last move, then the solution. Some defences have only the solution, since the last move is not known. The same database and version of Stockfish give the same packs. The present ones use Stockfish 19. A newer one gives others, so never use it to replace packs that are published.
+
+### Measuring the opponent
+
+When the player plays on, the opponent should err about as much as players at the same level. This compares them in the same positions, from the same start of a month as for [counting moves](#counting-moves):
+
+```sh
+zstd -dc ~/lichess.pgn.zst | cargo run --release -p measure-opponent -- judge stockfish > ~/measured.tsv
+cargo run --release -p measure-opponent -- report ~/measured.tsv
+```
+
+The first takes one position from each of 3000 games at each level, and lets Stockfish value every legal move. It takes about 15 minutes on a computer with 24 threads, and uses half of them. The second takes seconds, so run it again after changing how the opponent chooses. It reports 2000 games at each level. The other 1000 are kept to check the result.
 
 The app knows the packs from `content/exercises/packs.csv`, with the motif, level, number, exercises, size, checksum and release of each. A row without a release is in `exercises-1`, which has the mates.
 

@@ -1,0 +1,20 @@
+[package]
+name = "measure-opponent"
+description = "Compares the opponent's moves with those of players on Lichess. A maintainer's tool, never shipped"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "measure-opponent"
+path = "src/main.rs"
+# It includes the app's engine.rs, which is tested there.
+test = false
+
+[dependencies]
+# MIT. Do not switch to shakmaty: it is GPL-3.0, which conflicts with our licence.
+cozy-chess = "0.3.4"
+count-moves = { path = "../count-moves" }
+fastrand = "2"
+trainer = { path = "../trainer" }

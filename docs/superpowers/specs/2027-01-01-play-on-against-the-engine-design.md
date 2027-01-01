@@ -2,7 +2,7 @@
 
 Part 2 of #45. Follows `2027-01-01-play-on-design.md`, which is built and in `main`. Terms follow `GLOSSARY.md`.
 
-**Status: approved by the owner on 2027-01-01. Built on the branch `play-against-engine`.** The owner tries it before it goes into `main`.
+**Status: approved by the owner on 2027-01-01. Built, and in `main`.**
 
 **Changed by the owner on 2027-01-01, after trying it.** "One panel" below goes before the rest where they differ.
 
