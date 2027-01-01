@@ -15,22 +15,25 @@
 
 ## 1. Sample and judge
 
-- [ ] Read games with their Level, speed, clocks and moves. Reuse the tag and move reading in `count-moves`, and `Engine` in `make-packs` with a new method that returns scored lines.
-- [ ] For each position, store FEN, Level, tune or check, the move played, the score of every legal move (1,000,000 nodes), and the app's own 10 lines (`Care::Shallow`, one thread).
-- [ ] Tests: wrong speed, mixed Levels, little time, a cut-off game, castling and promotion, same seed gives same sample.
+- [x] Read games with their Level, speed, clocks and moves. Reuse the tag and move reading in `count-moves`, and `Engine` in `make-packs` with a new method that returns scored lines.
+- [x] For each position, store FEN, Level, tune or check, the move played, the score of every legal move (1,000,000 nodes), and the app's own 10 lines (`Care::Shallow`, one thread).
+- [x] Tests: wrong speed, mixed Levels, little time, a cut-off game, castling and promotion, same seed gives same sample.
 
 ## 2. Report
 
-- [ ] `Trainer`: give `consider` its two numbers (margin and steepness) as an argument, with today's values for each Level. The app behaves as before.
-- [ ] Per Level, for players and opponent: average loss in winning chance (`Score::chance`), share losing 5, 10 and 20 points or more, pieces given away, pieces missed (at least 2.5 pawns), mates in one missed, and mates in one allowed.
-- [ ] How often the opponent picks the move that was really played, beside always playing the best move and a random one. Each number with its uncertainty.
-- [ ] Tests with small made-up positions where the right numbers are known.
+- [x] `Trainer`: give `consider` its two numbers (margin and steepness) as an argument, with today's values for each Level. The app behaves as before.
+- [x] Per Level, for players and opponent: average loss in winning chance (`Score::chance`), share losing 5, 10 and 20 points or more, pieces given away, pieces missed (at least 2.5 pawns), mates in one missed, and mates in one allowed.
+- [x] How often the opponent picks the move that was really played, beside always playing the best move and a random one. Each number with its uncertainty.
+- [x] Tests with small made-up positions where the right numbers are known.
 
 ## 3. Stop: you decide
 
-- [ ] Put the numbers in `docs/research/2027-01-measured-opponent.md` and show them to you. **You decide whether the opponent may give pieces away and miss mates as often as players do.** Today it never does on purpose, so tuning alone cannot reach their numbers.
+- [x] Put the numbers in `docs/research/2027-01-01-measured-opponent.md` and show them to you. **You decide whether the opponent may give pieces away and miss mates as often as players do.** Today it never does on purpose, so tuning alone cannot reach their numbers.
 
 ## 4. Tune
+
+The owner chose to try Maia-3 first. Values for Stockfish are found and checked, but not put into the app.
+
 
 - [ ] Try a grid of margin and steepness for each Level on the tuning games, and take the closest match in size of mistakes, within your decision.
 - [ ] Run once on the check games. If it does not hold there, say so and keep today's values.
@@ -38,9 +41,9 @@
 
 ## 5. Maia-3, outside the app (#47)
 
-- [ ] In `~/.cache/chess-trainer/maia`, with its own Python environment: run Maia3-5M on the check positions, and write its chance for each legal move to a file the report reads.
-- [ ] Compare with the tuned opponent. Proposed bar for "clearly better": it picks the real move at least 1.25 times as often at every Level, and its mistakes are at least as close in size.
-- [ ] Write the result on #47. Licence and running without Python are looked into only if it passes.
+- [x] In `~/.cache/chess-trainer/maia`, with its own Python environment: run Maia3-5M on the check positions, and write its chance for each legal move to a file the report reads.
+- [x] Compare with the tuned opponent. Proposed bar for "clearly better": it picks the real move at least 1.25 times as often at every Level, and its mistakes are at least as close in size.
+- [x] Write the result on #47. Licence and running without Python are looked into only if it passes.
 
 ## Left out
 

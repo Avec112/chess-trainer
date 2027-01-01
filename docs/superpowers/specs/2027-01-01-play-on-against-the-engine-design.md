@@ -75,7 +75,9 @@ Agreed with the owner on 2027-01-01, after this is in `main`.
 2. Measure also how often the opponent picks the move that was really played. The size of the mistakes does not tell whether a person would make them.
 3. Measure Maia-3 in the same way, in a prototype outside the app (#47). It is an extra download, so it must be clearly better.
 
-Not decided: whether the opponent may give pieces away as often as players at the Level do.
+Measured on 2027-01-01, see `docs/research/2027-01-01-measured-opponent.md`. The owner decided the same day that the opponent may give pieces away and miss mates about as often as players at the Level do.
+
+Not decided: whether Maia-3 or a tuned Stockfish chooses the moves.
 
 ## Must not happen
 
