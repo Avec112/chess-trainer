@@ -16,9 +16,11 @@
 </script>
 
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy, onMount, untrack } from "svelte";
   import Board from "./Board.svelte";
+  import { Exploring, fromEnd } from "./exploring.svelte";
   import { numbered } from "./notation";
+  import PlayOn from "./PlayOn.svelte";
   import { keepVisible } from "./scroll";
   import { afterLastMove, moveSound, type Sound } from "./sound";
   import { text } from "./text";
@@ -58,6 +60,8 @@
   /** The player's last right move, which can be read about after the opponent's reply. */
   let ownMove = $state.raw<{ label: string; explanation: string } | null>(null);
   let waiting = $state(false);
+  /** Where the player goes on once it is complete. Nothing of it is stored. */
+  let playingOn = $state.raw<Exploring | null>(null);
   let left = false;
   /** When the player saw the position. */
   let shownAt = 0;
@@ -186,6 +190,14 @@
     return () => clearTimeout(timer);
   });
 
+  $effect(() => {
+    if (!session?.playOnFrom || !opening) return;
+    const board = new Exploring(fromEnd(session.position, opening.side, session.playOnFrom), onfail, onsound);
+    playingOn = board;
+    untrack(() => board.explore([], null, false));
+    return () => board.leave();
+  });
+
   function onkeydown(event: KeyboardEvent) {
     if (event.key !== "Escape") return;
     // The same key press must not close a dialog that waited for the session to end.
@@ -236,15 +248,16 @@
 <div>
   {#if session && opening}
     <Board
-      position={attempted ?? session.position}
+      position={playingOn?.position ?? attempted ?? session.position}
       side={opening.side}
+      turn={playingOn?.explored?.turn}
       arrow={next && !attempted
         ? { move: next, by: session.turn === "player" ? "player" : "opponent" }
         : undefined}
       highlight={attempted ? undefined : (session.highlight ?? undefined)}
       wrong={attempted !== null && session.mode !== "learn"}
-      legalMoves={session.legalMoves}
-      onmove={canMove ? play : undefined}
+      legalMoves={playingOn ? playingOn.explored?.legalMoves : session.legalMoves}
+      onmove={playingOn ? (playingOn.isWaiting ? undefined : playingOn.play) : canMove ? play : undefined}
     />
   {/if}
 </div>
@@ -260,7 +273,7 @@
     {#if request.kind === "practiceOpening" && session.mode === "learn" && session.turn !== "complete"}
       <p class="learn-first">{text.learnFirst}</p>
     {/if}
-    <div class="moves" aria-live="polite">
+    <div class={["moves", { short: playingOn }]} aria-live="polite">
       <!-- First, so it stays in place when the opponent moves. -->
       {#if !snapshot}{@render reason()}{/if}
       {#if snapshot}
@@ -322,6 +335,7 @@
         {#if objection}<p class="objection">{objection}</p>{/if}
       {/if}
     </div>
+    {#if playingOn}<PlayOn exploring={playingOn} />{/if}
     <div class="controls">
       {#if session.turn === "complete"}
         {#if snapshot?.left}
@@ -432,6 +446,11 @@
     margin-top: 24px;
     padding-bottom: 16px;
     box-sizing: border-box;
+  }
+
+  /* PlayOn.svelte comes right under it, in the room it leaves. */
+  .moves.short {
+    min-height: calc(17em - 88px);
   }
 
   .moves .muted {

@@ -17,7 +17,8 @@
   import Board from "./Board.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
   import ExploreTools from "./ExploreTools.svelte";
-  import { Exploring, fromTurningPoint, quitEngine } from "./exploring.svelte";
+  import { Exploring, fromEnd, fromTurningPoint, quitEngine } from "./exploring.svelte";
+  import PlayOn from "./PlayOn.svelte";
   import { afterLastMove, moveSound, stepSound, type Sound } from "./sound";
   import { text } from "./text";
   import * as trainer from "./trainer";
@@ -57,6 +58,8 @@
   let waiting = $state(false);
   /** The board of the Turning Point an Exercise is made from: its bar from the start, and where the player goes on once it is solved. */
   let exploring = $state.raw<Exploring | null>(null);
+  /** Where the player goes on once another Exercise is solved. */
+  let playingOn = $state.raw<Exploring | null>(null);
   /** How many Exercises have been shown, also those that returned. */
   let shown = $state(0);
   let left = false;
@@ -110,6 +113,13 @@
     board.explore([...inGame.before, from + to + piece], position, false);
   }
 
+  /** Lets the player go on from a solved Exercise without the board of a Turning Point, unless the game is over. */
+  function playOn({ position, side, playOnFrom }: trainer.ExerciseView) {
+    if (!playOnFrom) return;
+    playingOn = new Exploring(fromEnd(position, side, playOnFrom), onfail, onsound);
+    playingOn.explore([], null, false);
+  }
+
   /** Shows an Exercise from the start. There is none if nothing is to be asked today. */
   function show(next: trainer.ExerciseView | null) {
     if (!next) return onleave();
@@ -122,6 +132,8 @@
       // A new one for each Exercise, with the box unticked: the player tries first.
       exploring?.leave();
       exploring = board;
+      playingOn?.leave();
+      playingOn = null;
       if (board) follow(board, next);
       objection = null;
       shown += 1;
@@ -181,11 +193,12 @@
           // Where it comes from was secret until now, in a session that mixes Motifs.
           else if (updated.inGame) {
             findBoard(updated.inGame, (board) => {
-              if (!board || exercise !== updated) return;
+              if (exercise !== updated) return;
+              if (!board) return playOn(updated);
               exploring = board;
               follow(board, updated);
             });
-          }
+          } else playOn(updated);
         }
       }
       waiting = false;
@@ -244,6 +257,7 @@
   onDestroy(() => {
     left = true;
     exploring?.leave();
+    playingOn?.leave();
     quitEngine(onfail);
   });
 
@@ -269,13 +283,16 @@
       <!-- Pieces do not slide from one Exercise to the next. -->
       {#key shown}
         <Board
-          position={attempted ?? exercise.position}
+          position={playingOn?.position ?? attempted ?? exercise.position}
           side={exercise.side}
+          turn={playingOn?.explored?.turn}
           arrow={hint ? { move: hint, by: "player" } : undefined}
           highlight={attempted ? undefined : (exercise.highlight ?? undefined)}
           wrong={attempted !== null && attempted !== allowedMate}
-          legalMoves={exercise.legalMoves}
-          onmove={exercise.turn === "player" && !waiting ? play : undefined}
+          legalMoves={playingOn ? playingOn.explored?.legalMoves : exercise.legalMoves}
+          onmove={playingOn
+            ? playingOn.isWaiting ? undefined : playingOn.play
+            : exercise.turn === "player" && !waiting ? play : undefined}
         />
       {/key}
     {/snippet}
@@ -304,7 +321,7 @@
     </div>
   {:else if exercise}
     <p class="muted">{text.exerciseNumber(exercise.progress.number, exercise.progress.total)}</p>
-    <div class={["moves", { short: exploring && isSolved }]} aria-live="polite">
+    <div class={["moves", { short: exploring && isSolved, shorter: playingOn }]} aria-live="polite">
       {#if isSolved}
         <h2 class="success">{text.moveIsRight(exercise.position.lastMove?.san ?? "")}</h2>
         {#if motif && trainer.isTactic(motif)}<p>{text.tacticRules[motif]}</p>{/if}
@@ -334,6 +351,8 @@
     {#if exploring && isSolved}
       <p>{text.playOn}</p>
       <ExploreTools {exploring} />
+    {:else if playingOn}
+      <PlayOn exploring={playingOn} />
     {/if}
   {/if}
   <div class="controls">
@@ -364,6 +383,11 @@
   /* What the player does with the board comes right under it. */
   .moves.short {
     min-height: 0;
+  }
+
+  /* PlayOn.svelte comes in the room it leaves. */
+  .moves.shorter {
+    min-height: calc(16em - 88px);
   }
 
   .success {

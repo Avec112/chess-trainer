@@ -801,6 +801,9 @@ export const text = {
   boardShows: "The board shows",
   /** After an Exercise from the player's own game. */
   playOn: "Play on from here for both sides, or see what the engine would play.",
+  /** When a Line, a Snapshot or an Exercise is complete. */
+  canPlayOn: "You can play on from here, for both sides.",
+  startAgain: "Start again",
   whatWouldYouPlay: (side: Side) => `Your move as ${sideName(side)}. What would you play?`,
   engineMove: "The engine's move",
   showEngineMove: "Show the engine's move",
