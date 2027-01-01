@@ -69,6 +69,8 @@ In the Trainer: playing on for both Sides, castling and promotion, mate and a dr
 
 ## Next
 
+**Changed on 2027-01-01:** part 2 comes first, with Stockfish, and the prototype of #47 afterwards. See `2027-01-01-play-on-against-the-engine-design.md`.
+
 1. **The prototype of #47:** compare Maia-3 with Stockfish made weaker, at the three Levels. `UCI_Elo` goes no lower than 1320 and is not Lichess ratings, so it does not suit beginners. The owner wants an opponent that matches the player. This changes #47, which says that the bot does not wait for it.
 2. **Part 2 of #45**, with the opponent that came out best:
    - It makes the opponent's moves itself. The player never moves for it.
