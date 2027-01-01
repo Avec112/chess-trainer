@@ -4,7 +4,7 @@
 
 use serde::Serialize;
 use tauri::{AppHandle, State};
-use trainer::{Care, Considered, Explored, Judging};
+use trainer::{Care, Considered, Explored, Judging, PlayOnHelp};
 
 use crate::{
     Failure, SharedTrainer, stockfish::EngineUse, turning_points::judge_unless_in_use, with_trainer,
@@ -77,6 +77,17 @@ pub async fn opponent_moves(
     Ok(Some(OpponentMoves::new(answer)))
 }
 
+/// The help the player wants when they play on.
+#[tauri::command]
+pub fn play_on_help(trainer: SharedTrainer) -> Result<PlayOnHelp, Failure> {
+    with_trainer(&trainer, |trainer| trainer.play_on_help())
+}
+
+#[tauri::command]
+pub fn set_play_on_help(trainer: SharedTrainer, help: PlayOnHelp) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_play_on_help(&help))
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::Path;
@@ -126,6 +137,17 @@ mod tests {
             let answer = serde_json::to_value(OpponentMoves::new(answer)).unwrap();
             assert_eq!(answer, json!({"considered": null, "judging": judging}));
         }
+    }
+
+    #[test]
+    fn the_ui_gets_the_help_by_the_names_it_knows() {
+        let help = json!({
+            "complete": {"opponent": "play", "strength": "level", "showsOwn": false},
+            "turningPoints": {"opponent": "show", "strength": "best", "showsOwn": false},
+        });
+        let stored = trainer().play_on_help().unwrap();
+        assert_eq!(serde_json::to_value(stored).unwrap(), help);
+        assert_eq!(serde_json::from_value::<PlayOnHelp>(help).unwrap(), stored);
     }
 
     /// Run it by hand:

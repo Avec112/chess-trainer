@@ -73,17 +73,8 @@ export async function setEngineCores(cores: number, onfail: OnFail) {
   await refreshEngine(onfail);
 }
 
-/** Whether the Engine plays the opponent when the player plays on: they want it to, and it is on the computer. */
-export const playsOpponent = () => engine.state !== null && engine.state.installed && engine.state.plays;
-
-export async function setEnginePlays(plays: boolean, onfail: OnFail) {
-  try {
-    await trainer.setEnginePlays(plays);
-  } catch (error) {
-    onfail(error);
-  }
-  await refreshEngine(onfail);
-}
+/** Whether the Engine is on the computer. */
+export const hasEngine = () => engine.state?.installed === true;
 
 export async function goThroughGames(onfail: OnFail) {
   if (run.progress) return;

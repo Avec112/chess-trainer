@@ -15,9 +15,8 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import Board from "./Board.svelte";
-  import { playsOpponent, refreshEngine } from "./engine.svelte";
+  import { hasEngine, refreshEngine } from "./engine.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
-  import ExploreTools from "./ExploreTools.svelte";
   import { Exploring, fromEnd, fromTurningPoint, quitEngine } from "./exploring.svelte";
   import PlayOn from "./PlayOn.svelte";
   import { afterLastMove, moveSound, stepSound, type Sound } from "./sound";
@@ -61,6 +60,8 @@
   let exploring = $state.raw<Exploring | null>(null);
   /** Where the player goes on once another Exercise is solved. */
   let playingOn = $state.raw<Exploring | null>(null);
+  /** Whether the player has asked for the move in an Exercise from their own game. Off for each new one: they try first. */
+  let showsAnswer = $state(false);
   /** How many Exercises have been shown, also those that returned. */
   let shown = $state(0);
   let left = false;
@@ -83,7 +84,7 @@
   const isDone = $derived(isSolved && exercise?.progress.left === 0);
   /** The move pointed out before the answer. Where the player has the box for the engine's move, only while it is ticked. */
   const hint = $derived(
-    exercise?.nextMove && !attempted && (exploring?.showsEngineMove ?? true) ? exercise.nextMove : null,
+    exercise?.nextMove && !attempted && (!exploring || showsAnswer) ? exercise.nextMove : null,
   );
 
   /** Asks the Trainer, and ignores the answer if the player has left in the meantime. */
@@ -97,21 +98,21 @@
   }
 
   /** Finds the board of the Turning Point an Exercise is made from. `null` if it is no longer among those chosen. */
-  const findBoard = ({ turningPoint }: trainer.PlayedInGame, use: (found: Exploring | null) => void) =>
+  const findBoard = ({ turningPoint }: trainer.PlayedInGame, side: trainer.Side, use: (found: Exploring | null) => void) =>
     // shortcut: reads every Turning Point to find one; give the Trainer a command for one if that gets slow
     ask(trainer.turningPoints(), ({ turningPoints }) => {
       const point = turningPoints.find(({ id }) => id === turningPoint);
-      use(point ? new Exploring(fromTurningPoint(point), onfail, onsound) : null);
+      use(point ? new Exploring(fromTurningPoint(point, side), onfail, onsound) : null);
     });
 
   /** Takes the board of the Turning Point to where the Exercise is: its start, or the move that solved it. The Exercise has its own sounds for both. */
   function follow(board: Exploring, { inGame, position, turn }: trainer.ExerciseView) {
     if (!inGame) return;
-    if (turn !== "complete" || !position.lastMove) return void board.explore(inGame.before, null, false);
+    if (turn !== "complete" || !position.lastMove) return void board.explore(inGame.before, null, false, true);
     const { from, to, san } = position.lastMove;
     // The Trainer makes a pawn a queen unless the move says otherwise.
     const piece = san.match(/=([RBN])/)?.[1].toLowerCase() ?? "";
-    board.explore([...inGame.before, from + to + piece], position, false);
+    board.explore([...inGame.before, from + to + piece], position, false, true);
   }
 
   /** Lets the player go on from a solved Exercise without the board of a Turning Point, unless the game is over. */
@@ -129,7 +130,8 @@
       if (shown === 0) onsound("gameStart");
       if (made) setTimeout(() => left || onsound(made), shown === 0 ? AFTER_START_MS : 0);
       exercise = next;
-      // A new one for each Exercise, with the box unticked: the player tries first.
+      showsAnswer = false;
+      // A new one for each Exercise.
       exploring?.leave();
       exploring = board;
       playingOn?.leave();
@@ -140,7 +142,7 @@
       shownAt = performance.now();
     };
     // The bar is there with the board, so the board waits for it.
-    if (next.inGame) findBoard(next.inGame, present);
+    if (next.inGame) findBoard(next.inGame, next.side, present);
     else present(null);
   }
 
@@ -175,7 +177,7 @@
     const millis = Math.round(playedAt - shownAt);
     await ask(trainer.playExerciseMove(move, millis), ({ outcome, allowedMate: mate, exercise: updated }) => {
       // The arrow that comes after Wrong Moves is the one the box asks for.
-      if (exploring && updated.nextMove && !exercise?.nextMove) exploring.showsEngineMove = true;
+      if (exploring && updated.nextMove && !exercise?.nextMove) showsAnswer = true;
       exercise = updated;
       if (outcome.kind === "wrongMove") {
         onsound("wrongMove");
@@ -192,7 +194,7 @@
           if (exploring) follow(exploring, updated);
           // Where it comes from was secret until now, in a session that mixes Motifs.
           else if (updated.inGame) {
-            findBoard(updated.inGame, (board) => {
+            findBoard(updated.inGame, updated.side, (board) => {
               if (exercise !== updated) return;
               if (!board) return playOn(updated);
               exploring = board;
@@ -239,7 +241,7 @@
 
   // Ticking the box before the answer brings the Trainer's arrow at once, which counts as a Wrong Move.
   $effect(() => {
-    if (!exploring?.showsEngineMove || exercise?.turn !== "player" || exercise.nextMove) return;
+    if (!showsAnswer || exercise?.turn !== "player" || exercise.nextMove) return;
     ask(trainer.showExerciseMove(Math.round(performance.now() - shownAt)), (updated) => (exercise = updated));
   });
 
@@ -305,7 +307,7 @@
 <div>
   {#if exploring && exercise && isSolved}
     <ExploreBoard {exploring} side={exercise.side} />
-  {:else if exploring || playsOpponent()}
+  {:else if exploring || hasEngine()}
     <!-- In an Exercise from the player's own game, the bar tells how much there is to find, not which move. -->
     <ExploreBoard
       exploring={exploring ?? playingOn}
@@ -352,7 +354,7 @@
         </h2>
         <!-- Only some Motifs lack the last move, so a mixed session does not mention it. -->
         {#if motif && exercise.position.lastMove}<p>{text.exerciseHint}</p>{/if}
-        {#if exploring}<div class="ask"><ExploreTools {exploring} boxOnly /></div>{/if}
+        {#if exploring}<label class="ask"><input type="checkbox" bind:checked={showsAnswer} />{text.showEngineMove}</label>{/if}
         {#if objection}<p class="objection">{objection}</p>{/if}
         {#if hint}
           <p>{text.hintArrow}</p>
@@ -363,8 +365,7 @@
     </div>
     <!-- Not in what is read out when the answer comes. -->
     {#if exploring && isSolved}
-      <p>{text.playOn}</p>
-      <ExploreTools {exploring} />
+      <PlayOn {exploring} {onfail} />
     {:else if playingOn}
       <PlayOn exploring={playingOn} {onfail} />
     {/if}
@@ -401,7 +402,7 @@
 
   /* PlayOn.svelte comes in the room it leaves. */
   .moves.shorter {
-    min-height: calc(16em - 116px);
+    min-height: calc(16em - 188px);
   }
 
   .success {
@@ -414,7 +415,20 @@
 
   /* Apart from the question above and the hints below. */
   .ask {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
     margin-block: 16px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .ask input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
   }
 
   .details .all-done {

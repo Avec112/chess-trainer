@@ -18,7 +18,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import Board from "./Board.svelte";
-  import { playsOpponent, refreshEngine } from "./engine.svelte";
+  import { hasEngine, refreshEngine } from "./engine.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
   import { Exploring, fromEnd, quitEngine } from "./exploring.svelte";
   import { numbered } from "./notation";
@@ -269,7 +269,7 @@
 
 <div>
   {#if session && opening}
-    {#if playsOpponent()}
+    {#if hasEngine()}
       <ExploreBoard
         exploring={playingOn}
         side={opening.side}
@@ -471,7 +471,7 @@
 
   /* PlayOn.svelte comes right under it, in the room it leaves. */
   .moves.short {
-    min-height: calc(17em - 116px);
+    min-height: calc(17em - 188px);
   }
 
   .moves .muted {

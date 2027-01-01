@@ -6,12 +6,87 @@ use std::collections::HashSet;
 
 use cozy_chess::Board;
 use fastrand::Rng;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::{ExploredMove, JudgedLine, Level, Score};
 
 /// How many moves the player sees that the opponent considers.
 const MOST_CONSIDERED: usize = 3;
+
+/// What the app does with the opponent's moves when the player plays on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum OpponentHelp {
+    /// Nothing: the player moves for both sides.
+    Player,
+    /// Shows what the opponent would play.
+    Show,
+    /// Shows it, and then plays it.
+    Play,
+}
+
+impl OpponentHelp {
+    const ALL: [Self; 3] = [Self::Player, Self::Show, Self::Play];
+
+    /// The name it is stored under, the same as in the UI.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Player => "player",
+            Self::Show => "show",
+            Self::Play => "play",
+        }
+    }
+
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|help| help.name() == name)
+    }
+}
+
+/// How well the opponent plays.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Strength {
+    /// As suits the player's Level.
+    Level,
+    Best,
+}
+
+impl Strength {
+    /// The name it is stored under, the same as in the UI.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Level => "level",
+            Self::Best => "best",
+        }
+    }
+
+    pub(crate) fn from_name(name: &str) -> Option<Self> {
+        [Self::Level, Self::Best]
+            .into_iter()
+            .find(|strength| strength.name() == name)
+    }
+}
+
+/// The help the player wants when they play on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Help {
+    pub opponent: OpponentHelp,
+    pub strength: Strength,
+    /// Whether the best move is pointed out when the player is to move.
+    pub shows_own: bool,
+}
+
+/// It is chosen for each of two places, since a Turning Point is there to be
+/// looked into, and the others to be played on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayOnHelp {
+    /// Where a Line, a Snapshot or an Exercise is complete, and in an Opening.
+    pub complete: Help,
+    /// Also for the Exercises made from them.
+    pub turning_points: Help,
+}
 
 /// The moves the opponent considers, as the UI shows them.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

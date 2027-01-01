@@ -1,0 +1,103 @@
+<script lang="ts">
+  import { takeLostFocus } from "./focus";
+  import { changeHelp, help } from "./help.svelte";
+  import { text } from "./text";
+  import type { Help, PlayOnHelp } from "./trainer";
+
+  interface Props {
+    /** The choices are remembered for each. */
+    place: keyof PlayOnHelp;
+    /** Whether it takes over the focus from the button that fetched the Engine. */
+    takesFocus?: boolean;
+    onfail: (error: unknown) => void;
+  }
+
+  let { place, takesFocus = false, onfail }: Props = $props();
+
+  const chosen = $derived(help.chosen[place]);
+  const change = (part: Partial<Help>) => changeHelp(place, part, onfail);
+  const entries = <T extends string>(names: Record<T, string>) => Object.entries(names) as [T, string][];
+</script>
+
+<!-- What the player wants help with when they play on. The same wherever they can. -->
+<div class="switches">
+  <span id="opponent-help">{text.opponent}</span>
+  <div
+    class="switch"
+    role="group"
+    aria-labelledby="opponent-help"
+    tabindex="-1"
+    {@attach (group) => {
+      if (takesFocus) takeLostFocus(group);
+    }}
+  >
+    {#each entries(text.opponentHelp) as [opponent, name] (opponent)}
+      <button aria-pressed={chosen.opponent === opponent} onclick={() => change({ opponent })}>{name}</button>
+    {/each}
+  </div>
+  <span id="strength">{text.strength}</span>
+  <div class="switch" role="group" aria-labelledby="strength">
+    {#each entries(text.strengths) as [strength, name] (strength)}
+      <!-- Not disabled, so it keeps the focus. It says nothing when the player moves for both. -->
+      <button
+        aria-pressed={chosen.strength === strength}
+        aria-disabled={chosen.opponent === "player"}
+        onclick={() => chosen.opponent === "player" || change({ strength })}
+      >
+        {name}
+      </button>
+    {/each}
+  </div>
+  <label>
+    <input type="checkbox" bind:checked={() => chosen.showsOwn, (showsOwn) => change({ showsOwn })} />
+    {text.showOwnMove}
+  </label>
+</div>
+
+<style>
+  .switches {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 10px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  span {
+    color: var(--muted);
+  }
+
+  .switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .switch:focus {
+    outline: none;
+  }
+
+  .switch button {
+    padding: 4px 8px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  label {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    cursor: pointer;
+  }
+
+  input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+</style>

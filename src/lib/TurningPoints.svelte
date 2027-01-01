@@ -5,13 +5,14 @@
   import EngineCores from "./EngineCores.svelte";
   import EngineDownload from "./EngineDownload.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
-  import ExploreTools from "./ExploreTools.svelte";
   import { Exploring, fromTurningPoint, quitEngine } from "./exploring.svelte";
   import type { ExerciseRequest } from "./Exercise.svelte";
   import { takeLostFocus } from "./focus";
   import { games } from "./games.svelte";
   import GameSelection from "./GameSelection.svelte";
   import PageLink from "./PageLink.svelte";
+  import PlayOn from "./PlayOn.svelte";
+  import PlayOnSwitches from "./PlayOnSwitches.svelte";
   import type { Sound } from "./sound";
   import { keepVisible } from "./scroll";
   import { text } from "./text";
@@ -105,7 +106,6 @@
     if (shownId === undefined) return void (exploring = null);
     const board = untrack(() => new Exploring(fromTurningPoint(selected!), onfail, onsound));
     exploring = board;
-    untrack(() => board.explore([]));
     return () => board.leave();
   });
   onDestroy(() => quitEngine(onfail));
@@ -337,9 +337,17 @@
           {#key exploring}
             <ExploreBoard {exploring} side={exploring.start.side} />
           {/key}
-          <ExploreTools {exploring} onengineoffer={offer ? () => offer?.querySelector("button")?.focus() : undefined} />
+          <PlayOn
+            {exploring}
+            hasSwitches={false}
+            onengineoffer={offer ? () => offer?.querySelector("button")?.focus() : undefined}
+            {onfail}
+          />
         </div>
         <div>
+          <div class="help">
+            <PlayOnSwitches place="turningPoints" {onfail} />
+          </div>
           <p class="keys">{text.turningPointKeys}</p>
           <ol bind:this={list}>
             {#each points as point (point.id)}
@@ -465,6 +473,20 @@
     position: sticky;
     top: 0;
     align-self: start;
+  }
+
+  /* Beside the board, which stays in view too. */
+  .help {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-bottom: 10px;
+    background: var(--background);
+  }
+
+  /* Not under the switches when the player steps to it. */
+  ol button {
+    scroll-margin-top: 110px;
   }
 
   .keys {

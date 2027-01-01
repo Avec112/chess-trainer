@@ -3,7 +3,9 @@ mod common;
 use std::path::Path;
 
 use common::{Calendar, back_to_0_6_0, environment, learn, trainer};
-use trainer::{Amount, Level, Look, Trainer, TrainerError};
+use trainer::{
+    Amount, Help, Level, Look, OpponentHelp, PlayOnHelp, Strength, Trainer, TrainerError,
+};
 
 const PHILIDOR: &str = "italian-philidor";
 const CARO: &str = "caro-kann-advance";
@@ -91,16 +93,38 @@ fn the_cores_of_the_engine_are_not_chosen_until_the_player_does() {
 }
 
 #[test]
-fn the_engine_plays_the_opponent_until_the_player_says_no() {
+fn the_help_when_playing_on_is_remembered_for_each_place() {
     let folder = tempfile::tempdir().unwrap();
     let database = folder.path().join("progress.sqlite");
     let open = || Trainer::open(environment(&database)).unwrap();
     let mut first = open();
-    assert!(first.engine_plays().unwrap());
-    first.set_engine_plays(false).unwrap();
-    drop(first);
+    let help = first.play_on_help().unwrap();
+    let at_first = PlayOnHelp {
+        complete: Help {
+            opponent: OpponentHelp::Play,
+            strength: Strength::Level,
+            shows_own: false,
+        },
+        turning_points: Help {
+            opponent: OpponentHelp::Show,
+            strength: Strength::Best,
+            shows_own: false,
+        },
+    };
+    assert_eq!(help, at_first);
 
-    assert!(!open().engine_plays().unwrap(), "remembered");
+    let chosen = PlayOnHelp {
+        turning_points: Help {
+            opponent: OpponentHelp::Player,
+            strength: Strength::Level,
+            shows_own: true,
+        },
+        ..at_first
+    };
+    first.set_play_on_help(&chosen).unwrap();
+    first.reset_progress().unwrap();
+    drop(first);
+    assert_eq!(open().play_on_help().unwrap(), chosen);
 }
 
 #[test]

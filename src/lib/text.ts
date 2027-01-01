@@ -2,7 +2,7 @@ import { inUse } from "./formats.svelte";
 import { numbered, numberedLine, stepOf } from "./notation";
 import type { Period, Unit } from "./ratingPeriods";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlannedDay, PlayedInGame, Progressed, RatingChange, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, Help, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlannedDay, PlayedInGame, Progressed, RatingChange, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -689,7 +689,7 @@ export const text = {
   removeEngine: "Remove Stockfish…",
   removeEngineQuestion: "Remove Stockfish?",
   removeEngineWarning: (megabytes: number) =>
-    `Turning points cannot go through more games until you download it again, about ${megabytes} MB. The turning points you have are kept.`,
+    `Turning points cannot go through more games, and Stockfish cannot play against you, until you download it again, about ${megabytes} MB. The turning points you have are kept.`,
   removeEngineConfirm: "Remove Stockfish",
   engineFailures: {
     "no-connection": "GitHub could not be reached, so Stockfish was not downloaded.",
@@ -722,7 +722,7 @@ export const text = {
   nothingTicked: { accounts: "Tick at least one account.", speeds: "Tick at least one speed." },
   goingThrough: "Going through…",
   goThroughHint:
-    "Takes the 20 newest games of each account that fit your choice and are not gone through. Stockfish looks at every move, so it takes some minutes. You can train lines and exercises meanwhile, and the menu tells when it is done. Moves you try at a turning point are not judged until then. What is done is kept if you cancel.",
+    "Takes the 20 newest games of each account that fit your choice and are not gone through. Stockfish looks at every move, so it takes some minutes. You can train lines and exercises meanwhile, and the menu tells when it is done. Until then, Stockfish neither judges the moves you try nor plays against you. What is done is kept if you cancel.",
   goingThroughGamesOf: ({ site, username }: Account): string =>
     `Going through the games of ${username} on ${text.sites[site]}`,
   /** With the Account when the player has several. */
@@ -799,14 +799,20 @@ export const text = {
     better: "The better move",
   },
   boardShows: "The board shows",
-  /** After an Exercise from the player's own game. */
-  playOn: "Play on from here for both sides, or see what the engine would play.",
   /** When a Line, a Snapshot or an Exercise is complete. */
-  canPlayOn: "You can play on from here, for both sides.",
-  /** The same when Stockfish plays the opponent. */
-  canPlayAgainst: "You can play on from here. Stockfish plays your opponent.",
-  /** When the player has gone all the way back, and the opponent is to move. */
-  opponentWaits: "Move for your opponent, or start again.",
+  canPlayOn: "You can play on from here.",
+  /** The button that leads to it in an Opening, and the heading there. */
+  playOnFromHere: "Play on from here",
+  backToTree: "Back to the opening tree",
+  /** The switches where the player plays on. */
+  opponent: "Opponent",
+  opponentHelp: { player: "I move", show: "Show", play: "Show and play" } satisfies Record<Help["opponent"], string>,
+  strength: "Strength",
+  strengths: { level: "My level", best: "Best moves" } satisfies Record<Help["strength"], string>,
+  showOwnMove: "Show the best move for me",
+  opponentConsiders: (sans: string[]) => `Your opponent considers ${new Intl.ListFormat("en-GB").format(sans)}.`,
+  /** When the player has gone all the way back, or to a position a button shows, and the opponent is to move. */
+  opponentWaits: "Move for your opponent, or press The engine's move.",
   opponentMissing: {
     "no-engine": "Stockfish is not on your computer, so move for both sides.",
     busy: "Stockfish is busy, so move for both sides for now.",

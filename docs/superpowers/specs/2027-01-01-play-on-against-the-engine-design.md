@@ -4,6 +4,28 @@ Part 2 of #45. Follows `2027-01-01-play-on-design.md`, which is built and in `ma
 
 **Status: approved by the owner on 2027-01-01. Built on the branch `play-against-engine`.** The owner tries it before it goes into `main`.
 
+**Changed by the owner on 2027-01-01, after trying it.** "One panel" below goes before the rest where they differ.
+
+## One panel
+
+The player wonders how it goes on from a position. So the same three switches are wherever they can take over the play.
+
+| Switch | Choices |
+|---|---|
+| Opponent | I move · Show · Show and play |
+| Strength | My level · Best moves |
+| Show the best move for me | off · on |
+
+- **Show** points out what the opponent would play, and moves nothing. The player goes back, plays one of the moves, or lets the opponent choose with **The engine's move**.
+- **Show and play** is as described below. **Back** then goes to the player's last turn, and otherwise one move. Where the player has gone all the way back, or a button has led to the position, the opponent shows its moves but waits.
+- **My level** considers up to three moves. **Best moves** is the one the bar is judged by, at full strength.
+- **Start again** is always there.
+- The choices are remembered, one set for Turning Points with the Exercises from the player's own games, and one for all else. At first: *Show* and *Best moves* for the first, *Show and play* and *My level* for the other, and no help with the player's own moves.
+- The bar is there whenever Stockfish is, and has no switch.
+- Before an Exercise from the player's own game is solved, its own box for the move stays, starts unticked, and counts as a Wrong Move. Nothing else is pointed out or played then.
+- **Play on from here** is also on the page of an Opening and in the Opening Tree, from the position that is shown.
+- Without Stockfish: Turning Points follow the lines that are stored, as before. Elsewhere the offer is in the place of the switches, and the player moves for both Sides.
+
 ## Why
 
 The owner tried part 1 in the app and missed three things: the bar that tells who is ahead, the opponent's move by itself after the player's last one, and a way to turn Stockfish on.
@@ -62,6 +84,5 @@ The box:
 
 ## Left out
 
-- Turning Points and Exercises from the player's own games keep the tools they have, and get no opponent.
-- Choosing the strength by hand.
+- A strength between the two, or an exact rating.
 - The bot (#46), which can use the same opponent.

@@ -1,146 +1,178 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { engine, playsOpponent, setEnginePlays } from "./engine.svelte";
+  import { engine } from "./engine.svelte";
   import EngineDownload from "./EngineDownload.svelte";
-  import type { Exploring } from "./exploring.svelte";
-  import { takeLostFocus } from "./focus";
+  import { VIEWS, type Exploring } from "./exploring.svelte";
+  import PlayOnSwitches from "./PlayOnSwitches.svelte";
   import { text } from "./text";
 
   interface Props {
     exploring: Exploring;
+    /** Whether the page has the switches in another place. */
+    hasSwitches?: boolean;
+    /** Leads to the offer to download the Engine, where the page has one of its own. */
+    onengineoffer?: () => void;
     onfail: (error: unknown) => void;
   }
 
-  let { exploring, onfail }: Props = $props();
+  let { exploring, hasSwitches = true, onengineoffer, onfail }: Props = $props();
 
-  /** The buttons come with the first move, and then stay, so that they keep the focus. */
-  let hasMoved = $state(false);
+  const { start } = $derived(exploring);
+  const help = $derived(start.help());
+  /** At a Turning Point there is help also without the Engine, from the lines that are stored. */
+  const isHelped = $derived(start.isJudged());
   const isAtStart = $derived(exploring.tried.length === 0);
-  const isAgainst = $derived(playsOpponent());
-  /** Whether the opponent would have moved from here, had the player not gone back to it. */
-  const isWaitedFor = $derived(isAgainst && exploring.opponentWaits && !exploring.isOwnTurn);
-  const canStartAgain = $derived(!isAtStart || isWaitedFor);
-  /** Why the Engine does not play or judge. */
-  const missing = $derived(isAgainst ? (exploring.opponentMissing ?? exploring.unjudged) : null);
-  /** Whether the Engine was offered here. Then the box takes over the focus from the button that fetched it. */
-  let wasOffered = false;
+  const canStartAgain = $derived(!isAtStart || exploring.isWaitedFor);
+  const first = $derived.by(() => {
+    if (!start.views) return isAtStart ? text.canPlayOn : "";
+    if (isAtStart) return exploring.isOwnTurn || !exploring.explored ? text.whatWouldYouPlay(start.side) : "";
+    return exploring.verdict ? text.verdicts[exploring.verdict] : "";
+  });
+  const status = $derived.by(() => {
+    if (exploring.isJudging) return text.engineJudging;
+    if (exploring.opponentMissing) return text.opponentMissing[exploring.opponentMissing];
+    return exploring.unjudged ? text.notJudged[exploring.unjudged] : "";
+  });
+  const isMissing = $derived((exploring.opponentMissing ?? exploring.unjudged) === "no-engine");
+  /** Whether the Engine was offered here. Then the switches take over the focus from the button that fetched it. */
+  let wasOffered = $state(false);
 
-  // At first, and when the opponent is turned on or off.
+  // At first, and when what the opponent does is changed.
+  const played = $derived(`${isHelped} ${help.opponent} ${help.strength}`);
   $effect(() => {
-    void isAgainst;
+    void played;
     untrack(exploring.goOn);
   });
 
   $effect(() => {
     if (engine.state?.installed === false) wasOffered = true;
   });
-
-  $effect(() => {
-    if (!isAtStart) hasMoved = true;
-  });
 </script>
 
-<!-- What the player does with the board when a Line, a Snapshot or an Exercise is complete. -->
-<p aria-live="polite">
-  {#if isAtStart}
-    {isWaitedFor ? text.opponentWaits : isAgainst ? text.canPlayAgainst : text.canPlayOn}
-  {:else}
-    <span class="moves">
-      {text.movesTried(
-        exploring.steps.map(({ move }) => move.san),
-        exploring.start.firstStep,
-      )}
-    </span>
-    {exploring.follows}
+<!-- What the player does with a board where they play on, and what the Trainer says about the moves tried. -->
+<div class="play-on">
+  {#if start.views}
+    <div class="views" role="group" aria-label={text.boardShows}>
+      {#each VIEWS as name (name)}
+        <button
+          aria-pressed={exploring.tried.join() === exploring.movesOf(name).join()}
+          onclick={() => exploring.show(name)}
+        >
+          {text.turningPointViews[name]}
+        </button>
+      {/each}
+    </div>
   {/if}
-  {missing ? text.opponentMissing[missing] : ""}
-</p>
-<div class={{ hidden: !hasMoved }}>
-  <button aria-disabled={isAtStart} onclick={exploring.takeBack}>{text.back}</button>
-  <button aria-disabled={!canStartAgain} onclick={() => canStartAgain && exploring.startAgain()}>{text.startAgain}</button>
+  <div class="steps">
+    <!-- Not disabled, so they keep the focus when there is nothing more to step to. -->
+    <button aria-disabled={isAtStart} onclick={exploring.takeBack}>{text.back}</button>
+    {#if isHelped}
+      <button aria-disabled={!exploring.engineMove} onclick={exploring.playEngineMove}>{text.engineMove}</button>
+    {/if}
+    <button aria-disabled={!canStartAgain} onclick={() => canStartAgain && exploring.startAgain()}>{text.startAgain}</button>
+  </div>
+  <div class="says">
+    {#if first}<p class="first" aria-live="polite">{first}</p>{/if}
+    <p>
+      <span aria-live="polite">
+        {#if exploring.steps.length > 0}
+          <span class="moves">
+            {text.movesTried(
+              exploring.steps.map(({ move }) => move.san),
+              start.firstStep,
+            )}
+          </span>
+        {/if}
+        {exploring.follows}
+        {exploring.isWaitedFor ? text.opponentWaits : ""}
+      </span>
+      <span role="status">{status}</span>
+      {#if isMissing && onengineoffer}
+        <button class="link" onclick={onengineoffer}>{text.toEngineOffer}</button>
+      {/if}
+    </p>
+  </div>
+  {#if hasSwitches}
+    {#if isHelped}
+      <PlayOnSwitches place={start.place} takesFocus={wasOffered} {onfail} />
+    {:else if engine.state?.available && !engine.state.installed}
+      <details>
+        <summary>{text.playStockfish}</summary>
+        <EngineDownload {onfail} />
+      </details>
+    {/if}
+  {/if}
 </div>
-<section>
-  {#if engine.state?.installed}
-    <label>
-      <input
-        type="checkbox"
-        bind:checked={() => engine.state?.plays ?? false, (plays) => setEnginePlays(plays, onfail)}
-        {@attach (box) => {
-          if (wasOffered) takeLostFocus(box);
-        }}
-      />
-      {text.playStockfish}
-    </label>
-  {:else if engine.state?.available}
-    <details>
-      <summary>{text.playStockfish}</summary>
-      <EngineDownload {onfail} />
-    </details>
-  {/if}
-</section>
 
 <style>
-  /* Together 116px, which the text above gives up: what is below stays in place. */
-  p {
-    box-sizing: border-box;
+  .play-on {
+    display: grid;
     flex-shrink: 0;
-    /* As high with one line as with two. */
-    min-height: 44px;
-    margin: 0;
+    gap: 6px;
+    margin-block: 6px 14px;
     font-size: 14px;
-    line-height: 20px;
+  }
+
+  .views {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .views button,
+  .steps button {
+    padding: 6px 4px;
+    font-size: 14px;
+  }
+
+  .steps button {
+    /* All three beside each other in the narrowest pane. */
+    padding-inline: 7px;
+  }
+
+  .views button[aria-pressed="true"] {
+    box-shadow: inset 0 -3px var(--accent);
+  }
+
+  /* As high with one line as with three, so that what is around it stays in place. */
+  .says {
+    min-height: 57px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .says p {
+    margin: 0;
     color: var(--muted);
   }
 
-  .moves {
+  .says .first {
+    font-size: 14px;
+    line-height: 21px;
     color: var(--text);
   }
 
-  div {
-    display: flex;
-    flex-shrink: 0;
-    gap: 8px;
-    height: 32px;
+  .moves {
+    margin-right: 4px;
+    color: var(--text);
   }
 
-  section {
-    flex-shrink: 0;
-    box-sizing: border-box;
-    min-height: 40px;
-    padding-block: 8px 12px;
-    font-size: 14px;
-    line-height: 20px;
-  }
-
-  label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  label,
   summary {
     cursor: pointer;
-  }
-
-  input {
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    accent-color: var(--accent);
   }
 
   details[open] summary {
     margin-bottom: 8px;
   }
 
-  /* The room is there from the start. */
-  .hidden {
-    visibility: hidden;
-  }
-
-  button {
-    padding: 4px 12px;
-    font-size: 14px;
+  /* Inside the button, which may be at the edge of what scrolls. */
+  :focus-visible {
+    outline-offset: -2px;
   }
 </style>

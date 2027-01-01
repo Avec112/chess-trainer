@@ -7,6 +7,7 @@
   import Exercise, { type ExerciseRequest } from "./lib/Exercise.svelte";
   import Exercises, { leaveForTurningPoints } from "./lib/Exercises.svelte";
   import { shownTheme, useLook } from "./lib/look.svelte";
+  import { loadHelp } from "./lib/help.svelte";
   import Menu from "./lib/Menu.svelte";
   import { news } from "./lib/news";
   import Openings, { leaveFor } from "./lib/Openings.svelte";
@@ -262,6 +263,7 @@
   $effect(() => {
     document.documentElement.dataset.theme = shownTheme();
   });
+  loadHelp(fail);
   trainer.level().then((current) => (level = current), fail);
   trainer.amount().then((current) => (amount = current), fail);
   trainer.againstE4().then((current) => (againstE4 = current), fail);
@@ -329,6 +331,7 @@
           {focusChoices}
           onfocuschange={changeFocus}
           onall={() => open("openings")}
+          onfail={fail}
           onsound={play}
         />
       {/key}

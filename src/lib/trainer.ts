@@ -756,6 +756,8 @@ export interface TurningPointView {
   gain: Gain | null;
   /** Before the player's move, with the opponent's last move. */
   position: Position;
+  /** The same in FEN, as `playOn` takes it. */
+  playOnFrom: string;
   /** The move the player played. */
   played: PlayedMove;
   /** The same move as `exploreTurningPoint` takes it. */
@@ -792,6 +794,19 @@ export interface ExploredMove {
   move: PlayedMove;
   uci: string;
 }
+
+/** The help the player wants when they play on. */
+export interface Help {
+  /** `player`: they move for both Sides. `show`: the opponent's moves are pointed out. `play`: one of them is played too. */
+  opponent: "player" | "show" | "play";
+  /** `level`: as suits the player's Level. */
+  strength: "level" | "best";
+  /** Whether the best move is pointed out when the player is to move. */
+  showsOwn: boolean;
+}
+
+/** `complete`: after a Line, a Snapshot or an Exercise, and in an Opening. `turningPoints`: also for the Exercises made from them. */
+export type PlayOnHelp = Record<"complete" | "turningPoints", Help>;
 
 /** The opponent's move when the player plays on. */
 export interface OpponentMoves {
@@ -871,8 +886,6 @@ export interface EngineState {
   cores: number;
   /** What the player can choose between, the fewest first. Never empty. */
   steps: number[];
-  /** Whether the player wants it to play the opponent when they play on. It cannot unless it is installed. */
-  plays: boolean;
 }
 
 /** Why the Engine was not fetched. `file`: it was not the right file, or could not be stored. `waiting`: the wait is not over, or the Engine is in use. */
@@ -1037,8 +1050,6 @@ export const fetchEngine = (onProgress: (percent: number) => void) =>
 export const removeEngine = () => invoke<void>("remove_engine");
 /** How many cores a run may use. Counts from the next game of a run that goes on. */
 export const setEngineCores = (cores: number) => invoke<void>("set_engine_cores", { cores });
-/** Whether the Engine plays the opponent when the player plays on. */
-export const setEnginePlays = (plays: boolean) => invoke<void>("set_engine_plays", { plays });
 /** The Turning Points found so far. Asks no site and no Engine. */
 export const turningPoints = () => invoke<TurningPointsScreen>("turning_points");
 /** `false`, and nothing is stored, if the period makes no sense. */
@@ -1061,6 +1072,9 @@ export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");
 /** Plays `moves` from a position in FEN. They and `judges` are as for `exploreTurningPoint`. Nothing is stored. `null` if it or a move is not legal. */
 export const playOn = (start: string, moves: string[], judges: boolean) =>
   invoke<Explored | null>("play_on", { start, moves, judges });
+/** The help the player wants when they play on. */
+export const playOnHelp = () => invoke<PlayOnHelp>("play_on_help");
+export const setPlayOnHelp = (help: PlayOnHelp) => invoke<void>("set_play_on_help", { help });
 /** What the opponent considers after `moves` from a position in FEN. `null` if the game is over, or it or a move is not legal. */
 export const opponentMoves = (start: string, moves: string[]) =>
   invoke<OpponentMoves | null>("opponent_moves", { start, moves });

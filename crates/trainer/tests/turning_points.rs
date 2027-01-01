@@ -748,6 +748,10 @@ fn turning_points_are_kept_and_shown_with_the_newest_game_first() {
         (cost.played_uci.as_str(), cost.best_uci.as_str()),
         ("g8f6", "g7g6")
     );
+    // Black is to move, and can go on from there.
+    let (explored, _) =
+        trainer::play_on(&cost.play_on_from, std::slice::from_ref(&cost.played_uci)).unwrap();
+    assert_eq!(explored.steps[0].shown, cost.played);
     assert_eq!(cost.answer.as_ref().unwrap().san, "Qxf7#");
     assert_eq!(cost.best.san, "g6");
     assert_eq!((cost.before, cost.after), (Outlook::Even, Outlook::Losing));

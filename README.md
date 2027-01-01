@@ -141,9 +141,15 @@ The app comes with 20 exercises for each motif and level. On the page of each mo
 
 ### Playing on
 
-When a line, a snapshot or an exercise is complete, you can play on from there. If Stockfish is on your computer, it plays your opponent, and a bar beside the board tells who is ahead. Arrows show up to three moves it considers before it plays one. Without it, or with **Play against Stockfish** unticked, you move for both sides. Nothing you play is stored, or changes your result.
+You can play on from many positions: when a line, a snapshot or an exercise is complete, at a [turning point](#turning-points), and with **Play on from here** on the page of an opening and in the [opening tree](#opening-tree). Nothing you play is stored, or changes your result. If Stockfish is on your computer, a bar beside the board tells who is ahead, and you choose the help you want:
 
-To be a fair opponent, Stockfish only thinks briefly, and the app picks at random among its moves that are at most 1.5 pawns worse than the best for **Beginner**, 1 for **Improving** and half a pawn for **Experienced**. The limits are our own choices. Stockfish is fetched as described under [Turning points](#turning-points).
+- **Opponent**: **I move** lets you move for both sides. **Show** points out what your opponent would play, and moves nothing. **Show and play** also plays it.
+- **Strength**: **My level** considers up to three moves that suit your level. **Best moves** is Stockfish at full strength.
+- **Show the best move for me** points out Stockfish's move when it is your turn.
+
+**Back** takes back a move, or goes to your last turn when your opponent moves by itself. The app remembers your choices, with one set for turning points and one for all else. Without Stockfish, you move for both sides.
+
+At **My level**, Stockfish only thinks briefly, and the app picks at random among its moves that are at most 1.5 pawns worse than the best for **Beginner**, 1 for **Improving** and half a pawn for **Experienced**. The limits are our own choices. Stockfish is fetched as described under [Turning points](#turning-points).
 
 ### Turning points
 

@@ -11,9 +11,11 @@
   import { onDestroy, tick } from "svelte";
   import { fly } from "svelte/transition";
   import Board from "./Board.svelte";
+  import { fromOpening, type Start } from "./exploring.svelte";
   import { takeLostFocus } from "./focus";
   import LevelPicker from "./LevelPicker.svelte";
   import { numbered } from "./notation";
+  import PlayFrom from "./PlayFrom.svelte";
   import { stepSound, type Sound } from "./sound";
   import { text } from "./text";
   import { openingTree, type Level, type MoveNode, type OpeningSummary, type SquareMove } from "./trainer";
@@ -50,6 +52,8 @@
   /** The nodes where all moves are shown. */
   let unfolded = $state.raw<ReadonlySet<number>>(new Set());
   let area = $state<HTMLElement>();
+  /** Where the player plays on from, in the place of the page. */
+  let playingFrom = $state.raw<Start | null>(null);
   let areaWidth = $state(0);
   let leaving: ReturnType<typeof setTimeout> | undefined;
   /** Where the pointer was last. */
@@ -201,6 +205,7 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    if (playingFrom) return;
     if (!tree || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === "ArrowUp") go(tree[current].parent);
     else if (event.key === "ArrowDown") go(ranked(tree, current, level)[0]);
@@ -213,141 +218,155 @@
 
 <svelte:window {onkeydown} />
 
-<section>
-  <h1 class="visually-hidden" tabindex="-1" {@attach takeLostFocus}>{text.openingTree}</h1>
-  <header>
-    <button class="link" onclick={onall}><span aria-hidden="true">‹</span> {text.allOpenings}</button>
-    <div role="group" aria-label={text.side}>
-      {#each ["white", "black"] as const as name (name)}
-        <button aria-pressed={side === name} onclick={() => show(name)}>{text.sides[name]}</button>
-      {/each}
-    </div>
-    <LevelPicker {level} {onlevelchange} />
-  </header>
-  <div
-    class="tree"
-    role="group"
-    aria-label={text.moves}
-    bind:this={area}
-    bind:clientWidth={areaWidth}
-    {onpointermove}
-    onpointerleave={() => point(null)}
-    {onwheel}
-    onfocusin={({ target }) => (target as Element).matches(":focus-visible") && point(nodeAt(target))}
-    onfocusout={() => point(null)}
-  >
-    {#if tree && layout}
-      <!-- Moves do not slide from one Side to the other. -->
-      {#key tree}
-        <div class="canvas" style="width: {GUTTER + layout.width}px; height: {rowTop(layout.rows) - ROW + NODE_HEIGHT + EDGE}px">
-          <svg aria-hidden="true">
-            {#each layout.placed as { key, node, parent, x, parentX, step } (key)}
-              {#if parent !== null}
-                {const share = $derived(node === null ? 0 : (tree[node].shares[level] ?? 0))}
-                {const top = $derived(rowTop(step - 1) + NODE_HEIGHT)}
-                {const middle = $derived((top + rowTop(step)) / 2)}
-                <path
-                  class={{ chosen: node !== null && path.includes(node), unsure: node !== null && isUnsure(tree, node, step) }}
-                  stroke-width={2 + 7 * share}
-                  d="M{GUTTER + parentX} {top}C{GUTTER + parentX} {middle} {GUTTER + x} {middle} {GUTTER + x} {rowTop(step)}"
-                />
+{#if playingFrom}
+  <PlayFrom
+    start={playingFrom}
+    title={text.playOnFromHere}
+    backLabel={text.backToTree}
+    onback={() => (playingFrom = null)}
+    {onfail}
+    {onsound}
+  />
+{:else}
+  <section>
+    <h1 class="visually-hidden" tabindex="-1" {@attach takeLostFocus}>{text.openingTree}</h1>
+    <header>
+      <button class="link" onclick={onall}><span aria-hidden="true">‹</span> {text.allOpenings}</button>
+      <div role="group" aria-label={text.side}>
+        {#each ["white", "black"] as const as name (name)}
+          <button aria-pressed={side === name} onclick={() => show(name)}>{text.sides[name]}</button>
+        {/each}
+      </div>
+      <LevelPicker {level} {onlevelchange} />
+    </header>
+    <div
+      class="tree"
+      role="group"
+      aria-label={text.moves}
+      bind:this={area}
+      bind:clientWidth={areaWidth}
+      {onpointermove}
+      onpointerleave={() => point(null)}
+      {onwheel}
+      onfocusin={({ target }) => (target as Element).matches(":focus-visible") && point(nodeAt(target))}
+      onfocusout={() => point(null)}
+    >
+      {#if tree && layout}
+        <!-- Moves do not slide from one Side to the other. -->
+        {#key tree}
+          <div class="canvas" style="width: {GUTTER + layout.width}px; height: {rowTop(layout.rows) - ROW + NODE_HEIGHT + EDGE}px">
+            <svg aria-hidden="true">
+              {#each layout.placed as { key, node, parent, x, parentX, step } (key)}
+                {#if parent !== null}
+                  {const share = $derived(node === null ? 0 : (tree[node].shares[level] ?? 0))}
+                  {const top = $derived(rowTop(step - 1) + NODE_HEIGHT)}
+                  {const middle = $derived((top + rowTop(step)) / 2)}
+                  <path
+                    class={{ chosen: node !== null && path.includes(node), unsure: node !== null && isUnsure(tree, node, step) }}
+                    stroke-width={2 + 7 * share}
+                    d="M{GUTTER + parentX} {top}C{GUTTER + parentX} {middle} {GUTTER + x} {middle} {GUTTER + x} {rowTop(step)}"
+                  />
+                {/if}
+              {/each}
+            </svg>
+            {#each { length: layout.rows - 1 }, index}
+              <span class="turn" aria-hidden="true" style:top="{rowTop(index + 1)}px">
+                {index % 2 === 0 ? `${index / 2 + 1}.` : ""}
+                <span>{isOwn(index + 1) ? text.you : text.sides[side === "white" ? "black" : "white"]}</span>
+              </span>
+            {/each}
+            {#each layout.placed as { key, node, more, parent, x, parentX, step } (key)}
+              {const style = $derived(`left: ${GUTTER + x - NODE_WIDTH / 2}px; top: ${rowTop(step)}px; width: ${NODE_WIDTH}px; height: ${NODE_HEIGHT}px`)}
+              {#if node === null}
+                <button class="node more" {style} in:fly={{ x: parentX - x, y: -ROW, duration: SLIDE_MS }} onclick={(event) => unfold(parent!, event)}>
+                  {text.moreMoves(more)}
+                </button>
+              {:else}
+                {const { position, shares } = $derived(tree[node])}
+                {const share = $derived(shares[level])}
+                {const isChoice = $derived(parent !== null && isOwn(step) && tree[parent].children.length > 1)}
+                <button
+                  class={[
+                    "node",
+                    step === 0 ? "start" : step % 2 === 1 ? "white" : "black",
+                    { chosen: path.includes(node), current: node === current },
+                  ]}
+                  data-node={node}
+                  aria-current={node === current ? "step" : undefined}
+                  {style}
+                  in:fly={{ x: parentX - x, y: parent === null ? 0 : -ROW, duration: SLIDE_MS }}
+                  onclick={() => go(node)}
+                >
+                  <span class="move">
+                    {position.lastMove?.san ?? text.treeStart}
+                    {#if isChoice && share !== undefined}<span class="share">{percent(share)}</span>{/if}
+                  </span>
+                  {#if isChoice}
+                    <span class="under" title={leadsTo(tree[node])}>{leadsTo(tree[node])}</span>
+                  {:else if share !== undefined}
+                    <span class="under">{percent(share)}</span>
+                  {/if}
+                </button>
               {/if}
             {/each}
-          </svg>
-          {#each { length: layout.rows - 1 }, index}
-            <span class="turn" aria-hidden="true" style:top="{rowTop(index + 1)}px">
-              {index % 2 === 0 ? `${index / 2 + 1}.` : ""}
-              <span>{isOwn(index + 1) ? text.you : text.sides[side === "white" ? "black" : "white"]}</span>
-            </span>
-          {/each}
-          {#each layout.placed as { key, node, more, parent, x, parentX, step } (key)}
-            {const style = $derived(`left: ${GUTTER + x - NODE_WIDTH / 2}px; top: ${rowTop(step)}px; width: ${NODE_WIDTH}px; height: ${NODE_HEIGHT}px`)}
-            {#if node === null}
-              <button class="node more" {style} in:fly={{ x: parentX - x, y: -ROW, duration: SLIDE_MS }} onclick={(event) => unfold(parent!, event)}>
-                {text.moreMoves(more)}
-              </button>
-            {:else}
-              {const { position, shares } = $derived(tree[node])}
-              {const share = $derived(shares[level])}
-              {const isChoice = $derived(parent !== null && isOwn(step) && tree[parent].children.length > 1)}
-              <button
-                class={[
-                  "node",
-                  step === 0 ? "start" : step % 2 === 1 ? "white" : "black",
-                  { chosen: path.includes(node), current: node === current },
-                ]}
-                data-node={node}
-                aria-current={node === current ? "step" : undefined}
-                {style}
-                in:fly={{ x: parentX - x, y: parent === null ? 0 : -ROW, duration: SLIDE_MS }}
-                onclick={() => go(node)}
-              >
-                <span class="move">
-                  {position.lastMove?.san ?? text.treeStart}
-                  {#if isChoice && share !== undefined}<span class="share">{percent(share)}</span>{/if}
-                </span>
-                {#if isChoice}
-                  <span class="under" title={leadsTo(tree[node])}>{leadsTo(tree[node])}</span>
-                {:else if share !== undefined}
-                  <span class="under">{percent(share)}</span>
-                {/if}
-              </button>
-            {/if}
-          {/each}
-        </div>
-      {/key}
-    {/if}
-  </div>
-  {#if tree}
-    {const node = $derived(tree[shown])}
-    {const step = $derived(shownPath.length - 1)}
-    {const move = $derived(node.position.lastMove)}
-    {const reached = $derived(chance(tree, shownPath))}
-    <div class="beside">
-      <!-- The position before the move that is pointed at, with the move as an arrow. -->
-      <Board
-        position={pointed === null ? node.position : tree[node.parent!].position}
-        {side}
-        turn={path.length % 2 === 1 ? "white" : "black"}
-        arrows={pointed !== null && move ? [{ move, by: isOwn(step) ? "player" : "opponent" }] : []}
-        legalMoves={pointed === null ? node.children.map((child) => tree![child].position.lastMove!) : []}
-        onmove={pointed === null && node.children.length > 0 ? play : undefined}
-      />
-      <div class="details scrolls">
-        <!-- Not read out for each move that is pointed at. -->
-        <div aria-live={pointed === null ? "polite" : "off"}>
-          <h2>{move ? numbered(move.san, step) : text.start}</h2>
-          <p>{move?.explanation ?? text.treeStartHint}</p>
-          {#if Object.keys(node.shares).length > 0}
-            <table>
-              <caption>{text.howOften(step % 2 === 1 ? "white" : "black")}</caption>
-              <tbody>
-                {#each LEVELS as name (name)}
-                  {const share = $derived(node.shares[name])}
-                  <tr class={{ now: name === level }}>
-                    <th scope="row">{text.countedRatings[name]}</th>
-                    <td class="part"><span style:width="{100 * (share ?? 0)}%"></span></td>
-                    <td>{share === undefined ? "–" : percent(share)}</td>
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-          {/if}
-          {#if step > (side === "white" ? 1 : 0)}
-            <p class="muted">{reached === null ? text.chanceUnknown : text.chance(reached)}</p>
-          {/if}
-          {#if step > 0}
-            <p class="muted">{text.leadsTo(node.openings.length > MOST_NAMES ? [text.openingCount(node.openings.length)] : node.openings.map(nameOf))}</p>
-          {/if}
-        </div>
-        {#each openingsToOpen as id (id)}
-          <button class="primary" onclick={() => onopen(id, sansOf(tree!, path))}>{text.goToOpening(nameOf(id))}</button>
-        {/each}
-        <p class="muted keys">{text.treeKeysHint}</p>
-      </div>
+          </div>
+        {/key}
+      {/if}
     </div>
-  {/if}
-</section>
+    {#if tree}
+      {const node = $derived(tree[shown])}
+      {const step = $derived(shownPath.length - 1)}
+      {const move = $derived(node.position.lastMove)}
+      {const reached = $derived(chance(tree, shownPath))}
+      <div class="beside">
+        <!-- The position before the move that is pointed at, with the move as an arrow. -->
+        <Board
+          position={pointed === null ? node.position : tree[node.parent!].position}
+          {side}
+          turn={path.length % 2 === 1 ? "white" : "black"}
+          arrows={pointed !== null && move ? [{ move, by: isOwn(step) ? "player" : "opponent" }] : []}
+          legalMoves={pointed === null ? node.children.map((child) => tree![child].position.lastMove!) : []}
+          onmove={pointed === null && node.children.length > 0 ? play : undefined}
+        />
+        <div class="details scrolls">
+          <!-- Not read out for each move that is pointed at. -->
+          <div aria-live={pointed === null ? "polite" : "off"}>
+            <h2>{move ? numbered(move.san, step) : text.start}</h2>
+            <p>{move?.explanation ?? text.treeStartHint}</p>
+            {#if Object.keys(node.shares).length > 0}
+              <table>
+                <caption>{text.howOften(step % 2 === 1 ? "white" : "black")}</caption>
+                <tbody>
+                  {#each LEVELS as name (name)}
+                    {const share = $derived(node.shares[name])}
+                    <tr class={{ now: name === level }}>
+                      <th scope="row">{text.countedRatings[name]}</th>
+                      <td class="part"><span style:width="{100 * (share ?? 0)}%"></span></td>
+                      <td>{share === undefined ? "–" : percent(share)}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            {/if}
+            {#if step > (side === "white" ? 1 : 0)}
+              <p class="muted">{reached === null ? text.chanceUnknown : text.chance(reached)}</p>
+            {/if}
+            {#if step > 0}
+              <p class="muted">{text.leadsTo(node.openings.length > MOST_NAMES ? [text.openingCount(node.openings.length)] : node.openings.map(nameOf))}</p>
+            {/if}
+          </div>
+          {#each openingsToOpen as id (id)}
+            <button class="primary" onclick={() => onopen(id, sansOf(tree!, path))}>{text.goToOpening(nameOf(id))}</button>
+          {/each}
+          <button onclick={() => (playingFrom = fromOpening(path.map((at) => tree![at].position), side))}>
+            {text.playOnFromHere}
+          </button>
+          <p class="muted keys">{text.treeKeysHint}</p>
+        </div>
+      </div>
+    {/if}
+  </section>
+{/if}
 
 <style>
   section {

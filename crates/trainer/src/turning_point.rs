@@ -599,6 +599,8 @@ pub struct TurningPointView {
     pub gain: Option<Gain>,
     /// Before the player's move, with the opponent's last move.
     pub position: Position,
+    /// The same in FEN, as `play_on` takes it.
+    pub play_on_from: String,
     /// The move the player played.
     pub played: PlayedMove,
     /// The same, written as `e2e4`.
@@ -633,6 +635,7 @@ impl TurningPointView {
             missed: point.missed,
             gain: point.gain,
             position: Position::new(&scene.before, scene.opponent_move),
+            play_on_from: scene.before.to_string(),
             answer: first(&scene.after, &point.answer_line),
             best: first(&scene.before, &point.best_line)?,
             played: scene.played,

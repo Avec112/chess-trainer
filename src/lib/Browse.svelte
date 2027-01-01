@@ -2,11 +2,13 @@
   import { tick, untrack } from "svelte";
   import AddToFocus from "./AddToFocus.svelte";
   import Board from "./Board.svelte";
+  import { fromOpening, type Start } from "./exploring.svelte";
   import { takeLostFocus } from "./focus";
   import { games as fetched } from "./games.svelte";
   import LevelName from "./LevelName.svelte";
   import MoveTree from "./MoveTree.svelte";
   import { numbered } from "./notation";
+  import PlayFrom from "./PlayFrom.svelte";
   import type { SessionRequest } from "./Session.svelte";
   import { stepSound, type Sound } from "./sound";
   import { text } from "./text";
@@ -25,10 +27,11 @@
     onfocuschange: (change: () => Promise<unknown>) => void;
     /** Called when the player goes back to the page with all Openings. */
     onall: () => void;
+    onfail: (error: unknown) => void;
     onsound: (sound: Sound) => void;
   }
 
-  let { opening, guide, suits, lineIndex = $bindable(), startStep, onstart, focusChoices, onfocuschange, onall, onsound }: Props = $props();
+  let { opening, guide, suits, lineIndex = $bindable(), startStep, onstart, focusChoices, onfocuschange, onall, onfail, onsound }: Props = $props();
 
   // Starts at the Opening's typical position unless the player came from another one, also when the player comes back from a session.
   let step = $state(untrack(() => Math.min(startStep ?? opening.shows, opening.lines[lineIndex].path.length - 1)));
@@ -38,6 +41,8 @@
   const ROOM_FOR_GAMES = 800;
   let games = $state.raw<FromGames | null>(null);
   let controls = $state<HTMLElement>();
+  /** Where the player plays on from, in the place of the page. */
+  let playingFrom = $state.raw<Start | null>(null);
 
   const isFetching = $derived(fetched.progress !== null);
 
@@ -116,6 +121,7 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    if (playingFrom) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === "ArrowLeft") goToStep(step - 1);
     else if (event.key === "ArrowRight") goToStep(step + 1);
@@ -132,91 +138,107 @@
   <button class="link" onclick={() => open(address)}>{label}</button>
 {/snippet}
 
-<div><Board {position} side={opening.side} /></div>
-<section class="details browse scrolls">
-  <button class="link" onclick={onall}><span aria-hidden="true">‹</span> {text.allOpenings}</button>
-  <h1 tabindex="-1" {@attach takeLostFocus}>{opening.name} <span class="eco">{opening.eco}</span></h1>
-  {#if suits}<p class="suits"><LevelName level={suits} /></p>{/if}
-  <p class="description">{opening.description}</p>
-  {#if games && games.positions.length > 0}
-    <details class="games" open={window.innerHeight >= ROOM_FOR_GAMES}>
-      <summary>
-        {text.fromGames(games.positions.length)}
-        {#if games.lookedUpDaysAgo !== null}<span>· {text.gamesChecked(games.lookedUpDaysAgo)}</span>{/if}
-      </summary>
-      <ul>
-        {#each games.positions as left (left.position)}
-          <li>
-            <button aria-current={left.line === line.id && left.step === step} onclick={() => show(left)}>
-              <strong>{text.atMove(left.moveNumber, moveBefore(left))}</strong>
-              {text.playedInstead(left.played)} · {text.linePlays(left.lineMove)}
-              {#if !left.learned}<span>· {text.notLearnedYet}</span>{/if}
-            </button>
-          </li>
-        {/each}
-      </ul>
-      {#if games.positions.some(({ learned }) => learned)}
-        <button class="practice" onclick={() => onstart({ kind: "snapshotsFromGames", openingId: opening.id })}>
-          {text.practicePositions}
+{#if playingFrom}
+  <PlayFrom
+    start={playingFrom}
+    title={opening.name}
+    backLabel={text.backToOpening}
+    onback={() => (playingFrom = null)}
+    {onfail}
+    {onsound}
+  />
+{:else}
+  <div><Board {position} side={opening.side} /></div>
+  <section class="details browse scrolls">
+    <button class="link" onclick={onall}><span aria-hidden="true">‹</span> {text.allOpenings}</button>
+    <h1 tabindex="-1" {@attach takeLostFocus}>{opening.name} <span class="eco">{opening.eco}</span></h1>
+    {#if suits}<p class="suits"><LevelName level={suits} /></p>{/if}
+    <p class="description">{opening.description}</p>
+    {#if games && games.positions.length > 0}
+      <details class="games" open={window.innerHeight >= ROOM_FOR_GAMES}>
+        <summary>
+          {text.fromGames(games.positions.length)}
+          {#if games.lookedUpDaysAgo !== null}<span>· {text.gamesChecked(games.lookedUpDaysAgo)}</span>{/if}
+        </summary>
+        <ul>
+          {#each games.positions as left (left.position)}
+            <li>
+              <button aria-current={left.line === line.id && left.step === step} onclick={() => show(left)}>
+                <strong>{text.atMove(left.moveNumber, moveBefore(left))}</strong>
+                {text.playedInstead(left.played)} · {text.linePlays(left.lineMove)}
+                {#if !left.learned}<span>· {text.notLearnedYet}</span>{/if}
+              </button>
+            </li>
+          {/each}
+        </ul>
+        {#if games.positions.some(({ learned }) => learned)}
+          <button class="practice" onclick={() => onstart({ kind: "snapshotsFromGames", openingId: opening.id })}>
+            {text.practicePositions}
+          </button>
+        {/if}
+      </details>
+    {/if}
+    <details class="about">
+      <summary>{text.moreAbout}</summary>
+      {#if assessment}
+        <p>
+          {text.learningCurve}: {text.learningCurves[assessment.learningCurve]}. {text.suitedFor(assessment.ratings)}.
+          {@render link(text.assessedBy(assessment.author), assessment.page)}
+        </p>
+      {/if}
+      {#if opening.recommendations.length > 0}
+        <p class="sources">
+          {text.recommendedBy(opening.recommendedAs)}
+          {#each opening.recommendations as { source, page } (page)}{@render link(source, page)}{/each}
+        </p>
+      {/if}
+      <p>{@render link(text.readMore, opening.article)}</p>
+      {#if failedAddress}<p role="alert">{text.browserFailed(failedAddress)}</p>{/if}
+    </details>
+    <div class="explanation" aria-live="polite">
+      <h2>{position.lastMove ? numbered(position.lastMove.san, step) : text.start}</h2>
+      <p>{position.lastMove?.explanation ?? text.startHint}</p>
+    </div>
+    <div class="controls" bind:this={controls}>
+      <button onclick={() => goToStep(step - 1)} disabled={step === 0}>{text.back}</button>
+      <button onclick={() => goToStep(step + 1)} disabled={step === lastStep}>{text.forward}</button>
+      {#if progress?.learned}
+        <button
+          class={{ primary: !progress.hasRest }}
+          onclick={() => onstart({ kind: "practice", openingId: opening.id, lineId: line.id })}
+        >
+          {text.practice}
+        </button>
+        <button
+          class={{ primary: progress.hasRest }}
+          onclick={() => onstart({ kind: "learn", openingId: opening.id, lineId: line.id })}
+        >
+          {progress.hasRest ? text.learnRest : text.learnAgain}
+        </button>
+      {:else}
+        <button class="primary" onclick={() => onstart({ kind: "learn", openingId: opening.id, lineId: line.id })}>
+          {text.learn}
         </button>
       {/if}
-    </details>
-  {/if}
-  <details class="about">
-    <summary>{text.moreAbout}</summary>
-    {#if assessment}
-      <p>
-        {text.learningCurve}: {text.learningCurves[assessment.learningCurve]}. {text.suitedFor(assessment.ratings)}.
-        {@render link(text.assessedBy(assessment.author), assessment.page)}
-      </p>
-    {/if}
-    {#if opening.recommendations.length > 0}
-      <p class="sources">
-        {text.recommendedBy(opening.recommendedAs)}
-        {#each opening.recommendations as { source, page } (page)}{@render link(source, page)}{/each}
-      </p>
-    {/if}
-    <p>{@render link(text.readMore, opening.article)}</p>
-    {#if failedAddress}<p role="alert">{text.browserFailed(failedAddress)}</p>{/if}
-  </details>
-  <div class="explanation" aria-live="polite">
-    <h2>{position.lastMove ? numbered(position.lastMove.san, step) : text.start}</h2>
-    <p>{position.lastMove?.explanation ?? text.startHint}</p>
-  </div>
-  <div class="controls" bind:this={controls}>
-    <button onclick={() => goToStep(step - 1)} disabled={step === 0}>{text.back}</button>
-    <button onclick={() => goToStep(step + 1)} disabled={step === lastStep}>{text.forward}</button>
-    {#if progress?.learned}
-      <button
-        class={{ primary: !progress.hasRest }}
-        onclick={() => onstart({ kind: "practice", openingId: opening.id, lineId: line.id })}
-      >
-        {text.practice}
+      <button onclick={() => onstart({ kind: "practiceOpening", openingId: opening.id })}>
+        {text.practiceOpening}
       </button>
       <button
-        class={{ primary: progress.hasRest }}
-        onclick={() => onstart({ kind: "learn", openingId: opening.id, lineId: line.id })}
+        onclick={() => (playingFrom = fromOpening(line.path.slice(0, step + 1).map((at) => opening.tree[at].position), opening.side))}
       >
-        {progress.hasRest ? text.learnRest : text.learnAgain}
+        {text.playOnFromHere}
       </button>
-    {:else}
-      <button class="primary" onclick={() => onstart({ kind: "learn", openingId: opening.id, lineId: line.id })}>
-        {text.learn}
-      </button>
-    {/if}
-    <button onclick={() => onstart({ kind: "practiceOpening", openingId: opening.id })}>
-      {text.practiceOpening}
-    </button>
-    {#if guide.lines.some(({ learned }) => learned)}
-      <button onclick={() => onstart({ kind: "snapshots", openingId: opening.id })}>{text.snapshots}</button>
-    {/if}
-    <AddToFocus what={{ kind: "opening", id: opening.id, name: opening.name, side: opening.side }} choices={focusChoices} onchange={onfocuschange} />
-  </div>
-  <p class="muted keys">{text.lineCount(opening.lines.length, guide.suggestedLines)} {text.keysHint}</p>
-  <div class="tree scrolls" role="group" aria-label={text.moves}>
-    <MoveTree {opening} {guide} {line} current={node} onselect={goToNode} />
-  </div>
-</section>
+      {#if guide.lines.some(({ learned }) => learned)}
+        <button onclick={() => onstart({ kind: "snapshots", openingId: opening.id })}>{text.snapshots}</button>
+      {/if}
+      <AddToFocus what={{ kind: "opening", id: opening.id, name: opening.name, side: opening.side }} choices={focusChoices} onchange={onfocuschange} />
+    </div>
+    <p class="muted keys">{text.lineCount(opening.lines.length, guide.suggestedLines)} {text.keysHint}</p>
+    <div class="tree scrolls" role="group" aria-label={text.moves}>
+      <MoveTree {opening} {guide} {line} current={node} onselect={goToNode} />
+    </div>
+  </section>
+{/if}
 
 <style>
   /* When the window is low, the whole pane scrolls instead of hiding the tree. */

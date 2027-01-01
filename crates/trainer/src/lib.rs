@@ -74,7 +74,7 @@ pub use guidance::{Assessment, LearningCurve, Recommendation};
 pub use guide::{Guide, LineGuide, Reply};
 pub use names::opening_name;
 pub use opening_tree::MoveNode;
-pub use opponent::Considered;
+pub use opponent::{Considered, Help, OpponentHelp, PlayOnHelp, Strength};
 use pack::{FEW_UNSOLVED, Fetched, LastFetch};
 pub use pack::{NextPack, Pack};
 use plan::Plan;
@@ -639,14 +639,13 @@ impl Trainer {
         self.storage.set_engine_cores(cores)
     }
 
-    /// Whether the Engine plays the opponent when the player plays on. It does
-    /// until they say no, if it is on the computer.
-    pub fn engine_plays(&self) -> Result<bool, TrainerError> {
-        self.storage.engine_plays()
+    /// The help the player wants when they play on.
+    pub fn play_on_help(&self) -> Result<PlayOnHelp, TrainerError> {
+        self.storage.play_on_help()
     }
 
-    pub fn set_engine_plays(&mut self, plays: bool) -> Result<(), TrainerError> {
-        self.storage.set_engine_plays(plays)
+    pub fn set_play_on_help(&mut self, help: &PlayOnHelp) -> Result<(), TrainerError> {
+        self.storage.set_play_on_help(help)
     }
 
     /// A beginner is shown only the Turning Points that name what was there.

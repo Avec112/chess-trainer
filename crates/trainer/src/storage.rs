@@ -11,8 +11,8 @@ use rusqlite::{Connection, OptionalExtension, Row, TransactionBehavior, types::T
 
 use crate::{
     Account, AgainstE4, Amount, Ending, ExerciseKind, FetchedGame, FocusItem, Gain, GameResult,
-    Level, Look, Mode, Motif, PlannedDay, Score, Selection, Side, Site, Speed, TrainerError,
-    TurningPoint,
+    Help, Level, Look, Mode, Motif, OpponentHelp, PlannedDay, PlayOnHelp, Score, Selection, Side,
+    Site, Speed, Strength, TrainerError, TurningPoint,
     exercise::{Exercise, Standing},
     fetching::{FetchKind, Fetching, KeptMonth, Known, Taken, TakenMonth, is_over},
     pack::{Fetched, LastFetch},
@@ -363,6 +363,16 @@ const MIGRATIONS: &[&str] = &[
         time TEXT CHECK (time IS NULL OR time IS strftime('%H:%M', time))
      ) STRICT",
     "ALTER TABLE settings ADD COLUMN engine_plays INTEGER NOT NULL DEFAULT 1",
+    "ALTER TABLE settings DROP COLUMN engine_plays;
+     CREATE TABLE play_on_help (
+        place TEXT PRIMARY KEY,
+        opponent TEXT NOT NULL,
+        strength TEXT NOT NULL,
+        shows_own INTEGER NOT NULL
+     ) STRICT;
+     INSERT INTO play_on_help VALUES
+        ('complete', 'play', 'level', 0),
+        ('turning-points', 'show', 'best', 0)",
 ];
 
 pub(crate) struct Storage {
@@ -951,16 +961,43 @@ impl Storage {
         Ok(())
     }
 
-    pub(crate) fn engine_plays(&self) -> Result<bool, TrainerError> {
-        let plays = self
-            .connection
-            .query_row("SELECT engine_plays FROM settings", (), |row| row.get(0))?;
-        Ok(plays)
+    pub(crate) fn play_on_help(&self) -> Result<PlayOnHelp, TrainerError> {
+        let help = |place| {
+            self.connection.query_row(
+                "SELECT opponent, strength, shows_own FROM play_on_help WHERE place = ?1",
+                [place],
+                |row| {
+                    Ok(Help {
+                        opponent: read_name(
+                            row,
+                            0,
+                            "help with the opponent",
+                            OpponentHelp::from_name,
+                        )?,
+                        strength: read_name(row, 1, "strength", Strength::from_name)?,
+                        shows_own: row.get(2)?,
+                    })
+                },
+            )
+        };
+        Ok(PlayOnHelp {
+            complete: help("complete")?,
+            turning_points: help("turning-points")?,
+        })
     }
 
-    pub(crate) fn set_engine_plays(&self, plays: bool) -> Result<(), TrainerError> {
-        self.connection
-            .execute("UPDATE settings SET engine_plays = ?1", [plays])?;
+    pub(crate) fn set_play_on_help(&self, help: &PlayOnHelp) -> Result<(), TrainerError> {
+        let transaction = self.connection.unchecked_transaction()?;
+        for (place, help) in [
+            ("complete", help.complete),
+            ("turning-points", help.turning_points),
+        ] {
+            transaction.execute(
+                "UPDATE play_on_help SET opponent = ?2, strength = ?3, shows_own = ?4 WHERE place = ?1",
+                (place, help.opponent.name(), help.strength.name(), help.shows_own),
+            )?;
+        }
+        transaction.commit()?;
         Ok(())
     }
 
