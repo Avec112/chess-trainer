@@ -31,7 +31,7 @@
 
 ## Settled while planning
 
-- First guess of the strength: the Engine searches 50,000 positions for its 10 best moves. Those within 150 (Beginner), 100 (Improving) or 50 (Experienced) hundredths of a pawn of the best are possible. Three at random are shown, and one of the three is played. All limits are less than a piece. Every mate counts the same.
+- First guess of the strength: the Engine searches 50,000 positions for its 10 best moves. Those within 150 (Beginner), 100 (Improving) or 50 (Experienced) hundredths of a pawn of the best are possible. Three at random are shown, and one of the three is played. All limits are less than a piece. Of several mates, only the quickest is played.
 - The box is a setting with the other settings, ticked by default. It counts only where Stockfish is installed. This is a new migration.
 - The candidates are asked for before the judgement for the bar, so that the arrows do not wait for it.
 - Without Stockfish, the offer is folded under "Play against Stockfish", so that it does not fill the pane after every Line.
@@ -70,7 +70,7 @@ impl Trainer {
 - [ ] **Step 1: Tests that fail.** `tests/opponent.rs`, each over 200 choices with `Score`s made by hand:
   - `how_much_worse_follows_the_level`: lines at 0, -50, -100, -150 and -200. Played: exactly the first 2 for Experienced, 3 for Improving, 4 for Beginner. Never the last.
   - `at_most_three_are_considered`: five equal lines give three different moves, in the Engine's order, and each of the five is played at some time.
-  - `a_mate_is_not_let_go`: with `Mate(2)` and `Pawns(900)`, only the mate. With `Pawns(-900)` and `Mate(-3)`, never the mate.
+  - `a_mate_is_not_let_go`: with `Mate(1)`, `Mate(2)` and `Pawns(900)`, only the first. With `Pawns(-900)` and `Mate(-3)`, never the mate.
   - `it_moves_when_every_move_loses`: all `Mate(-1)` gives a move.
   - `an_illegal_line_is_left_out`; no legal line gives `None`.
   - `tests/play_on.rs`: a mate by White gives `white == Some(100)`, `Judging::Stored` and nothing unjudged. An ongoing position gives `Judging::NotAsked` and an `Unjudged` whose `judged` gives White's score also when Black is to move.

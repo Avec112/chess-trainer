@@ -2,7 +2,7 @@
 
 Part 2 of #45. Follows `2027-01-01-play-on-design.md`, which is built and in `main`. Terms follow `GLOSSARY.md`.
 
-**Status: approved by the owner on 2027-01-01. Not planned or built.** Next: the plan, then build it on a branch of its own. The owner tries it before it goes into `main`.
+**Status: approved by the owner on 2027-01-01. Built on the branch `play-against-engine`.** The owner tries it before it goes into `main`.
 
 ## Why
 

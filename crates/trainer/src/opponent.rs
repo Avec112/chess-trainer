@@ -2,6 +2,8 @@
 //! plays on. The opponent is about as weak as the player's Level: it plays moves
 //! that are somewhat worse than the best, but never gives a piece away.
 
+use std::collections::HashSet;
+
 use cozy_chess::Board;
 use fastrand::Rng;
 use serde::Serialize;
@@ -30,11 +32,12 @@ fn margin(level: Level) -> i32 {
     }
 }
 
-/// Every mate counts the same, and more than any number of pawns.
+/// A mate counts more than any number of pawns. A quicker one counts so much more
+/// that no slower one is played: otherwise the opponent could put it off forever.
 fn worth(score: Score) -> i32 {
     match score {
         Score::Pawns(hundredths) => hundredths.clamp(-50_000, 50_000),
-        Score::Mate(1..) => 100_000,
+        Score::Mate(moves @ 1..) => 200_000 - 1000 * moves.min(100),
         Score::Mate(_) => -100_000,
     }
 }
@@ -59,6 +62,9 @@ pub(crate) fn consider(
         .filter(|(worth, _)| *worth >= least)
         .map(|(_, considered)| considered)
         .collect();
+    // A pawn that can become a queen or a rook is one move on the board.
+    let mut seen = HashSet::new();
+    possible.retain(|it: &ExploredMove| seen.insert((it.shown.from.clone(), it.shown.to.clone())));
     while possible.len() > MOST_CONSIDERED {
         possible.remove(random.usize(..possible.len()));
     }

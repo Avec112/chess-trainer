@@ -72,9 +72,29 @@ fn at_most_three_are_considered() {
 }
 
 #[test]
-fn a_mate_is_not_let_go() {
-    let scores = [Score::Mate(2), Score::Mate(4), Score::Pawns(900)];
+fn the_quickest_mate_is_played() {
+    let scores = [
+        Score::Mate(1),
+        Score::Mate(1),
+        Score::Mate(2),
+        Score::Pawns(900),
+    ];
     assert_eq!(played(Level::Beginner, &scores), first(2));
+}
+
+#[test]
+fn a_pawn_becomes_the_best_piece_only() {
+    let start = trainer::play_on("8/4P1k1/8/8/8/3K4/8/8 w - - 0 1", &[]);
+    let start = start.unwrap().1.unwrap();
+    let line = |uci: &str, score| JudgedLine {
+        score: Score::Pawns(score),
+        moves: vec![uci.to_owned()],
+    };
+    let lines = [line("e7e8q", 487), line("e7e8r", 455), line("d3e4", 450)];
+    let mut trainer = trainer(Level::Beginner);
+    let considered = trainer.opponent_moves(&start, &lines).unwrap().unwrap();
+    let moves: Vec<_> = considered.moves.iter().map(|it| it.uci.as_str()).collect();
+    assert_eq!(moves, ["e7e8q", "d3e4"]);
 }
 
 #[test]
