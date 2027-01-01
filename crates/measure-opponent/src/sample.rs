@@ -50,20 +50,15 @@ pub fn sample(
         {
             let (picked, suited) = (&mut picked[level as usize], &mut suited[level as usize]);
             *suited += 1;
-            // Every game has the same chance, however many there are.
-            let place = if picked.len() < per_level {
-                picked.len()
-            } else {
-                random.usize(..*suited)
-            };
             let game = || Picked {
                 game: text.to_owned(),
                 index,
             };
-            if place == picked.len() {
+            // Every game has the same chance, however many there are.
+            if picked.len() < per_level {
                 picked.push(game());
-            } else if place < per_level {
-                picked[place] = game();
+            } else if let Some(picked) = picked.get_mut(random.usize(..*suited)) {
+                *picked = game();
             }
         }
         line.clear();

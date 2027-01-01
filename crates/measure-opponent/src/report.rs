@@ -29,10 +29,8 @@ pub struct Measured {
     pub loss: Average,
     /// Moves that lose at least 5, 10 and 20 points.
     pub loses: [Average; 3],
-    /// A piece is lost where most moves would have kept it.
-    pub gives_piece: Average,
-    /// A piece is not won or saved where only a few moves did it.
-    pub misses_piece: Average,
+    /// A piece is given away, or not won or saved.
+    pub loses_piece: Average,
     /// Of the moves where there is mate in one. `None` if there never is.
     pub misses_mate: Option<Average>,
     /// The opponent can mate at once, and another move prevents it.
@@ -103,21 +101,20 @@ pub fn measure(positions: &[&Judged], moves: &[Moves]) -> Measured {
     };
     // How much worse than the best, in hundredths of a pawn.
     let worse = |judged: &Judged, place| pawns(score(judged, 0)) - pawns(score(judged, place));
-    let most_keep = |judged: &Judged| worse(judged, judged.moves.len() / 2) < A_PIECE;
     let with_mate: Vec<_> = both()
         .filter(|(judged, _)| score(judged, 0) == Score::Mate(1))
         .map(|(judged, moves)| {
             let missed = moves
                 .iter()
                 .filter(|(place, _)| score(judged, *place) != Score::Mate(1));
-            100.0 * missed.map(|(_, chance)| chance).sum::<f64>()
+            // An empty sum of f64 is -0.
+            0.0 + 100.0 * missed.map(|(_, chance)| chance).sum::<f64>()
         })
         .collect();
     Measured {
         loss: average(&lost),
         loses: [5.0, 10.0, 20.0].map(|least| share(&|judged, place| lost(judged, place) >= least)),
-        gives_piece: share(&|judged, place| worse(judged, place) >= A_PIECE && most_keep(judged)),
-        misses_piece: share(&|judged, place| worse(judged, place) >= A_PIECE && !most_keep(judged)),
+        loses_piece: share(&|judged, place| worse(judged, place) >= A_PIECE),
         misses_mate: (!with_mate.is_empty()).then(|| self::average(with_mate.into_iter())),
         allows_mate: share(&|judged, place| {
             score(judged, place) == Score::Mate(-1) && score(judged, 0) != Score::Mate(-1)

@@ -77,6 +77,15 @@ fn a_part_is_kept_to_check_and_the_same_seed_gives_the_same() {
 }
 
 #[test]
+fn there_are_never_more_than_asked_for() {
+    let pgn = game("Rapid", 1200, 1200, "0:05:00").repeat(50);
+    for seed in 0..20 {
+        let found = sample(pgn.as_bytes(), 3, 2, &mut Rng::with_seed(seed)).unwrap();
+        assert_eq!(found.len(), 3, "{seed}");
+    }
+}
+
+#[test]
 fn castling_and_promotion_are_written_as_the_engine_writes_them() {
     let clock = "{ [%clk 0:05:00] }";
     let moves = "e4 e5 Nf3 Nf6 Bc4 Bc5 a3 a6 a4 a5 b3 b6 h3 h6 g3 g6 d3 d6 O-O";
@@ -129,9 +138,9 @@ fn what_players_lose_is_measured() {
     let positions = [
         // The best move.
         judged("e2e4", "e2e4:0 d2d4:0 a2a3:-300", "e2e4:0"),
-        // A piece is given away: most moves keep it.
+        // A piece is given away.
         judged("a2a3", "e2e4:0 d2d4:0 a2a3:-300", "e2e4:0"),
-        // One is missed: only one move wins it.
+        // One is not won.
         judged("a2a3", "e2e4:300 d2d4:0 a2a3:0", "e2e4:300"),
         // Mate in one is missed.
         judged("d2d4", "e2e4:#1 d2d4:900 a2a3:800", "e2e4:#1"),
@@ -141,8 +150,7 @@ fn what_players_lose_is_measured() {
     let positions: Vec<_> = positions.iter().collect();
     let moves: Vec<_> = positions.iter().map(|judged| played(judged)).collect();
     let players = measure(&positions, &moves);
-    assert_eq!(players.gives_piece.value, 20.0);
-    assert_eq!(players.misses_piece.value, 20.0);
+    assert_eq!(players.loses_piece.value, 40.0);
     assert_eq!(players.misses_mate.unwrap().value, 100.0);
     assert_eq!(players.allows_mate.value, 20.0);
     assert_eq!(players.same.value, 100.0);

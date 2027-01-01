@@ -131,9 +131,9 @@ fn report(judged: &[Judged]) {
         }
         println!("\n## {} ({} moves)\n", level.name(), positions.len());
         println!(
-            "| | Loss | ≥ 5 | ≥ 10 | ≥ 20 | Gives a piece | Misses a piece | Misses mate in 1 | Allows mate in 1 | Same move |"
+            "| | Loss | ≥ 5 | ≥ 10 | ≥ 20 | Loses a piece | Misses mate in 1 | Allows mate in 1 | Same move |"
         );
-        println!("|---|---|---|---|---|---|---|---|---|---|");
+        println!("|---|---|---|---|---|---|---|---|---|");
         let row = |name, plays: &mut dyn FnMut(&Judged) -> Moves| {
             let moves: Vec<_> = positions.iter().map(|judged| plays(judged)).collect();
             println!("| {name} |{}", cells(&measure(&positions, &moves)));
@@ -151,8 +151,7 @@ fn cells(measured: &Measured) -> String {
     let Measured {
         loss,
         loses: [five, ten, twenty],
-        gives_piece,
-        misses_piece,
+        loses_piece,
         misses_mate,
         allows_mate,
         same,
@@ -162,8 +161,7 @@ fn cells(measured: &Measured) -> String {
         Some(five),
         Some(ten),
         Some(twenty),
-        Some(gives_piece),
-        Some(misses_piece),
+        Some(loses_piece),
         misses_mate,
         Some(allows_mate),
         Some(same),
