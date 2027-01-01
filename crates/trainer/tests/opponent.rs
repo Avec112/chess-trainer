@@ -142,3 +142,54 @@ fn an_illegal_line_is_left_out() {
     assert_eq!(considered.moves.len(), 1);
     assert_eq!(considered.moves[0].shown.san, "e4");
 }
+
+fn chances(all: &[(&str, f64)]) -> Vec<(String, f64)> {
+    all.iter()
+        .map(|&(uci, chance)| (uci.to_owned(), chance))
+        .collect()
+}
+
+#[test]
+fn people_are_followed_by_how_likely_they_are_to_play_a_move() {
+    let (mut trainer, start) = (trainer(Level::Beginner), start());
+    let all = chances(&[
+        ("g2g4", 0.02),
+        ("e2e4", 0.5),
+        ("g1f3", 0.1),
+        ("d2d4", 0.3),
+        ("c2c4", 0.08),
+        // Not legal.
+        ("e2e5", 0.9),
+    ]);
+    let mut times = [0; 5];
+    let order = ["e2e4", "d2d4", "g1f3", "c2c4", "g2g4"];
+    for _ in 0..CHOICES {
+        let considered = trainer.opponent_moves_like_people(&start, &all).unwrap();
+        let shown: Vec<_> = considered.moves.iter().map(|it| it.uci.as_str()).collect();
+        let played = shown[considered.plays];
+        times[order.iter().position(|uci| *uci == played).unwrap()] += 1;
+        // The most likely, and the one that is played.
+        let expected = match played {
+            "e2e4" | "d2d4" | "g1f3" => vec!["e2e4", "d2d4", "g1f3"],
+            other => vec!["e2e4", "d2d4", other],
+        };
+        assert_eq!(shown, expected);
+    }
+    let expected = [50.0, 30.0, 10.0, 8.0, 2.0];
+    for (times, expected) in times.into_iter().zip(expected) {
+        let percent = f64::from(times) * 100.0 / CHOICES as f64;
+        assert!((percent - expected).abs() < 4.0, "{percent} {expected}");
+    }
+}
+
+#[test]
+fn what_people_hardly_play_is_not_shown() {
+    let (mut trainer, start) = (trainer(Level::Beginner), start());
+    let all = chances(&[("e2e4", 1.0), ("d2d4", 0.04), ("a2a3", 0.0)]);
+    let only = |considered: trainer::Considered| considered.moves.len() == 1;
+    let choices = (0..50).map(|_| trainer.opponent_moves_like_people(&start, &all).unwrap());
+    assert!(choices.filter(|it| it.plays == 0).any(only));
+    for none in [chances(&[]), chances(&[("e2e5", 1.0)])] {
+        assert_eq!(trainer.opponent_moves_like_people(&start, &none), None);
+    }
+}

@@ -1,0 +1,11 @@
+[package]
+name = "maia"
+description = "Runs the chess model Maia-3, which tells what people would play"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+# MIT. Do not switch to shakmaty: it is GPL-3.0, which conflicts with our licence.
+cozy-chess = "0.3.4"

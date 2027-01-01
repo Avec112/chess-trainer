@@ -109,7 +109,7 @@ The chess program Stockfish, which the player may download from inside the app. 
 _Avoid_: Computer, AI, analysis
 
 **Opponent**:
-Who the player meets when they play on from a position: after a **Line**, a **Snapshot** or an **Exercise**, at a **Turning Point**, or from an **Opening**. The player chooses whether the app shows its moves, plays them too, or leaves them to the player. It plays the best moves of the **Engine**, or moves that suit the player's **Level**, which may be somewhat worse. Nothing that is played is stored.
+Who the player meets when they play on from a position: after a **Line**, a **Snapshot** or an **Exercise**, at a **Turning Point**, or from an **Opening**. The player chooses whether the app shows its moves, plays them too, or leaves them to the player. It plays the best moves of the **Engine**, or moves that suit the player's **Level**: what people at that **Level** would play, mistakes included, if the player has downloaded Maia-3, and otherwise moves of the **Engine** that may be somewhat worse. Nothing that is played is stored.
 _Avoid_: Bot, computer
 
 **Turning Point**:

@@ -82,6 +82,8 @@ pub struct NextPack {
 pub(crate) enum Fetched {
     Pack,
     Engine,
+    /// Maia-3, which plays like people.
+    Maia,
 }
 
 impl Fetched {
@@ -90,11 +92,12 @@ impl Fetched {
         match self {
             Self::Pack => "pack",
             Self::Engine => "engine",
+            Self::Maia => "maia",
         }
     }
 }
 
-/// The last time the player fetched a Pack, or the Engine.
+/// The last time the player fetched a Pack, the Engine or Maia.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct LastFetch {
     pub(crate) asked_at: Timestamp,

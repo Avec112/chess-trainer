@@ -373,6 +373,8 @@ const MIGRATIONS: &[&str] = &[
      INSERT INTO play_on_help VALUES
         ('complete', 'play', 'level', 0),
         ('turning-points', 'show', 'best', 0)",
+    "ALTER TABLE settings ADD COLUMN maia_asked_at TEXT;
+     ALTER TABLE settings ADD COLUMN maia_failures INTEGER NOT NULL DEFAULT 0",
 ];
 
 pub(crate) struct Storage {

@@ -149,7 +149,9 @@ You can play on from many positions: when a line, a snapshot or an exercise is c
 
 **Back** takes back a move, or goes to your last turn when your opponent moves by itself. The app remembers your choices, with one set for turning points and one for all else. Without Stockfish, you move for both sides.
 
-At **My level**, Stockfish only thinks briefly, and the app picks at random, good moves far more often than bad ones, among its moves that are at most 1.5 pawns worse than the best for **Beginner**, 1 for **Improving** and half a pawn for **Experienced**. The limits are our own choices. Stockfish is fetched as described under [Turning points](#turning-points).
+At **My level**, your opponent can play like people do. Choose **Meet an opponent that plays like people**, or **Download Maia-3** under **Settings**, and your computer fetches the model [Maia-3](https://maiachess.com/), about 21 MB, from [its makers' page](https://huggingface.co/UofTCSSLab/Maia3-5M) on Hugging Face, which sees your IP address. It is not part of the app. The app throws away a file that is not the one it knows, and there is a wait between downloads as for Stockfish. Maia-3 has learned from games on Lichess, and your opponent then plays each move as often as people at your level would, with their mistakes: it gives pieces away and misses mates. We [measured](docs/research/2027-01-01-measured-opponent.md) that its mistakes are about as many and as large as those of real players at each level. It needs Stockfish too.
+
+Without Maia-3, your opponent seldom makes a mistake. Stockfish only thinks briefly, and the app picks at random, good moves far more often than bad ones, among its moves that are at most 1.5 pawns worse than the best for **Beginner**, 1 for **Improving** and half a pawn for **Experienced**. The limits are our own choices. Stockfish is fetched as described under [Turning points](#turning-points).
 
 ### Turning points
 
@@ -192,6 +194,7 @@ npm test              # test the formats of dates, times and numbers, and the we
 - `content`: the openings, the starter course, how often moves are played, and the exercises, as readable text files built into the app
 - `crates/count-moves`: the tool that [counts how often moves are played](#counting-moves), not part of the app
 - `crates/make-packs`: the tool that [makes packs of exercises](#making-packs-of-exercises), not part of the app
+- `crates/maia`: runs Maia-3, which tells what people would play
 - `crates/measure-opponent`: the tool that [measures the opponent](#measuring-the-opponent), not part of the app
 - `src`: the Svelte UI
 - `src-tauri`: the desktop shell connecting the two, which also updates the app
@@ -312,3 +315,5 @@ Opening names and ECO codes come from [lichess-org/chess-openings](https://githu
 How often moves are played is counted in rated games from the [Lichess database](https://database.lichess.org/) (CC0). The exercises come from its puzzles (CC0).
 
 [Stockfish](https://github.com/official-stockfish/Stockfish) is licensed under the GPL-3.0. It is not built into the app, and the app does not include or pass on a copy: the player's computer fetches it from the Stockfish project on request, and the app runs it as a program of its own.
+
+[Maia-3](https://github.com/CSSLab/maia3) is made by the Computational Social Science Lab at the University of Toronto. Its code is licensed under the AGPL-3.0 and is not used in the app. The model page does not state a licence for the model. The app does not include or pass on a copy: the player's computer fetches it from its makers' page on request.

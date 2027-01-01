@@ -47,7 +47,22 @@ pub struct EngineFile {
     program: &'static str,
 }
 
+/// A file to fetch, which the app knows in advance.
+pub struct Remote {
+    pub address: String,
+    pub bytes: u64,
+    pub sha256: &'static str,
+}
+
 impl EngineFile {
+    fn remote(&self) -> Remote {
+        Remote {
+            address: format!("{RELEASES}/{TAG}/{}", self.name),
+            bytes: self.bytes,
+            sha256: self.sha256,
+        }
+    }
+
     /// For telling the player how much there is to fetch.
     pub fn megabytes(&self) -> u64 {
         self.bytes / 1_000_000
@@ -59,7 +74,7 @@ impl EngineFile {
 #[serde(rename_all = "kebab-case")]
 pub enum EngineFailure {
     NoConnection,
-    /// GitHub answered with something else than a file.
+    /// The site answered with something else than a file.
     Site,
     /// The file was not the one the app knows, or it could not be stored or
     /// unpacked.
@@ -142,21 +157,25 @@ pub async fn fetch_engine(
     if !with_trainer(&trainer, |trainer| trainer.start_engine_fetch())? {
         return Ok(Some(EngineFailure::Waiting));
     }
+    match fetch(&client, file, &folder, percent(on_progress)).await {
+        Ok(_) => {
+            with_trainer(&trainer, |trainer| trainer.engine_fetched())?;
+            Ok(None)
+        }
+        Err(failure) => Ok(Some(failure)),
+    }
+}
+
+/// Reports each percentage once, from the bytes that have come and the total.
+pub fn percent(on_progress: Channel<u64>) -> impl FnMut(u64, u64) {
     let mut reported = None;
-    let on_progress = |bytes, total: u64| {
+    move |bytes, total| {
         let percent = bytes * 100 / total.max(1);
         if reported != Some(percent) {
             reported = Some(percent);
             // The fetch goes on even if its progress cannot be shown.
             let _ = on_progress.send(percent);
         }
-    };
-    match fetch(&client, file, &folder, on_progress).await {
-        Ok(_) => {
-            with_trainer(&trainer, |trainer| trainer.engine_fetched())?;
-            Ok(None)
-        }
-        Err(failure) => Ok(Some(failure)),
     }
 }
 
@@ -257,7 +276,7 @@ pub async fn fetch(
     fs::create_dir_all(folder).map_err(unusable)?;
     let archive = folder.join(ARCHIVE);
     let program = async {
-        download(client, &file, &archive, on_progress).await?;
+        download(client, &file.remote(), &archive, on_progress).await?;
         let (archive, folder) = (archive.clone(), folder.to_owned());
         // Takes a second or two, which nothing else here should wait for.
         spawn_blocking(move || unpack(&archive, &file, &folder))
@@ -270,17 +289,23 @@ pub async fn fetch(
     program
 }
 
-async fn download(
+/// Fetches the file to `archive`, and checks it. What is there is of no use if
+/// this fails.
+pub async fn download(
     client: &Client,
-    file: &EngineFile,
+    file: &Remote,
     archive: &Path,
     mut on_progress: impl FnMut(u64, u64),
 ) -> Result<(), EngineFailure> {
-    let address = format!("{RELEASES}/{TAG}/{}", file.name);
-    let mut response = client.get(address).send().await.map_err(no_connection)?;
+    let mut response = client
+        .get(&file.address)
+        .send()
+        .await
+        .map_err(no_connection)?;
     if response.status() != StatusCode::OK {
         eprintln!(
-            "could not fetch the engine: GitHub answered {}",
+            "could not fetch {}: the site answered {}",
+            file.address,
             response.status()
         );
         return Err(EngineFailure::Site);
@@ -294,14 +319,14 @@ async fn download(
 
 /// The file while it arrives: stored and checked piece by piece.
 struct Arriving<'a> {
-    file: &'a EngineFile,
+    file: &'a Remote,
     archive: File,
     checksum: Context,
     bytes: u64,
 }
 
 impl<'a> Arriving<'a> {
-    fn to(archive: &Path, file: &'a EngineFile) -> io::Result<Self> {
+    fn to(archive: &Path, file: &'a Remote) -> io::Result<Self> {
         Ok(Self {
             file,
             archive: File::create(archive)?,
@@ -372,12 +397,12 @@ fn write_program(archive: &Path, file: &EngineFile, to: &Path) -> io::Result<()>
 }
 
 fn no_connection(error: reqwest::Error) -> EngineFailure {
-    eprintln!("could not fetch the engine: {error}");
+    eprintln!("could not fetch a file: {error}");
     EngineFailure::NoConnection
 }
 
-fn unusable(reason: impl Display) -> EngineFailure {
-    eprintln!("the engine could not be used: {reason}");
+pub fn unusable(reason: impl Display) -> EngineFailure {
+    eprintln!("the file could not be used: {reason}");
     EngineFailure::Unusable
 }
 
@@ -515,7 +540,7 @@ mod tests {
     #[test]
     fn a_file_is_only_kept_if_it_is_the_one_the_app_knows() {
         let content = tar_gz(&FILES);
-        let file = file("a.tar.gz", &content);
+        let file = file("a.tar.gz", &content).remote();
         let folder = tempfile::tempdir().unwrap();
         let arrive = |pieces: &[&[u8]]| {
             let mut arriving = Arriving::to(&folder.path().join(ARCHIVE), &file).unwrap();

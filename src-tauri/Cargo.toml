@@ -13,6 +13,7 @@ tauri-build = { version = "2", features = [] }
 # Already brought by the updater.
 flate2 = "1"
 jiff = "0.2"
+maia = { path = "../crates/maia" }
 # The same HTTP and TLS as tauri-plugin-updater, so neither is included twice.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
 # The one rustls uses.

@@ -58,6 +58,6 @@ Measured on 2027-01-01 with `crates/measure-opponent`. It answers "Next: measure
 
 ## Maia-3 in the app
 
-- **Without Python: yes, in principle.** Converted to ONNX it is 21 MB, gives the same chances (within 0.00001 in 300 positions), and takes about 5 ms for a move on this computer. It needs a runtime, such as ONNX Runtime. That was tried on Linux only, from Python.
+- **Without Python: yes, in principle.** Converted to ONNX it is 21 MB, gives the same chances (within 0.00001 in 300 positions), and takes about 5 ms for a move on this computer. It needs a runtime, such as ONNX Runtime. That was tried on Linux only, from Python. The app runs it with its own code instead: the same chances within 0.00001 in 1000 positions, about 35 ms for a move.
 - **Licence: open.** The code is AGPL-3.0. Neither the repository nor the model page states a licence for the weights. At least five people have asked since (issues 8, 11, 12 and 28 in CSSLab/maia3), also about paid apps, with no answer by 2027-01-01.
 - Stockfish still judges the position, as now.

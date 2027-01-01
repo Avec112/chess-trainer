@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/count-moves", "crates/make-packs", "crates/measure-opponent", "crates/trainer", "src-tauri"]
+members = ["crates/count-moves", "crates/maia", "crates/make-packs", "crates/measure-opponent", "crates/trainer", "src-tauri"]
 resolver = "3"
 
 [workspace.package]
@@ -13,6 +13,13 @@ codegen-units = 1
 lto = true
 opt-level = "s"
 strip = true
+
+# It multiplies for most of a second when it is built to be small.
+[profile.release.package.maia]
+opt-level = 3
+
+[profile.dev.package.maia]
+opt-level = 3
 
 # Some tests go through every Line, which takes minutes without this.
 [profile.dev.package.trainer]

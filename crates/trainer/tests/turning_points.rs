@@ -1733,6 +1733,12 @@ fn the_player_waits_between_fetches_of_the_engine_as_for_packs() {
     // Packs have a wait of their own.
     let screen = trainer.exercises_screen().unwrap();
     assert_eq!(screen.fetch_opens_in_minutes, None);
+    // So has Maia-3.
+    assert_eq!(trainer.maia_fetch_opens_in_minutes().unwrap(), None);
+    assert!(trainer.start_maia_fetch().unwrap());
+    assert!(!trainer.start_maia_fetch().unwrap());
+    trainer.maia_fetched().unwrap();
+    assert_eq!(trainer.maia_fetch_opens_in_minutes().unwrap(), Some(10));
     calendar.advance_minutes(10);
     assert!(trainer.start_engine_fetch().unwrap());
     assert_eq!(wait(&trainer), Some(10));

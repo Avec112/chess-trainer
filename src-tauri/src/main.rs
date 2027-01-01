@@ -6,6 +6,7 @@ mod check_times;
 mod chess_com;
 mod engine;
 mod games;
+mod maia;
 mod packs;
 mod play_on;
 mod region;
@@ -34,7 +35,7 @@ type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
 
 /// The pages that the texts in the UI link to. It cannot open any others, except
 /// those of an Opening.
-const PAGES: [&str; 12] = [
+const PAGES: [&str; 14] = [
     "https://www.gutenberg.org/ebooks/33870",
     "https://www.chess.com/article/view/the-principles-of-the-opening",
     "https://www.chess.com/article/view/chess-endgames",
@@ -47,6 +48,8 @@ const PAGES: [&str; 12] = [
     "https://polyformproject.org/licenses/noncommercial/1.0.0",
     "https://stockfishchess.org/",
     "https://github.com/official-stockfish/Stockfish",
+    "https://maiachess.com/",
+    "https://huggingface.co/UofTCSSLab/Maia3-5M",
 ];
 
 /// Why an action failed. The UI turns this into text for the player.
@@ -388,6 +391,8 @@ fn main() {
         .manage(sites::Sites::default())
         .manage(stockfish::EngineUse::default())
         .manage(engine::KeptEngine::default())
+        .manage(maia::MaiaUse::default())
+        .manage(maia::KeptMaia::default())
         .manage(updates::Updates::default())
         .setup(|app| {
             let package = app.package_info();
@@ -474,6 +479,9 @@ fn main() {
             stockfish::set_engine_cores,
             stockfish::fetch_engine,
             stockfish::remove_engine,
+            maia::maia,
+            maia::fetch_maia,
+            maia::remove_maia,
             turning_points::turning_points,
             turning_points::set_selection,
             turning_points::go_through_games,

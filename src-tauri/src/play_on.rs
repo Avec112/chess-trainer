@@ -1,13 +1,15 @@
 //! Playing on where a Line, a Snapshot or an Exercise is complete: the Engine
 //! judges the position for the bar, and finds the moves that the Trainer chooses
-//! the opponent's from. Nothing of it is stored.
+//! the opponent's from. At the player's Level they come from Maia-3 if it is on
+//! the computer. Nothing of it is stored.
 
 use serde::Serialize;
 use tauri::{AppHandle, State};
 use trainer::{Care, Considered, Explored, Judging, PlayOnHelp};
 
 use crate::{
-    Failure, SharedTrainer, stockfish::EngineUse, turning_points::judge_unless_in_use, with_trainer,
+    Failure, SharedTrainer, maia, stockfish::EngineUse, turning_points::judge_unless_in_use,
+    with_trainer,
 };
 
 /// The moves the opponent considers, or why there are none.
@@ -68,6 +70,15 @@ pub async fn opponent_moves(
     let Some((_, Some(unjudged))) = trainer::play_on(&start, &moves) else {
         return Ok(None);
     };
+    let rating = with_trainer(&trainer, |trainer| trainer.maia_rating())?;
+    if let Some(chances) = maia::chances(&app, unjudged.position(), rating).await? {
+        let considered = with_trainer(&trainer, |trainer| {
+            Ok(trainer.opponent_moves_like_people(&unjudged, &chances))
+        })?;
+        if considered.is_some() {
+            return Ok(Some(OpponentMoves::new(Ok(considered))));
+        }
+    }
     let answer = match judge_unless_in_use(&app, &engine_use, &unjudged, Care::Shallow).await? {
         Ok(lines) => Ok(with_trainer(&trainer, |trainer| {
             trainer.opponent_moves(&unjudged, &lines)

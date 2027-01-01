@@ -1,5 +1,6 @@
 /**
  * The Engine: whether the player has it, the fetch of it, and its run through their games.
+ * Also Maia-3, which is fetched in the same way.
  * Shared, so that Settings and the page with Turning Points cannot start two fetches,
  * and both go on when the player leaves the page.
  */
@@ -15,6 +16,12 @@ export const engine = $state<{
   /** How far the fetch has come. `null` when there is none. */
   percent: number | null;
   /** What went wrong in the last fetch. */
+  failure: trainer.EngineFailure | null;
+}>({ state: null, percent: null, failure: null });
+
+export const maia = $state<{
+  state: trainer.MaiaState | null;
+  percent: number | null;
   failure: trainer.EngineFailure | null;
 }>({ state: null, percent: null, failure: null });
 
@@ -51,6 +58,38 @@ export async function fetchEngine(onfail: OnFail) {
   }
   engine.percent = null;
   await refreshEngine(onfail);
+}
+
+export async function refreshMaia(onfail: OnFail) {
+  try {
+    maia.state = await trainer.maia();
+  } catch (error) {
+    onfail(error);
+  }
+}
+
+export async function fetchMaia(onfail: OnFail) {
+  if (maia.percent !== null) return;
+  maia.percent = 0;
+  maia.failure = null;
+  try {
+    maia.failure = await trainer.fetchMaia((percent) => {
+      maia.percent = percent;
+    });
+  } catch (error) {
+    onfail(error);
+  }
+  maia.percent = null;
+  await refreshMaia(onfail);
+}
+
+export async function removeMaia(onfail: OnFail) {
+  try {
+    await trainer.removeMaia();
+  } catch (error) {
+    onfail(error);
+  }
+  await refreshMaia(onfail);
 }
 
 export async function removeEngine(onfail: OnFail) {

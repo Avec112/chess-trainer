@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { maia, refreshMaia } from "./engine.svelte";
+  import EngineDownload from "./EngineDownload.svelte";
   import { takeLostFocus } from "./focus";
   import { changeHelp, help } from "./help.svelte";
   import { text } from "./text";
@@ -13,6 +15,15 @@
   }
 
   let { place, takesFocus = false, onfail }: Props = $props();
+
+  // svelte-ignore state_referenced_locally
+  refreshMaia(onfail);
+
+  /** Whether Maia-3 was offered here. Then its switch takes over the focus from the button that fetched it. */
+  let wasOffered = $state(false);
+  $effect(() => {
+    if (maia.state?.installed === false) wasOffered = true;
+  });
 
   const chosen = $derived(help.chosen[place]);
   const change = (part: Partial<Help>) => changeHelp(place, part, onfail);
@@ -36,7 +47,15 @@
     {/each}
   </div>
   <span id="strength">{text.strength}</span>
-  <div class="switch" role="group" aria-labelledby="strength">
+  <div
+    class="switch"
+    role="group"
+    aria-labelledby="strength"
+    tabindex="-1"
+    {@attach (group) => {
+      if (wasOffered && maia.state?.installed) takeLostFocus(group);
+    }}
+  >
     {#each entries(text.strengths) as [strength, name] (strength)}
       <!-- Not disabled, so it keeps the focus. It says nothing when the player moves for both. -->
       <button
@@ -52,6 +71,12 @@
     <input type="checkbox" bind:checked={() => chosen.showsOwn, (showsOwn) => change({ showsOwn })} />
     {text.showOwnMove}
   </label>
+  {#if maia.state?.installed === false && chosen.strength === "level" && chosen.opponent !== "player"}
+    <details>
+      <summary>{text.playLikePeople}</summary>
+      <EngineDownload program="maia" {onfail} />
+    </details>
+  {/if}
 </div>
 
 <style>
@@ -82,6 +107,18 @@
     padding: 4px 8px;
     font-size: 13px;
     line-height: 18px;
+  }
+
+  details {
+    grid-column: 1 / -1;
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  details[open] summary {
+    margin-bottom: 8px;
   }
 
   label {

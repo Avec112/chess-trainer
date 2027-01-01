@@ -2,7 +2,7 @@
   import { getVersion } from "@tauri-apps/api/app";
   import Accounts from "./Accounts.svelte";
   import Board from "./Board.svelte";
-  import { engine, refreshEngine, removeEngine, run } from "./engine.svelte";
+  import { engine, maia, refreshEngine, refreshMaia, removeEngine, removeMaia, run } from "./engine.svelte";
   import EngineCores from "./EngineCores.svelte";
   import EngineDownload from "./EngineDownload.svelte";
   import { takeLostFocus } from "./focus";
@@ -68,6 +68,7 @@
 
   getVersion().then((current) => (version = current), console.error);
   refreshEngine((error) => onfail(error));
+  refreshMaia((error) => onfail(error));
 
   function askToReset() {
     wasReset = false;
@@ -237,6 +238,21 @@
             <button aria-disabled={run.progress !== null} onclick={() => run.progress || engineConfirmation.showModal()}>{text.removeEngine}</button>
           {:else}
             <EngineDownload {onfail} />
+          {/if}
+        {/if}
+      </div>
+      <div class="box">
+        <h2>{text.maia}</h2>
+        <p>{text.maiaHint}</p>
+        {#if maia.state}
+          {#key maia.state.installed}
+            <p tabindex="-1" {@attach takeLostFocus}>{maia.state.installed ? text.maiaInstalled : text.maiaNotInstalled}</p>
+          {/key}
+          {#if maia.state.installed}
+            <!-- It is small, and fetched again in a moment, so nothing is asked first. -->
+            <button onclick={() => removeMaia(onfail)}>{text.removeMaia}</button>
+          {:else}
+            <EngineDownload program="maia" {onfail} />
           {/if}
         {/if}
       </div>

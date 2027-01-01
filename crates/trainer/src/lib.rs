@@ -1093,6 +1093,21 @@ impl Trainer {
         ))
     }
 
+    /// The rating that makes Maia-3 err as players at the player's Level do.
+    pub fn maia_rating(&self) -> Result<u32, TrainerError> {
+        Ok(opponent::maia_rating(self.level()?))
+    }
+
+    /// The same as `opponent_moves`, from how likely people are to play each move.
+    /// `None` if none of them is legal.
+    pub fn opponent_moves_like_people(
+        &mut self,
+        unjudged: &Unjudged,
+        chances: &[(String, f64)],
+    ) -> Option<Considered> {
+        opponent::consider_like_people(unjudged, chances, &mut self.random)
+    }
+
     /// Counts how games relate to the Openings. Games that cannot be read are
     /// left out.
     pub fn count_games<'a>(&self, games: impl IntoIterator<Item = Game<'a>>) -> GameCounts {
@@ -1820,6 +1835,23 @@ impl Trainer {
     /// as for Packs, but apart from theirs.
     pub fn engine_fetch_opens_in_minutes(&self) -> Result<Option<u32>, TrainerError> {
         self.fetch_opens_in_minutes(Fetched::Engine)
+    }
+
+    /// The same for Maia-3, which has a wait of its own.
+    pub fn start_maia_fetch(&mut self) -> Result<bool, TrainerError> {
+        if self.maia_fetch_opens_in_minutes()?.is_some() {
+            return Ok(false);
+        }
+        self.begin_fetch(Fetched::Maia)?;
+        Ok(true)
+    }
+
+    pub fn maia_fetched(&mut self) -> Result<(), TrainerError> {
+        self.set_last_fetch(Fetched::Maia, 0)
+    }
+
+    pub fn maia_fetch_opens_in_minutes(&self) -> Result<Option<u32>, TrainerError> {
+        self.fetch_opens_in_minutes(Fetched::Maia)
     }
 
     /// Stores a Pack that was fetched, so that it is never fetched again.

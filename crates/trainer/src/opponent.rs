@@ -1,6 +1,7 @@
 //! Chooses the move of an opponent among the Engine's best, for when the player
-//! plays on. The opponent is about as weak as the player's Level: it plays moves
-//! that are somewhat worse than the best, but never gives a piece away.
+//! plays on, or among those that people play. From the Engine's, it plays moves
+//! that are somewhat worse than the best, but never gives a piece away. From
+//! people's, it errs as often as players at the player's Level.
 
 use std::collections::HashSet;
 
@@ -90,7 +91,7 @@ pub struct PlayOnHelp {
 /// The moves the opponent considers, as the UI shows them.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Considered {
-    /// At most three, the best first. Never empty.
+    /// At most three, the best or the most likely first. Never empty.
     pub moves: Vec<ExploredMove>,
     /// Which of them it plays, counted from 0.
     pub plays: usize,
@@ -177,6 +178,50 @@ pub fn consider(
     Some(Considered {
         plays: pick(&considered, random),
         moves,
+    })
+}
+
+/// What fits the size of the mistakes at each Level best, as measured in
+/// `docs/research/2027-01-01-measured-opponent.md`. Not the ratings in the Level.
+pub(crate) fn maia_rating(level: Level) -> u32 {
+    match level {
+        Level::Beginner => 1050,
+        Level::Improving => 1300,
+        Level::Experienced => 2050,
+    }
+}
+
+/// How likely people are to play a move for it to be shown, unless it is played.
+const LEAST_CONSIDERED: f64 = 0.05;
+
+/// `chances` tells how likely people are to play each move, written as `e2e4`.
+/// One is played by those chances, so that the opponent errs as they do. It is
+/// shown with the most likely of the others. `None` if no move is legal.
+pub(crate) fn consider_like_people(
+    unjudged: &Unjudged,
+    chances: &[(String, f64)],
+    random: &mut Rng,
+) -> Option<Considered> {
+    let legal = chances
+        .iter()
+        .filter_map(|(uci, chance)| Some((*chance, ExploredMove::read(&unjudged.board, uci)?)));
+    let mut legal: Vec<_> = legal.collect();
+    legal.sort_by(|(one, _), (other, _)| other.total_cmp(one));
+    // A pawn that can become a queen or a rook is one move on the board.
+    let mut seen = HashSet::new();
+    legal.retain(|(_, it)| seen.insert((it.shown.from.clone(), it.shown.to.clone())));
+    if legal.is_empty() {
+        return None;
+    }
+    let chances: Vec<_> = legal.iter().map(|(chance, _)| *chance).collect();
+    let played = pick(&chances, random);
+    let others = (0..legal.len()).filter(|&place| place != played);
+    let others = others.filter(|&place| chances[place] >= LEAST_CONSIDERED);
+    let mut shown: Vec<_> = others.take(MOST_CONSIDERED - 1).chain([played]).collect();
+    shown.sort_unstable();
+    Some(Considered {
+        plays: shown.iter().position(|&place| place == played)?,
+        moves: shown.iter().map(|&place| legal[place].1.clone()).collect(),
     })
 }
 

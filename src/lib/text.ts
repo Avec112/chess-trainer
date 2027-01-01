@@ -662,8 +662,6 @@ export const text = {
   engine: "Chess engine",
   engineNeeded:
     "Stockfish is a program that judges chess positions. It is not part of Chess Trainer: your computer fetches it, and keeps it until you remove it under Settings.",
-  enginePrivacy:
-    "From the Stockfish project on GitHub, which sees your IP address, and only when you press the button.",
   engineHint:
     "Stockfish finds the turning points in your games, and can play against you wherever you can play on. All else works without it. It is never used during a game on Lichess or Chess.com.",
   engineUnavailable: "Stockfish is not available for this kind of computer, so turning points cannot be found here.",
@@ -683,20 +681,45 @@ export const text = {
   engineOneCore: (threads: number) => `Stockfish uses 1 core. Your computer has ${threads}.`,
   engineCoresUsed: (cores: number, threads: number) => `Uses ${cores} of your ${threads} cores.`,
   change: "Change",
-  downloadEngine: (megabytes: number) => `Download Stockfish, about ${megabytes} MB`,
-  downloadingEngine: "Downloading Stockfish",
-  unpackingEngine: "Unpacking Stockfish",
   removeEngine: "Remove Stockfish…",
   removeEngineQuestion: "Remove Stockfish?",
   removeEngineWarning: (megabytes: number) =>
     `Turning points cannot go through more games, and Stockfish cannot play against you, until you download it again, about ${megabytes} MB. The turning points you have are kept.`,
   removeEngineConfirm: "Remove Stockfish",
-  engineFailures: {
-    "no-connection": "GitHub could not be reached, so Stockfish was not downloaded.",
-    site: "GitHub did not have the file, so Stockfish was not downloaded.",
-    file: "The file was not the one the app expected, or it could not be unpacked, so it was thrown away.",
-    waiting: "There is a wait between downloads.",
-  } satisfies Record<EngineFailure, string>,
+  /** What the player can download. */
+  downloads: {
+    stockfish: {
+      download: (megabytes: number) => `Download Stockfish, about ${megabytes} MB`,
+      downloading: "Downloading Stockfish",
+      unpacking: "Unpacking Stockfish",
+      privacy: "From the Stockfish project on GitHub, which sees your IP address, and only when you press the button.",
+      failures: {
+        "no-connection": "GitHub could not be reached, so Stockfish was not downloaded.",
+        site: "GitHub did not have the file, so Stockfish was not downloaded.",
+        file: "The file was not the one the app expected, or it could not be unpacked, so it was thrown away.",
+        waiting: "There is a wait between downloads.",
+      } satisfies Record<EngineFailure, string>,
+    },
+    maia: {
+      download: (megabytes: number) => `Download Maia-3, about ${megabytes} MB`,
+      downloading: "Downloading Maia-3",
+      unpacking: "Checking Maia-3",
+      privacy: "From its makers' page on Hugging Face, which sees your IP address, and only when you press the button.",
+      failures: {
+        "no-connection": "Hugging Face could not be reached, so Maia-3 was not downloaded.",
+        site: "Hugging Face did not have the file, so Maia-3 was not downloaded.",
+        file: "The file was not the one the app expected, or it could not be stored, so it was thrown away.",
+        waiting: "There is a wait between downloads.",
+      } satisfies Record<EngineFailure, string>,
+    },
+  },
+  maia: "An opponent that plays like people",
+  maiaHint:
+    "Maia-3 has learned from games on Lichess how people play. At My level, it then chooses your opponent's moves, and makes mistakes as often as players at your level. It needs Stockfish too, which judges the moves.",
+  maiaInstalled: "Maia-3 is on your computer.",
+  maiaNotInstalled: "Maia-3 is not on your computer, so Stockfish chooses the moves at My level, and seldom makes a mistake.",
+  removeMaia: "Remove Maia-3",
+  playLikePeople: "Meet an opponent that plays like people",
   engineOpens: (minutes: number) => `You can try again in ${wait(minutes)}.`,
   whichGames: "Which games",
   accountName: ({ site, username }: Account): string => `${username} on ${text.sites[site]}`,
@@ -881,7 +904,7 @@ export const text = {
   pieceSet: "Pieces",
   level: "Level",
   levelHint:
-    "Shows how opponents at this level usually reply, and teaches and practices the most common replies first. Also decides which openings are shown first, and how well Stockfish plays against you.",
+    "Shows how opponents at this level usually reply, and teaches and practices the most common replies first. Also decides which openings are shown first, and how well your opponent plays when you play on.",
   findLevel: "Which level am I?",
   ratingHint: "Or find it from a rating you know. Lichess is a free chess site. New to chess? Choose Beginner.",
   accountsHint: "Add your accounts on Lichess and Chess.com, and the app finds your level from your ratings.",
@@ -1123,6 +1146,13 @@ export const text = {
         "Stockfish, free software under the GPL-3.0. It is not part of the app: your computer fetches it from the Stockfish project when you ask for it.",
       url: "https://stockfishchess.org/",
       source: "https://github.com/official-stockfish/Stockfish",
+    },
+    {
+      what: "Opponent that plays like people",
+      credit:
+        "Maia-3 by the Computational Social Science Lab at the University of Toronto. It is not part of the app: your computer fetches it from its makers' page when you ask for it.",
+      url: "https://maiachess.com/",
+      source: "https://huggingface.co/UofTCSSLab/Maia3-5M",
     },
   ],
   board: (side: Side) => `Chess board seen from ${side === "white" ? "White" : "Black"}'s side`,

@@ -888,7 +888,10 @@ export interface EngineState {
   steps: number[];
 }
 
-/** Why the Engine was not fetched. `file`: it was not the right file, or could not be stored. `waiting`: the wait is not over, or the Engine is in use. */
+/** Maia-3, which plays as people with a rating do. It runs on every kind of computer. */
+export type MaiaState = Pick<EngineState, "installed" | "megabytes" | "opensInMinutes">;
+
+/** Why the Engine or Maia-3 was not fetched. `file`: it was not the right file, or could not be stored. `waiting`: the wait is not over, or the Engine is in use. */
 export type EngineFailure = "no-connection" | "site" | "file" | "waiting";
 
 /** How far the run through the games has come. */
@@ -1048,6 +1051,11 @@ export const engine = () => invoke<EngineState>("engine");
 export const fetchEngine = (onProgress: (percent: number) => void) =>
   invoke<EngineFailure | null>("fetch_engine", { onProgress: new Channel(onProgress) });
 export const removeEngine = () => invoke<void>("remove_engine");
+export const maia = () => invoke<MaiaState>("maia");
+/** As `fetchEngine`. */
+export const fetchMaia = (onProgress: (percent: number) => void) =>
+  invoke<EngineFailure | null>("fetch_maia", { onProgress: new Channel(onProgress) });
+export const removeMaia = () => invoke<void>("remove_maia");
 /** How many cores a run may use. Counts from the next game of a run that goes on. */
 export const setEngineCores = (cores: number) => invoke<void>("set_engine_cores", { cores });
 /** The Turning Points found so far. Asks no site and no Engine. */

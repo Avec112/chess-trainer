@@ -444,6 +444,7 @@ version = "0.7.0"
 dependencies = [
  "flate2",
  "jiff",
+ "maia",
  "objc2-foundation",
  "reqwest",
  "ring",
@@ -2042,6 +2043,13 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+
+[[package]]
+name = "maia"
+version = "0.7.0"
+dependencies = [
+ "cozy-chess",
+]
 
 [[package]]
 name = "make-packs"

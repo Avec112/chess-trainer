@@ -31,6 +31,7 @@ use crate::{
     engine::{self, Engine, KeptEngine, Line},
     games::{self, Failed, GameLookup, LichessAnswer},
     logged_failure,
+    maia::KeptMaia,
     sites::Sites,
     stockfish::{self, EngineUse},
     with_trainer,
@@ -317,12 +318,15 @@ pub async fn judge_unless_in_use(
     judging.await.map_err(logged_failure)
 }
 
-/// Lets the Engine that judges the moves tried quit, when the player leaves the
+/// Lets the Engine that judges the moves tried quit, and Maia-3 go, when the player leaves the
 /// board.
 #[tauri::command]
 pub async fn quit_engine(app: AppHandle) -> Result<(), Failure> {
     // It may be judging, which a thread like this one must not wait for.
-    let quitting = spawn_blocking(move || app.state::<KeptEngine>().quit());
+    let quitting = spawn_blocking(move || {
+        app.state::<KeptEngine>().quit();
+        app.state::<KeptMaia>().forget();
+    });
     quitting.await.map_err(logged_failure)
 }
 
