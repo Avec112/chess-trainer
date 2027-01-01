@@ -777,6 +777,18 @@ impl Explored {
             ..self
         }
     }
+
+    /// The same with the Engine's judgement, or with why there is none.
+    pub fn with_judgement(
+        self,
+        unjudged: &Unjudged,
+        judged: Result<Vec<JudgedLine>, Judging>,
+    ) -> Self {
+        match judged {
+            Ok(lines) => self.judged(unjudged, &lines),
+            Err(judging) => Self { judging, ..self },
+        }
+    }
 }
 
 /// A position the player has come to by trying moves that only the Engine can

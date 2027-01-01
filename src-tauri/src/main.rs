@@ -7,6 +7,7 @@ mod chess_com;
 mod engine;
 mod games;
 mod packs;
+mod play_on;
 mod region;
 mod sites;
 mod stockfish;
@@ -24,7 +25,7 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
     AgainstE4, Amount, Environment, Example, ExerciseResult, ExerciseView, ExercisesScreen,
-    Explored, FromGames, Guide, Level, Look, Motif, MoveNode, MoveResult, Opening, OpeningSummary,
+    FromGames, Guide, Level, Look, Motif, MoveNode, MoveResult, Opening, OpeningSummary,
     SearchResult, SessionView, Side, StartScreen, Trainer, TrainerError,
 };
 
@@ -369,13 +370,6 @@ fn play_exercise_reply(trainer: SharedTrainer) -> Result<ExerciseView, Failure> 
     with_trainer(&trainer, |trainer| trainer.play_exercise_reply())
 }
 
-/// Plays `moves` from a position in FEN, for both sides in turn. `None` if it or
-/// a move is not legal.
-#[tauri::command]
-fn play_on(start: &str, moves: Vec<String>) -> Option<Explored> {
-    trainer::play_on(start, &moves).map(|(explored, _)| explored)
-}
-
 #[tauri::command]
 fn play_move(trainer: SharedTrainer, from: &str, to: &str) -> Result<MoveResult, Failure> {
     with_trainer(&trainer, |trainer| trainer.play_move(from, to))
@@ -478,6 +472,7 @@ fn main() {
             packs::fetch_pack,
             stockfish::engine,
             stockfish::set_engine_cores,
+            stockfish::set_engine_plays,
             stockfish::fetch_engine,
             stockfish::remove_engine,
             turning_points::turning_points,
@@ -494,7 +489,8 @@ fn main() {
             show_exercise_move,
             play_move,
             play_opponent_move,
-            play_on,
+            play_on::play_on,
+            play_on::opponent_moves,
             updates::check_for_update,
             updates::install_update,
             updates::open_download_page,

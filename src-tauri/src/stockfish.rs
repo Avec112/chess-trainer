@@ -92,6 +92,8 @@ pub struct EngineStatus {
     cores: usize,
     /// What the player can choose between.
     steps: Vec<usize>,
+    /// Whether the player wants it to play the opponent when they play on.
+    plays: bool,
 }
 
 #[tauri::command]
@@ -109,6 +111,7 @@ pub fn engine(app: AppHandle, trainer: SharedTrainer) -> Result<EngineStatus, Fa
         threads,
         cores: engine::threads_for(cores, threads),
         steps: engine::steps(threads),
+        plays: with_trainer(&trainer, |trainer| trainer.engine_plays())?,
     })
 }
 
@@ -117,6 +120,12 @@ pub fn engine(app: AppHandle, trainer: SharedTrainer) -> Result<EngineStatus, Fa
 #[tauri::command]
 pub fn set_engine_cores(trainer: SharedTrainer, cores: u32) -> Result<(), Failure> {
     with_trainer(&trainer, |trainer| trainer.set_engine_cores(cores))
+}
+
+/// Whether the Engine plays the opponent when the player plays on.
+#[tauri::command]
+pub fn set_engine_plays(trainer: SharedTrainer, plays: bool) -> Result<(), Failure> {
+    with_trainer(&trainer, |trainer| trainer.set_engine_plays(plays))
 }
 
 /// Fetches the Engine, and reports the percentage fetched. Returns what went
@@ -487,10 +496,11 @@ mod tests {
             threads: 24,
             cores: 4,
             steps: vec![1, 2, 4, 8],
+            plays: true,
         };
         assert_eq!(
             serde_json::to_string(&status).unwrap(),
-            r#"{"available":true,"installed":false,"megabytes":81,"opensInMinutes":10,"threads":24,"cores":4,"steps":[1,2,4,8]}"#
+            r#"{"available":true,"installed":false,"megabytes":81,"opensInMinutes":10,"threads":24,"cores":4,"steps":[1,2,4,8],"plays":true}"#
         );
     }
 

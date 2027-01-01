@@ -787,7 +787,21 @@ export function leaderOf(score: Score): Side | null {
   return lead > 0 ? "white" : "black";
 }
 
-/** Where the player has come by trying moves from a Turning Point. Nothing of it is stored. */
+/** A move, and the same as `exploreTurningPoint` takes it. */
+export interface ExploredMove {
+  move: PlayedMove;
+  uci: string;
+}
+
+/** The opponent's move when the player plays on. */
+export interface OpponentMoves {
+  /** One to three moves, and the index of the one it plays. `null` unless `judging` is `engine`. */
+  considered: { moves: ExploredMove[]; plays: number } | null;
+  /** Why there are none, as in `Explored`. */
+  judging: "engine" | "no-engine" | "busy";
+}
+
+/** Where the player has come by trying moves, from a Turning Point or with `playOn`. Nothing of it is stored. */
 export interface Explored {
   /** One for each move tried, for both Sides in turn, with the position after it. */
   steps: { move: PlayedMove; uci: string; position: Position }[];
@@ -802,7 +816,7 @@ export interface Explored {
   /** `null` also when the game is over, and at a Turning Point that was stored before scores were. */
   score: Score | null;
   /** The Engine's move. `null` when the position is not judged, or the game is over. */
-  next: { move: PlayedMove; uci: string } | null;
+  next: ExploredMove | null;
   /** About the first move, while it is the only one. `null` also when it could not be judged. */
   verdict: Verdict | null;
   /** Where the judgement comes from, or why there is none: the Engine is not on the computer, it is in use, or nobody asked. */
@@ -857,6 +871,8 @@ export interface EngineState {
   cores: number;
   /** What the player can choose between, the fewest first. Never empty. */
   steps: number[];
+  /** Whether the player wants it to play the opponent when they play on. It cannot unless it is installed. */
+  plays: boolean;
 }
 
 /** Why the Engine was not fetched. `file`: it was not the right file, or could not be stored. `waiting`: the wait is not over, or the Engine is in use. */
@@ -1021,6 +1037,8 @@ export const fetchEngine = (onProgress: (percent: number) => void) =>
 export const removeEngine = () => invoke<void>("remove_engine");
 /** How many cores a run may use. Counts from the next game of a run that goes on. */
 export const setEngineCores = (cores: number) => invoke<void>("set_engine_cores", { cores });
+/** Whether the Engine plays the opponent when the player plays on. */
+export const setEnginePlays = (plays: boolean) => invoke<void>("set_engine_plays", { plays });
 /** The Turning Points found so far. Asks no site and no Engine. */
 export const turningPoints = () => invoke<TurningPointsScreen>("turning_points");
 /** `false`, and nothing is stored, if the period makes no sense. */
@@ -1040,5 +1058,9 @@ export const exploreTurningPoint = (id: number, moves: string[], judges: boolean
 export const quitEngine = () => invoke<void>("quit_engine");
 export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");
-/** Plays `moves` from a position in FEN, written as `exploreTurningPoint` takes them. Nothing is stored or judged. `null` if it or a move is not legal. */
-export const playOn = (start: string, moves: string[]) => invoke<Explored | null>("play_on", { start, moves });
+/** Plays `moves` from a position in FEN. They and `judges` are as for `exploreTurningPoint`. Nothing is stored. `null` if it or a move is not legal. */
+export const playOn = (start: string, moves: string[], judges: boolean) =>
+  invoke<Explored | null>("play_on", { start, moves, judges });
+/** What the opponent considers after `moves` from a position in FEN. `null` if the game is over, or it or a move is not legal. */
+export const opponentMoves = (start: string, moves: string[]) =>
+  invoke<OpponentMoves | null>("opponent_moves", { start, moves });

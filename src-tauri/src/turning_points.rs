@@ -21,7 +21,7 @@ use tokio::{pin, select};
 use trainer::{
     Account, Care, Explored, FetchKind, FetchedGame, GAMES_IN_RUN, Game, Judge, JudgedLine,
     Judging, LichessAsk, MOST_MONTHS, Score, Selection, Site, Stopped, Trainer, TurningPoint,
-    TurningPointsScreen, lichess_more,
+    TurningPointsScreen, Unjudged, lichess_more,
 };
 
 use crate::{
@@ -292,25 +292,29 @@ pub async fn explore_turning_point(
         Some((explored, Some(unjudged))) if judges => (explored, unjudged),
         known => return Ok(known.map(|(explored, _)| explored)),
     };
-    let judged = match engine_use.0.start() {
-        None => Err(Judging::Busy),
-        Some(_running) => {
-            let program = stockfish::installed(&stockfish::folder(&app)?);
-            let position = unjudged.position();
-            // The Engine thinks on a thread of its own.
-            let judging = spawn_blocking(move || {
-                judge_one(&app.state::<KeptEngine>(), program.as_deref(), &position)
-            });
-            judging.await.map_err(logged_failure)?
-        }
+    let judged = judge_unless_in_use(&app, &engine_use, &unjudged, Care::Careful).await?;
+    Ok(Some(explored.with_judgement(&unjudged, judged)))
+}
+
+/// The Engine's lines in a position the player waits for, unless the Engine is in
+/// use. Otherwise why there are none.
+pub async fn judge_unless_in_use(
+    app: &AppHandle,
+    engine_use: &EngineUse,
+    unjudged: &Unjudged,
+    care: Care,
+) -> Result<Result<Vec<JudgedLine>, Judging>, Failure> {
+    let Some(_running) = engine_use.0.start() else {
+        return Ok(Err(Judging::Busy));
     };
-    Ok(Some(match judged {
-        Ok(lines) => explored.judged(&unjudged, &lines),
-        Err(judging) => Explored {
-            judging,
-            ..explored
-        },
-    }))
+    let program = stockfish::installed(&stockfish::folder(app)?);
+    let (app, position) = (app.clone(), unjudged.position());
+    // The Engine thinks on a thread of its own.
+    let judging = spawn_blocking(move || {
+        let kept = app.state::<KeptEngine>();
+        judge_one(&kept, program.as_deref(), &position, care)
+    });
+    judging.await.map_err(logged_failure)
 }
 
 /// Lets the Engine that judges the moves tried quit, when the player leaves the
@@ -322,12 +326,13 @@ pub async fn quit_engine(app: AppHandle) -> Result<(), Failure> {
     quitting.await.map_err(logged_failure)
 }
 
-/// A careful judgement of one position. Otherwise why there is none: the Engine
+/// The Engine's lines in one position. Otherwise why there are none: the Engine
 /// is not on the computer, or it does not start or answer.
-fn judge_one(
+pub fn judge_one(
     kept: &KeptEngine,
     program: Option<&Path>,
     position: &str,
+    care: Care,
 ) -> Result<Vec<JudgedLine>, Judging> {
     let program = program.ok_or(Judging::NoEngine)?;
     // One position the player waits for: as fast as before there was a choice.
@@ -338,7 +343,7 @@ fn judge_one(
             stop: &AtomicBool::new(false),
             reached: |_, _| {},
         };
-        judge.judge(position, Care::Careful)
+        judge.judge(position, care)
     });
     let judged = judged.map_err(|error| {
         eprintln!("could not start the engine: {error}");
@@ -623,7 +628,7 @@ mod tests {
     use serde_json::json;
     use tauri::async_runtime::block_on;
     use trainer::{
-        Answer, Ending, Environment, ExerciseKind, Gain, GameResult, Side, Speed, Unjudged, Verdict,
+        Answer, Ending, Environment, ExerciseKind, Gain, GameResult, Side, Speed, Verdict,
     };
 
     use super::*;
@@ -1402,11 +1407,14 @@ mod tests {
     fn a_position_is_not_judged_when_the_engine_is_not_there_or_does_not_start() {
         let position = "r1b1kbnr/ppppqppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4";
         let kept = KeptEngine::default();
-        assert_eq!(judge_one(&kept, None, position), Err(Judging::NoEngine));
+        assert_eq!(
+            judge_one(&kept, None, position, Care::Careful),
+            Err(Judging::NoEngine)
+        );
         let folder = tempfile::tempdir().unwrap();
         let no_program = folder.path().join("stockfish");
         assert_eq!(
-            judge_one(&kept, Some(&no_program), position),
+            judge_one(&kept, Some(&no_program), position, Care::Careful),
             Err(Judging::Busy)
         );
     }
@@ -1452,7 +1460,13 @@ mod tests {
         let (explored, unjudged) = explore(mate_allowed(), &["d8e7"]);
         let unjudged = unjudged.unwrap();
         let kept = KeptEngine::default();
-        let lines = judge_one(&kept, Some(Path::new(&program)), &unjudged.position()).unwrap();
+        let lines = judge_one(
+            &kept,
+            Some(Path::new(&program)),
+            &unjudged.position(),
+            Care::Careful,
+        )
+        .unwrap();
         let explored = explored.judged(&unjudged, &lines);
         assert_eq!(explored.judging, Judging::Engine);
         assert!(matches!(explored.white, Some(30..=70)), "{explored:?}");

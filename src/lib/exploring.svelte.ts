@@ -38,7 +38,7 @@ export const fromEnd = (position: trainer.Position, side: trainer.Side, fen: str
   position,
   side,
   firstStep: nextStep(fen),
-  ask: (moves) => trainer.playOn(fen, moves),
+  ask: (moves, judges) => trainer.playOn(fen, moves, judges),
 });
 
 /** The last question to the Engine. One at a time: a second one would find it busy. */
