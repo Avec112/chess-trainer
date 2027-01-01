@@ -77,7 +77,7 @@ Agreed with the owner on 2027-01-01, after this is in `main`.
 
 Measured on 2027-01-01, see `docs/research/2027-01-01-measured-opponent.md`. The owner decided the same day that the opponent may give pieces away and miss mates about as often as players at the Level do.
 
-The owner also decided that Maia-3 chooses the moves at the player's Level when the player has downloaded it (ADR 0006). Built on the branch `maia-opponent`. Without it, Stockfish chooses as before.
+The owner also decided that Maia-3 chooses the moves at the player's Level when the player has downloaded it (ADR 0006). Without it, Stockfish chooses as before.
 
 ## Must not happen
 
