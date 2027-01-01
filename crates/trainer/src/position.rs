@@ -68,7 +68,8 @@ pub struct SquareMove {
     pub to: String,
 }
 
-/// The legal moves in a position. A promotion is always to a queen.
+/// The legal moves in a position, with one to a queen for all that a pawn can
+/// become.
 pub(crate) fn legal_moves(board: &Board) -> Vec<(SquareMove, Move)> {
     let mut legal = vec![];
     board.generate_moves(|moves| {
@@ -85,6 +86,23 @@ pub(crate) fn legal_moves(board: &Board) -> Vec<(SquareMove, Move)> {
         false
     });
     legal
+}
+
+/// The legal move between two squares. `to` says what a pawn becomes, as in `e8n`.
+/// Without it, a queen.
+pub(crate) fn legal_move(board: &Board, from: &str, to: &str) -> Option<Move> {
+    let (to, piece) = to.split_at_checked(2)?;
+    let mut legal = legal_moves(board).into_iter();
+    let (_, mut played) = legal.find(|(squares, _)| squares.from == from && squares.to == to)?;
+    if !piece.is_empty() {
+        let piece = piece.parse().ok()?;
+        let can_become = [Piece::Queen, Piece::Rook, Piece::Bishop, Piece::Knight];
+        if played.promotion.is_none() || !can_become.contains(&piece) {
+            return None;
+        }
+        played.promotion = Some(piece);
+    }
+    Some(played)
 }
 
 /// The move written as `e2e4`, or `e1g1` for castling, and the position after

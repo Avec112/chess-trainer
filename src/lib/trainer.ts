@@ -557,6 +557,17 @@ export interface SquareMove {
   to: string;
 }
 
+/** What a pawn can become, as the Trainer writes it. */
+export type Promotion = "q" | "n" | "r" | "b";
+
+/** A move the player makes. `promotion` is there when a pawn reaches the last rank. */
+export interface OwnMove extends SquareMove {
+  promotion?: Promotion;
+}
+
+/** Where the piece goes and what it becomes, such as `e8n`. */
+export const destination = ({ to, promotion }: OwnMove) => to + (promotion ?? "");
+
 export type Mode = "learn" | "practice" | "snapshot";
 
 /** How far the player is in a session with Snapshots or Exercises. */
@@ -1022,8 +1033,8 @@ export const startSnapshotsFromGames = (openingId: string) =>
 /** Goes on to the next Snapshot. `null` after the last one. */
 export const nextSnapshot = () => invoke<SessionView | null>("next_snapshot");
 /** `millis` is the time since the player saw the position. */
-export const playSnapshotMove = ({ from, to }: SquareMove, millis: number) =>
-  invoke<MoveResult>("play_snapshot_move", { from, to, millis });
+export const playSnapshotMove = (move: OwnMove, millis: number) =>
+  invoke<MoveResult>("play_snapshot_move", { from: move.from, to: destination(move), millis });
 /** What there is to train besides the Openings, at the player's Level. */
 export const exercisesScreen = () => invoke<ExercisesScreen>("exercises_screen");
 export const examples = (motif: Motif) => invoke<Example[]>("examples", { motif });
@@ -1036,8 +1047,8 @@ export const startDueExercises = () => invoke<ExerciseView | null>("start_due_ex
 /** Goes on to the next Exercise. `null` after the last one. */
 export const nextExercise = () => invoke<ExerciseView | null>("next_exercise");
 /** `millis` is how long the player has thought about the whole Exercise. */
-export const playExerciseMove = ({ from, to }: SquareMove, millis: number) =>
-  invoke<ExerciseResult>("play_exercise_move", { from, to, millis });
+export const playExerciseMove = (move: OwnMove, millis: number) =>
+  invoke<ExerciseResult>("play_exercise_move", { from: move.from, to: destination(move), millis });
 export const playExerciseReply = () => invoke<ExerciseView>("play_exercise_reply");
 /** Points out the move to find at once. It counts as a Wrong Move, so the Exercise returns. */
 export const showExerciseMove = (millis: number) => invoke<ExerciseView>("show_exercise_move", { millis });
@@ -1067,7 +1078,7 @@ export const goThroughGames = (onProgress: (progress: GoingThrough) => void) =>
   invoke<GoneThrough>("go_through_games", { onProgress: new Channel(onProgress) });
 export const cancelGoingThrough = () => invoke<void>("cancel_going_through");
 /**
- * Plays `moves` from the position of a Turning Point, written as `e2e4`, and as `e7e8` for a pawn that becomes a queen.
+ * Plays `moves` from the position of a Turning Point, written as `e2e4`, and as `e7e8n` for a pawn that becomes a knight.
  * Off the lines that are stored, the Engine judges the position, which takes a moment. `null` if a move is not legal.
  * Without `judges` the answer comes at once, and is not judged unless its `judging` is `stored`.
  */
@@ -1075,7 +1086,8 @@ export const exploreTurningPoint = (id: number, moves: string[], judges: boolean
   invoke<Explored | null>("explore_turning_point", { id, moves, judges });
 /** The Engine that judges the moves tried runs on until this is called. The next move that needs it starts it again. */
 export const quitEngine = () => invoke<void>("quit_engine");
-export const playMove = ({ from, to }: SquareMove) => invoke<MoveResult>("play_move", { from, to });
+export const playMove = (move: OwnMove) =>
+  invoke<MoveResult>("play_move", { from: move.from, to: destination(move) });
 export const playOpponentMove = () => invoke<SessionView>("play_opponent_move");
 /** Plays `moves` from a position in FEN. They and `judges` are as for `exploreTurningPoint`. Nothing is stored. `null` if it or a move is not legal. */
 export const playOn = (start: string, moves: string[], judges: boolean) =>

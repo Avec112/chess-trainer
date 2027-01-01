@@ -147,6 +147,8 @@ You can play on from many positions: when a line, a snapshot or an exercise is c
 - **Strength**: **My level** considers up to three moves that suit your level. **Best moves** is Stockfish at full strength.
 - **Show the best move for me** points out Stockfish's move when it is your turn.
 
+When your pawn reaches the last rank, you choose what it becomes. This is so on every board, also in exercises, where a knight may be the only mate.
+
 **Back** takes back a move, or goes to your last turn when your opponent moves by itself. The app remembers your choices, with one set for turning points and one for all else. Without Stockfish, you move for both sides.
 
 At **My level**, your opponent can play like people do. Choose **Meet an opponent that plays like people**, or **Download Maia-3** under **Settings**, and your computer fetches the model [Maia-3](https://maiachess.com/), about 21 MB, from [its makers' page](https://huggingface.co/UofTCSSLab/Maia3-5M) on Hugging Face, which sees your IP address. It is not part of the app. The app throws away a file that is not the one it knows, and there is a wait between downloads as for Stockfish. Maia-3 has learned from games on Lichess, and your opponent then plays each move as often as people at your level would, with their mistakes: it gives pieces away and misses mates. We [measured](docs/research/2027-01-01-measured-opponent.md) that its mistakes are about as many and as large as those of real players at each level. It needs Stockfish too.

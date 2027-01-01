@@ -9,7 +9,7 @@ use crate::{
     ContentError, ExerciseKind, Level, MoveOutcome, NextPack, PlayedMove, Position, Progress, Side,
     SquareMove, Turn,
     play_on::play_on_from,
-    position::{legal_moves, play_uci},
+    position::{legal_move, legal_moves, play_uci},
     round::{LastTry, MOST_TASKS, Round},
     schedule::{Schedule, is_due},
     session::{WRONG_MOVES_BEFORE_ARROW, WRONG_MOVES_BEFORE_HIGHLIGHT},
@@ -548,19 +548,14 @@ impl ExerciseSession {
         if self.turn() != Turn::Player {
             return (MoveOutcome::Illegal, None);
         }
-        let legal = legal_moves(&self.board);
-        let Some((_, played)) = legal
-            .into_iter()
-            .find(|(squares, _)| squares.from == from && squares.to == to)
-        else {
+        let Some(played) = legal_move(&self.board, from, to) else {
             return (MoveOutcome::Illegal, None);
         };
         let stored = self.round.current.solution[self.step];
-        // The player cannot choose the new piece, so they get one that mates.
-        if let Some(mate) = as_mate(&self.board, played) {
-            (self.board, self.position) = play(&self.board, mate);
+        if mates(&self.board, played) {
+            (self.board, self.position) = play(&self.board, played);
             self.step = self.round.current.solution.len();
-        } else if (played.from, played.to) == (stored.from, stored.to) {
+        } else if played == stored {
             self.play_stored();
             self.wrong_moves_here = 0;
         } else {
@@ -615,11 +610,13 @@ fn as_mate(board: &Board, played: Move) -> Option<Move> {
         promotion: played.promotion.map(|_| piece),
         ..played
     });
-    moves.find(|&played| {
-        let mut after = board.clone();
-        after.play(played);
-        after.status() == GameStatus::Won
-    })
+    moves.find(|&played| mates(board, played))
+}
+
+fn mates(board: &Board, played: Move) -> bool {
+    let mut after = board.clone();
+    after.play(played);
+    after.status() == GameStatus::Won
 }
 
 /// A move that mates at once, for the side to move.

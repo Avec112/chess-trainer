@@ -171,7 +171,7 @@
     stepIndex = 0;
   }
 
-  async function play(move: trainer.SquareMove) {
+  async function play(move: trainer.OwnMove) {
     waiting = true;
     playedAt = performance.now();
     const millis = Math.round(playedAt - shownAt);

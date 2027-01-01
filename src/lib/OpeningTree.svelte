@@ -18,7 +18,7 @@
   import PlayFrom from "./PlayFrom.svelte";
   import { stepSound, type Sound } from "./sound";
   import { text } from "./text";
-  import { openingTree, type Level, type MoveNode, type OpeningSummary, type SquareMove } from "./trainer";
+  import { openingTree, type Level, type MoveNode, type OpeningSummary, type OwnMove } from "./trainer";
   import { besideEachOther, layOut, NODE_HEIGHT, NODE_WIDTH, pathTo, ranked, ROW } from "./treeLayout";
 
   interface Props {
@@ -142,10 +142,10 @@
     onsound(stepSound(tree[target].position, side));
   }
 
-  function play({ from, to }: SquareMove) {
+  function play({ from, to, promotion }: OwnMove) {
     go(tree?.[current].children.find((child) => {
       const move = tree![child].position.lastMove;
-      return move?.from === from && move.to === to;
+      return move?.from === from && move.to === to && (!promotion || move.san.includes(`=${promotion.toUpperCase()}`));
     }));
   }
 

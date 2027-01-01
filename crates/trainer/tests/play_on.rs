@@ -60,6 +60,11 @@ fn a_pawn_becomes_a_queen() {
 }
 
 #[test]
+fn a_pawn_becomes_what_the_player_chooses() {
+    assert_eq!(last_san("7k/P7/8/8/8/8/8/K7 w - - 0 1", "a7a8n"), "a8=N");
+}
+
+#[test]
 fn en_passant_is_possible_from_the_start() {
     assert_eq!(
         last_san("4k3/8/8/8/3Pp3/8/8/4K3 b - d3 0 1", "e4d3"),

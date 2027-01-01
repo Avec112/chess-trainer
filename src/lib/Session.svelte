@@ -135,7 +135,7 @@
     onstart({ kind: learned && !hasRest ? "practice" : "learn", openingId: session!.opening, lineId: id });
   }
 
-  async function play(move: trainer.SquareMove) {
+  async function play(move: trainer.OwnMove) {
     waiting = true;
     const answer = snapshot
       ? trainer.playSnapshotMove(move, Math.round(performance.now() - shownAt))

@@ -223,7 +223,22 @@ fn a_promotion_that_only_mates_as_a_knight_is_right() {
     let view = trainer.start_exercises(Some(MATE)).unwrap().unwrap();
     assert!(view.legal_moves.iter().any(|m| m.to == "f8"));
 
-    let result = trainer.play_exercise_move("f7", "f8", 0).unwrap();
+    // The player must find the knight.
+    for to in ["f8", "f8q", "f8r"] {
+        let result = trainer.play_exercise_move("f7", to, 0).unwrap();
+        assert!(
+            matches!(result.outcome, MoveOutcome::WrongMove { .. }),
+            "{to}"
+        );
+    }
+    for to in ["f8k", "f8p", "f8x", "f8nn", "f"] {
+        let result = trainer.play_exercise_move("f7", to, 0).unwrap();
+        assert_eq!(result.outcome, MoveOutcome::Illegal, "{to}");
+    }
+    let result = trainer.play_exercise_move("g1", "g2n", 0).unwrap();
+    assert_eq!(result.outcome, MoveOutcome::Illegal);
+
+    let result = trainer.play_exercise_move("f7", "f8n", 0).unwrap();
     assert_eq!(result.outcome, MoveOutcome::Correct);
     let last_move = result.exercise.position.last_move.unwrap();
     assert_eq!(last_move.san, "f8=N#");

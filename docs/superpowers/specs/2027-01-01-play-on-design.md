@@ -65,7 +65,7 @@ In the Trainer: playing on for both Sides, castling and promotion, mate and a dr
 
 - The bar that tells who is ahead, and judging the moves.
 - Arrow keys for Back.
-- Choosing what a pawn becomes: always a queen, as elsewhere.
+- Choosing what a pawn becomes: always a queen, as elsewhere. *Changed later on 2027-01-01: the player chooses, on every board.*
 
 ## Next
 

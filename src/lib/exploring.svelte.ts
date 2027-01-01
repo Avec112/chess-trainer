@@ -328,10 +328,10 @@ export class Exploring {
     this.#answers.set(answer.steps.map(({ uci }) => uci).join(), answer);
   }
 
-  play = ({ from, to }: trainer.SquareMove) => {
+  play = (move: trainer.OwnMove) => {
+    const { from, to } = move;
     if (!this.explored?.legalMoves.some((legal) => legal.from === from && legal.to === to)) return;
-    // The Trainer makes a pawn that reaches the last rank a queen.
-    this.explore([...this.tried, from + to], moved(this.position, { from, to }));
+    this.explore([...this.tried, from + trainer.destination(move)], moved(this.position, { from, to }));
   };
 
   /** Says whether there was one to play. */

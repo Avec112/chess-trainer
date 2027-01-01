@@ -50,7 +50,7 @@ impl Line {
         let (first, after_first) = play_uci(start, first)?;
         let (reply, after_reply) = play_uci(&after_first, reply)?;
         let (last, after_last) = play_uci(&after_reply, last)?;
-        // The app does not let the player promote to anything but a queen.
+        // A queen is what the player tries first. With another piece it is another exercise.
         let is_allowed = |played: Move| matches!(played.promotion, None | Some(Piece::Queen));
         if !is_allowed(first) || !is_allowed(last) {
             return None;

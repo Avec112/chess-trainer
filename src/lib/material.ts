@@ -13,10 +13,16 @@ const KINDS = [
 export function material({ pieces }: Position, side: Side): { taken: Piece[]; lead: number } {
   const [own, other] = side === "white" ? (["w", "b"] as const) : (["b", "w"] as const);
   const count = (piece: Piece) => pieces.filter((it) => it.piece === piece).length;
-  // shortcut: a promoted pawn counts as taken. No Line promotes, so handle it when one does.
-  const taken = KINDS.flatMap(({ kind, start }) =>
-    Array<Piece>(Math.max(start - count(`${other}${kind}`), 0)).fill(`${other}${kind}`),
+  // A piece more than at the start was a pawn, which is then not taken.
+  // shortcut: a pawn that became what its side had lost is not known from the position. Keep the moves if it must be.
+  const promoted = KINDS.reduce(
+    (sum, { kind, start }) => sum + Math.max(count(`${other}${kind}`) - start, 0),
+    0,
   );
+  const taken = KINDS.flatMap(({ kind, start }) => {
+    const gone = start - count(`${other}${kind}`) - (kind === "P" ? promoted : 0);
+    return Array<Piece>(Math.max(gone, 0)).fill(`${other}${kind}`);
+  });
   const lead = KINDS.reduce(
     (sum, { kind, value }) => sum + value * (count(`${own}${kind}`) - count(`${other}${kind}`)),
     0,

@@ -3,7 +3,7 @@
   import { BOARDS, look } from "./look.svelte";
   import { material } from "./material";
   import { text } from "./text";
-  import type { Position, Side, SquareMove } from "./trainer";
+  import type { OwnMove, Piece, Position, Promotion, Side, SquareMove } from "./trainer";
 
   interface Props {
     position: Position;
@@ -18,7 +18,7 @@
     wrong?: boolean;
     legalMoves?: SquareMove[];
     /** Called when the player tries a move. Without it, the pieces cannot be moved. */
-    onmove?: (move: SquareMove) => void;
+    onmove?: (move: OwnMove) => void;
   }
 
   let { position, side, turn, arrows = [], highlight, wrong = false, legalMoves = [], onmove }: Props = $props();
@@ -26,6 +26,8 @@
   const FILES = [..."abcdefgh"];
   const RANKS = [..."87654321"];
   const DRAG_THRESHOLD = 4;
+  /** The most used first, nearest the square. */
+  const PROMOTIONS: Promotion[] = ["q", "n", "r", "b"];
   const SLIDE_MS = 180;
 
   let board: HTMLElement;
@@ -34,6 +36,8 @@
   /** Where the player dropped a piece, which is then already in place. */
   let dropped: string | null = null;
   let previous: Position | null = null;
+  /** The move of a pawn that waits for the player to choose what it becomes. */
+  let promoting = $state<SquareMove | null>(null);
 
   const opponent = $derived<Side>(side === "white" ? "black" : "white");
   const files = $derived(side === "white" ? FILES : [...FILES].reverse());
@@ -70,6 +74,17 @@
     y: ranks.indexOf(square[1]),
   });
 
+  /** What the pawn can become, and where the choice is shown. */
+  const choice = $derived(
+    promoting && {
+      ...place(promoting.to),
+      pieces: PROMOTIONS.map((promotion) => ({
+        promotion,
+        piece: `${promoting!.to[1] === "8" ? "w" : "b"}${promotion.toUpperCase()}` as Piece,
+      })),
+    },
+  );
+
   function squareAt(event: PointerEvent) {
     const { left, top, width } = board.getBoundingClientRect();
     const file = files[Math.floor(((event.clientX - left) / width) * 8)];
@@ -80,6 +95,8 @@
   function onpointerdown(event: PointerEvent) {
     // Ignore a second finger while the first one moves a piece.
     if (!event.isPrimary || event.button !== 0 || !onmove) return;
+    // Beside the choice, which has the pieces.
+    if (promoting) return keepPawn();
     const square = squareAt(event);
     if (!square) return;
     if (isMovable(square)) {
@@ -114,7 +131,31 @@
 
   function tryMove(from: string, to: string) {
     selected = null;
-    onmove?.({ from, to });
+    const isPromotion =
+      pieces.get(from)?.[1] === "P" && legalMoves.some((move) => move.from === from && move.to === to) && /[18]$/.test(to);
+    if (isPromotion) promoting = { from, to };
+    else onmove?.({ from, to });
+  }
+
+  function promote(promotion: Promotion) {
+    if (!promoting) return;
+    const move = { ...promoting, promotion };
+    promoting = null;
+    onmove?.(move);
+  }
+
+  /** The player does not make the move after all. */
+  function keepPawn() {
+    promoting = null;
+    dropped = null;
+  }
+
+  function onpromotionkeydown(event: KeyboardEvent) {
+    if (event.key !== "Escape") return;
+    // The page would take it as going back.
+    event.stopPropagation();
+    event.preventDefault();
+    keepPawn();
   }
 
   /** Slides pieces from where they stood in the position shown before. */
@@ -141,6 +182,7 @@
     if (previous && previous !== position) {
       slide(previous, position);
       dropped = null;
+      promoting = null;
     }
     previous = position;
   });
@@ -149,6 +191,7 @@
     if (!onmove) {
       selected = null;
       drag = null;
+      promoting = null;
     }
   });
 </script>
@@ -214,6 +257,31 @@
         <path class={by} d={arrowPath(place(move.from), place(move.to))} />
       {/each}
     </svg>
+  {/if}
+  {#if choice}
+    <!-- From the square and towards the middle of the board. -->
+    <div
+      class={["promotions", { up: choice.y > 3 }]}
+      role="group"
+      aria-label={text.promotion}
+      style:left="{choice.x * 12.5}%"
+      onpointerdown={(event) => event.stopPropagation()}
+    >
+      {#each choice.pieces as { promotion, piece }, index (promotion)}
+        <button
+          aria-label={text.pieceKind(piece)}
+          title={text.pieceKind(piece)}
+          onclick={() => promote(promotion)}
+          onkeydown={onpromotionkeydown}
+          {@attach (button) => {
+            // Not at once: the press that opened the choice takes the focus away after this.
+            if (index === 0) setTimeout(() => button.focus({ preventScroll: true }));
+          }}
+        >
+          <img src="/pieces/{look.pieces}/{piece}.svg" alt="" draggable="false" />
+        </button>
+      {/each}
+    </div>
   {/if}
 </div>
 {@render takenBy(side, material(position, side))}
@@ -363,6 +431,49 @@
     inset: 0;
     z-index: 1;
     pointer-events: none;
+  }
+
+  .promotions {
+    position: absolute;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    width: 12.5%;
+    border-radius: 6px;
+    background: #f4f4f2;
+    box-shadow:
+      0 0 0 100cqi #0006,
+      0 4px 16px #000a;
+  }
+
+  .promotions.up {
+    top: auto;
+    bottom: 0;
+    flex-direction: column-reverse;
+  }
+
+  .promotions button {
+    aspect-ratio: 1;
+    padding: 3%;
+    border: none;
+    border-radius: 6px;
+    background: none;
+  }
+
+  .promotions button:hover {
+    background: #e2b340;
+  }
+
+  .promotions button:focus-visible {
+    outline: 3px solid #b07a00;
+    outline-offset: -3px;
+  }
+
+  .promotions img {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   path {

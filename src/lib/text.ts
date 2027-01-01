@@ -1163,6 +1163,7 @@ export const text = {
   ],
   board: (side: Side) => `Chess board seen from ${side === "white" ? "White" : "Black"}'s side`,
   takenBy: (side: Side) => `Taken by ${side === "white" ? "White" : "Black"}`,
+  promotion: "What does the pawn become?",
   pieceKind: (piece: Piece) => PIECE_KINDS[piece[1]],
   piece: (piece: Piece, square: string) => {
     const color = piece[0] === "w" ? "White" : "Black";

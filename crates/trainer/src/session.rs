@@ -8,7 +8,7 @@ use serde::Serialize;
 use crate::{
     Line, LineToLearn, Opening, PlayedMove, Position, Side,
     play_on::play_on_from,
-    position::{SquareMove, legal_moves},
+    position::{SquareMove, legal_move, legal_moves},
 };
 
 /// What the UI shows at one point in a session.
@@ -255,16 +255,12 @@ impl Session {
         if self.turn() != Turn::Player {
             return MoveOutcome::Illegal;
         }
-        let legal = legal_moves(&self.board);
-        let Some((_, played)) = legal
-            .into_iter()
-            .find(|(m, _)| m.from == from && m.to == to)
-        else {
+        let Some(played) = legal_move(&self.board, from, to) else {
             return MoveOutcome::Illegal;
         };
-        if self
-            .next_move()
-            .is_some_and(|next| next.from == from && next.to == to)
+        let next = self.next_move();
+        if next
+            .is_some_and(|next| util::parse_san_move(&self.board, &next.san).ok() == Some(played))
         {
             self.advance();
             return MoveOutcome::Correct;
