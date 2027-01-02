@@ -1,6 +1,6 @@
 # Attack and defend: seeing what attacks and what defends
 
-**Status: waiting for the owner's approval.** For #53, the first part of the beginner course (#58). Terms follow `GLOSSARY.md`.
+**Status: approved by the owner on 2027-01-02.** For #53, the first part of the beginner course (#58). Terms follow `GLOSSARY.md`.
 
 ## Why
 
