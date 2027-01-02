@@ -18,6 +18,10 @@ strip = true
 [profile.release.package.maia]
 opt-level = 3
 
+# Errors still show the file and line, and target/ grows more slowly.
+[profile.dev]
+debug = "line-tables-only"
+
 [profile.dev.package.maia]
 opt-level = 3
 
