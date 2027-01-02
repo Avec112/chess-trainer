@@ -1,6 +1,8 @@
 <script lang="ts">
   import { run } from "./engine.svelte";
+  import LevelName from "./LevelName.svelte";
   import { text } from "./text";
+  import type { Level } from "./trainer";
 
   type Page = "start" | "openings" | "exercises" | "basics" | "settings" | "about";
 
@@ -17,12 +19,13 @@
     totalDue: number;
     /** The page that is shown, or the one it was opened from. */
     selected: Page | Subpage;
+    level: Level;
     /** The version with news the player has not read, if any. */
     unreadNews: string | null;
     onopen: (page: Page | Subpage) => void;
   }
 
-  let { totalDue, selected, unreadNews, onopen }: Props = $props();
+  let { totalDue, selected, level, unreadNews, onopen }: Props = $props();
 
   let rest: HTMLElement;
 
@@ -82,6 +85,8 @@
   {@render part("exercises")}
   {@render entry("basics", text.basics)}
   <div class="rest" bind:this={rest}>
+    <!-- Always in sight, and leads to where it is changed. -->
+    <button onclick={() => onopen("settings")}><span>{text.level}</span> <LevelName {level} /></button>
     {#if unreadNews}<button class="news" onclick={openNews}>{text.newIn(unreadNews)}</button>{/if}
     {@render entry("settings", text.settings)}
     {@render entry("about", text.about)}
@@ -96,6 +101,7 @@
 
   button {
     display: flex;
+    gap: 8px;
     justify-content: space-between;
     align-items: baseline;
     margin-bottom: 4px;

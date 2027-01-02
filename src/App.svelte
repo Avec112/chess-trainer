@@ -292,6 +292,7 @@
     <Menu
       totalDue={screen.dueLines + screen.dueExercises}
       selected={typeof place === "object" ? "openings" : place === "accounts" ? "settings" : place}
+      {level}
       {unreadNews}
       onopen={(page) => (page === "turningPoints" ? openTurningPoints("exercises") : open(page))}
     />
