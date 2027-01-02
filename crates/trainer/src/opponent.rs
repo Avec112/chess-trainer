@@ -183,6 +183,7 @@ pub fn consider(
 
 /// What fits the size of the mistakes at each Level best, as measured in
 /// `docs/research/2027-01-01-measured-opponent.md`. Not the ratings in the Level.
+/// The texts in the UI and the README tell these numbers too.
 pub(crate) fn maia_rating(level: Level) -> u32 {
     match level {
         Level::Beginner => 1050,

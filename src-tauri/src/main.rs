@@ -35,12 +35,13 @@ type SharedTrainer<'a> = State<'a, Mutex<Result<Trainer, Failure>>>;
 
 /// The pages that the texts in the UI link to. It cannot open any others, except
 /// those of an Opening.
-const PAGES: [&str; 14] = [
+const PAGES: [&str; 15] = [
     "https://www.gutenberg.org/ebooks/33870",
     "https://www.chess.com/article/view/the-principles-of-the-opening",
     "https://www.chess.com/article/view/chess-endgames",
     "https://www.chess.com/terms/chess-piece-value",
     "https://github.com/Avec112/chess-trainer",
+    "https://github.com/Avec112/chess-trainer/blob/main/docs/research/2027-01-01-measured-opponent.md",
     "https://chessgoals.com/rating-comparison/",
     "https://github.com/lichess-org/chess-openings",
     "https://database.lichess.org/",

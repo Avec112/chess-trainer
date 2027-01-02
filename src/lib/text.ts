@@ -955,7 +955,9 @@ export const text = {
   levelsHelp: "What do the levels mean?",
   levelsIntro:
     "Your level is how strong the opponents you meet are. It decides which openings are shown first, how many lines the app suggests, which replies count as common, and which exercises you get. Nothing is locked, and you can change it at any time.",
-  levelsColumns: ["Level", "Lichess rating", "Lines per opening", "An opening has this level when"],
+  levelsColumns: ["Level", "Lichess rating", "Maia-3 plays as", "Lines per opening", "An opening has this level when"],
+  /** The same as `maia_rating` in the Trainer. */
+  levelMaiaRatings: { beginner: "1050", improving: "1300", experienced: "2050" } satisfies Record<Level, string>,
   levelLines: { beginner: "5", improving: "10", experienced: "All" } satisfies Record<Level, string>,
   /** The rule is `suits` in the Trainer. */
   levelOpenings: {
@@ -965,6 +967,12 @@ export const text = {
   } satisfies Record<Level, string>,
   levelsNote:
     "New to chess? Choose Beginner. The rule for openings is our own. The sources are on the page of each opening. An opening they say nothing about has no level, and is shown with those for later. You can choose another number of lines under Settings.",
+  levelsMaiaNote:
+    "Maia-3 is an opponent you can download, which plays as people with a given rating do. For each level, we tried ratings 150 apart and chose the one whose mistakes were closest in size to those of real players at that level. It need not be in the middle of the level: for Experienced it is 2050, because at 1750 Maia-3 made more and larger mistakes than the players did.",
+  levelsMaiaLink: {
+    label: "How we measured it",
+    url: "https://github.com/Avec112/chess-trainer/blob/main/docs/research/2027-01-01-measured-opponent.md",
+  },
   foundRating: (speed: "blitz" | "rapid", rating: number, level: string, isUncertain: boolean) =>
     `${speed === "blitz" ? "Blitz" : "Rapid"} ${rating}: ${level}${isUncertain ? " (uncertain)" : ""}`,
   lookupFailures: {

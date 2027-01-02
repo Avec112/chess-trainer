@@ -1,6 +1,7 @@
 <!-- Tells what the Levels mean, for the player and for an Opening. -->
 <script lang="ts">
   import LevelName from "./LevelName.svelte";
+  import PageLink from "./PageLink.svelte";
   import { text } from "./text";
   import type { Level } from "./trainer";
 
@@ -12,16 +13,23 @@
   let { isShort = false }: Props = $props();
 
   let dialog: HTMLDialogElement;
+  let heading: HTMLHeadingElement;
+
+  function open() {
+    dialog.showModal();
+    // Otherwise the link at the bottom gets the focus, and the dialog opens scrolled down to it.
+    heading.focus();
+  }
 </script>
 
 {#if isShort}
-  <button class="short" aria-label={text.levelsHelp} title={text.levelsHelp} onclick={() => dialog.showModal()}>?</button>
+  <button class="short" aria-label={text.levelsHelp} title={text.levelsHelp} onclick={open}>?</button>
 {:else}
-  <button class="link" onclick={() => dialog.showModal()}>{text.levelsHelp}</button>
+  <button class="link" onclick={open}>{text.levelsHelp}</button>
 {/if}
 
 <dialog bind:this={dialog} aria-label={text.levelsHelp}>
-  <h2>{text.levelsHelp}</h2>
+  <h2 bind:this={heading} tabindex="-1">{text.levelsHelp}</h2>
   <p>{text.levelsIntro}</p>
   <table>
     <thead>
@@ -32,6 +40,7 @@
         <tr>
           <th scope="row"><LevelName {level} /></th>
           <td>{text.levelRatings[level]}</td>
+          <td>{text.levelMaiaRatings[level]}</td>
           <td>{text.levelLines[level]}</td>
           <td>{text.levelOpenings[level]}</td>
         </tr>
@@ -39,6 +48,8 @@
     </tbody>
   </table>
   <p>{text.levelsNote}</p>
+  <p>{text.levelsMaiaNote}</p>
+  <div class="source"><PageLink address={text.levelsMaiaLink.url} label={text.levelsMaiaLink.label} /></div>
   <button onclick={() => dialog.close()}>{text.close}</button>
 </dialog>
 
@@ -53,6 +64,15 @@
 
   dialog {
     max-width: 44em;
+  }
+
+  /* Gets the focus when the dialog opens, but is nothing to press. */
+  h2:focus {
+    outline: none;
+  }
+
+  .source {
+    margin-bottom: 20px;
   }
 
   table {

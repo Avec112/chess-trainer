@@ -153,6 +153,16 @@ When your pawn reaches the last rank, you choose what it becomes. This is so on 
 
 At **My level**, your opponent can play like people do. Choose **Meet an opponent that plays like people**, or **Download Maia-3** under **Settings**, and your computer fetches the model [Maia-3](https://maiachess.com/), about 21 MB, from [its makers' page](https://huggingface.co/UofTCSSLab/Maia3-5M) on Hugging Face, which sees your IP address. It is not part of the app. The app throws away a file that is not the one it knows, and there is a wait between downloads as for Stockfish. Maia-3 has learned from games on Lichess, and your opponent then plays each move as often as people at your level would, with their mistakes: it gives pieces away and misses mates. We [measured](docs/research/2027-01-01-measured-opponent.md) that its mistakes are about as many and as large as those of real players at each level. It needs Stockfish too.
 
+Maia-3 plays as people with a given rating do:
+
+| Your level | Lichess rating | Maia-3 plays as |
+|---|---|---|
+| **Beginner** | Below 1100 | 1050 |
+| **Improving** | 1100 to 1499 | 1300 |
+| **Experienced** | 1500 and up | 2050 |
+
+For each level, we tried ratings 150 apart and chose the one whose mistakes were [closest in size](docs/research/2027-01-01-measured-opponent.md) to those of real players at that level. It need not be in the middle of the level: for **Experienced** it is 2050, because at 1750 Maia-3 made more and larger mistakes than the players did.
+
 Without Maia-3, your opponent seldom makes a mistake. Stockfish only thinks briefly, and the app picks at random, good moves far more often than bad ones, among its moves that are at most 1.5 pawns worse than the best for **Beginner**, 1 for **Improving** and half a pawn for **Experienced**. The limits are our own choices. Stockfish is fetched as described under [Turning points](#turning-points).
 
 ### Turning points
