@@ -84,6 +84,10 @@ _Avoid_: Threat
 A piece that could take back on the square of a piece of its own side, by the way it moves. A king defends, but is never defended.
 _Avoid_: Guard, protector
 
+**Exchange**:
+The captures on one square, until a side would lose by going on. Both sides take with what is best for them. It tells only what taking there leads to, never whether it is the best move.
+_Avoid_: Trade (except to the player), capture sequence
+
 **Pack**:
 Up to 1000 more **Exercises** with one **Motif** at one **Level**, which the player fetches when they want more. It is stored, and never fetched again.
 _Avoid_: Bundle, set, download

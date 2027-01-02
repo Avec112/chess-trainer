@@ -6,6 +6,7 @@ mod comparison;
 mod content;
 mod course;
 mod dashboard;
+mod exchange;
 mod exercise;
 mod fetching;
 mod focus;
@@ -51,6 +52,7 @@ pub use dashboard::{
     Dashboard, GameCharts, Loss, PlannedDay, Played, PlayedDay, Progressed, RatingChange,
     RatingPoint, Share, ShownGames, Split, Trained, TrainedDay, TrainedIn, TrainedStanding,
 };
+pub use exchange::{Exchange, ExchangeStep, ExchangeTask, Missing, Outcome, exchange};
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
     Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, ExercisesScreen, Motif,

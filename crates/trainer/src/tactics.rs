@@ -158,7 +158,7 @@ pub(crate) fn ahead(board: &Board, side: Color) -> i32 {
     total(side) - total(!side)
 }
 
-fn worth(board: &Board, square: Square) -> i32 {
+pub(crate) fn worth(board: &Board, square: Square) -> i32 {
     match board.piece_on(square) {
         None => 0,
         Some(Piece::Pawn) => 1,

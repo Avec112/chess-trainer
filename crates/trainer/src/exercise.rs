@@ -637,7 +637,7 @@ pub(crate) fn describe(board: &Board, played: Move) -> PlayedMove {
 }
 
 /// The position after a legal move.
-fn play(board: &Board, played: Move) -> (Board, Position) {
+pub(crate) fn play(board: &Board, played: Move) -> (Board, Position) {
     let last_move = describe(board, played);
     let mut board = board.clone();
     board.play(played);
