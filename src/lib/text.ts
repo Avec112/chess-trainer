@@ -269,24 +269,32 @@ export const text = {
     if (attackedBy > 0 && defendedBy === 0) return `${name}. Attacked by ${attackedBy}, and nothing defends it.`;
     return `${name}. Attacked by ${attackedBy}, defended by ${defendedBy}.`;
   },
-  pointAtPieces: "Point at a piece or click it to see what it attacks and defends. Drag one of yours over a square to see how it would be there.",
   trades: "1. Trades",
-  tradesHint: "You take, and they take back. The number on each piece is what it is worth.",
-  tradeExamples: "Examples",
+  tradesHint: "One piece for one. Is what you get worth more than what you give?",
+  tradesNotes: [
+    "The number on each piece is what it is worth. The king has no number, since losing it loses the game.",
+    "When you have answered, point at a piece to see what it attacks and defends, or drag it to see how it would be there.",
+    "The small swords and shields tell how many attack and defend each piece. A pinned piece counts, and one behind another does not.",
+  ],
+  countAttackers: "2. Count",
+  countHint: "Many pieces on one square. Which side has more of them?",
+  youAttack: "You attack",
+  youDefend: "You defend",
+  canTake: (attacks: boolean) => (attacks ? "Your turn. You can take it." : "Their turn. They can take it."),
+  tradeQuestion: (attacks: boolean) =>
+    attacks ? "You take, they take back. What is the trade for you?" : "They take, you take back. What is the trade for you?",
   tradeKinds: {
-    even: "Even trade",
-    win: "Good trade",
-    lose: "Bad trade",
+    win: "Good",
+    even: "Even",
+    lose: "Bad",
   } satisfies Record<ExchangeOutcome, string>,
   /** "You give a knight (3) and get a rook (5)." */
   tradeFor: (given: Piece, givenValue: number, got: Piece, gotValue: number) =>
     `You give a ${text.pieceKind(given)} (${givenValue}) and get a ${text.pieceKind(got)} (${gotValue}).`,
-  showTrade: "Show the trade",
-  relationCounts:
-    "The small swords and shields tell how many attack and defend each piece. A pinned piece counts, and one behind another does not.",
-  countAttackers: "2. Count",
-  countRule:
-    "More attackers than defenders: you win something. As many: an even trade. Fewer: you lose something.",
+  countRule: (attacks: boolean) =>
+    attacks
+      ? "More attackers than defenders: you win something. As many: an even trade. Fewer: you lose something."
+      : "More attackers than defenders: you lose something. As many: an even trade. Fewer: they lose something, so your piece is safe.",
   countLimits:
     "This holds in the positions here. In your games, look at what the pieces are worth too, as in the trades.",
   exchangeOutcomes: {
@@ -294,12 +302,12 @@ export const text = {
     even: "Even trade",
     lose: "You lose material",
   } satisfies Record<ExchangeOutcome, string>,
-  startCounting: "Start counting",
   exchangeNumber: (number: number, total: number) => `${grouped(number)} of ${grouped(total)}`,
   whoTakes: "Who takes, and in which order?",
-  clickPieces: "Click your pieces that can take it, and then theirs that can take back. The one you click first takes first.",
-  yourPieces: "Yours",
-  theirPieces: "Theirs",
+  clickPieces: (attacks: boolean) =>
+    `${attacks ? "Click your pieces that can take it, and then theirs that can take back." : "Click their pieces that can take it, and then yours that can take back."} The one you click first takes first.`,
+  attackers: "Attackers",
+  defenders: "Defenders",
   takingOrder: "The order",
   cheapestFirst: "The cheapest piece goes first. This is the right order.",
   outcomeQuestion: "They take in this order. What happens?",
@@ -324,6 +332,7 @@ export const text = {
   },
   onlyThisSquare: "This is only about taking on this square. Another move may be better.",
   playAgain: "See it again",
+  goToCount: "Go on to Count",
   roundDone: "Ten done",
   rightOf: (right: number, total: number) => `${grouped(right)} of ${grouped(total)} right`,
   tenMore: "Ten more",

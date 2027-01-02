@@ -279,8 +279,7 @@ const SHIPPED_PACKS: &str = include_str!("../../../content/exercises/packs.csv")
 const SHIPPED_EXAMPLES: &str = include_str!("../../../content/exercises/examples.toml");
 
 const SHIPPED_EXCHANGES: &str = include_str!("../../../content/exercises/exchanges.csv");
-const SHIPPED_EXCHANGE_EXAMPLES: &str =
-    include_str!("../../../content/exercises/exchange-examples.csv");
+const SHIPPED_TRADES: &str = include_str!("../../../content/exercises/trades.csv");
 
 /// The content files the Trainer teaches from.
 #[derive(Clone, Copy, Default)]
@@ -298,8 +297,8 @@ pub struct Content<'a> {
     pub examples: Option<&'a str>,
     /// `exercises/exchanges.csv`. Without it, the page Attack and defend has no tasks.
     pub exchanges: Option<&'a str>,
-    /// `exercises/exchange-examples.csv`. Without it, that page has no examples.
-    pub exchange_examples: Option<&'a str>,
+    /// `exercises/trades.csv`, for the same page.
+    pub trades: Option<&'a str>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -341,7 +340,7 @@ pub struct Trainer {
     game_exercises: Vec<Exercise>,
     packs: Vec<Pack>,
     examples: Vec<Example>,
-    exchange_examples: Vec<ExchangeTask>,
+    trades: ExchangeTasks,
     exchanges: ExchangeTasks,
     storage: Storage,
     random: fastrand::Rng,
@@ -419,7 +418,7 @@ impl Trainer {
             packs: Some(SHIPPED_PACKS),
             examples: Some(SHIPPED_EXAMPLES),
             exchanges: Some(SHIPPED_EXCHANGES),
-            exchange_examples: Some(SHIPPED_EXCHANGE_EXAMPLES),
+            trades: Some(SHIPPED_TRADES),
         };
         Self::with_content(environment, content)
     }
@@ -460,7 +459,7 @@ impl Trainer {
                 .map(exercise::read_examples)
                 .transpose()?
                 .unwrap_or_default(),
-            exchange_examples: exchange::read_tasks(content.exchange_examples)?,
+            trades: ExchangeTasks::new(exchange::read_tasks(content.trades)?),
             exchanges: ExchangeTasks::new(exchange::read_tasks(content.exchanges)?),
             storage,
             random: fastrand::Rng::with_seed(environment.seed),
@@ -1895,15 +1894,18 @@ impl Trainer {
         examples.filter(|example| example.motif == motif).collect()
     }
 
-    /// Three trades of one piece for another: even, good and bad.
-    pub fn exchange_examples(&self) -> &[ExchangeTask] {
-        &self.exchange_examples
+    /// Ten tasks where one piece takes and one takes back. The player takes in the
+    /// first half, and takes back in the other.
+    pub fn trade_tasks(&mut self) -> Vec<ExchangeTask> {
+        let round = exchange::TRADE_ROUND;
+        self.trades.next_round(round, &mut self.random)
     }
 
-    /// Ten tasks, those with the fewest Attackers first. None comes again until
-    /// too few are left. What the player answers is not stored.
+    /// Ten tasks for counting. The player attacks in the first half, and defends in
+    /// the other. Each has the fewest Attackers first. None comes again until too few are left. What the player answers is not stored.
     pub fn exchange_tasks(&mut self) -> Vec<ExchangeTask> {
-        self.exchanges.next_round(&mut self.random)
+        self.exchanges
+            .next_round(exchange::COUNT_ROUND, &mut self.random)
     }
 
     /// Starts a session with Exercises at the player's Level, replacing any

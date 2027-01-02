@@ -1,4 +1,4 @@
-use make_packs::pick_exchanges;
+use make_packs::{pick_exchanges, pick_trades};
 
 const HEADER: &str = "PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl";
 
@@ -37,4 +37,20 @@ fn a_puzzle_gives_one_task() {
 #[test]
 fn an_unknown_file_is_refused() {
     assert!(pick_exchanges("Id,Position\n".as_bytes(), 1).is_err());
+}
+
+#[test]
+fn trades_are_not_all_alike() {
+    let rows = |count: usize| -> String {
+        let rows = (0..count).map(|id| format!("{id},{KNIGHT},900,80,95,1000,fork,x\n"));
+        rows.collect()
+    };
+    let too_few = |count, alike| {
+        let csv = format!("{HEADER}\n{}", rows(count));
+        pick_trades(csv.as_bytes(), 5, alike)
+            .unwrap_err()
+            .to_string()
+    };
+    assert!(too_few(4, 9).contains("1 Even: 4"));
+    assert!(too_few(4, 2).contains("1 Even: 2"));
 }

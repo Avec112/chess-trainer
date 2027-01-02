@@ -1,6 +1,9 @@
 //! Picks positions where the player tells what taking a piece leads to.
 
-use std::io::{self, BufRead};
+use std::{
+    collections::HashMap,
+    io::{self, BufRead},
+};
 
 use cozy_chess::{Board, Square};
 use trainer::{ExchangeTask, Outcome};
@@ -8,6 +11,7 @@ use trainer::{ExchangeTask, Outcome};
 use crate::{HEADER, Puzzle, invalid, play};
 
 const MOST_ATTACKERS: usize = 3;
+const OUTCOMES: [Outcome; 3] = [Outcome::Win, Outcome::Even, Outcome::Lose];
 
 /// The tasks with one number of Attackers and one answer.
 struct Group {
@@ -20,15 +24,50 @@ struct Group {
 /// `id,fen,square`. In all of them, counting gives the right answer. Fails if
 /// there are too few.
 pub fn pick_exchanges(csv: impl BufRead, each: usize) -> io::Result<Vec<String>> {
-    let mut groups: Vec<_> = (1..=MOST_ATTACKERS)
-        .flat_map(|attackers| {
-            [Outcome::Win, Outcome::Even, Outcome::Lose].map(|outcome| Group {
-                attackers,
-                outcome,
-                rows: vec![],
-            })
+    let groups = (1..=MOST_ATTACKERS).flat_map(|attackers| {
+        OUTCOMES.map(|outcome| Group {
+            attackers,
+            outcome,
+            rows: vec![],
         })
-        .collect();
+    });
+    pick(csv, each, groups.collect(), ExchangeTask::is_for_counting)
+}
+
+/// Picks `each` tasks for each answer where one piece takes and one takes back.
+/// At most `alike` of them have the same kinds of pieces.
+pub fn pick_trades(csv: impl BufRead, each: usize, alike: usize) -> io::Result<Vec<String>> {
+    let groups = OUTCOMES.map(|outcome| Group {
+        attackers: 1,
+        outcome,
+        rows: vec![],
+    });
+    let mut kinds: HashMap<[char; 2], usize> = HashMap::new();
+    pick(csv, each, groups.into(), |task| {
+        if task.defenders.len() != 1 {
+            return false;
+        }
+        let kind = |square: &String| {
+            let mut pieces = task.position.pieces.iter();
+            let placed = pieces.find(|it| it.square == *square);
+            placed.and_then(|it| it.piece.chars().nth(1))
+        };
+        let (Some(taker), Some(taken)) = (kind(&task.attackers[0]), kind(&task.square)) else {
+            return false;
+        };
+        let count = kinds.entry([taker, taken]).or_default();
+        *count += 1;
+        *count <= alike
+    })
+}
+
+/// Fills each group with tasks that are right for it. Only those with room are asked about.
+fn pick(
+    csv: impl BufRead,
+    each: usize,
+    mut groups: Vec<Group>,
+    mut is_right: impl FnMut(&ExchangeTask) -> bool,
+) -> io::Result<Vec<String>> {
     for (index, line) in csv.lines().enumerate() {
         let line = line?;
         if index == 0 {
@@ -44,15 +83,14 @@ pub fn pick_exchanges(csv: impl BufRead, each: usize) -> io::Result<Vec<String>>
         };
         // One from each puzzle, so that no position is used twice.
         for square in Square::ALL {
-            let task = ExchangeTask::read(puzzle.id, &fen, &square.to_string());
-            let Some(task) = task.filter(ExchangeTask::is_for_counting) else {
+            let Some(task) = ExchangeTask::read(puzzle.id, &fen, &square.to_string()) else {
                 continue;
             };
             let room = groups.iter_mut().find(|group| {
                 (group.attackers, group.outcome) == (task.attackers.len(), task.outcome)
                     && group.rows.len() < each
             });
-            if let Some(group) = room {
+            if let Some(group) = room.filter(|_| is_right(&task)) {
                 group.rows.push(format!("{},{fen},{square}", puzzle.id));
                 break;
             }

@@ -252,14 +252,16 @@ It takes about 1.5 hours on a computer with 24 threads, and uses half of them. A
 
 ### Picking tasks for Attack and defend
 
-`content/exercises/exchanges.csv` holds the 99 tasks on that page, from the same database: a Lichess id, a position and the square to take on. The app works out the answers itself. To pick them again, which takes under a minute:
+`content/exercises/exchanges.csv` holds the 99 tasks for counting on that page, and `trades.csv` the 54 where one piece is traded for another. They come from the same database: a Lichess id, a position and the square to take on. The app works out the answers itself. To pick them again, which takes under a minute for each:
 
 ```sh
-zstd -dc ~/puzzles.csv.zst | cargo run --release -p make-packs --bin pick-exchanges > ~/exchanges.csv &&
-  mv ~/exchanges.csv content/exercises/
+for tasks in exchanges trades; do
+  zstd -dc ~/puzzles.csv.zst | cargo run --release -p make-packs --bin pick-exchanges -- $tasks > ~/$tasks.csv &&
+    mv ~/$tasks.csv content/exercises/
+done
 ```
 
-`zstd` may complain that the output was closed, since the tool stops when it has enough. The three examples in `exchange-examples.csv` are made by hand.
+`zstd` may complain that the output was closed, since the tool stops when it has enough.
 
 ### Measuring the opponent
 

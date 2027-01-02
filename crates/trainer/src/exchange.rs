@@ -6,9 +6,8 @@ use cozy_chess::{BitBoard, Board, Move, Piece, Rank, Square};
 use serde::Serialize;
 
 use crate::{
-    ContentError, Position, Side, SquareMove,
+    ContentError, Position, Side,
     exercise::play,
-    play_on::moves_left,
     position::legal_moves,
     tactics::{ahead, piece_attacks, worth},
 };
@@ -53,20 +52,23 @@ impl Outcome {
     }
 }
 
-/// A piece of the opponent, where the player tells what taking it leads to.
+/// A piece that can be taken, where the player tells what it leads to. All that
+/// is won or lost is the player's.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExchangeTask {
     pub id: String,
+    /// The player's Side.
     pub side: Side,
+    /// Whether the player takes. Otherwise the piece is theirs, and the opponent does.
+    pub attacks: bool,
     pub fen: String,
     pub position: Position,
     /// The square of the piece.
     pub square: String,
-    pub legal_moves: Vec<SquareMove>,
-    /// The squares of the player's pieces that attack it.
+    /// The squares of the pieces that attack it.
     pub attackers: Vec<String>,
-    /// The squares of the opponent's pieces that defend it.
+    /// The squares of the pieces that defend it.
     pub defenders: Vec<String>,
     /// What happens when both sides do what is best for them.
     pub outcome: Outcome,
@@ -118,6 +120,15 @@ impl Exchange {
             .collect();
         let total = steps.iter().map(|step| step.gain).sum();
         Self { steps, total }
+    }
+
+    /// What the other side wins.
+    pub fn for_defender(mut self) -> Self {
+        self.total = -self.total;
+        for step in &mut self.steps {
+            step.gain = -step.gain;
+        }
+        self
     }
 
     /// All that can take on the square do so in turn, also when it costs them.
@@ -214,15 +225,31 @@ impl ExchangeTask {
         Some(Self {
             id: id.to_owned(),
             side: Side::to_move(&board),
+            attacks: true,
             fen: fen.to_owned(),
             position: Position::new(&board, None),
             square: square.to_owned(),
-            legal_moves: moves_left(&board),
             attackers: squares(attackers),
             defenders: squares(defenders),
             outcome: Outcome::of(total),
             exchange: Exchange::played_out(&board, target),
         })
+    }
+
+    /// The same for the player whose piece it is.
+    fn for_defender(mut self) -> Self {
+        self.side = match self.side {
+            Side::White => Side::Black,
+            Side::Black => Side::White,
+        };
+        self.attacks = false;
+        self.outcome = match self.outcome {
+            Outcome::Win => Outcome::Lose,
+            Outcome::Even => Outcome::Even,
+            Outcome::Lose => Outcome::Win,
+        };
+        self.exchange = self.exchange.for_defender();
+        self
     }
 
     /// Whether counting gives the answer: more Attackers than Defenders win, as
@@ -251,7 +278,8 @@ pub(crate) fn read_tasks(file: Option<&str>) -> Result<Vec<ExchangeTask>, Conten
 }
 
 /// How many tasks a round has with each number of Attackers.
-const IN_ROUND: [(usize, usize); 3] = [(1, 4), (2, 3), (3, 3)];
+pub(crate) const COUNT_ROUND: &[(usize, usize)] = &[(1, 4), (2, 3), (3, 3)];
+pub(crate) const TRADE_ROUND: &[(usize, usize)] = &[(1, 10)];
 
 /// The tasks, and which of them the player has not got yet.
 pub(crate) struct ExchangeTasks {
@@ -264,9 +292,15 @@ impl ExchangeTasks {
         Self { all, left: vec![] }
     }
 
-    pub(crate) fn next_round(&mut self, random: &mut fastrand::Rng) -> Vec<ExchangeTask> {
+    /// The player attacks in the first half, and defends in the other. Each half
+    /// has the fewest Attackers first.
+    pub(crate) fn next_round(
+        &mut self,
+        in_round: &[(usize, usize)],
+        random: &mut fastrand::Rng,
+    ) -> Vec<ExchangeTask> {
         let mut round = vec![];
-        for (attackers, count) in IN_ROUND {
+        for &(attackers, count) in in_round {
             let has_same = |it: &ExchangeTask| it.attackers.len() == attackers;
             if self.left.iter().filter(|it| has_same(it)).count() < count {
                 self.left.retain(|it| !has_same(it));
@@ -279,7 +313,16 @@ impl ExchangeTasks {
                 round.extend(next.map(|index| self.left.swap_remove(index)));
             }
         }
-        round
+        let (mut attack, mut defend) = (vec![], vec![]);
+        for (index, task) in round.into_iter().enumerate() {
+            if index % 2 == 0 {
+                attack.push(task);
+            } else {
+                defend.push(task.for_defender());
+            }
+        }
+        attack.append(&mut defend);
+        attack
     }
 }
 

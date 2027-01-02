@@ -1,6 +1,7 @@
-<!-- First what a trade is, then counting who attacks and who defends. Nothing is stored. -->
+<!-- First what one piece is worth for another, then counting who attacks and who defends. Nothing is stored. -->
 <script lang="ts">
   import Board from "./Board.svelte";
+  import RelationSign from "./RelationSign.svelte";
   import { takeLostFocus } from "./focus";
   import { look } from "./look.svelte";
   import { valueOf } from "./material";
@@ -19,8 +20,8 @@
   const KINDS = ["attackers", "defenders", "order", "outcome"] as const;
   type Kind = (typeof KINDS)[number];
   const KIND_TEXTS = {
-    attackers: text.yourPieces,
-    defenders: text.theirPieces,
+    attackers: text.attackers,
+    defenders: text.defenders,
     order: text.takingOrder,
     outcome: text.outcomeQuestion,
   };
@@ -28,9 +29,9 @@
 
   let { onfail }: Props = $props();
 
-  let examples = $state.raw<trainer.ExchangeTask[]>([]);
-  let exampleIndex = $state(0);
-  /** The round of tasks. `null` while the player looks at the trades. */
+  /** Trades are about what the pieces are worth, and counting about how many there are. */
+  let mode = $state<"trades" | "count">("trades");
+  /** The round of tasks. `null` until it is read. */
   let round = $state.raw<trainer.ExchangeTask[] | null>(null);
   let taskIndex = $state(0);
   /** What the player has to do now. In the last one they only watch. */
@@ -42,34 +43,34 @@
   let ordered = $state.raw<trainer.Exchange | null>(null);
   /** Whether the player went to one capture, to look at it. */
   let isPaused = $state(false);
-  /** Whether the captures are played in an example. In a task they are when all is answered. */
-  let showsTrade = $state(false);
   /** How many of the captures are on the board. */
   let captures = $state(0);
   /** How many answers of each kind were right in this round. */
   let right = $state(noneRight());
   /** The move the player would make by letting go of a piece. */
   let preview = $state.raw<trainer.SquareMove | null>(null);
+  /** The moves the player can try in a trade that is answered. */
+  let tries = $state.raw<trainer.Explored | null>(null);
   let relations = $state.raw<trainer.Relation[] | undefined>();
   let pointed = $state.raw<trainer.Relation | null>(null);
 
   const isDone = $derived(round !== null && taskIndex === round.length);
   /** After the last task, that one stays on the board. */
-  const task = $derived(round ? round[Math.min(taskIndex, round.length - 1)] : examples[exampleIndex]);
+  const task = $derived(round?.[Math.min(taskIndex, round.length - 1)]);
   const exchange = $derived(ordered ?? task?.exchange);
   const steps = $derived(exchange?.steps ?? []);
   const position = $derived(captures > 0 ? steps[captures - 1].position : task?.position);
   /** Whether the player has something to answer, so that the symbols would tell it. */
   const asks = $derived(round !== null && !isDone && stage !== "watch");
-  const plays = $derived(round ? !isDone && stage === "watch" : showsTrade);
+  const plays = $derived(round !== null && !isDone && stage === "watch");
 
   const picked = $derived({
-    attackers: picks.filter((square) => isOwn(square)),
-    defenders: picks.filter((square) => !isOwn(square)),
+    attackers: picks.filter((square) => isAttacker(square)),
+    defenders: picks.filter((square) => !isAttacker(square)),
   });
   /** The pieces in the order they take. What the player has picked, and then what is right. */
   const queue = $derived.by(() => {
-    if (!round || !task) return [];
+    if (mode === "trades" || !task) return [];
     const side = (name: "attackers" | "defenders") => {
       const queued = (square: string) => ({ square, piece: pieceOn(square), missed: !picks.includes(square) });
       if (stage === "pick") return picked[name].map(queued);
@@ -78,20 +79,27 @@
     };
     return inTurns(side("attackers"), side("defenders"));
   });
+  /** In a trade it is told who takes. */
+  const arrows = $derived.by(() => {
+    if (mode === "count" || !task || stage !== "judge") return [];
+    const { square: to, attacks } = task;
+    return [
+      { move: { from: task.attackers[0], to }, by: attacks ? ("player" as const) : ("opponent" as const) },
+      { move: { from: task.defenders[0], to }, by: attacks ? ("opponent" as const) : ("player" as const) },
+    ];
+  });
   const marks = $derived(
     asks
       ? queue.map(({ square, missed }, index) => ({
           square,
-          kind: isOwn(square) ? ("sword" as const) : ("shield" as const),
+          kind: isAttacker(square) ? ("sword" as const) : ("shield" as const),
           missed: stage === "judge" && missed,
           number: index + 1,
         }))
       : [],
   );
 
-  $effect(() => {
-    trainer.exchangeExamples().then((found) => (examples = found), onfail);
-  });
+  startRound("trades");
 
   $effect(() => {
     const pieces = position?.pieces;
@@ -108,14 +116,26 @@
   });
 
   $effect(() => {
+    tries = null;
+    if (mode !== "trades" || !plays || !task || (captures > 0 && captures < steps.length)) return;
+    const moves = steps.slice(0, captures).map(({ position }) => position.lastMove!.from + position.lastMove!.to);
+    let isLate = false;
+    trainer.playOn(task.fen, moves, false).then((found) => {
+      if (!isLate) tries = found;
+    }, onfail);
+    return () => (isLate = true);
+  });
+
+  $effect(() => {
     // Waits while the player looks at a piece, to have time to count again.
     if (!plays || isPaused || pointed || captures === steps.length) return;
     const timer = setTimeout(() => captures++, CAPTURE_MS);
     return () => clearTimeout(timer);
   });
 
-  function startRound() {
-    trainer.exchangeTasks().then((tasks) => {
+  function startRound(chosen: typeof mode) {
+    (chosen === "trades" ? trainer.tradeTasks() : trainer.exchangeTasks()).then((tasks) => {
+      mode = chosen;
       round = tasks;
       right = noneRight();
       showTask(0);
@@ -127,19 +147,12 @@
     reset();
   }
 
-  function showExample(index: number) {
-    round = null;
-    exampleIndex = index;
-    reset();
-  }
-
   function reset() {
-    stage = "pick";
+    stage = mode === "trades" ? "judge" : "pick";
     picks = [];
     outcome = null;
     ordered = null;
     isPaused = false;
-    showsTrade = false;
     captures = 0;
     preview = null;
   }
@@ -163,10 +176,12 @@
     isPaused = false;
   }
 
-  const isOwn = (square: string) => pieceOn(square)[0] === task!.side[0];
+  const isAttacker = (square: string) => (pieceOn(square)[0] === task!.side[0]) === task!.attacks;
   const pieceOn = (square: string) => task!.position.pieces.find((it) => it.square === square)!.piece;
-  const tradeText = (given: trainer.Piece, got: trainer.Piece) =>
-    text.tradeFor(given, valueOf(given) ?? 0, got, valueOf(got) ?? 0);
+  const tradeText = ({ attackers, square, attacks }: trainer.ExchangeTask) => {
+    const [given, got] = (attacks ? [attackers[0], square] : [square, attackers[0]]).map(pieceOn);
+    return text.tradeFor(given, valueOf(given) ?? 0, got, valueOf(got) ?? 0);
+  };
   const nameOf = (square: string) => `${text.pieceKind(pieceOn(square))} on ${square}`;
   const missed = (name: "attackers" | "defenders") => task![name].filter((it) => !picks.includes(it));
   const wrong = (name: "attackers" | "defenders") => picked[name].filter((it) => !task![name].includes(it));
@@ -189,8 +204,8 @@
     }, onfail);
   }
 
-  function judge() {
-    if (!outcome) return;
+  function judge(answer: trainer.Outcome) {
+    outcome = answer;
     if (isRight("outcome")) right.outcome++;
     stage = "watch";
   }
@@ -200,11 +215,11 @@
     else showTask(taskIndex + 1);
   }
 
+  const outcomeTexts = $derived(mode === "trades" ? text.tradeKinds : text.exchangeOutcomes);
+
   const main = $derived.by(() => {
-    if (!round) return { label: text.startCounting, act: startRound };
-    if (isDone) return { label: text.tenMore, act: startRound };
-    if (stage === "watch") return { label: text.next, act: next };
-    return { label: text.check, act: stage === "pick" ? check : judge };
+    if (isDone) return { label: text.tenMore, act: () => startRound(mode) };
+    return stage === "pick" ? { label: text.check, act: check } : { label: text.next, act: next };
   });
 </script>
 
@@ -221,7 +236,7 @@
   {#if isRight(kind)}
     <span class="right">{text.answerRight}</span>
   {:else if kind === "outcome"}
-    <span class="wrong">{text.answerWrong(text.exchangeOutcomes[outcome!])}</span>
+    <span class="wrong">{text.answerWrong(outcomeTexts[outcome!])}</span>
   {:else if kind === "order"}
     <span class="wrong">{text.cheapestFirst}</span>
   {:else}
@@ -240,59 +255,57 @@
       highlight={captures === 0 ? task.square : undefined}
       showsValues
       {marks}
+      {arrows}
       {relations}
       bind:pointed
       onpick={asks && stage === "pick" ? pick : undefined}
-      legalMoves={round || captures > 0 ? [] : task.legalMoves}
-      onmove={round || captures > 0 ? undefined : () => {}}
-      onpreview={round || captures > 0 ? undefined : (move) => (preview = move)}
+      turn={tries?.turn}
+      legalMoves={tries?.legalMoves}
+      onmove={tries ? () => {} : undefined}
+      onpreview={tries ? (move) => (preview = move) : undefined}
     />
   {/if}
 </div>
 <section class="details scrolls">
   <h1 tabindex="-1" {@attach takeLostFocus}>{text.attackAndDefend}</h1>
   <div class="switch steps" role="group" aria-label={text.attackAndDefend}>
-    <button aria-pressed={!round} onclick={() => showExample(0)}>{text.trades}</button>
-    <button aria-pressed={round !== null} onclick={() => round || startRound()}>{text.countAttackers}</button>
+    <button aria-pressed={mode === "trades"} onclick={() => mode === "trades" || startRound("trades")}>{text.trades}</button>
+    <button aria-pressed={mode === "count"} onclick={() => mode === "count" || startRound("count")}>{text.countAttackers}</button>
   </div>
-  {#if task}
+  {#if task && round}
     <div aria-live="polite">
-      {#if !round}
-        <p>{text.tradesHint}</p>
-        <div class="switch choices" role="group" aria-label={text.tradeExamples}>
-          {#each examples as example, index (example.id)}
-            <button aria-pressed={index === exampleIndex} onclick={() => showExample(index)}>
-              {text.tradeKinds[example.outcome]}
-            </button>
-          {/each}
-        </div>
-        <div class="played">
-          {#if showsTrade}
-            {@render sum(task.exchange.total)}
-            {#if captures === steps.length}
-              <p>{tradeText(pieceOn(task.attackers[0]), pieceOn(task.square))}</p>
-            {/if}
-          {/if}
-        </div>
-      {:else if isDone}
+      {#if isDone}
         <div class="result">
           <h2>{text.roundDone}</h2>
-          {#each KINDS as kind (kind)}
+          {#each mode === "trades" ? (["outcome"] as const) : KINDS as kind (kind)}
             <p>{kind === "outcome" ? text.result : KIND_TEXTS[kind]}: <strong>{text.rightOf(right[kind], round.length)}</strong></p>
           {/each}
         </div>
       {:else}
-        <p class="muted">{text.exchangeNumber(taskIndex + 1, round.length)}</p>
-        <h2>{text.piece(pieceOn(task.square), task.square)}</h2>
+        {#if mode === "trades"}
+          <p class="muted">{text.tradesHint}</p>
+        {:else if stage === "pick"}
+          <p class="muted">{text.countHint}</p>
+        {/if}
+        <div class="role">
+          <span class="sign"><RelationSign kind={task.attacks ? "sword" : "shield"} /></span>
+          <strong>{task.attacks ? text.youAttack : text.youDefend}</strong>
+          <span class="muted">{text.exchangeNumber(taskIndex + 1, round.length)}</span>
+        </div>
+        <!-- Gone when a count is checked, to make room for what follows in the smallest window. -->
+        {#if mode === "trades" || stage === "pick"}
+          <h2>{text.piece(pieceOn(task.square), task.square)}</h2>
+          <p>{text.canTake(task.attacks)}</p>
+        {/if}
         {#if stage === "pick"}
           <h3>{text.whoTakes}</h3>
-          <p>{text.clickPieces}</p>
-        {:else}
+          <p>{text.clickPieces(task.attacks)}</p>
+        {:else if mode === "count"}
           {#each KINDS.slice(0, 3) as kind (kind)}<p>{KIND_TEXTS[kind]}: {@render verdict(kind)}</p>{/each}
         {/if}
       {/if}
     </div>
-    {#if round && !isDone}
+    {#if mode === "count" && !isDone}
       <ol class="queue" aria-label={text.queue}>
         {#each queue as { square, piece, missed }, index (square)}
           <li>
@@ -316,47 +329,50 @@
         {/each}
       </ol>
     {/if}
-    {#if round && !isDone && stage !== "pick"}
+    {#if !isDone && stage !== "pick"}
       <div aria-live="polite">
         {#if stage === "judge"}
-          <h3 id="outcome">{text.outcomeQuestion}</h3>
+          <h3 id="outcome">{mode === "trades" ? text.tradeQuestion(task.attacks) : text.outcomeQuestion}</h3>
           <div class="switch choices" role="group" aria-labelledby="outcome">
-            {#each OUTCOMES as choice (choice)}
-              <button aria-pressed={outcome === choice} onclick={() => (outcome = choice)}>
-                {text.exchangeOutcomes[choice]}
-              </button>
+            {#each OUTCOMES as choice, index (choice)}
+              <button onclick={() => judge(choice)} {@attach index === 0 && takeLostFocus}>{outcomeTexts[choice]}</button>
             {/each}
           </div>
         {:else}
-          <p class="outcome"><strong>{text.exchangeOutcomes[task.outcome]}</strong> {@render verdict("outcome")}</p>
-          <p>
-            {text.counted(task.attackers.length, task.defenders.length)}
-            {#if captures === steps.length}<strong>{text.exchangeTotal(exchange!.total)}</strong>{/if}
-          </p>
+          <p class="outcome"><strong>{outcomeTexts[task.outcome]}</strong> {@render verdict("outcome")}</p>
+          {#if mode === "trades"}
+            {@render sum(exchange!.total)}
+            <p>{tradeText(task)}</p>
+          {:else}
+            <p>
+              {text.counted(task.attackers.length, task.defenders.length)}
+              {#if captures === steps.length}<strong>{text.exchangeTotal(exchange!.total)}</strong>{/if}
+            </p>
+          {/if}
         {/if}
       </div>
     {/if}
     <div class="controls">
-      {#if !round}
-        <button onclick={() => ((showsTrade = true), (captures = 0))}>{text.showTrade}</button>
+      {#if isDone && mode === "trades"}
+        <button class="primary" onclick={() => startRound("count")} {@attach takeLostFocus}>{text.goToCount}</button>
       {/if}
-      <!-- One button, so it keeps the focus. -->
-      <button class="primary" aria-disabled={asks && stage === "judge" && !outcome} onclick={main.act}>{main.label}</button>
+      {#if isDone || stage !== "judge"}
+        <button class={{ primary: !isDone || mode === "count" }} onclick={main.act} {@attach takeLostFocus}>{main.label}</button>
+      {/if}
       {#if asks && stage === "pick"}
         <button aria-disabled={picks.length === 0} onclick={() => (picks = picks.slice(0, -1))}>{text.undo}</button>
-      {:else if round && plays && (isPaused || captures === steps.length)}
+      {:else if plays && (isPaused || captures === steps.length)}
         <button onclick={playAgain}>{text.playAgain}</button>
       {/if}
     </div>
     <!-- As high when nothing is pointed at, so the notes stay in place. -->
     {#if !asks}<p class="pointed" role="status">{pointed ? text.relation(pointed) : ""}</p>{/if}
     <div class="notes muted">
-      {#if !round}
-        <p>{text.pointAtPieces}</p>
-        <p>{text.relationCounts}</p>
-        <p>{text.kingValue}</p>
+      {#if mode === "trades"}
+        {#each text.tradesNotes as note (note)}<p>{note}</p>{/each}
       {:else}
-        <p>{text.countRule}</p>
+        <p>{text.countRule(isDone || task.attacks)}</p>
+        {#if isDone}<p>{text.countRule(false)}</p>{/if}
         <p>{text.countLimits}</p>
         <p>{text.onlyThisSquare}</p>
       {/if}
@@ -373,6 +389,26 @@
     display: flex;
     gap: 6px;
     margin: 10px 0 14px;
+  }
+
+  /* Which side the player is on, which is easy to miss when it changes. */
+  .role {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+  }
+
+  .role .muted {
+    margin-left: auto;
+  }
+
+  .sign {
+    width: 22px;
+    height: 22px;
   }
 
   .choices {
@@ -405,11 +441,6 @@
     gap: 0 14px;
     min-height: 1.5em;
     font-variant-numeric: tabular-nums;
-  }
-
-  .played {
-    min-height: 4.5em;
-    margin-top: 12px;
   }
 
   /* As high when it is empty, so what is below stays in place. */

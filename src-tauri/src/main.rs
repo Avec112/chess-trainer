@@ -342,15 +342,26 @@ fn relations(pieces: Vec<PlacedPiece>, after: Option<SquareMove>) -> Option<Vec<
     trainer::relations(&pieces, after.as_ref())
 }
 
-/// The captures on `square` when the pieces take in this order. `None` if they cannot.
+/// The captures on `square` when the pieces take in this order, with what the
+/// player wins. They take first if they attack. `None` if the pieces cannot.
 #[tauri::command]
-fn exchange_in_order(fen: String, square: String, order: Vec<String>) -> Option<Exchange> {
-    trainer::exchange_in_order(&fen, &square, &order)
+fn exchange_in_order(
+    fen: String,
+    square: String,
+    order: Vec<String>,
+    attacks: bool,
+) -> Option<Exchange> {
+    let exchange = trainer::exchange_in_order(&fen, &square, &order)?;
+    Some(if attacks {
+        exchange
+    } else {
+        exchange.for_defender()
+    })
 }
 
 #[tauri::command]
-fn exchange_examples(trainer: SharedTrainer) -> Result<Vec<ExchangeTask>, Failure> {
-    with_trainer(&trainer, |trainer| Ok(trainer.exchange_examples().to_vec()))
+fn trade_tasks(trainer: SharedTrainer) -> Result<Vec<ExchangeTask>, Failure> {
+    with_trainer(&trainer, |trainer| Ok(trainer.trade_tasks()))
 }
 
 #[tauri::command]
@@ -500,7 +511,7 @@ fn main() {
             exercises_screen,
             examples,
             relations,
-            exchange_examples,
+            trade_tasks,
             exchange_in_order,
             exchange_tasks,
             packs::fetch_pack,

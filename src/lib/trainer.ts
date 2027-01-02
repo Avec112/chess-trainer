@@ -693,19 +693,21 @@ export interface Relation {
   defendedBy: number;
 }
 
-/** What happens to the player who takes. */
+/** What happens to the player. */
 export type Outcome = "win" | "even" | "lose";
 
-/** A piece of the opponent, where the player tells what taking it leads to. */
+/** A piece that can be taken, where the player tells what it leads to. All that is won or lost is the player's. */
 export interface ExchangeTask {
   id: string;
+  /** The player's. */
   side: Side;
+  /** Whether the player takes. Otherwise the piece is theirs, and the opponent does. */
+  attacks: boolean;
   fen: string;
   position: Position;
   /** The square of the piece. */
   square: string;
-  legalMoves: SquareMove[];
-  /** The squares of the player's pieces that attack it, and of the opponent's that defend it. */
+  /** The squares of the pieces that attack it, and of those that defend it. */
   attackers: string[];
   defenders: string[];
   outcome: Outcome;
@@ -1081,12 +1083,12 @@ export const examples = (motif: Motif) => invoke<Example[]>("examples", { motif 
 /** One for each piece, as it is or as it would be after a move. */
 export const relations = (pieces: Position["pieces"], after: SquareMove | null) =>
   invoke<Relation[] | null>("relations", { pieces, after });
-/** Three trades of one piece for another: even, good and bad. */
-export const exchangeExamples = () => invoke<ExchangeTask[]>("exchange_examples");
+/** Ten tasks where one piece takes and one takes back. The player attacks in the first half, and then defends. */
+export const tradeTasks = () => invoke<ExchangeTask[]>("trade_tasks");
 /** The captures when the pieces on these squares take in this order. `null` if they cannot. */
-export const exchangeInOrder = ({ fen, square }: ExchangeTask, order: string[]) =>
-  invoke<Exchange | null>("exchange_in_order", { fen, square, order });
-/** Ten tasks, the easiest first. */
+export const exchangeInOrder = ({ fen, square, attacks }: ExchangeTask, order: string[]) =>
+  invoke<Exchange | null>("exchange_in_order", { fen, square, order, attacks });
+/** Ten tasks for counting. The player attacks in the first half, and then defends. */
 export const exchangeTasks = () => invoke<ExchangeTask[]>("exchange_tasks");
 /** Fetches and stores the next Pack. Returns what went wrong, if anything did. */
 export const fetchPack = (motif: Motif) => invoke<PackFailure | null>("fetch_pack", { motif });

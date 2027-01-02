@@ -14,7 +14,7 @@ use cozy_chess::{Board, Move, Piece, util};
 use trainer::Level;
 
 pub use engine::Engine;
-pub use exchanges::pick_exchanges;
+pub use exchanges::{pick_exchanges, pick_trades};
 
 /// What an exercise trains.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
