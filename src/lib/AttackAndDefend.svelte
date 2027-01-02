@@ -1,4 +1,10 @@
 <!-- First what one piece is worth for another, then counting who attacks and who defends. Nothing is stored. -->
+<script lang="ts" module>
+  /** What the player wants on the pieces. Kept until the app is closed. */
+  const shown = $state({ values: true, swords: true, shields: true });
+  const SYMBOLS = ["values", "swords", "shields"] as const;
+</script>
+
 <script lang="ts">
   import Board from "./Board.svelte";
   import RelationSign from "./RelationSign.svelte";
@@ -258,7 +264,9 @@
       side={task.side}
       highlight={captures === 0 ? task.square : undefined}
       task={task.attacks ? "attack" : "defend"}
-      showsValues
+      showsValues={shown.values}
+      showsSwords={shown.swords}
+      showsShields={shown.shields}
       {marks}
       {arrows}
       {relations}
@@ -269,6 +277,11 @@
       onmove={tries ? () => {} : undefined}
       onpreview={tries ? (move) => (preview = move) : undefined}
     />
+    <div class="symbols" role="group" aria-label={text.shownOnBoard}>
+      {#each SYMBOLS as symbol (symbol)}
+        <label><input type="checkbox" bind:checked={shown[symbol]} />{text.symbols[symbol]}</label>
+      {/each}
+    </div>
     {#if hasNewRole}
       {#key task}
         <!-- Where the player looks. It goes away by itself, and the pane says the same. -->
@@ -412,6 +425,30 @@
   .stage {
     position: relative;
     container-type: inline-size;
+  }
+
+  /* Right under the board, beside the pieces that are taken. */
+  .symbols {
+    position: absolute;
+    top: calc(28px + 100cqi);
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 28px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .symbols label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+
+  .symbols input {
+    margin: 0;
   }
 
   /* `.stage` is as high as the window, so the middle of the board is found from its width. */

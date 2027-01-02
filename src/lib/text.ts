@@ -307,6 +307,8 @@ export const text = {
     lose: "You lose material",
   } satisfies Record<ExchangeOutcome, string>,
   exchangeNumber: (number: number, total: number) => `${grouped(number)} of ${grouped(total)}`,
+  shownOnBoard: "Show on the board",
+  symbols: { values: "Values", swords: "Swords", shields: "Shields" },
   whoTakes: "Who takes, and in which order?",
   clickPieces: (attacks: boolean) =>
     `${attacks ? "Click your pieces that can take it, and then theirs that can take back." : "Click their pieces that can take it, and then yours that can take back."} The one you click first takes first.`,

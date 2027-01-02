@@ -27,6 +27,9 @@
     ending?: Ending | null;
     /** What attacks and defends each piece, to show on the board. Without it, nothing of it is shown. */
     relations?: Relation[];
+    /** Which of the symbols for `relations` are shown. */
+    showsSwords?: boolean;
+    showsShields?: boolean;
     /** The one of `relations` the player points at. */
     pointed?: Relation | null;
     /** Whether the pieces show what they are worth. */
@@ -39,7 +42,7 @@
     onpreview?: (move: SquareMove | null) => void;
   }
 
-  let { position, side, turn, arrows = [], highlight, task, wrong = false, legalMoves = [], onmove, ending, relations, pointed = $bindable(null), showsValues = false, marks = [], onpick, onpreview }: Props = $props();
+  let { position, side, turn, arrows = [], highlight, task, wrong = false, legalMoves = [], onmove, ending, relations, pointed = $bindable(null), showsValues = false, showsSwords = true, showsShields = true, marks = [], onpick, onpreview }: Props = $props();
 
   const FILES = [..."abcdefgh"];
   const RANKS = [..."87654321"];
@@ -365,15 +368,15 @@
       {/each}
       {#each relations ?? [] as { square, piece, attackedBy, defendedBy } (square)}
         <div style:left="{place(square).x * 12.5}%" style:top="{place(square).y * 12.5}%">
-          {#if shownRelation?.attacks.includes(square)}
+          {#if showsSwords && shownRelation?.attacks.includes(square)}
             <span class="large"><RelationSign kind="sword" /></span>
-          {:else if shownRelation?.defends.includes(square)}
+          {:else if showsShields && shownRelation?.defends.includes(square)}
             <span class="large"><RelationSign kind="shield" /></span>
           {/if}
-          {#if attackedBy > 0}<span class="count attackers"><RelationSign kind="sword" />{attackedBy}</span>{/if}
-          {#if defendedBy > 0}
+          {#if showsSwords && attackedBy > 0}<span class="count attackers"><RelationSign kind="sword" />{attackedBy}</span>{/if}
+          {#if showsShields && defendedBy > 0}
             <span class="count defenders"><RelationSign kind="shield" />{defendedBy}</span>
-          {:else if attackedBy > 0 && piece[1] !== "K"}
+          {:else if showsShields && attackedBy > 0 && piece[1] !== "K"}
             <span class="count defenders none"><RelationSign kind="broken" /></span>
           {/if}
         </div>
