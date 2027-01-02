@@ -160,7 +160,7 @@
       <h2>{text.level}</h2>
       <p id="level-hint">{text.levelHint}</p>
       <LevelPicker {level} {onlevelchange} describedBy="level-hint" />
-      <p class="levels">{text.levelOption(text.levelNames[level], text.levelRatings[level])}</p>
+      <p class="levels">{text.levelLimits(level)}</p>
       <p class="levels"><LevelHelp /></p>
 
       <details class="help" open={showAccounts}>

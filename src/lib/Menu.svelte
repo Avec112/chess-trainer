@@ -86,7 +86,7 @@
   {@render entry("basics", text.basics)}
   <div class="rest" bind:this={rest}>
     <!-- Always in sight, and leads to where it is changed. -->
-    <button title={text.levelOption(text.levelNames[level], text.levelRatings[level])} onclick={() => onopen("settings")}>
+    <button title={text.levelLimits(level)} onclick={() => onopen("settings")}>
       <span>{text.level}</span>
       <LevelName {level} />
     </button>

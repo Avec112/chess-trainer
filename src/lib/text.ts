@@ -951,7 +951,11 @@ export const text = {
     improving: "1100 to 1499",
     experienced: "1500 and up",
   } satisfies Record<Level, string>,
-  levelOption: (name: string, rating: string) => `${name} (${rating.toLowerCase()} on Lichess)`,
+  /** With Chess.com too, for those who only know their rating there. */
+  levelLimits: (level: Level): string => {
+    const [blitz, rapid] = text.ratingTable.rows[level];
+    return `${text.levelNames[level]}. Lichess: ${text.levelRatings[level].toLowerCase()}. Chess.com, approximately: rapid ${rapid.toLowerCase()}, blitz ${blitz.toLowerCase()}.`;
+  },
   levelsHelp: "What do the levels mean?",
   levelsIntro:
     "Your level is how strong the opponents you meet are. It decides which openings are shown first, how many lines the app suggests, which replies count as common, and which exercises you get. Nothing is locked, and you can change it at any time.",
