@@ -46,6 +46,8 @@
   let pointed = $state.raw<trainer.Relation | null>(null);
 
   const isDone = $derived(round !== null && taskIndex === round.length);
+  /** Whether there is a task to answer. */
+  const asks = $derived(round !== null && !isDone);
   /** After the last task, that one stays on the board. */
   const task = $derived(round ? round[Math.min(taskIndex, round.length - 1)] : examples[exampleIndex]);
   const steps = $derived(task?.exchange.steps ?? []);
@@ -80,7 +82,8 @@
   });
 
   $effect(() => {
-    if (!isChecked || isDone || captures === steps.length) return;
+    // Waits while the player looks at a piece, to have time to count again.
+    if (!isChecked || isDone || pointed || captures === steps.length) return;
     const timer = setTimeout(() => captures++, CAPTURE_MS);
     return () => clearTimeout(timer);
   });
@@ -98,6 +101,7 @@
     answers = noAnswers();
     isChecked = false;
     captures = 0;
+    preview = null;
   }
 
   function seeExamples() {
@@ -173,54 +177,50 @@
 <section class="details scrolls">
   <h1 tabindex="-1" {@attach takeLostFocus}>{text.attackAndDefend}</h1>
   {#if task}
-    {#if !round}
-      <p class="muted">{text.pointAtPieces}</p>
-      <div class="switch examples" role="group" aria-label={text.exchangeExamples}>
-        {#each examples as example, index (example.id)}
-          <button aria-pressed={index === exampleIndex} onclick={() => (exampleIndex = index)}>
-            {text.exchangeOutcomes[example.outcome]}
-          </button>
-        {/each}
-      </div>
-      {@render sum(task, steps.length)}
-    {:else if isDone}
-      <div class="result" aria-live="polite">
-        <h2>{text.roundDone}</h2>
-        {#each QUESTIONS as name (name)}
-          <p>{QUESTION_TEXTS[name]} <strong>{text.rightOf(right[name], round.length)}</strong></p>
-        {/each}
-      </div>
-    {:else}
-      <p class="muted">{text.exchangeNumber(taskIndex + 1, round.length)}</p>
-      <h2>{text.piece(task.position.pieces.find(({ square }) => square === task.square)!.piece, task.square)}</h2>
-      <div aria-live="polite">
+    <div aria-live="polite">
+      {#if !round}
+        <p class="muted">{text.pointAtPieces}</p>
+        <div class="switch examples" role="group" aria-label={text.exchangeExamples}>
+          {#each examples as example, index (example.id)}
+            <button aria-pressed={index === exampleIndex} onclick={() => (exampleIndex = index)}>
+              {text.exchangeOutcomes[example.outcome]}
+            </button>
+          {/each}
+        </div>
+        {@render sum(task, steps.length)}
+      {:else if isDone}
+        <div class="result">
+          <h2>{text.roundDone}</h2>
+          {#each QUESTIONS as name (name)}
+            <p>{QUESTION_TEXTS[name]} <strong>{text.rightOf(right[name], round.length)}</strong></p>
+          {/each}
+        </div>
+      {:else}
+        <p class="muted">{text.exchangeNumber(taskIndex + 1, round.length)}</p>
+        <h2>{text.piece(task.position.pieces.find(({ square }) => square === task.square)!.piece, task.square)}</h2>
         {@render question("attackers", COUNTS)}
         {@render question("defenders", COUNTS)}
         {@render question("outcome", OUTCOMES)}
-      </div>
-      {#if isChecked}
-        <div class="played">
-          {@render sum(task, captures)}
-          {#if captures === steps.length}
-            {#if stops}<p>{stops}</p>{/if}
-            {#if task.missing}<p>{text.missing[task.missing]}</p>{/if}
-          {/if}
-        </div>
+        {#if isChecked}
+          <div class="played">
+            {@render sum(task, captures)}
+            {#if captures === steps.length}
+              {#if stops}<p>{stops}</p>{/if}
+              {#if task.missing}<p>{text.missing[task.missing]}</p>{/if}
+            {/if}
+          </div>
+        {/if}
       {/if}
-    {/if}
+    </div>
     <!-- As high when nothing is pointed at, so what is below stays in place. -->
     {#if showsSymbols}<p class="pointed" role="status">{pointed ? text.relation(pointed) : ""}</p>{/if}
     <div class="controls">
-      {#if !round || isDone}
-        <button class="primary" onclick={startRound}>{round ? text.tenMore : text.countAndJudge}</button>
-      {:else}
-        <!-- One button, so it keeps the focus. -->
-        <button class="primary" aria-disabled={!isAnswered} onclick={isChecked ? next : check}>
-          {isChecked ? text.next : text.check}
-        </button>
-        {#if isChecked && captures === steps.length}
-          <button onclick={() => (captures = 0)}>{text.playAgain}</button>
-        {/if}
+      <!-- One button, so it keeps the focus. -->
+      <button class="primary" aria-disabled={asks && !isAnswered} onclick={!asks ? startRound : isChecked ? next : check}>
+        {asks ? (isChecked ? text.next : text.check) : round ? text.tenMore : text.countAndJudge}
+      </button>
+      {#if asks && isChecked && captures === steps.length}
+        <button onclick={() => (captures = 0)}>{text.playAgain}</button>
       {/if}
       {#if round}<button onclick={seeExamples}>{text.seeExchangeExamples}</button>{/if}
     </div>

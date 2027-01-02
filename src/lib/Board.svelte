@@ -57,7 +57,7 @@
   let previewed = $state<string | null>(null);
 
   const relationOn = (square: string | null) => relations?.find((it) => it.square === square);
-  const shownRelation = $derived(relationOn(previewed ?? kept) ?? relationOn(hovered) ?? null);
+  const shownRelation = $derived(relationOn(previewed ?? (drag?.moved ? selected : kept)) ?? relationOn(hovered) ?? null);
 
   const opponent = $derived<Side>(side === "white" ? "black" : "white");
   const files = $derived(side === "white" ? FILES : [...FILES].reverse());
@@ -145,9 +145,9 @@
   }
 
   function preview(square: string | null) {
-    if (!onpreview || square === previewed) return;
+    if (square === previewed) return;
     previewed = square;
-    onpreview(square && selected ? { from: selected, to: square } : null);
+    onpreview?.(square && selected ? { from: selected, to: square } : null);
   }
 
   function endDrag() {
@@ -160,6 +160,8 @@
     const { moved } = drag;
     const square = squareAt(event);
     endDrag();
+    // Only a click keeps a piece.
+    if (moved) kept = null;
     if (!moved || !selected) return;
     if (square && square !== selected) {
       dropped = square;
