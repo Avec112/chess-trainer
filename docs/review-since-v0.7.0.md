@@ -15,7 +15,7 @@ The findings were checked against `1b37302`. The descriptions below are of the c
 | 3. Hints in the player's own exercises | Decided: kept, as a documented exception |
 | 4. Move probabilities | Fixed |
 | 5. Inconsistent analysis rows | Fixed |
-| Optional improvements | Postponed |
+| Optional improvements | Turn and source of the opponent's moves are done. **Try another move** and the promotion code are postponed |
 
 ## 1. Preserve the chosen opening position
 
