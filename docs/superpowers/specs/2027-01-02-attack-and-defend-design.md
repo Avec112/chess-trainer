@@ -14,6 +14,8 @@
 
 **Both ways.** In the first half of each round the player attacks. In the other half the piece is theirs, the opponent takes, and the player finds who attacks it and who defends it. It is the same positions seen from the other side, and all that is won or lost is the player's.
 
+The player looks at the board, so the role is shown there: for two seconds in the middle when it changes, "You attack" or "You defend", and all the time on the piece it is about. **Red with a sword is attack, and blue with a shield is defense**, in frames, arrows and symbols. The frame is seen from the player: red around what they attack, blue around what they defend.
+
 What the pieces are worth stands on them in steps 1 and 2. What is missing when the player loses is no longer told: with counting alone it is always more attackers.
 
 ## Why

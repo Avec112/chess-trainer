@@ -86,10 +86,10 @@
   /** In a trade it is told who takes. */
   const arrows = $derived.by(() => {
     if (mode === "count" || !task || stage !== "judge") return [];
-    const { square: to, attacks } = task;
+    const to = task.square;
     return [
-      { move: { from: task.attackers[0], to }, by: attacks ? ("player" as const) : ("opponent" as const) },
-      { move: { from: task.defenders[0], to }, by: attacks ? ("opponent" as const) : ("player" as const) },
+      { move: { from: task.attackers[0], to }, by: "attacker" as const },
+      { move: { from: task.defenders[0], to }, by: "defender" as const },
     ];
   });
   const marks = $derived(
@@ -257,7 +257,7 @@
       {position}
       side={task.side}
       highlight={captures === 0 ? task.square : undefined}
-      defends={!task.attacks && asks}
+      task={task.attacks ? "attack" : "defend"}
       showsValues
       {marks}
       {arrows}

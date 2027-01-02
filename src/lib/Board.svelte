@@ -13,11 +13,11 @@
     /** Whose pieces can be moved, where the player moves for both. Their own if it is left out. */
     turn?: Side;
     /** Moves to point out, and who is to play them. */
-    arrows?: { move: SquareMove; by: "player" | "opponent" }[];
+    arrows?: { move: SquareMove; by: "player" | "opponent" | "attacker" | "defender" }[];
     /** The square of a piece to point out. */
     highlight?: string;
-    /** Whether the piece pointed out is one to defend. It is then blue, with a shield. */
-    defends?: boolean;
+    /** What the player does with the piece pointed out: red with a sword, or blue with a shield. */
+    task?: "attack" | "defend";
     /** Flashes the square the last move ended on, to show that it is a Wrong Move. */
     wrong?: boolean;
     legalMoves?: SquareMove[];
@@ -39,7 +39,7 @@
     onpreview?: (move: SquareMove | null) => void;
   }
 
-  let { position, side, turn, arrows = [], highlight, defends = false, wrong = false, legalMoves = [], onmove, ending, relations, pointed = $bindable(null), showsValues = false, marks = [], onpick, onpreview }: Props = $props();
+  let { position, side, turn, arrows = [], highlight, task, wrong = false, legalMoves = [], onmove, ending, relations, pointed = $bindable(null), showsValues = false, marks = [], onpick, onpreview }: Props = $props();
 
   const FILES = [..."abcdefgh"];
   const RANKS = [..."87654321"];
@@ -297,7 +297,8 @@
           "last-move": lastMove,
           selected: name === selected,
           highlight: name === highlight,
-          defended: defends && name === highlight,
+          attacked: task === "attack" && name === highlight,
+          defended: task === "defend" && name === highlight,
           mated: name === mated,
           wrong: wrong && name === position.lastMove?.to,
           target: targets.has(name),
@@ -340,9 +341,10 @@
   {/if}
   {#if relations || showsValues || marks.length > 0}
     <div class="relations" aria-hidden="true">
-      {#if highlight && defends}
+      <!-- The counts take its corner when they come. -->
+      {#if highlight && task && !relations}
         <div style:left="{place(highlight).x * 12.5}%" style:top="{place(highlight).y * 12.5}%">
-          <span class="guard"><RelationSign kind="shield" /></span>
+          <span class="task"><RelationSign kind={task === "attack" ? "sword" : "shield"} /></span>
         </div>
       {/if}
       {#if showsValues}
@@ -496,6 +498,10 @@
     box-shadow: inset 0 0 0 5px var(--hint);
   }
 
+  .square.attacked {
+    box-shadow: inset 0 0 0 5px #c22f22;
+  }
+
   .square.defended {
     box-shadow: inset 0 0 0 5px #2265b5;
   }
@@ -598,7 +604,7 @@
   }
 
   /* In the corner that is free before the player answers. */
-  .guard {
+  .task {
     position: absolute;
     top: 8%;
     right: 8%;
@@ -731,6 +737,14 @@
   path {
     fill: var(--hint);
     fill-opacity: 0.85;
+  }
+
+  path.attacker {
+    fill: #c22f22;
+  }
+
+  path.defender {
+    fill: #2265b5;
   }
 
   path.opponent {
