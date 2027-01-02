@@ -283,6 +283,7 @@ export const text = {
   countHint: "Many pieces on one square. Which side has more of them?",
   youAttack: "You attack",
   youDefend: "You defend",
+  takesFirst: (attacks: boolean) => (attacks ? "You take first" : "They take first"),
   canTake: (attacks: boolean) => (attacks ? "Your turn. You can take it." : "Their turn. They can take it."),
   tradeQuestion: (attacks: boolean) =>
     attacks ? "You take, they take back. What is the trade for you?" : "They take, you take back. What is the trade for you?",

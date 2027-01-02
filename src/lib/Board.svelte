@@ -16,6 +16,8 @@
     arrows?: { move: SquareMove; by: "player" | "opponent" }[];
     /** The square of a piece to point out. */
     highlight?: string;
+    /** Whether the piece pointed out is one to defend. It is then blue, with a shield. */
+    defends?: boolean;
     /** Flashes the square the last move ended on, to show that it is a Wrong Move. */
     wrong?: boolean;
     legalMoves?: SquareMove[];
@@ -37,7 +39,7 @@
     onpreview?: (move: SquareMove | null) => void;
   }
 
-  let { position, side, turn, arrows = [], highlight, wrong = false, legalMoves = [], onmove, ending, relations, pointed = $bindable(null), showsValues = false, marks = [], onpick, onpreview }: Props = $props();
+  let { position, side, turn, arrows = [], highlight, defends = false, wrong = false, legalMoves = [], onmove, ending, relations, pointed = $bindable(null), showsValues = false, marks = [], onpick, onpreview }: Props = $props();
 
   const FILES = [..."abcdefgh"];
   const RANKS = [..."87654321"];
@@ -295,6 +297,7 @@
           "last-move": lastMove,
           selected: name === selected,
           highlight: name === highlight,
+          defended: defends && name === highlight,
           mated: name === mated,
           wrong: wrong && name === position.lastMove?.to,
           target: targets.has(name),
@@ -337,6 +340,11 @@
   {/if}
   {#if relations || showsValues || marks.length > 0}
     <div class="relations" aria-hidden="true">
+      {#if highlight && defends}
+        <div style:left="{place(highlight).x * 12.5}%" style:top="{place(highlight).y * 12.5}%">
+          <span class="guard"><RelationSign kind="shield" /></span>
+        </div>
+      {/if}
       {#if showsValues}
         <!-- With a move that is tried, the pieces as they would be. -->
         {#each relations ?? position.pieces as { square, piece } (square)}
@@ -488,6 +496,10 @@
     box-shadow: inset 0 0 0 5px var(--hint);
   }
 
+  .square.defended {
+    box-shadow: inset 0 0 0 5px #2265b5;
+  }
+
   .square.mated {
     background: #d9483b;
   }
@@ -583,6 +595,15 @@
     position: absolute;
     inset: 14%;
     opacity: 0.6;
+  }
+
+  /* In the corner that is free before the player answers. */
+  .guard {
+    position: absolute;
+    top: 8%;
+    right: 8%;
+    width: 34%;
+    height: 34%;
   }
 
   .large.mark {

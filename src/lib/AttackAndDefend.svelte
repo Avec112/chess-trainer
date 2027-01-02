@@ -79,6 +79,10 @@
     };
     return inTurns(side("attackers"), side("defenders"));
   });
+  /** Whether the player gets another role than in the task before. */
+  const hasNewRole = $derived(
+    round !== null && !isDone && (taskIndex === 0 || round[taskIndex - 1].attacks !== round[taskIndex].attacks),
+  );
   /** In a trade it is told who takes. */
   const arrows = $derived.by(() => {
     if (mode === "count" || !task || stage !== "judge") return [];
@@ -247,12 +251,13 @@
   {/if}
 {/snippet}
 
-<div>
+<div class="stage">
   {#if task && position}
     <Board
       {position}
       side={task.side}
       highlight={captures === 0 ? task.square : undefined}
+      defends={!task.attacks && asks}
       showsValues
       {marks}
       {arrows}
@@ -264,6 +269,16 @@
       onmove={tries ? () => {} : undefined}
       onpreview={tries ? (move) => (preview = move) : undefined}
     />
+    {#if hasNewRole}
+      {#key task}
+        <!-- Where the player looks. It goes away by itself, and the pane says the same. -->
+        <div class="announced" aria-hidden="true">
+          <span class="large-sign"><RelationSign kind={task.attacks ? "sword" : "shield"} /></span>
+          <strong>{task.attacks ? text.youAttack : text.youDefend}</strong>
+          <span>{text.takesFirst(task.attacks)}</span>
+        </div>
+      {/key}
+    {/if}
   {/if}
 </div>
 <section class="details scrolls">
@@ -392,6 +407,54 @@
     display: flex;
     gap: 6px;
     margin: 10px 0 14px;
+  }
+
+  .stage {
+    position: relative;
+    container-type: inline-size;
+  }
+
+  /* `.stage` is as high as the window, so the middle of the board is found from its width. */
+  .announced {
+    position: absolute;
+    top: calc(28px + 50cqi);
+    left: 50%;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 36px;
+    border-radius: 16px;
+    font-size: 18px;
+    color: #fff;
+    background: #16191de6;
+    box-shadow: 0 10px 40px #000a;
+    white-space: nowrap;
+    translate: -50% -50%;
+    pointer-events: none;
+    animation: announced 2s ease-in both;
+  }
+
+  .announced strong {
+    font-size: 32px;
+    line-height: 1.3;
+  }
+
+  .large-sign {
+    width: 72px;
+    height: 72px;
+  }
+
+  @keyframes announced {
+    0%,
+    75% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
 
   /* Which side the player is on, which is easy to miss when it changes. */
