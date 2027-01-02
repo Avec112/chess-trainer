@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { arrowPath, movedPieces } from "./geometry";
+  import EndingBar, { type Ending } from "./EndingBar.svelte";
+  import { arrowPath, matedKing, movedPieces } from "./geometry";
   import { BOARDS, look } from "./look.svelte";
   import { material } from "./material";
   import { text } from "./text";
@@ -19,9 +20,11 @@
     legalMoves?: SquareMove[];
     /** Called when the player tries a move. Without it, the pieces cannot be moved. */
     onmove?: (move: OwnMove) => void;
+    /** Told above the board. */
+    ending?: Ending | null;
   }
 
-  let { position, side, turn, arrows = [], highlight, wrong = false, legalMoves = [], onmove }: Props = $props();
+  let { position, side, turn, arrows = [], highlight, wrong = false, legalMoves = [], onmove, ending }: Props = $props();
 
   const FILES = [..."abcdefgh"];
   const RANKS = [..."87654321"];
@@ -43,6 +46,7 @@
   const files = $derived(side === "white" ? FILES : [...FILES].reverse());
   const ranks = $derived(side === "white" ? RANKS : [...RANKS].reverse());
   const pieces = $derived(new Map(position.pieces.map((p) => [p.square, p.piece])));
+  const mated = $derived(matedKing(position));
   const targets = $derived(
     new Set(legalMoves.filter((move) => move.from === selected).map((move) => move.to)),
   );
@@ -209,7 +213,10 @@
   </div>
 {/snippet}
 
-{@render takenBy(opponent, material(position, opponent))}
+<div class="above">
+  {@render takenBy(opponent, material(position, opponent))}
+  {#if ending}<EndingBar {...ending} />{/if}
+</div>
 <div
   class="board"
   role="group"
@@ -232,6 +239,7 @@
           "last-move": lastMove,
           selected: name === selected,
           highlight: name === highlight,
+          mated: name === mated,
           wrong: wrong && name === position.lastMove?.to,
           target: targets.has(name),
           capture: piece,
@@ -298,7 +306,21 @@
     color: var(--muted);
   }
 
+  .above {
+    display: flex;
+    gap: 10px;
+    height: 28px;
+    container: taken / inline-size;
+  }
+
+  /* Gives way to what is told beside it. */
+  .above .taken {
+    min-width: 0;
+    overflow: clip;
+  }
+
   .taken img {
+    flex-shrink: 0;
     width: 20px;
     height: 20px;
   }
@@ -360,6 +382,10 @@
 
   .square.highlight {
     box-shadow: inset 0 0 0 5px var(--hint);
+  }
+
+  .square.mated {
+    background: #d9483b;
   }
 
   /* After the highlight, so a highlighted piece still shows that it is selected. */

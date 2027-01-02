@@ -17,7 +17,7 @@
   import Board from "./Board.svelte";
   import { hasEngine, refreshEngine } from "./engine.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
-  import { Exploring, fromEnd, fromTurningPoint, quitEngine } from "./exploring.svelte";
+  import { Exploring, fromEnd, gameOver, fromTurningPoint, quitEngine } from "./exploring.svelte";
   import PlayOn from "./PlayOn.svelte";
   import { afterLastMove, moveSound, stepSound, type Sound } from "./sound";
   import { text } from "./text";
@@ -82,6 +82,18 @@
   );
   const isSolved = $derived(exercise?.turn === "complete");
   const isDone = $derived(isSolved && exercise?.progress.left === 0);
+  /** What follows a solved Exercise. */
+  const next = $derived(
+    isSolved && !isDone
+      ? { label: text.next, act: () => ask(trainer.nextExercise(), show) }
+      : { label: leaveLabel, act: onleave },
+  );
+  const ending = $derived.by(() => {
+    if (playingOn) return gameOver(playingOn, next);
+    const isMate = isSolved && exercise?.position.lastMove?.san.endsWith("#");
+    return isMate ? { title: text.gameOver.won, isGood: true, actions: [next] } : null;
+  });
+
   /** The move pointed out before the answer. Where the player has the box for the engine's move, only while it is ticked. */
   const hint = $derived(
     exercise?.nextMove && !attempted && (!exploring || showsAnswer) ? exercise.nextMove : null,
@@ -299,6 +311,7 @@
         onmove={playingOn
           ? playingOn.canMove ? playingOn.play : undefined
           : exercise.turn === "player" && !waiting ? play : undefined}
+        {ending}
       />
     {/key}
   {/if}
@@ -306,7 +319,7 @@
 
 <div>
   {#if exploring && exercise && isSolved}
-    <ExploreBoard {exploring} side={exercise.side} />
+    <ExploreBoard {exploring} side={exercise.side} {next} />
   {:else if exploring || hasEngine()}
     <!-- In an Exercise from the player's own game, the bar tells how much there is to find, not which move. -->
     <ExploreBoard

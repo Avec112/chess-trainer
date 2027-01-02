@@ -12,7 +12,7 @@ const vite = await createServer({
   logLevel: "error",
 });
 after(() => vite.close());
-const { Exploring, fromEnd, fromOpening } = await vite.ssrLoadModule("/src/lib/exploring.svelte.ts");
+const { Exploring, fromEnd, fromLine, fromOpening, gameOver } = await vite.ssrLoadModule("/src/lib/exploring.svelte.ts");
 const { engine } = await vite.ssrLoadModule("/src/lib/engine.svelte.ts");
 const { help } = await vite.ssrLoadModule("/src/lib/help.svelte.ts");
 
@@ -153,7 +153,7 @@ test("the opponent waits all the way back, and moves when the player starts agai
   assert.deepEqual(exploring.tried, ["e7e5"]);
 });
 
-test("the opponent moves at once where a Line or an Exercise is complete", async () => {
+test("the opponent moves at once where a Snapshot or an Exercise is complete", async () => {
   // The position is not read here. White has moved.
   const start = { ...fromEnd(AFTER_E4, "black", "8/8/8/8/8/8/8/8 w - - 0 1") };
   assert.deepEqual((await shown(start)).tried, ["e2e4"]);
@@ -228,4 +228,50 @@ for (const command of ["opponent_moves", "play_on"]) {
       if (way === "takeBack") assert.deepEqual(tried, []);
     });
   }
+}
+
+test("the opponent waits where a Line is complete, until the player goes on", async () => {
+  const exploring = await shown(fromLine(AFTER_E4, "black", "8/8/8/8/8/8/8/8 w - - 0 1"));
+  assert.deepEqual(exploring.tried, []);
+  assert.equal(exploring.isWaitedFor, true);
+  exploring.startAgain();
+  await settle();
+  assert.deepEqual(exploring.tried, ["e2e4"]);
+});
+
+for (const [side, san, ending] of [
+  ["black", "Qh4#", "won"],
+  ["white", "Qh4#", "lost"],
+  ["white", "Qh4", "drawn"],
+]) {
+  test(`it is told and heard that a game is ${ending}`, async (t) => {
+    const { play_on } = answers;
+    t.after(() => (answers.play_on = play_on));
+    setHelp({ opponent: "player" });
+    const sounds = [];
+    const exploring = new Exploring(fromOpening([START], side), assert.ifError, (sound) => sounds.push(sound));
+    exploring.goOn();
+    await settle();
+    assert.equal(gameOver(exploring), null);
+
+    answers.play_on = (asked) => {
+      const answer = play_on(asked);
+      const steps = answer.steps.map((step) => ({ ...step, position: { pieces: [], lastMove: { ...step.move, san } } }));
+      steps.at(-1).move = { ...steps.at(-1).move, san };
+      // Black has mated, or there is a draw.
+      return { ...answer, steps, turn: "white", ended: true, legalMoves: [], judging: "stored" };
+    };
+    exploring.play(asMove("e2e4"));
+    await settle();
+    const { title, isGood, actions } = gameOver(exploring, { label: "Next", act() {} });
+    assert.equal(title, { won: "Checkmate – you won", lost: "Checkmate – you lost", drawn: "Draw" }[ending]);
+    assert.equal(isGood, ending === "won");
+    assert.deepEqual(actions.map(({ label }) => label), ["Back", "Next", "Start again"]);
+    assert.equal(sounds.at(-1), "gameEnd");
+
+    answers.play_on = play_on;
+    actions.at(-1).act();
+    await settle();
+    assert.equal(gameOver(exploring), null);
+  });
 }

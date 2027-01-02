@@ -24,6 +24,13 @@ export function movedPieces(before: Position, after: Position): SquareMove[] {
   });
 }
 
+/** The square of the king that the last move mated. */
+export function matedKing({ pieces, lastMove }: Position): string | undefined {
+  if (!lastMove?.san.endsWith("#")) return undefined;
+  const winner = pieces.find(({ square }) => square === lastMove.to)?.piece[0];
+  return pieces.find(({ piece }) => piece === (winner === "w" ? "bK" : "wK"))?.square;
+}
+
 const HEAD = 0.42;
 const HEAD_HALF_WIDTH = 0.27;
 const SHAFT_HALF_WIDTH = 0.1;

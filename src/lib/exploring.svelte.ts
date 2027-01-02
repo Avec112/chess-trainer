@@ -2,11 +2,12 @@
  * The moves a player tries from a position, for both Sides in turn, and what the Trainer says about them: a Turning Point,
  * or where a Line, a Snapshot or an Exercise is complete. Nothing of it is stored. One for each position that is shown.
  */
+import type { Action, Ending } from "./EndingBar.svelte";
 import { hasEngine } from "./engine.svelte";
 import { help } from "./help.svelte";
 import { inTurn } from "./inTurn";
 import { backToOwnTurn, nextStep, numbered, stepOf } from "./notation";
-import { stepSound, type Sound } from "./sound";
+import { afterLastMove, stepSound, type Sound } from "./sound";
 import { text } from "./text";
 import * as trainer from "./trainer";
 
@@ -35,7 +36,7 @@ export interface Start {
   help: () => trainer.Help;
   /** The moves that a button plays from the position of a Turning Point. */
   views?: Record<View, string[]>;
-  /** Whether the opponent waits at first, since the player chose this very position. */
+  /** Whether the opponent waits at first, since the player chose this very position, or should see that a Line ends there. */
   opponentWaits?: boolean;
 }
 
@@ -61,7 +62,7 @@ const withEngine = {
   help: () => (hasEngine() ? help.chosen.complete : WITHOUT_HELP),
 };
 
-/** From the end of a Line, a Snapshot or an Exercise, which is also given in FEN. */
+/** From the end of a Snapshot or an Exercise, which is also given in FEN. */
 export const fromEnd = (position: trainer.Position, side: trainer.Side, fen: string): Start => ({
   position,
   side,
@@ -70,6 +71,9 @@ export const fromEnd = (position: trainer.Position, side: trainer.Side, fen: str
   askOpponent: (moves) => trainer.opponentMoves(fen, moves),
   ...withEngine,
 });
+
+/** From the end of a Line. The opponent waits, so that the player sees that it is the end. */
+export const fromLine = (...end: Parameters<typeof fromEnd>): Start => ({ ...fromEnd(...end), opponentWaits: true });
 
 const START_OF_GAME = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -100,6 +104,18 @@ const moved = ({ pieces }: trainer.Position, { from, to }: trainer.SquareMove): 
     .map((piece) => (piece.square === from ? { ...piece, square: to } : piece)),
   lastMove: { san: "", from, to, explanation: "" },
 });
+
+/** What is told above the board when the game is over there. `next` is what follows, where the page has something. */
+export function gameOver({ explored, isWaiting, start, takeBack, startAgain }: Exploring, next?: Action): Ending | null {
+  if (isWaiting || !explored?.ended) return null;
+  const isMate = explored.steps.at(-1)?.move.san.endsWith("#");
+  const isWon = isMate === true && explored.turn !== start.side;
+  return {
+    title: text.gameOver[isWon ? "won" : isMate ? "lost" : "drawn"],
+    isGood: isWon,
+    actions: [{ label: text.back, act: takeBack }, ...(next ? [next] : []), { label: text.startAgain, act: startAgain }],
+  };
+}
 
 export class Exploring {
   readonly start: Start;
@@ -137,6 +153,8 @@ export class Exploring {
   #isAsking = false;
   /** Whether the player has left this board. Then the Engine is not asked about it again. */
   #isLeft = false;
+  /** Stops the sound of the end of the game, if it has yet to come. */
+  #stopEnd = () => {};
 
   readonly steps = $derived(this.explored?.steps ?? []);
   /** The Engine's move in the position on the board. Not known while the Trainer answers or the Engine judges. */
@@ -221,6 +239,7 @@ export class Exploring {
     // Not when the board stays as it was.
     if (isHeard && answer && line(answer) !== line(this.explored)) {
       this.#onsound(stepSound(answer.steps.at(-1)?.position ?? this.start.position, this.start.side));
+      if (answer.ended) this.#stopEnd = afterLastMove(this.#onsound);
     }
     this.explored = answer;
     // As the Trainer writes the moves, which is how it writes the two that are stored.
@@ -239,6 +258,7 @@ export class Exploring {
    */
   async explore(moves: string[], position: trainer.Position | null = null, isHeard = true, opponentWaits = false) {
     const asked = ++this.#asked;
+    this.#stopEnd();
     this.#considered = null;
     this.#isThinking = false;
     this.opponentWaits = opponentWaits;
@@ -298,6 +318,7 @@ export class Exploring {
 
   leave() {
     this.#isLeft = true;
+    this.#stopEnd();
   }
 
   /** Asks the Engine about the line on the board, and about the one the player has come to when it answers. */

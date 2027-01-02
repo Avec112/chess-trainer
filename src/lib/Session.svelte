@@ -18,9 +18,10 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import Board from "./Board.svelte";
+  import type { Action, Ending } from "./EndingBar.svelte";
   import { hasEngine, refreshEngine } from "./engine.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
-  import { Exploring, fromEnd, quitEngine } from "./exploring.svelte";
+  import { Exploring, fromEnd, fromLine, gameOver, quitEngine } from "./exploring.svelte";
   import { numbered } from "./notation";
   import PlayOn from "./PlayOn.svelte";
   import { keepVisible } from "./scroll";
@@ -64,6 +65,8 @@
   let waiting = $state(false);
   /** Where the player goes on once it is complete. Nothing of it is stored. */
   let playingOn = $state.raw<Exploring | null>(null);
+  /** Whether the player has chosen to go on from the end of the Line. */
+  let goesOn = $state(false);
   let left = false;
   /** When the player saw the position. */
   let shownAt = 0;
@@ -135,6 +138,40 @@
     onstart({ kind: learned && !hasRest ? "practice" : "learn", openingId: session!.opening, lineId: id });
   }
 
+  /** What the button with a color leads to when it is complete. */
+  const onward = $derived.by((): Action | undefined => {
+    if (session?.turn !== "complete") return undefined;
+    const { dueLinesLeft, mode, opening: openingId } = session;
+    if (snapshot?.left) return { label: text.next, act: () => onstart({ kind: "nextSnapshot" }) };
+    if (dueLinesLeft) return { label: text.nextLineShort, act: () => onstart({ kind: "nextDue" }) };
+    if (snapshot || dueLinesLeft === 0) return { label: leaveLabel, act: onleave };
+    if (mode === "practice") return { label: text.practiceAgain, act: () => onstart({ ...request }) };
+    return line && { label: text.practice, act: () => onstart({ kind: "practice", openingId, lineId: line.id }) };
+  });
+  /** The Line after it. Not while Due Lines are left, since the button above leads to those. */
+  const following = $derived.by((): Action | undefined => {
+    if (session?.dueLinesLeft) return undefined;
+    if (nextLine) {
+      const { opening: openingId, line: lineId } = nextLine;
+      return { label: text.nextLineShort, act: () => onstart({ kind: "learn", openingId, lineId }) };
+    }
+    return lineAfter && { label: text.nextLineShort, act: () => choose(lineAfter) };
+  });
+  const ending = $derived.by((): Ending | null => {
+    if (playingOn && playingOn.tried.length > 0) return gameOver(playingOn, onward);
+    if (session?.turn !== "complete" || snapshot || goesOn) return null;
+    const isFlawless = session.wrongMoves === 0;
+    const goOn = () => {
+      goesOn = true;
+      playingOn?.startAgain();
+    };
+    return {
+      title: session.mode === "learn" ? text.lineLearned : isFlawless ? text.flawless : text.lineComplete,
+      isGood: session.mode === "learn" || isFlawless,
+      actions: [playingOn && { label: text.playOn, act: goOn }, following, onward].filter((it) => !!it),
+    };
+  });
+
   async function play(move: trainer.OwnMove) {
     waiting = true;
     const answer = snapshot
@@ -195,8 +232,13 @@
 
   $effect(() => {
     if (!session?.playOnFrom || !opening) return;
-    const board = new Exploring(fromEnd(session.position, opening.side, session.playOnFrom), onfail, onsound);
+    const board = new Exploring(
+      (snapshot ? fromEnd : fromLine)(session.position, opening.side, session.playOnFrom),
+      onfail,
+      onsound,
+    );
     playingOn = board;
+    goesOn = false;
     return () => board.leave();
   });
 
@@ -264,6 +306,7 @@
     wrong={attempted !== null && session.mode !== "learn"}
     legalMoves={playingOn ? playingOn.explored?.legalMoves : session.legalMoves}
     onmove={playingOn ? (playingOn.canMove ? playingOn.play : undefined) : canMove ? play : undefined}
+    {ending}
   />
 {/snippet}
 

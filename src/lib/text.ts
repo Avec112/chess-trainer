@@ -230,6 +230,7 @@ export const text = {
   practiceOpeningHint: "React to the opponent. You will see which line it was at the end.",
   learnFirst: "You have not learned any lines in this opening yet. Start with this one.",
   practiceAgain: "Practice again",
+  nextLineShort: "Next line",
   nextLine: (name: string) => `Next line: ${name}`,
   linesInOpening: "Lines in the order to learn them",
   backToOpening: "Back to the opening",
@@ -832,6 +833,8 @@ export const text = {
   canPlayOn: "You can play on from here.",
   /** The button that leads to it in an Opening, and the heading there. */
   playOnFromHere: "Play on from here",
+  /** Short, for the row above the board. */
+  playOn: "Play on",
   backToTree: "Back to the opening tree",
   /** The switches where the player plays on. */
   opponent: "Opponent",
@@ -865,6 +868,8 @@ export const text = {
   },
   /** `own`: whether the move is the player's. */
   engineExpects: (move: string, own: boolean) => `The engine ${own ? "prefers" : "expects"} ${move}.`,
+  /** Above the board when a game is over. */
+  gameOver: { won: "Checkmate – you won", lost: "Checkmate – you lost", drawn: "Draw" },
   lineEnded: (mate: boolean) => (mate ? "Mate." : "A draw."),
   engineJudging: "The engine is judging…",
   notJudged: {

@@ -20,6 +20,8 @@ The player wonders how it goes on from a position. So the same three switches ar
 - **Show and play** is as described below. **Back** then goes to the player's last turn, and otherwise one move. Where the player has gone all the way back, or a button has led to the position, the opponent shows its moves but waits.
 - **My level** considers up to three moves. **Best moves** is the one the bar is judged by, at full strength.
 - **Start again** is always there.
+- When a Line is complete, the row above the board says so, with what the player can do next: **Play on**, the next Line, and what the main button leads to. The opponent waits until the player goes on. Before, it moved after 1.5 seconds, and the owner did not notice that the Line was over. After a Snapshot or an Exercise it still moves by itself, since those come one after another.
+- When the game is over, the same row says who won, with **Back**, what follows and **Start again**. The king that is mated is marked, and the sound of the end is heard. It is not a dialog, since that would hide the position.
 - The choices are remembered, one set for Turning Points with the Exercises from the player's own games, and one for all else. At first: *Show* and *Best moves* for the first, *Show and play* and *My level* for the other, and no help with the player's own moves.
 - The bar is there whenever Stockfish is, and has no switch.
 - Before an Exercise from the player's own game is solved, its own box for the move stays, starts unticked, and counts as a Wrong Move. Nothing else is pointed out or played then, except that the piece to move is marked after two Wrong Moves, as in every Exercise. The arrow comes only with the box.

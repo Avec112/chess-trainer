@@ -3,7 +3,7 @@
   import { hasEngine, refreshEngine } from "./engine.svelte";
   import Board from "./Board.svelte";
   import ExploreBoard from "./ExploreBoard.svelte";
-  import { Exploring, quitEngine, type Start } from "./exploring.svelte";
+  import { Exploring, gameOver, quitEngine, type Start } from "./exploring.svelte";
   import { takeLostFocus } from "./focus";
   import PlayOn from "./PlayOn.svelte";
   import type { Sound } from "./sound";
@@ -25,6 +25,8 @@
   // svelte-ignore state_referenced_locally
   refreshEngine(onfail);
 
+  const next = $derived({ label: backLabel, act: onback });
+
   onDestroy(() => {
     exploring.leave();
     quitEngine(onfail);
@@ -43,7 +45,7 @@
 <!-- In the place of a page with moves, where the player plays on from the position it shows. -->
 <div>
   {#if hasEngine()}
-    <ExploreBoard {exploring} side={start.side} />
+    <ExploreBoard {exploring} side={start.side} {next} />
   {:else}
     <Board
       position={exploring.position}
@@ -51,6 +53,7 @@
       turn={exploring.explored?.turn}
       legalMoves={exploring.explored?.legalMoves}
       onmove={exploring.canMove ? exploring.play : undefined}
+      ending={gameOver(exploring, next)}
     />
   {/if}
 </div>
