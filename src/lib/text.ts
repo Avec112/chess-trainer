@@ -276,6 +276,9 @@ export const text = {
     "When you have answered, point at a piece to see what it attacks and defends, or drag it to see how it would be there.",
     "The small swords and shields tell how many attack and defend each piece. A pinned piece counts, and one behind another does not.",
   ],
+  sacrifice:
+    "Usually a bad trade. But it can be a sacrifice: giving up material to reach something bigger, such as mate or a strong attack.",
+  theirSacrifice: "Good for you. But ask why they gave it up: it can be a sacrifice, to reach something bigger.",
   countAttackers: "2. Count",
   countHint: "Many pieces on one square. Which side has more of them?",
   youAttack: "You attack",

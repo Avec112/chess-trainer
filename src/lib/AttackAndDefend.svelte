@@ -343,6 +343,9 @@
           {#if mode === "trades"}
             {@render sum(exchange!.total)}
             <p>{tradeText(task)}</p>
+            <!-- Only the side that takes can mean it as a sacrifice. -->
+            {#if task.attacks && task.outcome === "lose"}<p class="muted">{text.sacrifice}</p>{/if}
+            {#if !task.attacks && task.outcome === "win"}<p class="muted">{text.theirSacrifice}</p>{/if}
           {:else}
             <p>
               {text.counted(task.attackers.length, task.defenders.length)}
