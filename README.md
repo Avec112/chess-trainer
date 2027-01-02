@@ -63,7 +63,17 @@ To find new versions, the app contacts GitHub, which sees your IP address as wit
 
 ### Finding your level
 
-The app has three levels, by the Lichess rating of the opponents you meet: **Beginner** (below 1100), **Improving** (1100 to 1499) and **Experienced** (1500 and up). The **?** beside **Level** on the Openings page tells what they decide. The menu always shows your level, and leads to **Settings**, where you can change it.
+The app has three levels, by the rating of the opponents you meet:
+
+| Level | Lichess | Chess.com blitz | Chess.com rapid |
+|---|---|---|---|
+| **Beginner** | Below 1100 | Below 500 | Below 800 |
+| **Improving** | 1100 to 1499 | 500 to 1099 | 800 to 1349 |
+| **Experienced** | 1500 and up | 1100 and up | 1350 and up |
+
+Lichess and Chess.com count ratings in different ways. At these levels, the same player usually has a lower number on Chess.com. The limits are set on Lichess, and those for Chess.com are approximate, rounded from [the tables by ChessGoals](https://chessgoals.com/rating-comparison/).
+
+The **?** beside **Level** on the Openings page tells what they decide. The menu always shows your level, and leads to **Settings**, where you can change it.
 
 Under **Settings > Level > Which level am I?**, you can add your accounts on Lichess and Chess.com and let the app find your level from your blitz or rapid ratings.
 
@@ -153,13 +163,13 @@ When your pawn reaches the last rank, you choose what it becomes. This is so on 
 
 At **My level**, your opponent can play like people do. Choose **Meet an opponent that plays like people**, or **Download Maia-3** under **Settings**, and your computer fetches the model [Maia-3](https://maiachess.com/), about 21 MB, from [its makers' page](https://huggingface.co/UofTCSSLab/Maia3-5M) on Hugging Face, which sees your IP address. It is not part of the app. The app throws away a file that is not the one it knows, and there is a wait between downloads as for Stockfish. Maia-3 has learned from games on Lichess, and your opponent then plays each move as often as people at your level would, with their mistakes: it gives pieces away and misses mates. We [measured](docs/research/2027-01-01-measured-opponent.md) that its mistakes are about as many and as large as those of real players at each level. It needs Stockfish too.
 
-Maia-3 plays as people with a given rating do:
+Maia-3 plays as people with a given rating on Lichess do:
 
-| Your level | Lichess rating | Maia-3 plays as |
-|---|---|---|
-| **Beginner** | Below 1100 | 1050 |
-| **Improving** | 1100 to 1499 | 1300 |
-| **Experienced** | 1500 and up | 2050 |
+| [Your level](#finding-your-level) | Maia-3 plays as |
+|---|---|
+| **Beginner** | 1050 |
+| **Improving** | 1300 |
+| **Experienced** | 2050 |
 
 For each level, we tried ratings 150 apart and chose the one whose mistakes were [closest in size](docs/research/2027-01-01-measured-opponent.md) to those of real players at that level. It need not be in the middle of the level: for **Experienced** it is 2050, because at 1750 Maia-3 made more and larger mistakes than the players did.
 

@@ -40,6 +40,8 @@
         <tr>
           <th scope="row"><LevelName {level} /></th>
           <td>{text.levelRatings[level]}</td>
+          <!-- Without FIDE, which has no numbers below Experienced. -->
+          {#each text.ratingTable.rows[level].slice(0, 2) as rating, index (index)}<td>{rating}</td>{/each}
           <td>{text.levelMaiaRatings[level]}</td>
           <td>{text.levelLines[level]}</td>
           <td>{text.levelOpenings[level]}</td>
@@ -47,6 +49,8 @@
       {/each}
     </tbody>
   </table>
+  <p>{text.levelsRatingsNote}</p>
+  <div class="source"><PageLink address={text.ratingLink.url} label={text.ratingLink.label} /></div>
   <p>{text.levelsNote}</p>
   <p>{text.levelsMaiaNote}</p>
   <div class="source"><PageLink address={text.levelsMaiaLink.url} label={text.levelsMaiaLink.label} /></div>
@@ -63,7 +67,7 @@
   }
 
   dialog {
-    max-width: 44em;
+    max-width: 56em;
   }
 
   /* Gets the focus when the dialog opens, but is nothing to press. */
