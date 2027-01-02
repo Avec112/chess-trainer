@@ -53,7 +53,7 @@ pub use dashboard::{
     RatingPoint, Share, ShownGames, Split, Trained, TrainedDay, TrainedIn, TrainedStanding,
 };
 use exchange::ExchangeTasks;
-pub use exchange::{Exchange, ExchangeStep, ExchangeTask, Missing, Outcome, exchange};
+pub use exchange::{Exchange, ExchangeStep, ExchangeTask, Outcome, exchange};
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
     Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, ExercisesScreen, Motif,
@@ -1895,7 +1895,7 @@ impl Trainer {
         examples.filter(|example| example.motif == motif).collect()
     }
 
-    /// One Exchange that wins, one that is even and one that loses, to look at.
+    /// Three trades of one piece for another: even, good and bad.
     pub fn exchange_examples(&self) -> &[ExchangeTask] {
         &self.exchange_examples
     }

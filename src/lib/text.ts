@@ -270,34 +270,49 @@ export const text = {
     return `${name}. Attacked by ${attackedBy}, defended by ${defendedBy}.`;
   },
   pointAtPieces: "Point at a piece or click it to see what it attacks and defends. Drag one of yours over a square to see how it would be there.",
-  exchangeRule: [
-    "Count first. More attackers than defenders: you win something. As many: an even trade. Fewer: wait, or add pressure.",
-    "Then look at what they are worth. A pawn that takes a defended knight wins, however many defend it. A queen that takes a defended pawn loses.",
-    "So counting alone is only enough when the pieces are worth the same. And fewer does not always lose: you can stop after the first trade.",
-  ],
-  relationCounts: "The numbers count how the pieces move. A pinned piece counts, and one behind another does not.",
-  exchangeExamples: "Examples",
+  trades: "1. Trades",
+  tradesHint: "You take, and they take back. The number on each piece is what it is worth.",
+  tradeExamples: "Examples",
+  tradeKinds: {
+    even: "Even trade",
+    win: "Good trade",
+    lose: "Bad trade",
+  } satisfies Record<ExchangeOutcome, string>,
+  /** "You give a knight (3) and get a rook (5)." */
+  tradeFor: (given: Piece, givenValue: number, got: Piece, gotValue: number) =>
+    `You give a ${text.pieceKind(given)} (${givenValue}) and get a ${text.pieceKind(got)} (${gotValue}).`,
+  showTrade: "Show the trade",
+  relationCounts:
+    "The small swords and shields tell how many attack and defend each piece. A pinned piece counts, and one behind another does not.",
+  countAttackers: "2. Count",
+  countRule:
+    "More attackers than defenders: you win something. As many: an even trade. Fewer: you lose something.",
+  countLimits:
+    "This holds in the positions here. In your games, look at what the pieces are worth too, as in the trades.",
   exchangeOutcomes: {
     win: "You win material",
     even: "Even trade",
     lose: "You lose material",
   } satisfies Record<ExchangeOutcome, string>,
-  countAndJudge: "Count and judge",
-  seeExchangeExamples: "See the examples",
+  startCounting: "Start counting",
   exchangeNumber: (number: number, total: number) => `${grouped(number)} of ${grouped(total)}`,
-  attackersQuestion: "How many of yours attack it?",
-  defendersQuestion: "How many of theirs defend it?",
-  outcomeQuestion: "What happens if you take it?",
+  attackersQuestion: "Which of yours attack it?",
+  defendersQuestion: "Which of theirs defend it?",
+  outcomeQuestion: "All of them take. What happens?",
+  clickAttackers: "Click each of your pieces that can take it. Click again to undo.",
+  clickDefenders: "Click each of their pieces that can take back. None? Just press Check.",
+  picked: (count: number) => `${grouped(count)} picked`,
+  missedPieces: (pieces: string[]) => `You missed: ${pieces.join(", ")}.`,
+  wrongPieces: (pieces: string[]) => `Cannot take there: ${pieces.join(", ")}.`,
   check: "Check",
   answerRight: "Right",
   answerWrong: (answer: string) => `Not right. You said: ${answer}`,
   capture: (san: string, gain: number) => `${san} ${signed(gain)}`,
   exchangeTotal: (total: number) => `= ${signed(total)} for you`,
-  opponentStops: "They do not take back. It would cost them more.",
-  playerStops: "You stop here. Going on would cost you more.",
-  missing: {
-    attacker: "What is missing: one more attacker.",
-    cheaperPiece: "What is missing: a cheaper piece to take with.",
+  /** "2 against 3: fewer attackers than defenders." */
+  counted: (attackers: number, defenders: number) => {
+    const more = attackers > defenders ? "more attackers than defenders" : "fewer attackers than defenders";
+    return `${attackers} against ${defenders}: ${attackers === defenders ? "as many of each" : more}.`;
   },
   onlyThisSquare: "This is only about taking on this square. Another move may be better.",
   playAgain: "See it again",

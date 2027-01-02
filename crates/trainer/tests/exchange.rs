@@ -1,6 +1,6 @@
 //! What taking a piece leads to.
 
-use trainer::{ExchangeTask, Missing, Outcome, Side, exchange};
+use trainer::{ExchangeTask, Outcome, Side, exchange};
 
 const WIN: &str = "6k1/5ppp/2n5/4n3/8/5NB1/5PPP/6K1 w - - 0 1";
 const EVEN: &str = "6k1/5ppp/2n5/4n3/8/5N2/5PPP/6K1 w - - 0 1";
@@ -82,32 +82,52 @@ fn nothing_to_take_gives_nothing() {
 }
 
 #[test]
-fn a_task_counts_and_tells_what_is_missing() {
-    let rook = "6k1/5ppp/2n5/4n3/8/8/5PPP/4R1K1 w - - 0 1";
-    for (fen, count, outcome, missing, counting_is_right) in [
-        (WIN, (2, 1), Outcome::Win, None, true),
-        (EVEN, (1, 1), Outcome::Even, None, true),
+fn a_task_tells_who_takes_part_and_plays_all_of_it() {
+    let task = read(WIN).unwrap();
+    assert_eq!(task.attackers, ["f3", "g3"]);
+    assert_eq!(task.defenders, ["c6"]);
+    // The rook is not worth losing for the pawn, but it takes all the same.
+    let fen = "6k1/5ppp/2np4/4p3/8/5N2/5PPP/4R1K1 w - - 0 1";
+    let task = read(fen).unwrap();
+    let gains: Vec<_> = task.exchange.steps.iter().map(|step| step.gain).collect();
+    assert_eq!((gains, task.exchange.total), (vec![1, -3, 1, -5], -6));
+    assert_eq!(task.outcome, Outcome::Lose);
+}
+
+#[test]
+fn only_what_counting_answers_is_for_counting() {
+    for (why, fen, outcome, is_for_counting) in [
+        ("more", WIN, Outcome::Win, true),
+        ("as many", EVEN, Outcome::Even, true),
+        ("as many, with a queen", LOSE, Outcome::Lose, false),
         (
-            LOSE,
-            (1, 1),
+            "fewer, and a cheap pawn",
+            "6k1/5ppp/2np4/4p3/8/5N2/5PPP/6K1 w - - 0 1",
             Outcome::Lose,
-            Some(Missing::CheaperPiece),
+            true,
+        ),
+        (
+            "fewer, but the first trade is even",
+            "6k1/5ppp/2np4/4n3/8/5N2/5PPP/6K1 w - - 0 1",
+            Outcome::Even,
             false,
         ),
-        (rook, (1, 1), Outcome::Lose, Some(Missing::Attacker), false),
-        // Fewer, but the player can stop after the first trade.
+        // The bishop wins by taking, but the queen after it does not.
         (
-            "6k1/5ppp/2np4/4n3/8/5N2/5PPP/6K1 w - - 0 1",
-            (1, 2),
-            Outcome::Even,
-            None,
+            "best to stop on the way",
+            "5rk1/p7/1p5p/PPp1P1p1/2p3b1/2Q2rP1/4Bq1P/1R1R3K w - - 0 1",
+            Outcome::Win,
             false,
         ),
     ] {
-        let task = read(fen).unwrap();
-        assert_eq!((task.attackers, task.defenders), count, "{fen}");
-        assert_eq!((task.outcome, task.missing), (outcome, missing), "{fen}");
-        assert_eq!(task.counting_is_right(), counting_is_right, "{fen}");
+        let square = if why == "best to stop on the way" {
+            "f3"
+        } else {
+            "e5"
+        };
+        let task = ExchangeTask::read("a", fen, square).unwrap();
+        assert_eq!(task.outcome, outcome, "{why}");
+        assert_eq!(task.is_for_counting(), is_for_counting, "{why}");
     }
 }
 

@@ -30,8 +30,8 @@ fn picks_from_the_position_after_the_move() {
 fn a_puzzle_gives_one_task() {
     // The pawn on b7 can be taken too, for free.
     let two = "6k1/1p3ppp/2n5/8/2n5/1R3N2/5PPP/6K1 b - - 0 1,c4e5 f3e5";
-    assert_eq!(found(&[two]).len(), 1);
-    assert_eq!(found(&[two, two]).len(), 2);
+    assert_eq!(found(&[two]), ["1 Even: 1"]);
+    assert_eq!(found(&[two, two]), ["1 Even: 2"]);
 }
 
 #[test]

@@ -7,29 +7,25 @@ use trainer::{ExchangeTask, Outcome};
 
 use crate::{HEADER, Puzzle, invalid, play};
 
-const MOST_ATTACKERS: u32 = 3;
+const MOST_ATTACKERS: usize = 3;
 
 /// The tasks with one number of Attackers and one answer.
 struct Group {
-    attackers: u32,
+    attackers: usize,
     outcome: Outcome,
     rows: Vec<String>,
-    /// How many where it is enough to count.
-    counting_is_right: usize,
 }
 
 /// Picks `each` tasks for each number of Attackers and each answer, written as
-/// `id,fen,square`. In at least a third of each, counting alone gives the wrong
-/// answer. Fails if there are too few.
+/// `id,fen,square`. In all of them, counting gives the right answer. Fails if
+/// there are too few.
 pub fn pick_exchanges(csv: impl BufRead, each: usize) -> io::Result<Vec<String>> {
-    let most_by_counting = each - each.div_ceil(3);
     let mut groups: Vec<_> = (1..=MOST_ATTACKERS)
         .flat_map(|attackers| {
             [Outcome::Win, Outcome::Even, Outcome::Lose].map(|outcome| Group {
                 attackers,
                 outcome,
                 rows: vec![],
-                counting_is_right: 0,
             })
         })
         .collect();
@@ -48,18 +44,16 @@ pub fn pick_exchanges(csv: impl BufRead, each: usize) -> io::Result<Vec<String>>
         };
         // One from each puzzle, so that no position is used twice.
         for square in Square::ALL {
-            let Some(task) = ExchangeTask::read(puzzle.id, &fen, &square.to_string()) else {
+            let task = ExchangeTask::read(puzzle.id, &fen, &square.to_string());
+            let Some(task) = task.filter(ExchangeTask::is_for_counting) else {
                 continue;
             };
-            let by_counting = task.counting_is_right();
             let room = groups.iter_mut().find(|group| {
-                (group.attackers, group.outcome) == (task.attackers, task.outcome)
+                (group.attackers, group.outcome) == (task.attackers.len(), task.outcome)
                     && group.rows.len() < each
-                    && (!by_counting || group.counting_is_right < most_by_counting)
             });
             if let Some(group) = room {
                 group.rows.push(format!("{},{fen},{square}", puzzle.id));
-                group.counting_is_right += usize::from(by_counting);
                 break;
             }
         }

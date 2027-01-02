@@ -704,13 +704,15 @@ export interface ExchangeTask {
   /** The square of the piece. */
   square: string;
   legalMoves: SquareMove[];
-  attackers: number;
-  defenders: number;
+  /** The squares of the player's pieces that attack it, and of the opponent's that defend it. */
+  attackers: string[];
+  defenders: string[];
   outcome: Outcome;
-  /** The captures with what the player wins by each, below 0 when the opponent takes, and the sum. */
+  /**
+   * What happens when all of them take: the captures with what the player wins by each, below 0 when
+   * the opponent takes, and the sum.
+   */
   exchange: { steps: { position: Position; gain: number }[]; total: number };
-  /** What the player lacks. `null` unless they lose by it. */
-  missing: "attacker" | "cheaperPiece" | null;
 }
 
 /** A solved Exercise that shows the player how a Motif works. */
@@ -1075,7 +1077,7 @@ export const examples = (motif: Motif) => invoke<Example[]>("examples", { motif 
 /** One for each piece, as it is or as it would be after a move. */
 export const relations = (pieces: Position["pieces"], after: SquareMove | null) =>
   invoke<Relation[] | null>("relations", { pieces, after });
-/** One that wins, one that is even and one that loses. */
+/** Three trades of one piece for another: even, good and bad. */
 export const exchangeExamples = () => invoke<ExchangeTask[]>("exchange_examples");
 /** Ten tasks, the easiest first. */
 export const exchangeTasks = () => invoke<ExchangeTask[]>("exchange_tasks");

@@ -9,6 +9,9 @@ const KINDS = [
   { kind: "P", start: 8, value: 1 },
 ] as const;
 
+/** What a piece is worth. `null` for a king. */
+export const valueOf = (piece: Piece) => KINDS.find(({ kind }) => kind === piece[1])?.value ?? null;
+
 /** What a side has taken, the most valuable first, and how many points it is ahead by. 0 or less if it is not. */
 export function material({ pieces }: Position, side: Side): { taken: Piece[]; lead: number } {
   const [own, other] = side === "white" ? (["w", "b"] as const) : (["b", "w"] as const);

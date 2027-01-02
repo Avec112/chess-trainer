@@ -2,7 +2,7 @@
   import EndingBar, { type Ending } from "./EndingBar.svelte";
   import { arrowPath, matedKing, movedPieces } from "./geometry";
   import { BOARDS, look } from "./look.svelte";
-  import { material } from "./material";
+  import { material, valueOf } from "./material";
   import RelationSign from "./RelationSign.svelte";
   import { text } from "./text";
   import type { OwnMove, Piece, Position, Promotion, Relation, Side, SquareMove } from "./trainer";
@@ -27,11 +27,17 @@
     relations?: Relation[];
     /** The one of `relations` the player points at. */
     pointed?: Relation | null;
+    /** Whether the pieces show what they are worth. */
+    showsValues?: boolean;
+    /** Pieces the player has picked out, or should have. */
+    marks?: { square: string; kind: "sword" | "shield"; missed: boolean }[];
+    /** Called when the player clicks a piece. The pieces are then there to pick, not to move. */
+    onpick?: (square: string) => void;
     /** Called with the move the player would make by letting go of the piece, and with `null` when there is none. */
     onpreview?: (move: SquareMove | null) => void;
   }
 
-  let { position, side, turn, arrows = [], highlight, wrong = false, legalMoves = [], onmove, ending, relations, pointed = $bindable(null), onpreview }: Props = $props();
+  let { position, side, turn, arrows = [], highlight, wrong = false, legalMoves = [], onmove, ending, relations, pointed = $bindable(null), showsValues = false, marks = [], onpick, onpreview }: Props = $props();
 
   const FILES = [..."abcdefgh"];
   const RANKS = [..."87654321"];
@@ -116,6 +122,11 @@
   function onpointerdown(event: PointerEvent) {
     // Ignore a second finger while the first one moves a piece.
     if (!event.isPrimary || event.button !== 0) return;
+    if (onpick) {
+      const square = squareAt(event);
+      if (square && pieces.has(square)) onpick(square);
+      return;
+    }
     if (relations && !promoting) {
       const square = squareAt(event);
       kept = square === kept || !relationOn(square) ? null : square;
@@ -290,9 +301,15 @@
           capture: piece,
         },
       ]}
-      role={relations && piece ? "button" : undefined}
-      tabindex={relations && piece ? 0 : undefined}
-      aria-label={relations && piece ? text.piece(piece, name) : undefined}
+      role={(relations || onpick) && piece ? "button" : undefined}
+      tabindex={(relations || onpick) && piece ? 0 : undefined}
+      aria-label={(relations || onpick) && piece ? text.piece(piece, name) : undefined}
+      aria-pressed={onpick && piece ? marks.some(({ square }) => square === name) : undefined}
+      onkeydown={(event) => {
+        if (!onpick || !piece || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        onpick(name);
+      }}
       onfocus={({ currentTarget }) => {
         // A click keeps the piece by itself.
         if (relations && currentTarget.matches(":focus-visible")) kept = name;
@@ -305,7 +322,7 @@
           src="/pieces/{look.pieces}/{piece}.svg"
           alt={text.piece(piece, name)}
           draggable="false"
-          class={{ movable: isMovable(name), dragging: isDragged(name) }}
+          class={{ movable: isMovable(name), pickable: onpick, dragging: isDragged(name) }}
           style:transform={isDragged(name) ? dragOffset : undefined}
         />
       {/if}
@@ -318,9 +335,24 @@
       {/each}
     </svg>
   {/if}
-  {#if relations}
+  {#if relations || showsValues || marks.length > 0}
     <div class="relations" aria-hidden="true">
-      {#each relations as { square, piece, attackedBy, defendedBy } (square)}
+      {#if showsValues}
+        <!-- With a move that is tried, the pieces as they would be. -->
+        {#each relations ?? position.pieces as { square, piece } (square)}
+          {#if valueOf(piece)}
+            <div style:left="{place(square).x * 12.5}%" style:top="{place(square).y * 12.5}%">
+              <span class="value">{valueOf(piece)}</span>
+            </div>
+          {/if}
+        {/each}
+      {/if}
+      {#each marks as { square, kind, missed } (square)}
+        <div style:left="{place(square).x * 12.5}%" style:top="{place(square).y * 12.5}%">
+          <span class={["large", "mark", { missed }]}><RelationSign {kind} /></span>
+        </div>
+      {/each}
+      {#each relations ?? [] as { square, piece, attackedBy, defendedBy } (square)}
         <div style:left="{place(square).x * 12.5}%" style:top="{place(square).y * 12.5}%">
           {#if shownRelation?.attacks.includes(square)}
             <span class="large"><RelationSign kind="sword" /></span>
@@ -518,6 +550,10 @@
     cursor: grab;
   }
 
+  img.pickable {
+    cursor: pointer;
+  }
+
   img.dragging {
     z-index: 2;
     cursor: grabbing;
@@ -546,6 +582,32 @@
     position: absolute;
     inset: 14%;
     opacity: 0.6;
+  }
+
+  .large.mark {
+    opacity: 0.75;
+  }
+
+  .mark.missed {
+    inset: 4%;
+    padding: 8%;
+    border: 3px dashed #c22f22;
+    border-radius: 8px;
+  }
+
+  /* Over the name of the rank, which a piece there does without. */
+  .value {
+    position: absolute;
+    top: 2%;
+    left: 2%;
+    min-width: 1.35em;
+    border-radius: 50%;
+    font-size: clamp(10px, 2.3cqi, 15px);
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    color: #fff;
+    background: #3b3b3bdd;
   }
 
   /* In the corners that have no name of a rank or a file. */

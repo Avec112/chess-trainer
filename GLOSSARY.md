@@ -85,7 +85,7 @@ A piece that could take back on the square of a piece of its own side, by the wa
 _Avoid_: Guard, protector
 
 **Exchange**:
-The captures on one square, until a side would lose by going on. Both sides take with what is best for them. It tells only what taking there leads to, never whether it is the best move.
+The captures on one square, where the sides take in turn. When the player counts, all that can take do so. What is best for both sides may be to stop before that. It never tells whether taking there is the best move.
 _Avoid_: Trade (except to the player), capture sequence
 
 **Pack**:

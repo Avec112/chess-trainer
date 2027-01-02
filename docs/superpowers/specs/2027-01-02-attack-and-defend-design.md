@@ -2,6 +2,16 @@
 
 **Status: approved by the owner on 2027-01-02.** For #53, the first part of the beginner course (#58). Terms follow `GLOSSARY.md`.
 
+## Changed on 2027-01-02, after the owner tried part 1
+
+**This section wins over the rest.** The first version asked the player to count, but gave the answer of a trade where each side stops when it pays. A rook with two attackers and three defenders was "You win material", since the bishop takes it and the queen stays home. That is another subject. So the page has three steps, one thing at a time:
+
+1. **Trades.** One piece takes and one takes back: knight for knight is even, knight for rook is good, queen for pawn is bad. It comes first, since "win" means nothing without the values.
+2. **Count.** The player clicks their own attackers, then the opponent's defenders, and says whether they win, trade evenly or lose. Clicking is better than choosing a number, since it shows which piece was missed. All of them then take, to the end. Only positions where counting gives the right answer are used, both when all take and when both sides do what is best.
+3. **Choose who takes part.** Not built yet. The player puts the attackers in a queue, and may leave some out, or all. The opponent answers as well as it can. The goal is the best sum, which is not always 0. Positions like the one above belong here.
+
+What the pieces are worth stands on them in steps 1 and 2. What is missing when the player loses is no longer told: with counting alone it is always more attackers.
+
 ## Why
 
 Beginners look at one piece at a time, and do not see that a piece can be taken for free, or that it is defended. The owner wants them to build pictures of how the pieces hang together, first with the app showing it, then without.
