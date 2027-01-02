@@ -871,6 +871,7 @@ export const text = {
     "no-engine": "Stockfish is not on your computer, so this move is not judged.",
     busy: "Stockfish is busy, so this move is not judged. Try again in a while.",
   },
+  busyButPlays: "Stockfish is busy, so the moves are not judged for now. Your opponent still plays.",
   /** Leads to the offer to download the Engine, at the top of the page. */
   toEngineOffer: "See how to get it",
   /** The number in the bar beside the board: how far ahead the leader is, in pawns or in moves until mate. */

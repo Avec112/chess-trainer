@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { engine } from "./engine.svelte";
+  import { engine, maia } from "./engine.svelte";
   import EngineDownload from "./EngineDownload.svelte";
   import { VIEWS, type Exploring } from "./exploring.svelte";
   import PlayOnSwitches from "./PlayOnSwitches.svelte";
@@ -31,6 +31,9 @@
   const status = $derived.by(() => {
     if (exploring.isJudging) return text.engineJudging;
     if (exploring.opponentMissing) return text.opponentMissing[exploring.opponentMissing];
+    // Maia-3 does not need the Engine.
+    const plays = help.opponent === "play" && help.strength === "level" && maia.state?.installed;
+    if (exploring.unjudged === "busy" && plays) return text.busyButPlays;
     return exploring.unjudged ? text.notJudged[exploring.unjudged] : "";
   });
   const isMissing = $derived((exploring.opponentMissing ?? exploring.unjudged) === "no-engine");
@@ -38,14 +41,9 @@
   let wasOffered = $state(false);
 
   // At first, and when what the opponent does is changed.
-  let before: unknown[] = [];
   $effect(() => {
-    const now = [exploring, isHelped, help.opponent];
-    void help.strength;
-    // An opponent that waits goes on waiting when only its strength is changed.
-    const isSame = now.every((value, index) => value === before[index]);
-    before = now;
-    untrack(() => exploring.goOn(isSame && exploring.opponentWaits));
+    void [exploring, isHelped, help.opponent, help.strength];
+    untrack(() => exploring.goOn());
   });
 
   $effect(() => {

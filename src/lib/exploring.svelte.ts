@@ -35,6 +35,8 @@ export interface Start {
   help: () => trainer.Help;
   /** The moves that a button plays from the position of a Turning Point. */
   views?: Record<View, string[]>;
+  /** Whether the opponent waits at first, since the player chose this very position. */
+  opponentWaits?: boolean;
 }
 
 /** `side` is the one the player has when they play on. In an Exercise it may be that of their opponent in the game. */
@@ -83,6 +85,7 @@ export function fromOpening(path: trainer.Position[], side: trainer.Side): Start
       return explored && { ...explored, steps: explored.steps.slice(before.length) };
     },
     askOpponent: (moves) => trainer.opponentMoves(START_OF_GAME, [...before, ...moves]),
+    opponentWaits: true,
     ...withEngine,
   };
 }
@@ -124,6 +127,8 @@ export class Exploring {
   opponentWaits = $state(false);
   /** Why the opponent does not move, if it should have. Then the player moves for both Sides. */
   opponentMissing = $state<"no-engine" | "busy" | null>(null);
+  /** What the player wanted of the opponent the last time `goOn` was called: `null` without the Engine, and `undefined` before the first. */
+  #wanted: trainer.Help["opponent"] | null | undefined;
   /** The number of the last line gone to, so that a late answer about another is not used. */
   #asked = 0;
   /** What the Trainer has said about each line tried here, so that taking a move back does not ask the Engine again. */
@@ -358,6 +363,13 @@ export class Exploring {
 
   startAgain = () => this.explore([]);
 
-  /** Shows the line on the board again, as when it is new, or the player has changed what the opponent does. */
-  goOn = (opponentWaits = false) => this.explore(this.tried, this.#ahead, false, opponentWaits);
+  /** Shows the line on the board again, as when it is new, the Engine is found, or the player has changed what the opponent does. */
+  goOn = () => {
+    const before = this.#wanted;
+    this.#wanted = this.start.isJudged() ? this.start.help().opponent : null;
+    // An opponent that waits goes on waiting until the player changes what it does, and not only its strength.
+    const isSame = before === null || before === this.#wanted;
+    const waits = before === undefined ? this.start.opponentWaits : isSame && this.opponentWaits;
+    return this.explore(this.tried, this.#ahead, false, waits);
+  };
 }

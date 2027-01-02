@@ -22,7 +22,7 @@ The player wonders how it goes on from a position. So the same three switches ar
 - **Start again** is always there.
 - The choices are remembered, one set for Turning Points with the Exercises from the player's own games, and one for all else. At first: *Show* and *Best moves* for the first, *Show and play* and *My level* for the other, and no help with the player's own moves.
 - The bar is there whenever Stockfish is, and has no switch.
-- Before an Exercise from the player's own game is solved, its own box for the move stays, starts unticked, and counts as a Wrong Move. Nothing else is pointed out or played then.
+- Before an Exercise from the player's own game is solved, its own box for the move stays, starts unticked, and counts as a Wrong Move. Nothing else is pointed out or played then, except that the piece to move is marked after two Wrong Moves, as in every Exercise. The arrow comes only with the box.
 - **Play on from here** is also on the page of an Opening and in the Opening Tree, from the position that is shown.
 - Without Stockfish: Turning Points follow the lines that are stored, as before. Elsewhere the offer is in the place of the switches, and the player moves for both Sides.
 
@@ -85,7 +85,7 @@ The owner also decided that Maia-3 chooses the moves at the player's Level when 
 - The bar, an arrow or the opponent's move gives an answer away before the Line or Exercise is complete.
 - Next waits for the Engine, or an answer reaches the next Line or Exercise.
 - The Engine runs on after the player has left the session.
-- The Engine disturbs a run that goes through games, or the other way round. While it is busy, say so, and let the player move for both Sides.
+- The Engine disturbs a run that goes through games, or the other way round. While it is busy, say so, and let the player move for both Sides. Maia-3 does not need the Engine, so at **My level** it goes on playing, and only the judgement is missing.
 
 ## For the builder
 
