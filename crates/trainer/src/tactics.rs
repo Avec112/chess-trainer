@@ -176,16 +176,26 @@ fn is_slider(board: &Board, square: Square) -> bool {
 
 /// The squares that the piece attacks.
 fn attacks(board: &Board, square: Square) -> BitBoard {
-    let occupied = board.occupied();
     let color = board.color_on(square).unwrap_or(Color::White);
-    match board.piece_on(square) {
-        None => BitBoard::EMPTY,
-        Some(Piece::Pawn) => get_pawn_attacks(square, color),
-        Some(Piece::Knight) => get_knight_moves(square),
-        Some(Piece::Bishop) => get_bishop_moves(square, occupied),
-        Some(Piece::Rook) => get_rook_moves(square, occupied),
-        Some(Piece::Queen) => get_bishop_moves(square, occupied) | get_rook_moves(square, occupied),
-        Some(Piece::King) => get_king_moves(square),
+    board.piece_on(square).map_or(BitBoard::EMPTY, |piece| {
+        piece_attacks(piece, color, square, board.occupied())
+    })
+}
+
+/// The squares that a piece attacks by the way it moves, also if it is pinned.
+pub(crate) fn piece_attacks(
+    piece: Piece,
+    color: Color,
+    from: Square,
+    occupied: BitBoard,
+) -> BitBoard {
+    match piece {
+        Piece::Pawn => get_pawn_attacks(from, color),
+        Piece::Knight => get_knight_moves(from),
+        Piece::Bishop => get_bishop_moves(from, occupied),
+        Piece::Rook => get_rook_moves(from, occupied),
+        Piece::Queen => get_bishop_moves(from, occupied) | get_rook_moves(from, occupied),
+        Piece::King => get_king_moves(from),
     }
 }
 

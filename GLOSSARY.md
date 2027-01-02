@@ -76,6 +76,14 @@ _Avoid_: X-ray
 A piece moves out of the way, and the one behind it gets something to attack, such as the king.
 _Avoid_: Discovery, discovered check
 
+**Attacker**:
+A piece that could take an enemy piece by the way it moves, also if it is pinned. One behind another piece does not count.
+_Avoid_: Threat
+
+**Defender**:
+A piece that could take back on the square of a piece of its own side, by the way it moves. A king defends, but is never defended.
+_Avoid_: Guard, protector
+
 **Pack**:
 Up to 1000 more **Exercises** with one **Motif** at one **Level**, which the player fetches when they want more. It is stored, and never fetched again.
 _Avoid_: Bundle, set, download

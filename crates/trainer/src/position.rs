@@ -1,7 +1,7 @@
 //! Positions as the UI sees them, translated from the chess library.
 
 use cozy_chess::{Board, Color, Move, Piece, Square};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -11,7 +11,7 @@ pub struct Position {
     pub last_move: Option<PlayedMove>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlacedPiece {
     /// Color and kind, such as `wK` or `bN`.
@@ -61,7 +61,7 @@ impl PlayedMove {
 }
 
 /// A move given only by its squares.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SquareMove {
     pub from: String,
