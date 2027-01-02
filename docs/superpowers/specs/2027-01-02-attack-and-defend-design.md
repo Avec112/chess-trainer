@@ -4,11 +4,13 @@
 
 ## Changed on 2027-01-02, after the owner tried part 1
 
-**This section wins over the rest.** The first version asked the player to count, but gave the answer of a trade where each side stops when it pays. A rook with two attackers and three defenders was "You win material", since the bishop takes it and the queen stays home. That is another subject. So the page has three steps, one thing at a time:
+**This section wins over the rest.** The first version asked the player to count, but gave the answer of a trade where each side stops when it pays. A rook with two attackers and three defenders was "You win material", since the bishop takes it and the queen stays home. That is another subject. So the page goes in steps, one thing at a time:
 
 1. **Trades: what are they worth?** One piece takes and one takes back, shown with arrows. The player answers Good, Even or Bad for them, sees it played, and goes on, ten in a round. It comes first, since "win" means nothing without the values. After the answer, the player can point at the pieces and drag them, as first designed.
 2. **Count: how many are there?** The player clicks the pieces that take part: one side attacks and the other defends, so there is no step between the two. Clicking is better than choosing a number, since it shows which piece was missed. The pieces stand in a queue beside the board, the sides in turn, in the order they were clicked, and each has its number on the board. Order matters: the cheapest goes first. The player can undo the last click, click a piece again, or click a place in the queue to go back to it. Then they say whether they win, trade evenly or lose. All take in that order, to the end, and a click in the queue shows that capture. Only positions where counting gives the right answer are used, both when all take and when both sides do what is best.
 3. **Choose who takes part.** Not built yet. The player puts the attackers in a queue, and may leave some out, or all. The opponent answers as well as it can. The goal is the best sum, which is not always 0. Positions like the one above belong here.
+
+4. **Sacrifices.** Not built yet, and a level above step 3, since it goes against what the steps before it teach. The same setup as a bad trade: the player gives more than they get, and the opponent takes back. Then the player finds the mate on the board. The Lichess puzzles have real ones, and the rules of chess prove that it is mate in two whatever the opponent answers, so Stockfish is not needed. 20 are picked on the branch `claude/sacrifices`, at most three with the same pieces. Until then, a bad trade only says that it can be a sacrifice.
 
 **Both ways.** In the first half of each round the player attacks. In the other half the piece is theirs, the opponent takes, and the player finds who attacks it and who defends it. It is the same positions seen from the other side, and all that is won or lost is the player's.
 
