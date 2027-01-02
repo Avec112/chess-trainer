@@ -858,6 +858,8 @@ export const text = {
   turn: (isOwn: boolean) => (isOwn ? "Your turn." : "Your opponent's turn."),
   /** Who chooses the opponent's moves. */
   opponentSource: (rating: number | null) => (rating === null ? "Stockfish" : `Maia-3 · ${rating}`),
+  maiaName: "Maia-3",
+  opponentIsBest: "Stockfish at full strength",
   judgedBy: "Stockfish",
   showEngineMove: "Show the engine's move",
   /** What the first move the player tries at a Turning Point is. */

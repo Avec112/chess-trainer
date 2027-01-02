@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { maia, refreshMaia } from "./engine.svelte";
+  import { hasEngine, maia, refreshMaia } from "./engine.svelte";
   import EngineDownload from "./EngineDownload.svelte";
   import type { Exploring } from "./exploring.svelte";
   import { takeLostFocus } from "./focus";
@@ -30,6 +30,13 @@
 
   const chosen = $derived(help.chosen[place]);
   const change = (part: Partial<Help>) => changeHelp(place, part, onfail);
+  /** Until the opponent has chosen a move, the one that will, if it is there. */
+  const opponent = $derived.by(() => {
+    if (chosen.strength === "best") return hasEngine() ? text.opponentIsBest : "";
+    if (source) return text.opponentSource(source.rating);
+    if (maia.state?.installed) return text.maiaName;
+    return hasEngine() ? text.opponentSource(null) : "";
+  });
   const entries = <T extends string>(names: Record<T, string>) => Object.entries(names) as [T, string][];
 </script>
 
@@ -70,8 +77,8 @@
       </button>
     {/each}
   </div>
-  {#if chosen.strength === "level" && chosen.opponent !== "player"}
-    <p class="source">{source ? text.opponentSource(source.rating) : ""}</p>
+  {#if chosen.opponent !== "player"}
+    <p class="source">{opponent}</p>
   {/if}
   <label>
     <input type="checkbox" bind:checked={() => chosen.showsOwn, (showsOwn) => change({ showsOwn })} />
