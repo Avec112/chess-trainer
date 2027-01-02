@@ -2,6 +2,7 @@
 //! solution is checked with the chess rules.
 
 mod engine;
+mod exchanges;
 
 use std::{
     collections::HashSet,
@@ -13,6 +14,7 @@ use cozy_chess::{Board, Move, Piece, util};
 use trainer::Level;
 
 pub use engine::Engine;
+pub use exchanges::pick_exchanges;
 
 /// What an exercise trains.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

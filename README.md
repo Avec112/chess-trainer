@@ -250,6 +250,17 @@ zstd -dc ~/puzzles.csv.zst | cargo run --release -p make-packs -- content/exerci
 
 It takes about 1.5 hours on a computer with 24 threads, and uses half of them. Almost all of it is Stockfish, which checks that the solutions of the four motifs for tactics (fork, pin, skewer and discovered attack) are the only good moves. Each row has the Lichess id, a position and the moves from there: the opponent's last move, then the solution. Some defences have only the solution, since the last move is not known. The same database and version of Stockfish give the same packs. The present ones use Stockfish 19. A newer one gives others, so never use it to replace packs that are published.
 
+### Picking tasks for Attack and defend
+
+`content/exercises/exchanges.csv` holds the 99 tasks on that page, from the same database: a Lichess id, a position and the square to take on. The app works out the answers itself. To pick them again, which takes under a minute:
+
+```sh
+zstd -dc ~/puzzles.csv.zst | cargo run --release -p make-packs --bin pick-exchanges > ~/exchanges.csv &&
+  mv ~/exchanges.csv content/exercises/
+```
+
+`zstd` may complain that the output was closed, since the tool stops when it has enough. The three examples in `exchange-examples.csv` are made by hand.
+
 ### Measuring the opponent
 
 When the player plays on, the opponent should err about as much as players at the same level. This compares them in the same positions, from the same start of a month as for [counting moves](#counting-moves):

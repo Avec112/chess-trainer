@@ -104,6 +104,7 @@ fn en_passant_removes_the_pawn() {
 #[test]
 fn a_pawn_on_the_last_rank_becomes_a_queen() {
     assert_eq!(after("wPa7 bRh8", "a7a8", "a8").attacks, ["h8"]);
+    assert_eq!(after("wPa7 bRh8", "a7a8", "a8").piece, "wQ");
     assert_eq!(after("bPa2 wRh1", "a2a1", "a1").attacks, ["h1"]);
 }
 

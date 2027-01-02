@@ -10,6 +10,8 @@ use crate::{PlacedPiece, SquareMove, tactics::piece_attacks};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Relation {
+    /// Color and kind, such as `wK`. After a move, what a pawn became.
+    pub piece: String,
     pub square: String,
     /// The squares of the enemy pieces it attacks.
     pub attacks: Vec<String>,
@@ -56,6 +58,7 @@ pub fn relations(pieces: &[PlacedPiece], after: Option<&SquareMove>) -> Option<V
         };
         let reached_by = |others: &[&Placed]| others.iter().filter(|by| reaches(by, it)).count();
         Relation {
+            piece: name(it),
             square: it.square.to_string(),
             attacks: reached(&enemies),
             defends: reached(&own),
@@ -78,6 +81,16 @@ fn read(PlacedPiece { piece, square }: &PlacedPiece) -> Option<Placed> {
         piece: letters.as_str().to_ascii_lowercase().parse().ok()?,
         color,
     })
+}
+
+/// Color and kind, as in `PlacedPiece`.
+fn name(placed: &Placed) -> String {
+    let color = match placed.color {
+        Color::White => 'w',
+        Color::Black => 'b',
+    };
+    let kind = char::from(placed.piece).to_ascii_uppercase();
+    format!("{color}{kind}")
 }
 
 fn on(placed: &[Placed], square: Square) -> Option<usize> {

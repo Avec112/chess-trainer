@@ -25,9 +25,10 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
-    AgainstE4, Amount, Environment, Example, ExerciseResult, ExerciseView, ExercisesScreen,
-    FromGames, Guide, Level, Look, Motif, MoveNode, MoveResult, Opening, OpeningSummary,
-    SearchResult, SessionView, Side, StartScreen, Trainer, TrainerError,
+    AgainstE4, Amount, Environment, Example, ExchangeTask, ExerciseResult, ExerciseView,
+    ExercisesScreen, FromGames, Guide, Level, Look, Motif, MoveNode, MoveResult, Opening,
+    OpeningSummary, PlacedPiece, Relation, SearchResult, SessionView, Side, SquareMove,
+    StartScreen, Trainer, TrainerError,
 };
 
 /// The Trainer, or the reason it could not be opened.
@@ -334,6 +335,23 @@ fn examples(trainer: SharedTrainer, motif: Motif) -> Result<Vec<Example>, Failur
     })
 }
 
+/// What each of the pieces attacks and defends, or would after a move. `None` if
+/// they or the move make no sense.
+#[tauri::command]
+fn relations(pieces: Vec<PlacedPiece>, after: Option<SquareMove>) -> Option<Vec<Relation>> {
+    trainer::relations(&pieces, after.as_ref())
+}
+
+#[tauri::command]
+fn exchange_examples(trainer: SharedTrainer) -> Result<Vec<ExchangeTask>, Failure> {
+    with_trainer(&trainer, |trainer| Ok(trainer.exchange_examples().to_vec()))
+}
+
+#[tauri::command]
+fn exchange_tasks(trainer: SharedTrainer) -> Result<Vec<ExchangeTask>, Failure> {
+    with_trainer(&trainer, |trainer| Ok(trainer.exchange_tasks()))
+}
+
 #[tauri::command]
 fn start_exercises(
     trainer: SharedTrainer,
@@ -475,6 +493,9 @@ fn main() {
             play_snapshot_move,
             exercises_screen,
             examples,
+            relations,
+            exchange_examples,
+            exchange_tasks,
             packs::fetch_pack,
             stockfish::engine,
             stockfish::set_engine_cores,

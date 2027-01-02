@@ -52,6 +52,7 @@ pub use dashboard::{
     Dashboard, GameCharts, Loss, PlannedDay, Played, PlayedDay, Progressed, RatingChange,
     RatingPoint, Share, ShownGames, Split, Trained, TrainedDay, TrainedIn, TrainedStanding,
 };
+use exchange::ExchangeTasks;
 pub use exchange::{Exchange, ExchangeStep, ExchangeTask, Missing, Outcome, exchange};
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
@@ -277,6 +278,10 @@ const SHIPPED_EXERCISES: &[ExerciseFile] = &[
 const SHIPPED_PACKS: &str = include_str!("../../../content/exercises/packs.csv");
 const SHIPPED_EXAMPLES: &str = include_str!("../../../content/exercises/examples.toml");
 
+const SHIPPED_EXCHANGES: &str = include_str!("../../../content/exercises/exchanges.csv");
+const SHIPPED_EXCHANGE_EXAMPLES: &str =
+    include_str!("../../../content/exercises/exchange-examples.csv");
+
 /// The content files the Trainer teaches from.
 #[derive(Clone, Copy, Default)]
 pub struct Content<'a> {
@@ -291,6 +296,10 @@ pub struct Content<'a> {
     pub packs: Option<&'a str>,
     /// `exercises/examples.toml`. Without it, no Motif has examples.
     pub examples: Option<&'a str>,
+    /// `exercises/exchanges.csv`. Without it, the page Attack and defend has no tasks.
+    pub exchanges: Option<&'a str>,
+    /// `exercises/exchange-examples.csv`. Without it, that page has no examples.
+    pub exchange_examples: Option<&'a str>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -332,6 +341,8 @@ pub struct Trainer {
     game_exercises: Vec<Exercise>,
     packs: Vec<Pack>,
     examples: Vec<Example>,
+    exchange_examples: Vec<ExchangeTask>,
+    exchanges: ExchangeTasks,
     storage: Storage,
     random: fastrand::Rng,
     session: Option<Session>,
@@ -407,6 +418,8 @@ impl Trainer {
             exercises: SHIPPED_EXERCISES,
             packs: Some(SHIPPED_PACKS),
             examples: Some(SHIPPED_EXAMPLES),
+            exchanges: Some(SHIPPED_EXCHANGES),
+            exchange_examples: Some(SHIPPED_EXCHANGE_EXAMPLES),
         };
         Self::with_content(environment, content)
     }
@@ -447,6 +460,8 @@ impl Trainer {
                 .map(exercise::read_examples)
                 .transpose()?
                 .unwrap_or_default(),
+            exchange_examples: exchange::read_tasks(content.exchange_examples)?,
+            exchanges: ExchangeTasks::new(exchange::read_tasks(content.exchanges)?),
             storage,
             random: fastrand::Rng::with_seed(environment.seed),
             environment,
@@ -1878,6 +1893,17 @@ impl Trainer {
     pub fn examples(&self, motif: Motif) -> Vec<&Example> {
         let examples = self.examples.iter();
         examples.filter(|example| example.motif == motif).collect()
+    }
+
+    /// One Exchange that wins, one that is even and one that loses, to look at.
+    pub fn exchange_examples(&self) -> &[ExchangeTask] {
+        &self.exchange_examples
+    }
+
+    /// Ten tasks, those with the fewest Attackers first. None comes again until
+    /// too few are left. What the player answers is not stored.
+    pub fn exchange_tasks(&mut self) -> Vec<ExchangeTask> {
+        self.exchanges.next_round(&mut self.random)
     }
 
     /// Starts a session with Exercises at the player's Level, replacing any

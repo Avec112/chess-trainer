@@ -4,7 +4,7 @@ use cozy_chess::{BitBoard, Board, Move, Piece, Rank, Square};
 use serde::Serialize;
 
 use crate::{
-    Position, Side, SquareMove,
+    ContentError, Position, Side, SquareMove,
     exercise::play,
     play_on::moves_left,
     position::legal_moves,
@@ -201,6 +201,51 @@ impl ExchangeTask {
             std::cmp::Ordering::Less => Outcome::Lose,
         };
         self.outcome == counted
+    }
+}
+
+/// Reads a file with `id,fen,square` in each row. No tasks without a file.
+pub(crate) fn read_tasks(file: Option<&str>) -> Result<Vec<ExchangeTask>, ContentError> {
+    let read = |row: &str| {
+        let mut fields = row.split(',');
+        let mut field = || fields.next().unwrap_or_default();
+        let (id, fen, square) = (field(), field(), field());
+        ExchangeTask::read(id, fen, square)
+            .ok_or_else(|| ContentError::InvalidExercise { id: id.to_owned() })
+    };
+    file.unwrap_or_default().lines().map(read).collect()
+}
+
+/// How many tasks a round has with each number of Attackers.
+const IN_ROUND: [(u32, usize); 3] = [(1, 4), (2, 3), (3, 3)];
+
+/// The tasks, and which of them the player has not got yet.
+pub(crate) struct ExchangeTasks {
+    all: Vec<ExchangeTask>,
+    left: Vec<ExchangeTask>,
+}
+
+impl ExchangeTasks {
+    pub(crate) fn new(all: Vec<ExchangeTask>) -> Self {
+        Self { all, left: vec![] }
+    }
+
+    pub(crate) fn next_round(&mut self, random: &mut fastrand::Rng) -> Vec<ExchangeTask> {
+        let mut round = vec![];
+        for (attackers, count) in IN_ROUND {
+            let has_same = |it: &ExchangeTask| it.attackers == attackers;
+            if self.left.iter().filter(|it| has_same(it)).count() < count {
+                self.left.retain(|it| !has_same(it));
+                let again = self.all.iter().filter(|it| has_same(it));
+                self.left.extend(again.cloned());
+            }
+            random.shuffle(&mut self.left);
+            for _ in 0..count {
+                let next = self.left.iter().position(has_same);
+                round.extend(next.map(|index| self.left.swap_remove(index)));
+            }
+        }
+        round
     }
 }
 
