@@ -1,6 +1,6 @@
 //! What taking a piece leads to.
 
-use trainer::{ExchangeTask, Outcome, Side, exchange};
+use trainer::{ExchangeTask, Outcome, Side, exchange, exchange_in_order};
 
 const WIN: &str = "6k1/5ppp/2n5/4n3/8/5NB1/5PPP/6K1 w - - 0 1";
 const EVEN: &str = "6k1/5ppp/2n5/4n3/8/5N2/5PPP/6K1 w - - 0 1";
@@ -92,6 +92,26 @@ fn a_task_tells_who_takes_part_and_plays_all_of_it() {
     let gains: Vec<_> = task.exchange.steps.iter().map(|step| step.gain).collect();
     assert_eq!((gains, task.exchange.total), (vec![1, -3, 1, -5], -6));
     assert_eq!(task.outcome, Outcome::Lose);
+}
+
+#[test]
+fn the_pieces_take_in_the_order_the_player_chose() {
+    let in_order = |order: &str| {
+        let order: Vec<_> = order.split(' ').map(str::to_owned).collect();
+        exchange_in_order(WIN, "e5", &order)
+    };
+    let bishop_first = in_order("g3 c6 f3").unwrap();
+    let last = bishop_first.steps.last().unwrap();
+    assert_eq!(last.position.last_move.as_ref().unwrap().san, "Nxe5");
+    assert_eq!(bishop_first.total, 3);
+    for (why, order) in [
+        ("not their turn", "g3 f3"),
+        ("cannot reach", "f2"),
+        ("nonsense", "x9"),
+        ("taken already", "g3 c6 g3"),
+    ] {
+        assert_eq!(in_order(order), None, "{why}");
+    }
 }
 
 #[test]

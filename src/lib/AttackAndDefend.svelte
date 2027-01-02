@@ -2,7 +2,9 @@
 <script lang="ts">
   import Board from "./Board.svelte";
   import { takeLostFocus } from "./focus";
+  import { look } from "./look.svelte";
   import { valueOf } from "./material";
+  import { cheapestFirst, inTurns } from "./queue";
   import { text } from "./text";
   import * as trainer from "./trainer";
 
@@ -13,16 +15,16 @@
   /** Time to see the symbols before the first capture, and each capture after it. */
   const CAPTURE_MS = 1500;
   const OUTCOMES = ["win", "even", "lose"] as const;
-  /** What the player does in a task, in this order. */
-  const QUESTIONS = ["attackers", "defenders", "outcome"] as const;
-  type Question = (typeof QUESTIONS)[number];
-  const QUESTION_TEXTS = {
-    attackers: text.attackersQuestion,
-    defenders: text.defendersQuestion,
+  /** What is counted as right or wrong in a task. */
+  const KINDS = ["attackers", "defenders", "order", "outcome"] as const;
+  type Kind = (typeof KINDS)[number];
+  const KIND_TEXTS = {
+    attackers: text.yourPieces,
+    defenders: text.theirPieces,
+    order: text.takingOrder,
     outcome: text.outcomeQuestion,
   };
-  const noPicks = () => ({ attackers: [] as string[], defenders: [] as string[] });
-  const noneRight = () => ({ attackers: 0, defenders: 0, outcome: 0 });
+  const noneRight = () => ({ attackers: 0, defenders: 0, order: 0, outcome: 0 });
 
   let { onfail }: Props = $props();
 
@@ -31,11 +33,15 @@
   /** The round of tasks. `null` while the player looks at the trades. */
   let round = $state.raw<trainer.ExchangeTask[] | null>(null);
   let taskIndex = $state(0);
-  /** How many of the questions are answered. */
-  let answered = $state(0);
-  /** The squares the player has picked. */
-  let picks = $state.raw(noPicks());
+  /** What the player has to do now. In the last one they only watch. */
+  let stage = $state<"pick" | "judge" | "watch">("pick");
+  /** The squares the player has picked, the last one last. */
+  let picks = $state.raw<string[]>([]);
   let outcome = $state<trainer.Outcome | null>(null);
+  /** The captures in the player's order. `null` until it is known. */
+  let ordered = $state.raw<trainer.Exchange | null>(null);
+  /** Whether the player went to one capture, to look at it. */
+  let isPaused = $state(false);
   /** Whether the captures are played in an example. In a task they are when all is answered. */
   let showsTrade = $state(false);
   /** How many of the captures are on the board. */
@@ -50,22 +56,38 @@
   const isDone = $derived(round !== null && taskIndex === round.length);
   /** After the last task, that one stays on the board. */
   const task = $derived(round ? round[Math.min(taskIndex, round.length - 1)] : examples[exampleIndex]);
-  const steps = $derived(task?.exchange.steps ?? []);
+  const exchange = $derived(ordered ?? task?.exchange);
+  const steps = $derived(exchange?.steps ?? []);
   const position = $derived(captures > 0 ? steps[captures - 1].position : task?.position);
-  /** What the player has to answer now. `null` when nothing is asked. */
-  const question = $derived<Question | null>(round && !isDone ? (QUESTIONS[answered] ?? null) : null);
-  const plays = $derived(round ? !isDone && !question : showsTrade);
+  /** Whether the player has something to answer, so that the symbols would tell it. */
+  const asks = $derived(round !== null && !isDone && stage !== "watch");
+  const plays = $derived(round ? !isDone && stage === "watch" : showsTrade);
 
-  /** The pieces that take part, as far as the player has told them. */
-  const marks = $derived.by(() => {
-    if (!task || !question) return [];
-    const marked = (name: "attackers" | "defenders", kind: "sword" | "shield") => {
-      if (name === question) return picks[name].map((square) => ({ square, kind, missed: false }));
-      if (QUESTIONS.indexOf(name) > answered) return [];
-      return task[name].map((square) => ({ square, kind, missed: !picks[name].includes(square) }));
-    };
-    return [...marked("attackers", "sword"), ...marked("defenders", "shield")];
+  const picked = $derived({
+    attackers: picks.filter((square) => isOwn(square)),
+    defenders: picks.filter((square) => !isOwn(square)),
   });
+  /** The pieces in the order they take. What the player has picked, and then what is right. */
+  const queue = $derived.by(() => {
+    if (!round || !task) return [];
+    const side = (name: "attackers" | "defenders") => {
+      const queued = (square: string) => ({ square, piece: pieceOn(square), missed: !picks.includes(square) });
+      if (stage === "pick") return picked[name].map(queued);
+      const right = picked[name].filter((square) => task[name].includes(square));
+      return cheapestFirst([...right, ...missed(name)], worth).map(queued);
+    };
+    return inTurns(side("attackers"), side("defenders"));
+  });
+  const marks = $derived(
+    asks
+      ? queue.map(({ square, missed }, index) => ({
+          square,
+          kind: isOwn(square) ? ("sword" as const) : ("shield" as const),
+          missed: stage === "judge" && missed,
+          number: index + 1,
+        }))
+      : [],
+  );
 
   $effect(() => {
     trainer.exchangeExamples().then((found) => (examples = found), onfail);
@@ -73,7 +95,7 @@
 
   $effect(() => {
     const pieces = position?.pieces;
-    if (question || !pieces) {
+    if (asks || !pieces) {
       relations = undefined;
       return;
     }
@@ -87,7 +109,7 @@
 
   $effect(() => {
     // Waits while the player looks at a piece, to have time to count again.
-    if (!plays || pointed || captures === steps.length) return;
+    if (!plays || isPaused || pointed || captures === steps.length) return;
     const timer = setTimeout(() => captures++, CAPTURE_MS);
     return () => clearTimeout(timer);
   });
@@ -112,38 +134,65 @@
   }
 
   function reset() {
-    answered = 0;
-    picks = noPicks();
+    stage = "pick";
+    picks = [];
     outcome = null;
+    ordered = null;
+    isPaused = false;
     showsTrade = false;
     captures = 0;
     preview = null;
   }
 
   function pick(square: string) {
-    if (!task || !question || question === "outcome" || square === task.square) return;
-    const color = (question === "attackers") === (task.side === "white") ? "w" : "b";
-    if (!pieceOn(square).startsWith(color)) return;
-    const picked = picks[question];
-    picks = {
-      ...picks,
-      [question]: picked.includes(square) ? picked.filter((it) => it !== square) : [...picked, square],
-    };
+    if (stage !== "pick" || square === task?.square) return;
+    picks = picks.includes(square) ? picks.filter((it) => it !== square) : [...picks, square];
   }
 
+  /** While the player picks, the piece becomes the last one picked. Later, its capture is shown. */
+  function goTo(square: string, index: number) {
+    if (stage === "pick") picks = picks.slice(0, picks.indexOf(square) + 1);
+    else if (stage === "watch" && index < steps.length) {
+      captures = index + 1;
+      isPaused = true;
+    }
+  }
+
+  function playAgain() {
+    captures = 0;
+    isPaused = false;
+  }
+
+  const isOwn = (square: string) => pieceOn(square)[0] === task!.side[0];
   const pieceOn = (square: string) => task!.position.pieces.find((it) => it.square === square)!.piece;
   const tradeText = (given: trainer.Piece, got: trainer.Piece) =>
     text.tradeFor(given, valueOf(given) ?? 0, got, valueOf(got) ?? 0);
   const nameOf = (square: string) => `${text.pieceKind(pieceOn(square))} on ${square}`;
-  const missed = (name: "attackers" | "defenders") => task![name].filter((it) => !picks[name].includes(it));
-  const wrong = (name: "attackers" | "defenders") => picks[name].filter((it) => !task![name].includes(it));
-  const isRight = (name: Question) =>
-    name === "outcome" ? outcome === task?.outcome : missed(name).length + wrong(name).length === 0;
+  const missed = (name: "attackers" | "defenders") => task![name].filter((it) => !picks.includes(it));
+  const wrong = (name: "attackers" | "defenders") => picked[name].filter((it) => !task![name].includes(it));
+  const worth = (square: string) => valueOf(pieceOn(square)) ?? Infinity;
+  const isInOrder = (squares: string[]) =>
+    cheapestFirst(squares, worth).every((square, index) => square === squares[index]);
+  const isRight = (kind: Kind) => {
+    if (kind === "outcome") return outcome === task?.outcome;
+    if (kind === "order") return isInOrder(picked.attackers) && isInOrder(picked.defenders);
+    return missed(kind).length + wrong(kind).length === 0;
+  };
 
   function check() {
-    if (!question || (question === "outcome" && !outcome)) return;
-    if (isRight(question)) right[question]++;
-    answered++;
+    for (const kind of KINDS) if (kind !== "outcome" && isRight(kind)) right[kind]++;
+    stage = "judge";
+    const order = queue.slice(0, steps.length).map(({ square }) => square);
+    const asked = task!;
+    trainer.exchangeInOrder(asked, order).then((found) => {
+      if (task === asked && stage !== "pick") ordered = found;
+    }, onfail);
+  }
+
+  function judge() {
+    if (!outcome) return;
+    if (isRight("outcome")) right.outcome++;
+    stage = "watch";
   }
 
   function next() {
@@ -154,7 +203,8 @@
   const main = $derived.by(() => {
     if (!round) return { label: text.startCounting, act: startRound };
     if (isDone) return { label: text.tenMore, act: startRound };
-    return question ? { label: text.check, act: check } : { label: text.next, act: next };
+    if (stage === "watch") return { label: text.next, act: next };
+    return { label: text.check, act: stage === "pick" ? check : judge };
   });
 </script>
 
@@ -167,15 +217,17 @@
   </p>
 {/snippet}
 
-{#snippet verdict(name: Question)}
-  {#if isRight(name)}
+{#snippet verdict(kind: Kind)}
+  {#if isRight(kind)}
     <span class="right">{text.answerRight}</span>
-  {:else if name === "outcome"}
+  {:else if kind === "outcome"}
     <span class="wrong">{text.answerWrong(text.exchangeOutcomes[outcome!])}</span>
+  {:else if kind === "order"}
+    <span class="wrong">{text.cheapestFirst}</span>
   {:else}
     <span class="wrong">
-      {#if missed(name).length > 0}{text.missedPieces(missed(name).map(nameOf))}{/if}
-      {#if wrong(name).length > 0}{text.wrongPieces(wrong(name).map(nameOf))}{/if}
+      {#if missed(kind).length > 0}{text.missedPieces(missed(kind).map(nameOf))}{/if}
+      {#if wrong(kind).length > 0}{text.wrongPieces(wrong(kind).map(nameOf))}{/if}
     </span>
   {/if}
 {/snippet}
@@ -190,7 +242,7 @@
       {marks}
       {relations}
       bind:pointed
-      onpick={question === "attackers" || question === "defenders" ? pick : undefined}
+      onpick={asks && stage === "pick" ? pick : undefined}
       legalMoves={round || captures > 0 ? [] : task.legalMoves}
       onmove={round || captures > 0 ? undefined : () => {}}
       onpreview={round || captures > 0 ? undefined : (move) => (preview = move)}
@@ -225,53 +277,79 @@
       {:else if isDone}
         <div class="result">
           <h2>{text.roundDone}</h2>
-          {#each QUESTIONS as name (name)}
-            <p>{QUESTION_TEXTS[name]} <strong>{text.rightOf(right[name], round.length)}</strong></p>
+          {#each KINDS as kind (kind)}
+            <p>{kind === "outcome" ? text.result : KIND_TEXTS[kind]}: <strong>{text.rightOf(right[kind], round.length)}</strong></p>
           {/each}
         </div>
       {:else}
         <p class="muted">{text.exchangeNumber(taskIndex + 1, round.length)}</p>
         <h2>{text.piece(pieceOn(task.square), task.square)}</h2>
-        {#each QUESTIONS.slice(0, answered + 1) as name (name)}
-          <h3 id="question-{name}">{QUESTION_TEXTS[name]}</h3>
-          {#if name !== question}
-            <p>
-              <strong>{name === "outcome" ? text.exchangeOutcomes[task.outcome] : task[name].length}</strong>
-              {@render verdict(name)}
-            </p>
-          {:else if name === "outcome"}
-            <div class="switch choices" role="group" aria-labelledby="question-{name}">
-              {#each OUTCOMES as choice (choice)}
-                <button aria-pressed={outcome === choice} onclick={() => (outcome = choice)}>
-                  {text.exchangeOutcomes[choice]}
-                </button>
-              {/each}
-            </div>
-          {:else}
-            <p>{name === "attackers" ? text.clickAttackers : text.clickDefenders}</p>
-            <p class="muted">{text.picked(picks[name].length)}</p>
-          {/if}
-        {/each}
-        {#if plays}
-          <div class="played">
-            <p>{text.counted(task.attackers.length, task.defenders.length)}</p>
-            {@render sum(task.exchange.total)}
-          </div>
+        {#if stage === "pick"}
+          <h3>{text.whoTakes}</h3>
+          <p>{text.clickPieces}</p>
+        {:else}
+          {#each KINDS.slice(0, 3) as kind (kind)}<p>{KIND_TEXTS[kind]}: {@render verdict(kind)}</p>{/each}
         {/if}
       {/if}
     </div>
-    <!-- As high when nothing is pointed at, so what is below stays in place. -->
-    {#if !question}<p class="pointed" role="status">{pointed ? text.relation(pointed) : ""}</p>{/if}
+    {#if round && !isDone}
+      <ol class="queue" aria-label={text.queue}>
+        {#each queue as { square, piece, missed }, index (square)}
+          <li>
+            <button
+              class={{
+                missed: stage === "judge" && missed,
+                late: stage !== "pick" && index >= steps.length,
+                shown: stage === "watch" && index === captures - 1,
+              }}
+              aria-disabled={stage === "judge" || (stage === "watch" && index >= steps.length)}
+              aria-label="{index + 1}. {stage === 'pick' ? text.goBackTo(nameOf(square)) : text.showCapture(nameOf(square))}"
+              title={stage !== "pick" && index >= steps.length ? text.tooLate : undefined}
+              onclick={() => goTo(square, index)}
+            >
+              <span class="number">{index + 1}</span>
+              <img src="/pieces/{look.pieces}/{piece}.svg" alt="" />
+              <span>{square}</span>
+              <span class="gain">{stage === "watch" && index < captures ? text.signedGain(steps[index].gain) : ""}</span>
+            </button>
+          </li>
+        {/each}
+      </ol>
+    {/if}
+    {#if round && !isDone && stage !== "pick"}
+      <div aria-live="polite">
+        {#if stage === "judge"}
+          <h3 id="outcome">{text.outcomeQuestion}</h3>
+          <div class="switch choices" role="group" aria-labelledby="outcome">
+            {#each OUTCOMES as choice (choice)}
+              <button aria-pressed={outcome === choice} onclick={() => (outcome = choice)}>
+                {text.exchangeOutcomes[choice]}
+              </button>
+            {/each}
+          </div>
+        {:else}
+          <p class="outcome"><strong>{text.exchangeOutcomes[task.outcome]}</strong> {@render verdict("outcome")}</p>
+          <p>
+            {text.counted(task.attackers.length, task.defenders.length)}
+            {#if captures === steps.length}<strong>{text.exchangeTotal(exchange!.total)}</strong>{/if}
+          </p>
+        {/if}
+      </div>
+    {/if}
     <div class="controls">
       {#if !round}
         <button onclick={() => ((showsTrade = true), (captures = 0))}>{text.showTrade}</button>
       {/if}
       <!-- One button, so it keeps the focus. -->
-      <button class="primary" aria-disabled={question === "outcome" && !outcome} onclick={main.act}>{main.label}</button>
-      {#if round && plays && captures === steps.length}
-        <button onclick={() => (captures = 0)}>{text.playAgain}</button>
+      <button class="primary" aria-disabled={asks && stage === "judge" && !outcome} onclick={main.act}>{main.label}</button>
+      {#if asks && stage === "pick"}
+        <button aria-disabled={picks.length === 0} onclick={() => (picks = picks.slice(0, -1))}>{text.undo}</button>
+      {:else if round && plays && (isPaused || captures === steps.length)}
+        <button onclick={playAgain}>{text.playAgain}</button>
       {/if}
     </div>
+    <!-- As high when nothing is pointed at, so the notes stay in place. -->
+    {#if !asks}<p class="pointed" role="status">{pointed ? text.relation(pointed) : ""}</p>{/if}
     <div class="notes muted">
       {#if !round}
         <p>{text.pointAtPieces}</p>
@@ -309,6 +387,10 @@
     font-size: 15px;
   }
 
+  .details .outcome {
+    margin-top: 8px;
+  }
+
   .right {
     color: var(--success);
   }
@@ -328,6 +410,66 @@
   .played {
     min-height: 4.5em;
     margin-top: 12px;
+  }
+
+  /* As high when it is empty, so what is below stays in place. */
+  .queue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 80px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .queue button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 50px;
+    padding: 4px 0 2px;
+    font-size: 13px;
+    line-height: 1.3;
+    opacity: 1;
+  }
+
+  /* Between the white and the black pieces, so that both can be seen in every theme. */
+  .queue img {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    background: #8f9aa3;
+  }
+
+  .queue .number {
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    min-width: 1.35em;
+    border-radius: 4px;
+    font-weight: 700;
+    color: #1b1b1b;
+    background: #ffd84d;
+  }
+
+  .queue .gain {
+    min-height: 1.3em;
+    font-weight: 700;
+  }
+
+  .queue .missed {
+    outline: 2px dashed var(--failure);
+    outline-offset: -2px;
+  }
+
+  .queue .shown {
+    box-shadow: inset 0 -3px var(--accent);
+  }
+
+  .queue .late {
+    opacity: 0.4;
   }
 
   .pointed {

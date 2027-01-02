@@ -25,7 +25,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use trainer::{
-    AgainstE4, Amount, Environment, Example, ExchangeTask, ExerciseResult, ExerciseView,
+    AgainstE4, Amount, Environment, Example, Exchange, ExchangeTask, ExerciseResult, ExerciseView,
     ExercisesScreen, FromGames, Guide, Level, Look, Motif, MoveNode, MoveResult, Opening,
     OpeningSummary, PlacedPiece, Relation, SearchResult, SessionView, Side, SquareMove,
     StartScreen, Trainer, TrainerError,
@@ -342,6 +342,12 @@ fn relations(pieces: Vec<PlacedPiece>, after: Option<SquareMove>) -> Option<Vec<
     trainer::relations(&pieces, after.as_ref())
 }
 
+/// The captures on `square` when the pieces take in this order. `None` if they cannot.
+#[tauri::command]
+fn exchange_in_order(fen: String, square: String, order: Vec<String>) -> Option<Exchange> {
+    trainer::exchange_in_order(&fen, &square, &order)
+}
+
 #[tauri::command]
 fn exchange_examples(trainer: SharedTrainer) -> Result<Vec<ExchangeTask>, Failure> {
     with_trainer(&trainer, |trainer| Ok(trainer.exchange_examples().to_vec()))
@@ -495,6 +501,7 @@ fn main() {
             examples,
             relations,
             exchange_examples,
+            exchange_in_order,
             exchange_tasks,
             packs::fetch_pack,
             stockfish::engine,

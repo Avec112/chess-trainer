@@ -59,6 +59,7 @@ impl Outcome {
 pub struct ExchangeTask {
     pub id: String,
     pub side: Side,
+    pub fen: String,
     pub position: Position,
     /// The square of the piece.
     pub square: String,
@@ -77,6 +78,23 @@ pub struct ExchangeTask {
 /// position, in FEN, or the square makes no sense, or nothing can be taken there.
 pub fn exchange(fen: &str, square: &str) -> Option<Exchange> {
     on(&Board::from_fen(fen, false).ok()?, square.parse().ok()?)
+}
+
+/// The Exchange where the pieces on these squares take one after the other.
+/// `None` if one of them cannot take when its turn comes.
+pub fn exchange_in_order(fen: &str, square: &str, order: &[String]) -> Option<Exchange> {
+    let start = Board::from_fen(fen, false).ok()?;
+    let square = square.parse().ok()?;
+    let mut board = start.clone();
+    let mut played = vec![];
+    for from in order {
+        let from: Square = from.parse().ok()?;
+        let mut possible = captures(&board, square).into_iter();
+        let next = possible.find(|it| it.from == from)?;
+        board.play(next);
+        played.push(next);
+    }
+    Some(Exchange::new(&start, played))
 }
 
 fn on(start: &Board, square: Square) -> Option<Exchange> {
@@ -196,6 +214,7 @@ impl ExchangeTask {
         Some(Self {
             id: id.to_owned(),
             side: Side::to_move(&board),
+            fen: fen.to_owned(),
             position: Position::new(&board, None),
             square: square.to_owned(),
             legal_moves: moves_left(&board),

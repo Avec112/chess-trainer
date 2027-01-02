@@ -53,7 +53,7 @@ pub use dashboard::{
     RatingPoint, Share, ShownGames, Split, Trained, TrainedDay, TrainedIn, TrainedStanding,
 };
 use exchange::ExchangeTasks;
-pub use exchange::{Exchange, ExchangeStep, ExchangeTask, Outcome, exchange};
+pub use exchange::{Exchange, ExchangeStep, ExchangeTask, Outcome, exchange, exchange_in_order};
 use exercise::{Candidates, Exercise, ExerciseSession, ExerciseSet, Standing};
 pub use exercise::{
     Example, ExampleStep, ExerciseFile, ExerciseResult, ExerciseView, ExercisesScreen, Motif,

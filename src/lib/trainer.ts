@@ -700,6 +700,7 @@ export type Outcome = "win" | "even" | "lose";
 export interface ExchangeTask {
   id: string;
   side: Side;
+  fen: string;
   position: Position;
   /** The square of the piece. */
   square: string;
@@ -708,11 +709,14 @@ export interface ExchangeTask {
   attackers: string[];
   defenders: string[];
   outcome: Outcome;
-  /**
-   * What happens when all of them take: the captures with what the player wins by each, below 0 when
-   * the opponent takes, and the sum.
-   */
-  exchange: { steps: { position: Position; gain: number }[]; total: number };
+  /** What happens when all of them take, the cheapest first. */
+  exchange: Exchange;
+}
+
+/** The captures with what the player wins by each, below 0 when the opponent takes, and the sum. */
+export interface Exchange {
+  steps: { position: Position; gain: number }[];
+  total: number;
 }
 
 /** A solved Exercise that shows the player how a Motif works. */
@@ -1079,6 +1083,9 @@ export const relations = (pieces: Position["pieces"], after: SquareMove | null) 
   invoke<Relation[] | null>("relations", { pieces, after });
 /** Three trades of one piece for another: even, good and bad. */
 export const exchangeExamples = () => invoke<ExchangeTask[]>("exchange_examples");
+/** The captures when the pieces on these squares take in this order. `null` if they cannot. */
+export const exchangeInOrder = ({ fen, square }: ExchangeTask, order: string[]) =>
+  invoke<Exchange | null>("exchange_in_order", { fen, square, order });
 /** Ten tasks, the easiest first. */
 export const exchangeTasks = () => invoke<ExchangeTask[]>("exchange_tasks");
 /** Fetches and stores the next Pack. Returns what went wrong, if anything did. */

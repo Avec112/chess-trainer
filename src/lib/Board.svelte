@@ -29,8 +29,8 @@
     pointed?: Relation | null;
     /** Whether the pieces show what they are worth. */
     showsValues?: boolean;
-    /** Pieces the player has picked out, or should have. */
-    marks?: { square: string; kind: "sword" | "shield"; missed: boolean }[];
+    /** Pieces the player has picked out, or should have, and when each of them takes. */
+    marks?: { square: string; kind: "sword" | "shield"; missed: boolean; number: number }[];
     /** Called when the player clicks a piece. The pieces are then there to pick, not to move. */
     onpick?: (square: string) => void;
     /** Called with the move the player would make by letting go of the piece, and with `null` when there is none. */
@@ -347,9 +347,10 @@
           {/if}
         {/each}
       {/if}
-      {#each marks as { square, kind, missed } (square)}
+      {#each marks as { square, kind, missed, number } (square)}
         <div style:left="{place(square).x * 12.5}%" style:top="{place(square).y * 12.5}%">
           <span class={["large", "mark", { missed }]}><RelationSign {kind} /></span>
+          <span class="number">{number}</span>
         </div>
       {/each}
       {#each relations ?? [] as { square, piece, attackedBy, defendedBy } (square)}
@@ -593,6 +594,20 @@
     padding: 8%;
     border: 3px dashed #c22f22;
     border-radius: 8px;
+  }
+
+  .number {
+    position: absolute;
+    right: 2%;
+    bottom: 2%;
+    min-width: 1.35em;
+    border-radius: 4px;
+    font-size: clamp(11px, 2.6cqi, 17px);
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    color: #1b1b1b;
+    background: #ffd84d;
   }
 
   /* Over the name of the rank, which a piece there does without. */
