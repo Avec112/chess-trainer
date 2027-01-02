@@ -20,6 +20,8 @@ The player wonders how it goes on from a position. So the same three switches ar
 - **Show and play** is as described below. **Back** then goes to the player's last turn, and otherwise one move. Where the player has gone all the way back, or a button has led to the position, the opponent shows its moves but waits.
 - **My level** considers up to three moves. **Best moves** is the one the bar is judged by, at full strength.
 - **Start again** is always there.
+- It is told whose turn it is. Where the opponent does not move by itself, the button for the engine's move is called **Opponent's move**.
+- Beside **My level** it is told who chose the opponent's moves: Maia-3, with the rating of the players it plays like, or Stockfish. The bar is marked **Stockfish**, since it always judges.
 - When a Line is complete, the row above the board says so, with what the player can do next: **Play on**, the next Line, and what the main button leads to. The opponent waits until the player goes on. Before, it moved after 1.5 seconds, and the owner did not notice that the Line was over. After a Snapshot or an Exercise it still moves by itself, since those come one after another.
 - When the game is over, the same row says who won, with **Back**, what follows and **Start again**. The king that is mated is marked, and the sound of the end is heard. It is not a dialog, since that would hide the position.
 - The choices are remembered, one set for Turning Points with the Exercises from the player's own games, and one for all else. At first: *Show* and *Best moves* for the first, *Show and play* and *My level* for the other, and no help with the player's own moves.

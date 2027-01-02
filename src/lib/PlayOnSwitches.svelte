@@ -1,6 +1,7 @@
 <script lang="ts">
   import { maia, refreshMaia } from "./engine.svelte";
   import EngineDownload from "./EngineDownload.svelte";
+  import type { Exploring } from "./exploring.svelte";
   import { takeLostFocus } from "./focus";
   import { changeHelp, help } from "./help.svelte";
   import { text } from "./text";
@@ -9,12 +10,14 @@
   interface Props {
     /** The choices are remembered for each. */
     place: keyof PlayOnHelp;
+    /** Who chose the opponent's last moves at the player's Level. */
+    source: Exploring["source"];
     /** Whether it takes over the focus from the button that fetched the Engine. */
     takesFocus?: boolean;
     onfail: (error: unknown) => void;
   }
 
-  let { place, takesFocus = false, onfail }: Props = $props();
+  let { place, source, takesFocus = false, onfail }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   refreshMaia(onfail);
@@ -67,6 +70,9 @@
       </button>
     {/each}
   </div>
+  {#if chosen.strength === "level" && chosen.opponent !== "player"}
+    <p class="source">{source ? text.opponentSource(source.rating) : ""}</p>
+  {/if}
   <label>
     <input type="checkbox" bind:checked={() => chosen.showsOwn, (showsOwn) => change({ showsOwn })} />
     {text.showOwnMove}
@@ -91,6 +97,14 @@
 
   span {
     color: var(--muted);
+  }
+
+  /* As high before it is known, so that what is below stays in place. */
+  .source {
+    grid-column: 2;
+    margin: 0;
+    color: var(--muted);
+    min-height: 18px;
   }
 
   .switch {

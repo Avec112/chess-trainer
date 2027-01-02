@@ -40,6 +40,7 @@ const answers = {
   opponent_moves: ({ moves }) => ({
     considered: { moves: [{ move: asMove(MOVES[moves.length]), uci: MOVES[moves.length] }], plays: 0 },
     judging: "engine",
+    rating: 1300,
   }),
 };
 globalThis.window = { __TAURI_INTERNALS__: { invoke: async (command, args) => answers[command](args) } };
@@ -107,6 +108,27 @@ for (const strength of ["level", "best"]) {
     }
   });
 }
+
+test("it is told who chose the opponent's moves, and not when nobody could", async (t) => {
+  const { opponent_moves } = answers;
+  t.after(() => (answers.opponent_moves = opponent_moves));
+  const exploring = await shown(fromOpening([START, AFTER_E4], "white"));
+  assert.deepEqual(exploring.source, { rating: 1300 });
+  answers.opponent_moves = (asked) => ({ ...opponent_moves(asked), rating: null });
+  exploring.goOn();
+  await settle();
+  assert.deepEqual(exploring.source, { rating: null });
+  answers.opponent_moves = () => ({ considered: null, judging: "busy", rating: null });
+  assert.equal((await shown(fromOpening([START, AFTER_E4], "white"))).source, null);
+});
+
+test("the button plays the opponent's move only when the opponent does not move by itself", async () => {
+  const exploring = await shown(fromOpening([START, AFTER_E4], "white"));
+  assert.equal(exploring.playsForOpponent, true);
+  exploring.playEngineMove();
+  await settle();
+  assert.equal(exploring.playsForOpponent, false);
+});
 
 test("White to move waits too where the player has Black", async () => {
   const exploring = await shown(fromOpening([START], "black"));

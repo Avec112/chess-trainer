@@ -346,7 +346,7 @@
         </div>
         <div>
           <div class="help">
-            <PlayOnSwitches place="turningPoints" {onfail} />
+            <PlayOnSwitches place="turningPoints" source={exploring.source} {onfail} />
           </div>
           <p class="keys">{text.turningPointKeys}</p>
           <ol bind:this={list}>

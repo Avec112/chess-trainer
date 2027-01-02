@@ -18,6 +18,8 @@ pub struct OpponentMoves {
     /// `None` unless `judging` is `Judging::Engine`.
     considered: Option<Considered>,
     judging: Judging,
+    /// That of the players Maia-3 played like. `None` if it did not choose.
+    rating: Option<u32>,
 }
 
 impl OpponentMoves {
@@ -26,12 +28,14 @@ impl OpponentMoves {
             Ok(Some(considered)) => Self {
                 considered: Some(considered),
                 judging: Judging::Engine,
+                rating: None,
             },
             // What the Engine said was of no use.
             Ok(None) => Self::new(Err(Judging::Busy)),
             Err(judging) => Self {
                 considered: None,
                 judging,
+                rating: None,
             },
         }
     }
@@ -76,7 +80,10 @@ pub async fn opponent_moves(
             Ok(trainer.opponent_moves_like_people(&unjudged, &chances))
         })?;
         if considered.is_some() {
-            return Ok(Some(OpponentMoves::new(Ok(considered))));
+            return Ok(Some(OpponentMoves {
+                rating: Some(rating),
+                ..OpponentMoves::new(Ok(considered))
+            }));
         }
     }
     let answer = match judge_unless_in_use(&app, &engine_use, &unjudged, Care::Shallow).await? {
@@ -137,6 +144,7 @@ mod tests {
         let expected = json!({
             "considered": {"moves": [{"move": e4, "uci": "e2e4"}], "plays": 0},
             "judging": "engine",
+            "rating": null,
         });
         assert_eq!(answer, expected);
 
@@ -146,7 +154,10 @@ mod tests {
             (Ok(None), "busy"),
         ] {
             let answer = serde_json::to_value(OpponentMoves::new(answer)).unwrap();
-            assert_eq!(answer, json!({"considered": null, "judging": judging}));
+            assert_eq!(
+                answer,
+                json!({"considered": null, "judging": judging, "rating": null})
+            );
         }
     }
 

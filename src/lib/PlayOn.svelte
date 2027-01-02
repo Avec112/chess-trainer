@@ -36,6 +36,13 @@
     if (exploring.unjudged === "busy" && plays) return text.busyButPlays;
     return exploring.unjudged ? text.notJudged[exploring.unjudged] : "";
   });
+  /** Not where the rest says it, or it is not known yet. */
+  const turn = $derived.by(() => {
+    const { isOwnTurn, isWaiting, explored, follows, isWaitedFor } = exploring;
+    if (isWaiting || !explored || explored.ended) return "";
+    const isSaid = isOwnTurn ? start.views && isAtStart : follows || isWaitedFor;
+    return isSaid ? "" : text.turn(isOwnTurn);
+  });
   const isMissing = $derived((exploring.opponentMissing ?? exploring.unjudged) === "no-engine");
   /** Whether the Engine was offered here. Then the switches take over the focus from the button that fetched it. */
   let wasOffered = $state(false);
@@ -69,7 +76,9 @@
     <!-- Not disabled, so they keep the focus when there is nothing more to step to. -->
     <button aria-disabled={isAtStart} onclick={exploring.takeBack}>{text.back}</button>
     {#if isHelped}
-      <button aria-disabled={!exploring.engineMove} onclick={exploring.playEngineMove}>{text.engineMove}</button>
+      <button aria-disabled={!exploring.engineMove} onclick={exploring.playEngineMove}>
+        {exploring.playsForOpponent ? text.opponentMove : text.engineMove}
+      </button>
     {/if}
     <button aria-disabled={!canStartAgain} onclick={() => canStartAgain && exploring.startAgain()}>{text.startAgain}</button>
   </div>
@@ -85,6 +94,7 @@
             )}
           </span>
         {/if}
+        {turn}
         {exploring.follows}
         {exploring.isWaitedFor && !exploring.opponentMissing && !exploring.unjudged ? text.opponentWaits : ""}
       </span>
@@ -96,7 +106,7 @@
   </div>
   {#if hasSwitches}
     {#if isHelped}
-      <PlayOnSwitches place={start.place} takesFocus={wasOffered} {onfail} />
+      <PlayOnSwitches place={start.place} source={exploring.source} takesFocus={wasOffered} {onfail} />
     {:else if engine.state?.available && !engine.state.installed}
       <details>
         <summary>{text.playStockfish}</summary>

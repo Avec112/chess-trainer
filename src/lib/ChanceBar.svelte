@@ -28,17 +28,36 @@
   const leads = $derived(score && (leaderOf(score) ?? side));
 </script>
 
-<div
-  class={["chances", side, { unjudged: white === null }]}
-  role="img"
-  aria-label={score ? text.leadInWords(score) : text.judgement(outlook)}
->
-  <!-- Not there until the position is judged, so it does not grow from nothing. -->
-  {#if white !== null}<span class="share" style:height="{white}%"></span>{/if}
-  {#if score && leads}<span class={["lead", leads, { top: leads !== side }]}>{text.lead(score)}</span>{/if}
+<div class="judged-by">
+  <div
+    class={["chances", side, { unjudged: white === null }]}
+    role="img"
+    aria-label={score ? text.leadInWords(score) : text.judgement(outlook)}
+  >
+    <!-- Not there until the position is judged, so it does not grow from nothing. -->
+    {#if white !== null}<span class="share" style:height="{white}%"></span>{/if}
+    {#if score && leads}<span class={["lead", leads, { top: leads !== side }]}>{text.lead(score)}</span>{/if}
+  </div>
+  <small aria-hidden={white === null}>{text.judgedBy}</small>
 </div>
 
 <style>
+  .judged-by {
+    position: relative;
+    display: grid;
+  }
+
+  /* Wider than the bar, so it goes out on both sides, beside the taken pieces. */
+  small {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    line-height: 16px;
+    color: var(--muted);
+  }
+
   .chances {
     position: relative;
     display: flex;

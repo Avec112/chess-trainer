@@ -137,6 +137,8 @@ export class Exploring {
   verdict = $state<trainer.Verdict | null>(null);
   /** The moves an opponent at the player's Level considers, and the index of the one it plays. */
   #considered = $state.raw<{ moves: trainer.ExploredMove[]; plays: number } | null>(null);
+  /** Who chose the opponent's last moves at the player's Level: Maia-3 as players with this rating, or Stockfish if it is `null`. */
+  source = $state.raw<{ rating: number | null } | null>(null);
   /** Whether the opponent is about to move. Then the player cannot move for it. */
   #isThinking = $state(false);
   /** Whether the opponent does not move by itself: the player has gone all the way back, or a button has led to the position. */
@@ -181,6 +183,10 @@ export class Exploring {
   /** Whether the opponent would have moved, had it not waited. */
   readonly isWaitedFor = $derived.by(
     () => this.opponentWaits && this.#isOpponentsTurn && this.start.help().opponent === "play",
+  );
+  /** Whether the button plays a move for the opponent, which does not move by itself. */
+  readonly playsForOpponent = $derived.by(
+    () => this.isWaitedFor || (this.#isOpponentsTurn && this.start.help().opponent === "show"),
   );
   readonly canMove = $derived(!this.isWaiting && !this.#isThinking);
   /** Why the position on the board is not judged, if the Engine was needed and could not. */
@@ -307,6 +313,7 @@ export class Exploring {
       if (isGone()) return;
       // Without the Engine, a Turning Point still has the lines that are stored.
       this.#considered = answer?.considered ?? (this.next && { moves: [this.next], plays: 0 });
+      this.source = this.#considered && { rating: answer?.rating ?? null };
       if (!this.#considered) this.opponentMissing = answer?.judging === "no-engine" ? "no-engine" : "busy";
     }
     // Where there is no best move, it is said that the position is not judged.

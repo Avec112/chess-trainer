@@ -825,6 +825,8 @@ export interface OpponentMoves {
   considered: { moves: ExploredMove[]; plays: number } | null;
   /** Why there are none, as in `Explored`. */
   judging: "engine" | "no-engine" | "busy";
+  /** That of the players Maia-3 played like. `null` if it was not Maia-3 that chose. */
+  rating: number | null;
 }
 
 /** Where the player has come by trying moves, from a Turning Point or with `playOn`. Nothing of it is stored. */

@@ -844,7 +844,7 @@ export const text = {
   showOwnMove: "Show the best move for me",
   opponentConsiders: (sans: string[]) => `Your opponent considers ${new Intl.ListFormat("en-GB").format(sans)}.`,
   /** When the player has gone all the way back, or to a position a button shows, and the opponent is to move. */
-  opponentWaits: "Move for your opponent, or press The engine's move.",
+  opponentWaits: "Move for your opponent, or press Opponent's move.",
   opponentMissing: {
     "no-engine": "Stockfish is not on your computer, so move for both sides.",
     busy: "Stockfish is busy, so move for both sides for now.",
@@ -853,6 +853,12 @@ export const text = {
   startAgain: "Start again",
   whatWouldYouPlay: (side: Side) => `Your move as ${sideName(side)}. What would you play?`,
   engineMove: "The engine's move",
+  /** On the same button, where it is the opponent that waits. */
+  opponentMove: "Opponent's move",
+  turn: (isOwn: boolean) => (isOwn ? "Your turn." : "Your opponent's turn."),
+  /** Who chooses the opponent's moves. */
+  opponentSource: (rating: number | null) => (rating === null ? "Stockfish" : `Maia-3 · ${rating}`),
+  judgedBy: "Stockfish",
   showEngineMove: "Show the engine's move",
   /** What the first move the player tries at a Turning Point is. */
   verdicts: {
