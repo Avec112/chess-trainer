@@ -9,7 +9,7 @@
   /** The pages under a part of the app. They are only shown when the player is in that part. */
   const UNDER = {
     openings: ["yourGames", "openingTree"],
-    exercises: ["turningPoints", "mate", "tactics"],
+    exercises: ["turningPoints", "mate", "tactics", "attackAndDefend"],
   } as const;
   type Part = keyof typeof UNDER;
   type Subpage = (typeof UNDER)[Part][number];

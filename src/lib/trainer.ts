@@ -681,6 +681,38 @@ export interface NextPack {
 /** Why a Pack was not fetched. `site`: the answer was not the right file. */
 export type PackFailure = "noConnection" | "site";
 
+/** How a piece hangs together with the others, by the way the pieces move. */
+export interface Relation {
+  piece: Piece;
+  square: string;
+  /** The squares of the enemy pieces it attacks, and of its own that it defends. */
+  attacks: string[];
+  defends: string[];
+  attackedBy: number;
+  /** Always 0 for a king. */
+  defendedBy: number;
+}
+
+/** What happens to the player who takes. */
+export type Outcome = "win" | "even" | "lose";
+
+/** A piece of the opponent, where the player tells what taking it leads to. */
+export interface ExchangeTask {
+  id: string;
+  side: Side;
+  position: Position;
+  /** The square of the piece. */
+  square: string;
+  legalMoves: SquareMove[];
+  attackers: number;
+  defenders: number;
+  outcome: Outcome;
+  /** The captures with what the player wins by each, below 0 when the opponent takes, and the sum. */
+  exchange: { steps: { position: Position; gain: number }[]; total: number };
+  /** What the player lacks. `null` unless they lose by it. */
+  missing: "attacker" | "cheaperPiece" | null;
+}
+
 /** A solved Exercise that shows the player how a Motif works. */
 export interface Example {
   name: string;
@@ -1040,6 +1072,13 @@ export const playSnapshotMove = (move: OwnMove, millis: number) =>
 /** What there is to train besides the Openings, at the player's Level. */
 export const exercisesScreen = () => invoke<ExercisesScreen>("exercises_screen");
 export const examples = (motif: Motif) => invoke<Example[]>("examples", { motif });
+/** One for each piece, as it is or as it would be after a move. */
+export const relations = (pieces: Position["pieces"], after: SquareMove | null) =>
+  invoke<Relation[] | null>("relations", { pieces, after });
+/** One that wins, one that is even and one that loses. */
+export const exchangeExamples = () => invoke<ExchangeTask[]>("exchange_examples");
+/** Ten tasks, the easiest first. */
+export const exchangeTasks = () => invoke<ExchangeTask[]>("exchange_tasks");
 /** Fetches and stores the next Pack. Returns what went wrong, if anything did. */
 export const fetchPack = (motif: Motif) => invoke<PackFailure | null>("fetch_pack", { motif });
 /** Mixes the Motifs the player has started if `motif` is `null`. `null` if there is nothing to ask today. */

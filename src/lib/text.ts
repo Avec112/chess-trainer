@@ -2,7 +2,7 @@ import { inUse } from "./formats.svelte";
 import { numbered, numberedLine, stepOf } from "./notation";
 import type { Period, Unit } from "./ratingPeriods";
 import { leaderOf } from "./trainer";
-import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, Help, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, PackFailure, Piece, PlannedDay, PlayedInGame, Progressed, RatingChange, Reason, RegisterGroup, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
+import type { Account, Advice, AgainstE4, Amount, Change, Ending, EngineFailure, Failure, Gain, GamesNeeded, Help, LearningCurve, Level, LineToLearn, LookupFailure, Loss, Motif, MotifSummary, Outlook, Outcome as ExchangeOutcome, PackFailure, Piece, PlannedDay, PlayedInGame, Progressed, RatingChange, Reason, RegisterGroup, Relation, Results, Score, Share, Side, Site, Speed, Tactic, TrainedDay, TrainedIn, TurningPointView, Verdict } from "./trainer";
 
 const PIECE_KINDS: Record<string, string> = {
   K: "king",
@@ -261,6 +261,49 @@ export const text = {
   exercises: "Exercises",
   mate: "Mate",
   tactics: "Tactics",
+  attackAndDefend: "Attack and defend",
+  /** "White knight on e5. Attacked by 2, defended by 1." */
+  relation: ({ piece, square, attackedBy, defendedBy }: Relation) => {
+    const name = text.piece(piece, square);
+    if (piece[1] === "K") return `${name}. Attacked by ${attackedBy}.`;
+    if (attackedBy > 0 && defendedBy === 0) return `${name}. Attacked by ${attackedBy}, and nothing defends it.`;
+    return `${name}. Attacked by ${attackedBy}, defended by ${defendedBy}.`;
+  },
+  pointAtPieces: "Point at a piece or click it to see what it attacks and defends. Drag one of yours over a square to see how it would be there.",
+  exchangeRule: [
+    "Count first. More attackers than defenders: you win something. As many: an even trade. Fewer: wait, or add pressure.",
+    "Then look at what they are worth. A pawn that takes a defended knight wins, however many defend it. A queen that takes a defended pawn loses.",
+    "So counting alone is only enough when the pieces are worth the same. And fewer does not always lose: you can stop after the first trade.",
+  ],
+  relationCounts: "The numbers count how the pieces move. A pinned piece counts, and one behind another does not.",
+  exchangeExamples: "Examples",
+  exchangeOutcomes: {
+    win: "You win material",
+    even: "Even trade",
+    lose: "You lose material",
+  } satisfies Record<ExchangeOutcome, string>,
+  countAndJudge: "Count and judge",
+  seeExchangeExamples: "See the examples",
+  exchangeNumber: (number: number, total: number) => `${grouped(number)} of ${grouped(total)}`,
+  attackersQuestion: "How many of yours attack it?",
+  defendersQuestion: "How many of theirs defend it?",
+  outcomeQuestion: "What happens if you take it?",
+  check: "Check",
+  answerRight: "Right",
+  answerWrong: (answer: string) => `Not right. You said: ${answer}`,
+  capture: (san: string, gain: number) => `${san} ${signed(gain)}`,
+  exchangeTotal: (total: number) => `= ${signed(total)} for you`,
+  opponentStops: "They do not take back. It would cost them more.",
+  playerStops: "You stop here. Going on would cost you more.",
+  missing: {
+    attacker: "What is missing: one more attacker.",
+    cheaperPiece: "What is missing: a cheaper piece to take with.",
+  },
+  onlyThisSquare: "This is only about taking on this square. Another move may be better.",
+  playAgain: "See it again",
+  roundDone: "Ten done",
+  rightOf: (right: number, total: number) => `${grouped(right)} of ${grouped(total)} right`,
+  tenMore: "Ten more",
   motifNames: {
     "mate-in-one": "Mate in one",
     "mate-in-two": "Mate in two",

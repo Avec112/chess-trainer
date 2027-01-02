@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import About from "./lib/About.svelte";
+  import AttackAndDefend from "./lib/AttackAndDefend.svelte";
   import Basics from "./lib/Basics.svelte";
   import Browse from "./lib/Browse.svelte";
   import { checkByItself } from "./lib/games.svelte";
@@ -41,7 +42,7 @@
   /** The version with news the player has not read, if any. */
   let unreadNews = $state<string | null>(null);
   /** A page without a session. `accounts` is the place in Settings where they are added. */
-  type Page = "start" | "openings" | "openingTree" | "yourGames" | "exercises" | "mate" | "tactics" | "turningPoints" | "basics" | "settings" | "accounts" | "about";
+  type Page = "start" | "openings" | "openingTree" | "yourGames" | "exercises" | "mate" | "tactics" | "attackAndDefend" | "turningPoints" | "basics" | "settings" | "accounts" | "about";
   /** The Motif whose page is open under Exercises. */
   let motif = $state<trainer.Motif | null>(null);
   /** What is shown when there is no session. An Opening is being browsed. */
@@ -374,6 +375,8 @@
           onfail={fail}
         />
       {/key}
+    {:else if place === "attackAndDefend"}
+      <AttackAndDefend onfail={fail} />
     {:else if place === "turningPoints"}
       <TurningPoints
         backLabel={turningPointsFrom === "start"

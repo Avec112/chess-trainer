@@ -3,8 +3,9 @@
   import { arrowPath, matedKing, movedPieces } from "./geometry";
   import { BOARDS, look } from "./look.svelte";
   import { material } from "./material";
+  import RelationSign from "./RelationSign.svelte";
   import { text } from "./text";
-  import type { OwnMove, Piece, Position, Promotion, Side, SquareMove } from "./trainer";
+  import type { OwnMove, Piece, Position, Promotion, Relation, Side, SquareMove } from "./trainer";
 
   interface Props {
     position: Position;
@@ -22,9 +23,15 @@
     onmove?: (move: OwnMove) => void;
     /** Told above the board. */
     ending?: Ending | null;
+    /** What attacks and defends each piece, to show on the board. Without it, nothing of it is shown. */
+    relations?: Relation[];
+    /** The one of `relations` the player points at. */
+    pointed?: Relation | null;
+    /** Called with the move the player would make by letting go of the piece, and with `null` when there is none. */
+    onpreview?: (move: SquareMove | null) => void;
   }
 
-  let { position, side, turn, arrows = [], highlight, wrong = false, legalMoves = [], onmove, ending }: Props = $props();
+  let { position, side, turn, arrows = [], highlight, wrong = false, legalMoves = [], onmove, ending, relations, pointed = $bindable(null), onpreview }: Props = $props();
 
   const FILES = [..."abcdefgh"];
   const RANKS = [..."87654321"];
@@ -41,6 +48,16 @@
   let previous: Position | null = null;
   /** The move of a pawn that waits for the player to choose what it becomes. */
   let promoting = $state<SquareMove | null>(null);
+
+  /** The square under the pointer. */
+  let hovered = $state<string | null>(null);
+  /** The piece the player clicked, or went to with the keyboard. */
+  let kept = $state<string | null>(null);
+  /** Where the dragged piece can be dropped now. */
+  let previewed = $state<string | null>(null);
+
+  const relationOn = (square: string | null) => relations?.find((it) => it.square === square);
+  const shownRelation = $derived(relationOn(previewed ?? kept) ?? relationOn(hovered) ?? null);
 
   const opponent = $derived<Side>(side === "white" ? "black" : "white");
   const files = $derived(side === "white" ? FILES : [...FILES].reverse());
@@ -98,7 +115,12 @@
 
   function onpointerdown(event: PointerEvent) {
     // Ignore a second finger while the first one moves a piece.
-    if (!event.isPrimary || event.button !== 0 || !onmove) return;
+    if (!event.isPrimary || event.button !== 0) return;
+    if (relations && !promoting) {
+      const square = squareAt(event);
+      kept = square === kept || !relationOn(square) ? null : square;
+    }
+    if (!onmove) return;
     // Beside the choice, which has the pieces.
     if (promoting) return keepPawn();
     const square = squareAt(event);
@@ -113,17 +135,31 @@
   }
 
   function onpointermove(event: PointerEvent) {
+    if (relations && event.isPrimary) hovered = squareAt(event);
     if (!drag || !event.isPrimary) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
     drag = { ...drag, dx, dy, moved: drag.moved || Math.hypot(dx, dy) > DRAG_THRESHOLD };
+    const square = drag.moved ? squareAt(event) : null;
+    preview(square && targets.has(square) ? square : null);
+  }
+
+  function preview(square: string | null) {
+    if (!onpreview || square === previewed) return;
+    previewed = square;
+    onpreview(square && selected ? { from: selected, to: square } : null);
+  }
+
+  function endDrag() {
+    drag = null;
+    preview(null);
   }
 
   function onpointerup(event: PointerEvent) {
     if (!drag || !event.isPrimary) return;
     const { moved } = drag;
     const square = squareAt(event);
-    drag = null;
+    endDrag();
     if (!moved || !selected) return;
     if (square && square !== selected) {
       dropped = square;
@@ -187,6 +223,7 @@
       slide(previous, position);
       dropped = null;
       promoting = null;
+      kept = null;
     }
     previous = position;
   });
@@ -194,9 +231,13 @@
   $effect(() => {
     if (!onmove) {
       selected = null;
-      drag = null;
+      endDrag();
       promoting = null;
     }
+  });
+
+  $effect(() => {
+    pointed = shownRelation;
   });
 </script>
 
@@ -227,9 +268,11 @@
   {onpointerdown}
   {onpointermove}
   {onpointerup}
-  onpointercancel={() => (drag = null)}
+  onpointercancel={endDrag}
+  onpointerleave={() => (hovered = null)}
 >
   {#each squares as { name, rankLabel, fileLabel, dark, lastMove, piece } (name)}
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex: it has a role whenever it can be focused -->
     <div
       data-square={name}
       class={[
@@ -245,6 +288,13 @@
           capture: piece,
         },
       ]}
+      role={relations && piece ? "button" : undefined}
+      tabindex={relations && piece ? 0 : undefined}
+      aria-label={relations && piece ? text.piece(piece, name) : undefined}
+      onfocus={({ currentTarget }) => {
+        // A click keeps the piece by itself.
+        if (relations && currentTarget.matches(":focus-visible")) kept = name;
+      }}
     >
       {#if rankLabel}<span class="rank" aria-hidden="true">{rankLabel}</span>{/if}
       {#if fileLabel}<span class="file" aria-hidden="true">{fileLabel}</span>{/if}
@@ -265,6 +315,25 @@
         <path class={by} d={arrowPath(place(move.from), place(move.to))} />
       {/each}
     </svg>
+  {/if}
+  {#if relations}
+    <div class="relations" aria-hidden="true">
+      {#each relations as { square, piece, attackedBy, defendedBy } (square)}
+        <div style:left="{place(square).x * 12.5}%" style:top="{place(square).y * 12.5}%">
+          {#if shownRelation?.attacks.includes(square)}
+            <span class="large"><RelationSign kind="sword" /></span>
+          {:else if shownRelation?.defends.includes(square)}
+            <span class="large"><RelationSign kind="shield" /></span>
+          {/if}
+          {#if attackedBy > 0}<span class="count attackers"><RelationSign kind="sword" />{attackedBy}</span>{/if}
+          {#if defendedBy > 0}
+            <span class="count defenders"><RelationSign kind="shield" />{defendedBy}</span>
+          {:else if attackedBy > 0 && piece[1] !== "K"}
+            <span class="count defenders none"><RelationSign kind="broken" /></span>
+          {/if}
+        </div>
+      {/each}
+    </div>
   {/if}
   {#if choice}
     <!-- From the square and towards the middle of the board. -->
@@ -450,6 +519,63 @@
   img.dragging {
     z-index: 2;
     cursor: grabbing;
+  }
+
+  .square:focus-visible {
+    z-index: 1;
+    outline-offset: -3px;
+  }
+
+  /* Above a piece that is dragged. */
+  .relations {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .relations > div {
+    position: absolute;
+    width: 12.5%;
+    height: 12.5%;
+  }
+
+  .large {
+    position: absolute;
+    inset: 14%;
+    opacity: 0.6;
+  }
+
+  /* In the corners that have no name of a rank or a file. */
+  .count {
+    position: absolute;
+    display: grid;
+    grid-template-columns: 1.1em auto;
+    align-items: center;
+    gap: 1px;
+    padding: 0 3px 0 2px;
+    border-radius: 4px;
+    font-size: clamp(10px, 2.3cqi, 15px);
+    font-weight: 700;
+    line-height: 1.25;
+    color: #1b1b1b;
+    background: #fffffff0;
+  }
+
+  .attackers {
+    top: 2%;
+    right: 2%;
+  }
+
+  .defenders {
+    bottom: 2%;
+    left: 2%;
+  }
+
+  .count.none {
+    grid-template-columns: 1.5em;
+    padding: 1px 2px;
+    background: #ffd84d;
   }
 
   svg {
