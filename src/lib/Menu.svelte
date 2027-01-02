@@ -86,7 +86,10 @@
   {@render entry("basics", text.basics)}
   <div class="rest" bind:this={rest}>
     <!-- Always in sight, and leads to where it is changed. -->
-    <button onclick={() => onopen("settings")}><span>{text.level}</span> <LevelName {level} /></button>
+    <button title={text.levelOption(text.levelNames[level], text.levelRatings[level])} onclick={() => onopen("settings")}>
+      <span>{text.level}</span>
+      <LevelName {level} />
+    </button>
     {#if unreadNews}<button class="news" onclick={openNews}>{text.newIn(unreadNews)}</button>{/if}
     {@render entry("settings", text.settings)}
     {@render entry("about", text.about)}
