@@ -1,6 +1,6 @@
 use fastrand::Rng;
 use measure_opponent::{
-    Judged, Sampled, best, measure, opponent, played, random, read_chances, sample,
+    Judged, Sampled, best, measure, opponent, played, random, read_chances, read_judged, sample,
 };
 use trainer::{Level, Weakness};
 
@@ -136,6 +136,32 @@ fn a_row_that_is_cut_off_is_an_error() {
 }
 
 #[test]
+fn a_judged_row_that_contradicts_itself_is_an_error() {
+    let row = |fen: &str, played: &str, moves: &str, shallow: &str| {
+        format!("beginner\ttune\t{fen}\t{played}\t{moves}\t{shallow}\n")
+    };
+    let good = row(START, "e2e4", "e2e4:20 d2d4:10", "d2d4:10");
+    assert_eq!(read_judged(&good.repeat(2)).unwrap().len(), 2);
+
+    let mate = "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3";
+    let stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
+    for (wrong, why) in [
+        (row(START, "e2e4", "e2e4:20", "d2d4:10"), "d2d4"),
+        (row(START, "e2e4", "d2d4:10", "d2d4:10"), "e2e4"),
+        (row(START, "e2e4", "e2e4:20 e2e5:10", "e2e4:20"), "e2e5"),
+        (row(START, "e2e4", "", "e2e4:20"), "not a judged position"),
+        (row(START, "e2e4", "e2e4:20", ""), "not a judged position"),
+        (row("nonsense", "e2e4", "e2e4:20", "e2e4:20"), "not legal"),
+        (row(mate, "e2e4", "e2e4:20", "e2e4:20"), "game is over"),
+        (row(stalemate, "h8g8", "h8g8:0", "h8g8:0"), "game is over"),
+    ] {
+        let error = read_judged(&(good.clone() + &wrong)).unwrap_err();
+        assert!(error.starts_with("row 2: "), "{error}");
+        assert!(error.contains(why), "{error}");
+    }
+}
+
+#[test]
 fn what_players_lose_is_measured() {
     let positions = [
         // The best move.
@@ -211,5 +237,39 @@ fn the_moves_of_another_program_must_fit_the_positions() {
         row.replace("0.75", ""),
     ] {
         assert!(read(&wrong).is_err(), "{wrong}");
+    }
+}
+
+#[test]
+fn the_chances_of_another_program_must_add_up_to_one() {
+    let positions = [
+        judged("e2e4", "e2e4:20 d2d4:10 a2a3:0", "e2e4:20"),
+        judged("e2e4", "e2e4:20 d2d4:10 a2a3:0", "e2e4:20"),
+    ];
+    let good = format!("beginner\t{START}\te2e4:1\n");
+    let read = |chances: &str| {
+        let row = format!("beginner\t{START}\t{chances}\n");
+        read_chances(&(good.clone() + &row), &positions)
+    };
+    for right in [
+        "e2e4:1",
+        "e2e4:1 d2d4:0",
+        // With six decimals, as Maia-3's were written.
+        "e2e4:0.333333 d2d4:0.333333 a2a3:0.333333",
+        "e2e4:0.666667 d2d4:0.166667 a2a3:0.166667",
+    ] {
+        assert!(read(right).is_ok(), "{right}");
+    }
+    for (wrong, why) in [
+        ("e2e4:2", "e2e4"),
+        ("e2e4:-0.5 d2d4:1.5", "e2e4"),
+        ("e2e4:NaN", "e2e4"),
+        ("e2e4:0.5 d2d4:inf", "d2d4"),
+        ("e2e4:0.5 d2d4:0.499", "add up to 0.999"),
+        ("e2e4:0.5 d2d4:0.501", "add up to 1.001"),
+    ] {
+        let error = read(wrong).unwrap_err();
+        assert!(error.starts_with("row 2: "), "{error}");
+        assert!(error.contains(why), "{error}");
     }
 }

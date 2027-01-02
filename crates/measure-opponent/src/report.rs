@@ -9,6 +9,9 @@ use crate::Judged;
 const A_PIECE: i32 = 250;
 /// How many times the opponent chooses in each position.
 const CHOICES: usize = 200;
+/// How far from 1 the chances in a position may add up to. Maia-3's are written
+/// with six decimals, so at most 218 legal moves are off by 0.00011 together.
+const ROUNDING: f64 = 0.0002;
 
 /// The moves somebody plays in a position, by their place in `Judged::moves`,
 /// with the chance of each.
@@ -80,7 +83,7 @@ pub fn opponent(judged: &Judged, weakness: Weakness, random: &mut Rng) -> Moves 
 
 /// Reads the moves another program would play, from rows with the Level, the
 /// position in FEN and the chance of each legal move, such as `e2e4:0.25`. They
-/// are in the same order as `judged`.
+/// are in the same order as `judged`, and the chances in a row add up to 1.
 pub fn read_moves(rows: &str, judged: &[Judged]) -> Result<Vec<Moves>, String> {
     if rows.lines().count() != judged.len() {
         return Err("it does not have a row for every position".to_owned());
@@ -98,9 +101,27 @@ pub fn read_moves(rows: &str, judged: &[Judged]) -> Result<Vec<Moves>, String> {
         });
         chances.collect::<Option<Moves>>()
     };
-    let both = rows.lines().zip(judged);
-    both.map(|both| read(both).ok_or_else(|| format!("not the moves in a position: {}", both.0)))
-        .collect()
+    let both = (1..).zip(rows.lines().zip(judged));
+    both.map(|(number, both)| {
+        let moves = read(both).ok_or_else(|| format!("not the moves in a position: {}", both.0));
+        moves
+            .and_then(|moves| check_chances(moves, both.1))
+            .map_err(|why| format!("row {number}: {why}"))
+    })
+    .collect()
+}
+
+fn check_chances(moves: Moves, judged: &Judged) -> Result<Moves, String> {
+    // Not a number is in no range.
+    if let Some((place, chance)) = moves.iter().find(|(_, it)| !(0.0..=1.0).contains(it)) {
+        let (uci, _) = &judged.moves[*place];
+        return Err(format!("the chance of {uci} is {chance}, not from 0 to 1"));
+    }
+    let sum: f64 = moves.iter().map(|(_, chance)| chance).sum();
+    if (sum - 1.0).abs() > ROUNDING {
+        return Err(format!("the chances add up to {sum:.6}, not 1"));
+    }
+    Ok(moves)
 }
 
 /// Measures somebody who plays `moves[n]` in `positions[n]`. Neither is empty.

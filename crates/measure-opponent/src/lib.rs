@@ -4,8 +4,9 @@
 mod report;
 mod sample;
 
-use std::{fmt, str::FromStr};
+use std::{collections::HashSet, fmt, str::FromStr};
 
+use cozy_chess::{Board, GameStatus, util};
 use trainer::{JudgedLine, Level, Score};
 
 pub use report::{
@@ -92,20 +93,56 @@ impl FromStr for Judged {
                 score,
                 moves: vec![uci],
             });
-            let judged = Self {
+            Some(Self {
                 shallow: shallow.collect(),
                 moves,
                 sampled,
-            };
-            // Without it nothing can be said about the player.
-            let knows_played = judged
-                .moves
-                .iter()
-                .any(|(uci, _)| *uci == judged.sampled.played);
-            knows_played.then_some(judged)
+            })
         };
-        read().ok_or_else(|| format!("not a judged position: {row}"))
+        let judged = read().ok_or_else(|| format!("not a judged position: {row}"))?;
+        judged.check()?;
+        Ok(judged)
     }
+}
+
+impl Judged {
+    /// Whether the fields fit each other, which the report takes for granted.
+    fn check(&self) -> Result<(), String> {
+        let Sampled { fen, played, .. } = &self.sampled;
+        let board =
+            Board::from_fen(fen, false).map_err(|_| format!("the position is not legal: {fen}"))?;
+        if board.status() != GameStatus::Ongoing {
+            return Err(format!("the game is over: {fen}"));
+        }
+        let mut legal = HashSet::new();
+        board.generate_moves(|from_one| {
+            let moves = from_one.into_iter();
+            legal.extend(moves.map(|one| util::display_uci_move(&board, one).to_string()));
+            false
+        });
+        let judged: HashSet<_> = self.moves.iter().map(|(uci, _)| uci).collect();
+        if let Some(uci) = judged.iter().find(|&&uci| !legal.contains(uci)) {
+            return Err(format!("{uci} is not legal in {fen}"));
+        }
+        if !judged.contains(played) {
+            return Err(format!("{played} was played, but is not judged"));
+        }
+        let mut shallow = self.shallow.iter().map(|line| &line.moves[0]);
+        match shallow.find(|uci| !judged.contains(uci)) {
+            Some(uci) => Err(format!(
+                "{uci} is in the shallow analysis, but not in the full one"
+            )),
+            None => Ok(()),
+        }
+    }
+}
+
+/// Reads the rows that `Judged` is written as. What is wrong is told with the
+/// number of the row, counted from 1.
+pub fn read_judged(rows: &str) -> Result<Vec<Judged>, String> {
+    let rows = (1..).zip(rows.lines());
+    rows.map(|(number, row)| row.parse().map_err(|why| format!("row {number}: {why}")))
+        .collect()
 }
 
 fn read_moves(field: &str) -> Option<Vec<(String, Score)>> {

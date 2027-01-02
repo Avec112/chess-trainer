@@ -20,7 +20,7 @@ use engine::{Engine, Line};
 use fastrand::Rng;
 use measure_opponent::{
     Judged, Measured, Moves, PER_LEVEL, Sampled, TO_TUNE, best, measure, opponent, played, random,
-    read_chances, sample,
+    read_chances, read_judged, sample,
 };
 use trainer::{Care, JudgedLine, Level, Score, Weakness};
 
@@ -44,9 +44,8 @@ fn main() -> Result<ExitCode, Box<dyn Error>> {
             }
         }
         ["report", part @ ("tune" | "check"), file, ref others @ ..] => {
-            let rows = fs::read_to_string(file)?;
-            let judged: Result<Vec<Judged>, _> = rows.lines().map(str::parse).collect();
-            let judged = judged?;
+            let judged = read_judged(&fs::read_to_string(file)?);
+            let judged = judged.map_err(|why| format!("{file}: {why}"))?;
             let mut read = vec![];
             for &other in others {
                 let moves = read_chances(&fs::read_to_string(other)?, &judged);

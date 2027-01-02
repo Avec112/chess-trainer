@@ -239,7 +239,7 @@ zstd -dc ~/lichess.pgn.zst | cargo run --release -p measure-opponent -- judge st
 cargo run --release -p measure-opponent -- report tune ~/measured.tsv
 ```
 
-The first takes one position from each of 3000 games at each level, and lets Stockfish value every legal move. It takes about 15 minutes on a computer with 24 threads, and uses half of them. The second takes seconds, so run it again after changing how the opponent chooses. `tune` reports 2000 games at each level. The other 1000 are kept to `check` the result, so do not look at them while tuning. Files with the moves of another program, such as Maia-3, can be added last: a row for each position, with the level, the FEN and the chance of each legal move (`e2e4:0.25`), separated by tabs.
+The first takes one position from each of 3000 games at each level, and lets Stockfish value every legal move. It takes about 15 minutes on a computer with 24 threads, and uses half of them. The second takes seconds, so run it again after changing how the opponent chooses. `tune` reports 2000 games at each level. The other 1000 are kept to `check` the result, so do not look at them while tuning. Files with the moves of another program, such as Maia-3, can be added last: a row for each position, with the level, the FEN and the chance of each legal move (`e2e4:0.25`), separated by tabs. Write the chances with at least six decimals: in each row they must add up to 1, within 0.0002.
 
 The app knows the packs from `content/exercises/packs.csv`, with the motif, level, number, exercises, size, checksum and release of each. A row without a release is in `exercises-1`, which has the mates.
 
